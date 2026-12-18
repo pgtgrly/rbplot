@@ -1,0 +1,4600 @@
+{
+ "version": 1,
+ "tasks": [
+  {
+   "id": "weekday-orders",
+   "prompt": "Bar chart of orders by day of week, Monday first.",
+   "data": [
+    {
+     "day": "Mon",
+     "orders": 61
+    },
+    {
+     "day": "Tue",
+     "orders": 39
+    },
+    {
+     "day": "Wed",
+     "orders": 70
+    },
+    {
+     "day": "Thu",
+     "orders": 26
+    },
+    {
+     "day": "Fri",
+     "orders": 29
+    },
+    {
+     "day": "Sat",
+     "orders": 88
+    },
+    {
+     "day": "Sun",
+     "orders": 32
+    }
+   ],
+   "expect": {
+    "types": [
+     "bar"
+    ],
+    "labels": [
+     "Mon",
+     "Tue",
+     "Wed",
+     "Thu",
+     "Fri",
+     "Sat",
+     "Sun"
+    ],
+    "values": {
+     "Mon": 61,
+     "Tue": 39,
+     "Wed": 70,
+     "Thu": 26,
+     "Fri": 29,
+     "Sat": 88,
+     "Sun": 32
+    }
+   },
+   "reference": {
+    "rbplot": {
+     "data": [
+      {
+       "day": "Mon",
+       "orders": 61
+      },
+      {
+       "day": "Tue",
+       "orders": 39
+      },
+      {
+       "day": "Wed",
+       "orders": 70
+      },
+      {
+       "day": "Thu",
+       "orders": 26
+      },
+      {
+       "day": "Fri",
+       "orders": 29
+      },
+      {
+       "day": "Sat",
+       "orders": 88
+      },
+      {
+       "day": "Sun",
+       "orders": 32
+      }
+     ],
+     "mark": "bar",
+     "encode": {
+      "x": "day",
+      "y": "orders",
+      "sort": "calendar"
+     }
+    },
+    "vega_lite": {
+     "data": {
+      "values": [
+       {
+        "day": "Mon",
+        "orders": 61
+       },
+       {
+        "day": "Tue",
+        "orders": 39
+       },
+       {
+        "day": "Wed",
+        "orders": 70
+       },
+       {
+        "day": "Thu",
+        "orders": 26
+       },
+       {
+        "day": "Fri",
+        "orders": 29
+       },
+       {
+        "day": "Sat",
+        "orders": 88
+       },
+       {
+        "day": "Sun",
+        "orders": 32
+       }
+      ]
+     },
+     "mark": "bar",
+     "encoding": {
+      "x": {
+       "field": "day",
+       "type": "nominal",
+       "sort": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat",
+        "Sun"
+       ]
+      },
+      "y": {
+       "field": "orders",
+       "type": "quantitative"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "monthly-mrr",
+   "prompt": "Line chart of monthly MRR for 2025.",
+   "data": [
+    {
+     "month": "2025-01-01",
+     "mrr": 1006
+    },
+    {
+     "month": "2025-02-01",
+     "mrr": 1164
+    },
+    {
+     "month": "2025-03-01",
+     "mrr": 1227
+    },
+    {
+     "month": "2025-04-01",
+     "mrr": 1414
+    },
+    {
+     "month": "2025-05-01",
+     "mrr": 1507
+    },
+    {
+     "month": "2025-06-01",
+     "mrr": 1614
+    },
+    {
+     "month": "2025-07-01",
+     "mrr": 1751
+    },
+    {
+     "month": "2025-08-01",
+     "mrr": 1925
+    },
+    {
+     "month": "2025-09-01",
+     "mrr": 2053
+    },
+    {
+     "month": "2025-10-01",
+     "mrr": 2138
+    },
+    {
+     "month": "2025-11-01",
+     "mrr": 2290
+    },
+    {
+     "month": "2025-12-01",
+     "mrr": 2401
+    }
+   ],
+   "expect": {
+    "types": [
+     "line"
+    ],
+    "labels": [
+     "2025"
+    ],
+    "points": 12
+   },
+   "reference": {
+    "rbplot": {
+     "series": [
+      {
+       "type": "line",
+       "x": [
+        "2025-01-01",
+        "2025-02-01",
+        "2025-03-01",
+        "2025-04-01",
+        "2025-05-01",
+        "2025-06-01",
+        "2025-07-01",
+        "2025-08-01",
+        "2025-09-01",
+        "2025-10-01",
+        "2025-11-01",
+        "2025-12-01"
+       ],
+       "y": [
+        1006,
+        1164,
+        1227,
+        1414,
+        1507,
+        1614,
+        1751,
+        1925,
+        2053,
+        2138,
+        2290,
+        2401
+       ],
+       "label": "MRR"
+      }
+     ],
+     "title": "Monthly MRR"
+    },
+    "vega_lite": {
+     "data": {
+      "values": [
+       {
+        "month": "2025-01-01",
+        "mrr": 1006
+       },
+       {
+        "month": "2025-02-01",
+        "mrr": 1164
+       },
+       {
+        "month": "2025-03-01",
+        "mrr": 1227
+       },
+       {
+        "month": "2025-04-01",
+        "mrr": 1414
+       },
+       {
+        "month": "2025-05-01",
+        "mrr": 1507
+       },
+       {
+        "month": "2025-06-01",
+        "mrr": 1614
+       },
+       {
+        "month": "2025-07-01",
+        "mrr": 1751
+       },
+       {
+        "month": "2025-08-01",
+        "mrr": 1925
+       },
+       {
+        "month": "2025-09-01",
+        "mrr": 2053
+       },
+       {
+        "month": "2025-10-01",
+        "mrr": 2138
+       },
+       {
+        "month": "2025-11-01",
+        "mrr": 2290
+       },
+       {
+        "month": "2025-12-01",
+        "mrr": 2401
+       }
+      ]
+     },
+     "mark": "line",
+     "encoding": {
+      "x": {
+       "field": "month",
+       "type": "temporal"
+      },
+      "y": {
+       "field": "mrr",
+       "type": "quantitative"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "revenue-by-region",
+   "prompt": "Total revenue per region from these transactions, as bars.",
+   "data": [
+    {
+     "region": "LATAM",
+     "amount": 8
+    },
+    {
+     "region": "EU",
+     "amount": 19
+    },
+    {
+     "region": "EU",
+     "amount": 41
+    },
+    {
+     "region": "LATAM",
+     "amount": 8
+    },
+    {
+     "region": "US",
+     "amount": 7
+    },
+    {
+     "region": "US",
+     "amount": 23
+    },
+    {
+     "region": "LATAM",
+     "amount": 14
+    },
+    {
+     "region": "EU",
+     "amount": 41
+    },
+    {
+     "region": "APAC",
+     "amount": 40
+    },
+    {
+     "region": "US",
+     "amount": 11
+    },
+    {
+     "region": "US",
+     "amount": 28
+    },
+    {
+     "region": "EU",
+     "amount": 40
+    },
+    {
+     "region": "EU",
+     "amount": 41
+    },
+    {
+     "region": "EU",
+     "amount": 44
+    },
+    {
+     "region": "US",
+     "amount": 36
+    },
+    {
+     "region": "LATAM",
+     "amount": 25
+    },
+    {
+     "region": "LATAM",
+     "amount": 42
+    },
+    {
+     "region": "LATAM",
+     "amount": 28
+    },
+    {
+     "region": "APAC",
+     "amount": 20
+    },
+    {
+     "region": "US",
+     "amount": 49
+    },
+    {
+     "region": "US",
+     "amount": 10
+    },
+    {
+     "region": "APAC",
+     "amount": 38
+    },
+    {
+     "region": "LATAM",
+     "amount": 26
+    },
+    {
+     "region": "LATAM",
+     "amount": 23
+    },
+    {
+     "region": "EU",
+     "amount": 12
+    },
+    {
+     "region": "LATAM",
+     "amount": 15
+    },
+    {
+     "region": "APAC",
+     "amount": 14
+    },
+    {
+     "region": "LATAM",
+     "amount": 31
+    },
+    {
+     "region": "EU",
+     "amount": 47
+    },
+    {
+     "region": "EU",
+     "amount": 40
+    },
+    {
+     "region": "APAC",
+     "amount": 26
+    },
+    {
+     "region": "APAC",
+     "amount": 43
+    },
+    {
+     "region": "LATAM",
+     "amount": 42
+    },
+    {
+     "region": "LATAM",
+     "amount": 9
+    },
+    {
+     "region": "EU",
+     "amount": 22
+    },
+    {
+     "region": "LATAM",
+     "amount": 49
+    },
+    {
+     "region": "EU",
+     "amount": 8
+    },
+    {
+     "region": "APAC",
+     "amount": 46
+    },
+    {
+     "region": "LATAM",
+     "amount": 23
+    },
+    {
+     "region": "LATAM",
+     "amount": 47
+    },
+    {
+     "region": "APAC",
+     "amount": 6
+    },
+    {
+     "region": "LATAM",
+     "amount": 27
+    },
+    {
+     "region": "US",
+     "amount": 44
+    },
+    {
+     "region": "EU",
+     "amount": 36
+    },
+    {
+     "region": "EU",
+     "amount": 18
+    },
+    {
+     "region": "APAC",
+     "amount": 13
+    },
+    {
+     "region": "US",
+     "amount": 30
+    },
+    {
+     "region": "LATAM",
+     "amount": 36
+    },
+    {
+     "region": "EU",
+     "amount": 15
+    },
+    {
+     "region": "LATAM",
+     "amount": 30
+    },
+    {
+     "region": "APAC",
+     "amount": 13
+    },
+    {
+     "region": "LATAM",
+     "amount": 40
+    },
+    {
+     "region": "APAC",
+     "amount": 50
+    },
+    {
+     "region": "LATAM",
+     "amount": 27
+    },
+    {
+     "region": "LATAM",
+     "amount": 19
+    },
+    {
+     "region": "US",
+     "amount": 10
+    },
+    {
+     "region": "US",
+     "amount": 14
+    },
+    {
+     "region": "US",
+     "amount": 47
+    },
+    {
+     "region": "US",
+     "amount": 5
+    },
+    {
+     "region": "LATAM",
+     "amount": 42
+    }
+   ],
+   "expect": {
+    "types": [
+     "bar",
+     "barh"
+    ],
+    "labels": [
+     "EU",
+     "US",
+     "APAC",
+     "LATAM"
+    ],
+    "values": {
+     "EU": 424,
+     "US": 314,
+     "APAC": 309,
+     "LATAM": 611
+    }
+   },
+   "reference": {
+    "rbplot": {
+     "data": [
+      {
+       "region": "LATAM",
+       "amount": 8
+      },
+      {
+       "region": "EU",
+       "amount": 19
+      },
+      {
+       "region": "EU",
+       "amount": 41
+      },
+      {
+       "region": "LATAM",
+       "amount": 8
+      },
+      {
+       "region": "US",
+       "amount": 7
+      },
+      {
+       "region": "US",
+       "amount": 23
+      },
+      {
+       "region": "LATAM",
+       "amount": 14
+      },
+      {
+       "region": "EU",
+       "amount": 41
+      },
+      {
+       "region": "APAC",
+       "amount": 40
+      },
+      {
+       "region": "US",
+       "amount": 11
+      },
+      {
+       "region": "US",
+       "amount": 28
+      },
+      {
+       "region": "EU",
+       "amount": 40
+      },
+      {
+       "region": "EU",
+       "amount": 41
+      },
+      {
+       "region": "EU",
+       "amount": 44
+      },
+      {
+       "region": "US",
+       "amount": 36
+      },
+      {
+       "region": "LATAM",
+       "amount": 25
+      },
+      {
+       "region": "LATAM",
+       "amount": 42
+      },
+      {
+       "region": "LATAM",
+       "amount": 28
+      },
+      {
+       "region": "APAC",
+       "amount": 20
+      },
+      {
+       "region": "US",
+       "amount": 49
+      },
+      {
+       "region": "US",
+       "amount": 10
+      },
+      {
+       "region": "APAC",
+       "amount": 38
+      },
+      {
+       "region": "LATAM",
+       "amount": 26
+      },
+      {
+       "region": "LATAM",
+       "amount": 23
+      },
+      {
+       "region": "EU",
+       "amount": 12
+      },
+      {
+       "region": "LATAM",
+       "amount": 15
+      },
+      {
+       "region": "APAC",
+       "amount": 14
+      },
+      {
+       "region": "LATAM",
+       "amount": 31
+      },
+      {
+       "region": "EU",
+       "amount": 47
+      },
+      {
+       "region": "EU",
+       "amount": 40
+      },
+      {
+       "region": "APAC",
+       "amount": 26
+      },
+      {
+       "region": "APAC",
+       "amount": 43
+      },
+      {
+       "region": "LATAM",
+       "amount": 42
+      },
+      {
+       "region": "LATAM",
+       "amount": 9
+      },
+      {
+       "region": "EU",
+       "amount": 22
+      },
+      {
+       "region": "LATAM",
+       "amount": 49
+      },
+      {
+       "region": "EU",
+       "amount": 8
+      },
+      {
+       "region": "APAC",
+       "amount": 46
+      },
+      {
+       "region": "LATAM",
+       "amount": 23
+      },
+      {
+       "region": "LATAM",
+       "amount": 47
+      },
+      {
+       "region": "APAC",
+       "amount": 6
+      },
+      {
+       "region": "LATAM",
+       "amount": 27
+      },
+      {
+       "region": "US",
+       "amount": 44
+      },
+      {
+       "region": "EU",
+       "amount": 36
+      },
+      {
+       "region": "EU",
+       "amount": 18
+      },
+      {
+       "region": "APAC",
+       "amount": 13
+      },
+      {
+       "region": "US",
+       "amount": 30
+      },
+      {
+       "region": "LATAM",
+       "amount": 36
+      },
+      {
+       "region": "EU",
+       "amount": 15
+      },
+      {
+       "region": "LATAM",
+       "amount": 30
+      },
+      {
+       "region": "APAC",
+       "amount": 13
+      },
+      {
+       "region": "LATAM",
+       "amount": 40
+      },
+      {
+       "region": "APAC",
+       "amount": 50
+      },
+      {
+       "region": "LATAM",
+       "amount": 27
+      },
+      {
+       "region": "LATAM",
+       "amount": 19
+      },
+      {
+       "region": "US",
+       "amount": 10
+      },
+      {
+       "region": "US",
+       "amount": 14
+      },
+      {
+       "region": "US",
+       "amount": 47
+      },
+      {
+       "region": "US",
+       "amount": 5
+      },
+      {
+       "region": "LATAM",
+       "amount": 42
+      }
+     ],
+     "mark": "bar",
+     "encode": {
+      "x": "region",
+      "y": "amount",
+      "aggregate": "sum"
+     }
+    },
+    "vega_lite": {
+     "data": {
+      "values": [
+       {
+        "region": "LATAM",
+        "amount": 8
+       },
+       {
+        "region": "EU",
+        "amount": 19
+       },
+       {
+        "region": "EU",
+        "amount": 41
+       },
+       {
+        "region": "LATAM",
+        "amount": 8
+       },
+       {
+        "region": "US",
+        "amount": 7
+       },
+       {
+        "region": "US",
+        "amount": 23
+       },
+       {
+        "region": "LATAM",
+        "amount": 14
+       },
+       {
+        "region": "EU",
+        "amount": 41
+       },
+       {
+        "region": "APAC",
+        "amount": 40
+       },
+       {
+        "region": "US",
+        "amount": 11
+       },
+       {
+        "region": "US",
+        "amount": 28
+       },
+       {
+        "region": "EU",
+        "amount": 40
+       },
+       {
+        "region": "EU",
+        "amount": 41
+       },
+       {
+        "region": "EU",
+        "amount": 44
+       },
+       {
+        "region": "US",
+        "amount": 36
+       },
+       {
+        "region": "LATAM",
+        "amount": 25
+       },
+       {
+        "region": "LATAM",
+        "amount": 42
+       },
+       {
+        "region": "LATAM",
+        "amount": 28
+       },
+       {
+        "region": "APAC",
+        "amount": 20
+       },
+       {
+        "region": "US",
+        "amount": 49
+       },
+       {
+        "region": "US",
+        "amount": 10
+       },
+       {
+        "region": "APAC",
+        "amount": 38
+       },
+       {
+        "region": "LATAM",
+        "amount": 26
+       },
+       {
+        "region": "LATAM",
+        "amount": 23
+       },
+       {
+        "region": "EU",
+        "amount": 12
+       },
+       {
+        "region": "LATAM",
+        "amount": 15
+       },
+       {
+        "region": "APAC",
+        "amount": 14
+       },
+       {
+        "region": "LATAM",
+        "amount": 31
+       },
+       {
+        "region": "EU",
+        "amount": 47
+       },
+       {
+        "region": "EU",
+        "amount": 40
+       },
+       {
+        "region": "APAC",
+        "amount": 26
+       },
+       {
+        "region": "APAC",
+        "amount": 43
+       },
+       {
+        "region": "LATAM",
+        "amount": 42
+       },
+       {
+        "region": "LATAM",
+        "amount": 9
+       },
+       {
+        "region": "EU",
+        "amount": 22
+       },
+       {
+        "region": "LATAM",
+        "amount": 49
+       },
+       {
+        "region": "EU",
+        "amount": 8
+       },
+       {
+        "region": "APAC",
+        "amount": 46
+       },
+       {
+        "region": "LATAM",
+        "amount": 23
+       },
+       {
+        "region": "LATAM",
+        "amount": 47
+       },
+       {
+        "region": "APAC",
+        "amount": 6
+       },
+       {
+        "region": "LATAM",
+        "amount": 27
+       },
+       {
+        "region": "US",
+        "amount": 44
+       },
+       {
+        "region": "EU",
+        "amount": 36
+       },
+       {
+        "region": "EU",
+        "amount": 18
+       },
+       {
+        "region": "APAC",
+        "amount": 13
+       },
+       {
+        "region": "US",
+        "amount": 30
+       },
+       {
+        "region": "LATAM",
+        "amount": 36
+       },
+       {
+        "region": "EU",
+        "amount": 15
+       },
+       {
+        "region": "LATAM",
+        "amount": 30
+       },
+       {
+        "region": "APAC",
+        "amount": 13
+       },
+       {
+        "region": "LATAM",
+        "amount": 40
+       },
+       {
+        "region": "APAC",
+        "amount": 50
+       },
+       {
+        "region": "LATAM",
+        "amount": 27
+       },
+       {
+        "region": "LATAM",
+        "amount": 19
+       },
+       {
+        "region": "US",
+        "amount": 10
+       },
+       {
+        "region": "US",
+        "amount": 14
+       },
+       {
+        "region": "US",
+        "amount": 47
+       },
+       {
+        "region": "US",
+        "amount": 5
+       },
+       {
+        "region": "LATAM",
+        "amount": 42
+       }
+      ]
+     },
+     "mark": "bar",
+     "encoding": {
+      "x": {
+       "field": "region",
+       "type": "nominal"
+      },
+      "y": {
+       "field": "amount",
+       "aggregate": "sum",
+       "type": "quantitative"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "orders-per-region",
+   "prompt": "How many transactions does each region have? Bar chart of counts.",
+   "data": [
+    {
+     "region": "LATAM",
+     "amount": 8
+    },
+    {
+     "region": "EU",
+     "amount": 19
+    },
+    {
+     "region": "EU",
+     "amount": 41
+    },
+    {
+     "region": "LATAM",
+     "amount": 8
+    },
+    {
+     "region": "US",
+     "amount": 7
+    },
+    {
+     "region": "US",
+     "amount": 23
+    },
+    {
+     "region": "LATAM",
+     "amount": 14
+    },
+    {
+     "region": "EU",
+     "amount": 41
+    },
+    {
+     "region": "APAC",
+     "amount": 40
+    },
+    {
+     "region": "US",
+     "amount": 11
+    },
+    {
+     "region": "US",
+     "amount": 28
+    },
+    {
+     "region": "EU",
+     "amount": 40
+    },
+    {
+     "region": "EU",
+     "amount": 41
+    },
+    {
+     "region": "EU",
+     "amount": 44
+    },
+    {
+     "region": "US",
+     "amount": 36
+    },
+    {
+     "region": "LATAM",
+     "amount": 25
+    },
+    {
+     "region": "LATAM",
+     "amount": 42
+    },
+    {
+     "region": "LATAM",
+     "amount": 28
+    },
+    {
+     "region": "APAC",
+     "amount": 20
+    },
+    {
+     "region": "US",
+     "amount": 49
+    },
+    {
+     "region": "US",
+     "amount": 10
+    },
+    {
+     "region": "APAC",
+     "amount": 38
+    },
+    {
+     "region": "LATAM",
+     "amount": 26
+    },
+    {
+     "region": "LATAM",
+     "amount": 23
+    },
+    {
+     "region": "EU",
+     "amount": 12
+    },
+    {
+     "region": "LATAM",
+     "amount": 15
+    },
+    {
+     "region": "APAC",
+     "amount": 14
+    },
+    {
+     "region": "LATAM",
+     "amount": 31
+    },
+    {
+     "region": "EU",
+     "amount": 47
+    },
+    {
+     "region": "EU",
+     "amount": 40
+    },
+    {
+     "region": "APAC",
+     "amount": 26
+    },
+    {
+     "region": "APAC",
+     "amount": 43
+    },
+    {
+     "region": "LATAM",
+     "amount": 42
+    },
+    {
+     "region": "LATAM",
+     "amount": 9
+    },
+    {
+     "region": "EU",
+     "amount": 22
+    },
+    {
+     "region": "LATAM",
+     "amount": 49
+    },
+    {
+     "region": "EU",
+     "amount": 8
+    },
+    {
+     "region": "APAC",
+     "amount": 46
+    },
+    {
+     "region": "LATAM",
+     "amount": 23
+    },
+    {
+     "region": "LATAM",
+     "amount": 47
+    },
+    {
+     "region": "APAC",
+     "amount": 6
+    },
+    {
+     "region": "LATAM",
+     "amount": 27
+    },
+    {
+     "region": "US",
+     "amount": 44
+    },
+    {
+     "region": "EU",
+     "amount": 36
+    },
+    {
+     "region": "EU",
+     "amount": 18
+    },
+    {
+     "region": "APAC",
+     "amount": 13
+    },
+    {
+     "region": "US",
+     "amount": 30
+    },
+    {
+     "region": "LATAM",
+     "amount": 36
+    },
+    {
+     "region": "EU",
+     "amount": 15
+    },
+    {
+     "region": "LATAM",
+     "amount": 30
+    },
+    {
+     "region": "APAC",
+     "amount": 13
+    },
+    {
+     "region": "LATAM",
+     "amount": 40
+    },
+    {
+     "region": "APAC",
+     "amount": 50
+    },
+    {
+     "region": "LATAM",
+     "amount": 27
+    },
+    {
+     "region": "LATAM",
+     "amount": 19
+    },
+    {
+     "region": "US",
+     "amount": 10
+    },
+    {
+     "region": "US",
+     "amount": 14
+    },
+    {
+     "region": "US",
+     "amount": 47
+    },
+    {
+     "region": "US",
+     "amount": 5
+    },
+    {
+     "region": "LATAM",
+     "amount": 42
+    }
+   ],
+   "expect": {
+    "types": [
+     "bar",
+     "barh"
+    ],
+    "labels": [
+     "EU",
+     "US",
+     "APAC",
+     "LATAM"
+    ],
+    "values": {
+     "EU": 14,
+     "US": 13,
+     "APAC": 11,
+     "LATAM": 22
+    }
+   },
+   "reference": {
+    "rbplot": {
+     "data": [
+      {
+       "region": "EU",
+       "n": 14
+      },
+      {
+       "region": "US",
+       "n": 13
+      },
+      {
+       "region": "APAC",
+       "n": 11
+      },
+      {
+       "region": "LATAM",
+       "n": 22
+      }
+     ],
+     "mark": "bar",
+     "encode": {
+      "x": "region",
+      "y": "n"
+     }
+    },
+    "vega_lite": {
+     "data": {
+      "values": [
+       {
+        "region": "LATAM",
+        "amount": 8
+       },
+       {
+        "region": "EU",
+        "amount": 19
+       },
+       {
+        "region": "EU",
+        "amount": 41
+       },
+       {
+        "region": "LATAM",
+        "amount": 8
+       },
+       {
+        "region": "US",
+        "amount": 7
+       },
+       {
+        "region": "US",
+        "amount": 23
+       },
+       {
+        "region": "LATAM",
+        "amount": 14
+       },
+       {
+        "region": "EU",
+        "amount": 41
+       },
+       {
+        "region": "APAC",
+        "amount": 40
+       },
+       {
+        "region": "US",
+        "amount": 11
+       },
+       {
+        "region": "US",
+        "amount": 28
+       },
+       {
+        "region": "EU",
+        "amount": 40
+       },
+       {
+        "region": "EU",
+        "amount": 41
+       },
+       {
+        "region": "EU",
+        "amount": 44
+       },
+       {
+        "region": "US",
+        "amount": 36
+       },
+       {
+        "region": "LATAM",
+        "amount": 25
+       },
+       {
+        "region": "LATAM",
+        "amount": 42
+       },
+       {
+        "region": "LATAM",
+        "amount": 28
+       },
+       {
+        "region": "APAC",
+        "amount": 20
+       },
+       {
+        "region": "US",
+        "amount": 49
+       },
+       {
+        "region": "US",
+        "amount": 10
+       },
+       {
+        "region": "APAC",
+        "amount": 38
+       },
+       {
+        "region": "LATAM",
+        "amount": 26
+       },
+       {
+        "region": "LATAM",
+        "amount": 23
+       },
+       {
+        "region": "EU",
+        "amount": 12
+       },
+       {
+        "region": "LATAM",
+        "amount": 15
+       },
+       {
+        "region": "APAC",
+        "amount": 14
+       },
+       {
+        "region": "LATAM",
+        "amount": 31
+       },
+       {
+        "region": "EU",
+        "amount": 47
+       },
+       {
+        "region": "EU",
+        "amount": 40
+       },
+       {
+        "region": "APAC",
+        "amount": 26
+       },
+       {
+        "region": "APAC",
+        "amount": 43
+       },
+       {
+        "region": "LATAM",
+        "amount": 42
+       },
+       {
+        "region": "LATAM",
+        "amount": 9
+       },
+       {
+        "region": "EU",
+        "amount": 22
+       },
+       {
+        "region": "LATAM",
+        "amount": 49
+       },
+       {
+        "region": "EU",
+        "amount": 8
+       },
+       {
+        "region": "APAC",
+        "amount": 46
+       },
+       {
+        "region": "LATAM",
+        "amount": 23
+       },
+       {
+        "region": "LATAM",
+        "amount": 47
+       },
+       {
+        "region": "APAC",
+        "amount": 6
+       },
+       {
+        "region": "LATAM",
+        "amount": 27
+       },
+       {
+        "region": "US",
+        "amount": 44
+       },
+       {
+        "region": "EU",
+        "amount": 36
+       },
+       {
+        "region": "EU",
+        "amount": 18
+       },
+       {
+        "region": "APAC",
+        "amount": 13
+       },
+       {
+        "region": "US",
+        "amount": 30
+       },
+       {
+        "region": "LATAM",
+        "amount": 36
+       },
+       {
+        "region": "EU",
+        "amount": 15
+       },
+       {
+        "region": "LATAM",
+        "amount": 30
+       },
+       {
+        "region": "APAC",
+        "amount": 13
+       },
+       {
+        "region": "LATAM",
+        "amount": 40
+       },
+       {
+        "region": "APAC",
+        "amount": 50
+       },
+       {
+        "region": "LATAM",
+        "amount": 27
+       },
+       {
+        "region": "LATAM",
+        "amount": 19
+       },
+       {
+        "region": "US",
+        "amount": 10
+       },
+       {
+        "region": "US",
+        "amount": 14
+       },
+       {
+        "region": "US",
+        "amount": 47
+       },
+       {
+        "region": "US",
+        "amount": 5
+       },
+       {
+        "region": "LATAM",
+        "amount": 42
+       }
+      ]
+     },
+     "mark": "bar",
+     "encoding": {
+      "x": {
+       "field": "region",
+       "type": "nominal"
+      },
+      "y": {
+       "aggregate": "count",
+       "type": "quantitative"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "seats-vs-mrr",
+   "prompt": "Scatter plot of MRR against seats.",
+   "data": [
+    {
+     "seats": 98,
+     "mrr": 1071
+    },
+    {
+     "seats": 139,
+     "mrr": 1436
+    },
+    {
+     "seats": 149,
+     "mrr": 1701
+    },
+    {
+     "seats": 7,
+     "mrr": 235
+    },
+    {
+     "seats": 79,
+     "mrr": 814
+    },
+    {
+     "seats": 219,
+     "mrr": 2440
+    },
+    {
+     "seats": 278,
+     "mrr": 3384
+    },
+    {
+     "seats": 194,
+     "mrr": 2081
+    },
+    {
+     "seats": 317,
+     "mrr": 3608
+    },
+    {
+     "seats": 294,
+     "mrr": 3228
+    },
+    {
+     "seats": 168,
+     "mrr": 2296
+    },
+    {
+     "seats": 492,
+     "mrr": 5758
+    },
+    {
+     "seats": 69,
+     "mrr": 1077
+    },
+    {
+     "seats": 358,
+     "mrr": 4099
+    },
+    {
+     "seats": 444,
+     "mrr": 5400
+    },
+    {
+     "seats": 268,
+     "mrr": 2942
+    },
+    {
+     "seats": 491,
+     "mrr": 5664
+    },
+    {
+     "seats": 321,
+     "mrr": 3764
+    },
+    {
+     "seats": 340,
+     "mrr": 4165
+    },
+    {
+     "seats": 351,
+     "mrr": 4064
+    },
+    {
+     "seats": 383,
+     "mrr": 4554
+    },
+    {
+     "seats": 32,
+     "mrr": 439
+    },
+    {
+     "seats": 238,
+     "mrr": 2928
+    },
+    {
+     "seats": 465,
+     "mrr": 5765
+    },
+    {
+     "seats": 450,
+     "mrr": 5225
+    },
+    {
+     "seats": 404,
+     "mrr": 4666
+    },
+    {
+     "seats": 492,
+     "mrr": 6103
+    },
+    {
+     "seats": 452,
+     "mrr": 5601
+    },
+    {
+     "seats": 353,
+     "mrr": 4427
+    },
+    {
+     "seats": 413,
+     "mrr": 5151
+    },
+    {
+     "seats": 291,
+     "mrr": 3511
+    },
+    {
+     "seats": 205,
+     "mrr": 2247
+    },
+    {
+     "seats": 208,
+     "mrr": 2343
+    },
+    {
+     "seats": 209,
+     "mrr": 2312
+    },
+    {
+     "seats": 206,
+     "mrr": 2522
+    },
+    {
+     "seats": 58,
+     "mrr": 667
+    },
+    {
+     "seats": 251,
+     "mrr": 3202
+    },
+    {
+     "seats": 329,
+     "mrr": 3813
+    },
+    {
+     "seats": 210,
+     "mrr": 2748
+    },
+    {
+     "seats": 36,
+     "mrr": 155
+    }
+   ],
+   "expect": {
+    "types": [
+     "scatter"
+    ],
+    "points": 40
+   },
+   "reference": {
+    "rbplot": {
+     "data": [
+      {
+       "seats": 98,
+       "mrr": 1071
+      },
+      {
+       "seats": 139,
+       "mrr": 1436
+      },
+      {
+       "seats": 149,
+       "mrr": 1701
+      },
+      {
+       "seats": 7,
+       "mrr": 235
+      },
+      {
+       "seats": 79,
+       "mrr": 814
+      },
+      {
+       "seats": 219,
+       "mrr": 2440
+      },
+      {
+       "seats": 278,
+       "mrr": 3384
+      },
+      {
+       "seats": 194,
+       "mrr": 2081
+      },
+      {
+       "seats": 317,
+       "mrr": 3608
+      },
+      {
+       "seats": 294,
+       "mrr": 3228
+      },
+      {
+       "seats": 168,
+       "mrr": 2296
+      },
+      {
+       "seats": 492,
+       "mrr": 5758
+      },
+      {
+       "seats": 69,
+       "mrr": 1077
+      },
+      {
+       "seats": 358,
+       "mrr": 4099
+      },
+      {
+       "seats": 444,
+       "mrr": 5400
+      },
+      {
+       "seats": 268,
+       "mrr": 2942
+      },
+      {
+       "seats": 491,
+       "mrr": 5664
+      },
+      {
+       "seats": 321,
+       "mrr": 3764
+      },
+      {
+       "seats": 340,
+       "mrr": 4165
+      },
+      {
+       "seats": 351,
+       "mrr": 4064
+      },
+      {
+       "seats": 383,
+       "mrr": 4554
+      },
+      {
+       "seats": 32,
+       "mrr": 439
+      },
+      {
+       "seats": 238,
+       "mrr": 2928
+      },
+      {
+       "seats": 465,
+       "mrr": 5765
+      },
+      {
+       "seats": 450,
+       "mrr": 5225
+      },
+      {
+       "seats": 404,
+       "mrr": 4666
+      },
+      {
+       "seats": 492,
+       "mrr": 6103
+      },
+      {
+       "seats": 452,
+       "mrr": 5601
+      },
+      {
+       "seats": 353,
+       "mrr": 4427
+      },
+      {
+       "seats": 413,
+       "mrr": 5151
+      },
+      {
+       "seats": 291,
+       "mrr": 3511
+      },
+      {
+       "seats": 205,
+       "mrr": 2247
+      },
+      {
+       "seats": 208,
+       "mrr": 2343
+      },
+      {
+       "seats": 209,
+       "mrr": 2312
+      },
+      {
+       "seats": 206,
+       "mrr": 2522
+      },
+      {
+       "seats": 58,
+       "mrr": 667
+      },
+      {
+       "seats": 251,
+       "mrr": 3202
+      },
+      {
+       "seats": 329,
+       "mrr": 3813
+      },
+      {
+       "seats": 210,
+       "mrr": 2748
+      },
+      {
+       "seats": 36,
+       "mrr": 155
+      }
+     ],
+     "mark": "scatter",
+     "encode": {
+      "x": "seats",
+      "y": "mrr"
+     }
+    },
+    "vega_lite": {
+     "data": {
+      "values": [
+       {
+        "seats": 98,
+        "mrr": 1071
+       },
+       {
+        "seats": 139,
+        "mrr": 1436
+       },
+       {
+        "seats": 149,
+        "mrr": 1701
+       },
+       {
+        "seats": 7,
+        "mrr": 235
+       },
+       {
+        "seats": 79,
+        "mrr": 814
+       },
+       {
+        "seats": 219,
+        "mrr": 2440
+       },
+       {
+        "seats": 278,
+        "mrr": 3384
+       },
+       {
+        "seats": 194,
+        "mrr": 2081
+       },
+       {
+        "seats": 317,
+        "mrr": 3608
+       },
+       {
+        "seats": 294,
+        "mrr": 3228
+       },
+       {
+        "seats": 168,
+        "mrr": 2296
+       },
+       {
+        "seats": 492,
+        "mrr": 5758
+       },
+       {
+        "seats": 69,
+        "mrr": 1077
+       },
+       {
+        "seats": 358,
+        "mrr": 4099
+       },
+       {
+        "seats": 444,
+        "mrr": 5400
+       },
+       {
+        "seats": 268,
+        "mrr": 2942
+       },
+       {
+        "seats": 491,
+        "mrr": 5664
+       },
+       {
+        "seats": 321,
+        "mrr": 3764
+       },
+       {
+        "seats": 340,
+        "mrr": 4165
+       },
+       {
+        "seats": 351,
+        "mrr": 4064
+       },
+       {
+        "seats": 383,
+        "mrr": 4554
+       },
+       {
+        "seats": 32,
+        "mrr": 439
+       },
+       {
+        "seats": 238,
+        "mrr": 2928
+       },
+       {
+        "seats": 465,
+        "mrr": 5765
+       },
+       {
+        "seats": 450,
+        "mrr": 5225
+       },
+       {
+        "seats": 404,
+        "mrr": 4666
+       },
+       {
+        "seats": 492,
+        "mrr": 6103
+       },
+       {
+        "seats": 452,
+        "mrr": 5601
+       },
+       {
+        "seats": 353,
+        "mrr": 4427
+       },
+       {
+        "seats": 413,
+        "mrr": 5151
+       },
+       {
+        "seats": 291,
+        "mrr": 3511
+       },
+       {
+        "seats": 205,
+        "mrr": 2247
+       },
+       {
+        "seats": 208,
+        "mrr": 2343
+       },
+       {
+        "seats": 209,
+        "mrr": 2312
+       },
+       {
+        "seats": 206,
+        "mrr": 2522
+       },
+       {
+        "seats": 58,
+        "mrr": 667
+       },
+       {
+        "seats": 251,
+        "mrr": 3202
+       },
+       {
+        "seats": 329,
+        "mrr": 3813
+       },
+       {
+        "seats": 210,
+        "mrr": 2748
+       },
+       {
+        "seats": 36,
+        "mrr": 155
+       }
+      ]
+     },
+     "mark": "point",
+     "encoding": {
+      "x": {
+       "field": "seats",
+       "type": "quantitative"
+      },
+      "y": {
+       "field": "mrr",
+       "type": "quantitative"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "users-by-plan",
+   "prompt": "Users per month for each plan, one line per plan.",
+   "data": [
+    {
+     "month": "2025-01-01",
+     "plan": "Pro",
+     "users": 100
+    },
+    {
+     "month": "2025-01-01",
+     "plan": "Free",
+     "users": 100
+    },
+    {
+     "month": "2025-02-01",
+     "plan": "Pro",
+     "users": 120
+    },
+    {
+     "month": "2025-02-01",
+     "plan": "Free",
+     "users": 109
+    },
+    {
+     "month": "2025-03-01",
+     "plan": "Pro",
+     "users": 140
+    },
+    {
+     "month": "2025-03-01",
+     "plan": "Free",
+     "users": 118
+    },
+    {
+     "month": "2025-04-01",
+     "plan": "Pro",
+     "users": 160
+    },
+    {
+     "month": "2025-04-01",
+     "plan": "Free",
+     "users": 127
+    },
+    {
+     "month": "2025-05-01",
+     "plan": "Pro",
+     "users": 180
+    },
+    {
+     "month": "2025-05-01",
+     "plan": "Free",
+     "users": 136
+    },
+    {
+     "month": "2025-06-01",
+     "plan": "Pro",
+     "users": 200
+    },
+    {
+     "month": "2025-06-01",
+     "plan": "Free",
+     "users": 145
+    }
+   ],
+   "expect": {
+    "types": [
+     "line"
+    ],
+    "series": 2,
+    "labels": [
+     "Pro",
+     "Free"
+    ]
+   },
+   "reference": {
+    "rbplot": {
+     "data": [
+      {
+       "month": "2025-01-01",
+       "plan": "Pro",
+       "users": 100
+      },
+      {
+       "month": "2025-01-01",
+       "plan": "Free",
+       "users": 100
+      },
+      {
+       "month": "2025-02-01",
+       "plan": "Pro",
+       "users": 120
+      },
+      {
+       "month": "2025-02-01",
+       "plan": "Free",
+       "users": 109
+      },
+      {
+       "month": "2025-03-01",
+       "plan": "Pro",
+       "users": 140
+      },
+      {
+       "month": "2025-03-01",
+       "plan": "Free",
+       "users": 118
+      },
+      {
+       "month": "2025-04-01",
+       "plan": "Pro",
+       "users": 160
+      },
+      {
+       "month": "2025-04-01",
+       "plan": "Free",
+       "users": 127
+      },
+      {
+       "month": "2025-05-01",
+       "plan": "Pro",
+       "users": 180
+      },
+      {
+       "month": "2025-05-01",
+       "plan": "Free",
+       "users": 136
+      },
+      {
+       "month": "2025-06-01",
+       "plan": "Pro",
+       "users": 200
+      },
+      {
+       "month": "2025-06-01",
+       "plan": "Free",
+       "users": 145
+      }
+     ],
+     "mark": "line",
+     "encode": {
+      "x": "month",
+      "y": "users",
+      "color": "plan"
+     }
+    },
+    "vega_lite": {
+     "data": {
+      "values": [
+       {
+        "month": "2025-01-01",
+        "plan": "Pro",
+        "users": 100
+       },
+       {
+        "month": "2025-01-01",
+        "plan": "Free",
+        "users": 100
+       },
+       {
+        "month": "2025-02-01",
+        "plan": "Pro",
+        "users": 120
+       },
+       {
+        "month": "2025-02-01",
+        "plan": "Free",
+        "users": 109
+       },
+       {
+        "month": "2025-03-01",
+        "plan": "Pro",
+        "users": 140
+       },
+       {
+        "month": "2025-03-01",
+        "plan": "Free",
+        "users": 118
+       },
+       {
+        "month": "2025-04-01",
+        "plan": "Pro",
+        "users": 160
+       },
+       {
+        "month": "2025-04-01",
+        "plan": "Free",
+        "users": 127
+       },
+       {
+        "month": "2025-05-01",
+        "plan": "Pro",
+        "users": 180
+       },
+       {
+        "month": "2025-05-01",
+        "plan": "Free",
+        "users": 136
+       },
+       {
+        "month": "2025-06-01",
+        "plan": "Pro",
+        "users": 200
+       },
+       {
+        "month": "2025-06-01",
+        "plan": "Free",
+        "users": 145
+       }
+      ]
+     },
+     "mark": "line",
+     "encoding": {
+      "x": {
+       "field": "month",
+       "type": "temporal"
+      },
+      "y": {
+       "field": "users",
+       "type": "quantitative"
+      },
+      "color": {
+       "field": "plan",
+       "type": "nominal"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "traffic-share",
+   "prompt": "Show traffic share by source as a pie chart.",
+   "data": [
+    {
+     "source": "Organic",
+     "share": 48
+    },
+    {
+     "source": "Paid",
+     "share": 27
+    },
+    {
+     "source": "Referral",
+     "share": 15
+    },
+    {
+     "source": "Social",
+     "share": 10
+    }
+   ],
+   "expect": {
+    "types": [
+     "pie"
+    ],
+    "labels": [
+     "Organic",
+     "Paid",
+     "Referral",
+     "Social"
+    ]
+   },
+   "reference": {
+    "rbplot": {
+     "series": [
+      {
+       "type": "pie",
+       "values": {
+        "Organic": 48,
+        "Paid": 27,
+        "Referral": 15,
+        "Social": 10
+       }
+      }
+     ]
+    },
+    "vega_lite": {
+     "data": {
+      "values": [
+       {
+        "source": "Organic",
+        "share": 48
+       },
+       {
+        "source": "Paid",
+        "share": 27
+       },
+       {
+        "source": "Referral",
+        "share": 15
+       },
+       {
+        "source": "Social",
+        "share": 10
+       }
+      ]
+     },
+     "mark": "arc",
+     "encoding": {
+      "theta": {
+       "field": "share",
+       "type": "quantitative"
+      },
+      "color": {
+       "field": "source",
+       "type": "nominal"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "latency-histogram",
+   "prompt": "Histogram of these response times.",
+   "data": [
+    {
+     "ms": 132.3
+    },
+    {
+     "ms": 162.6
+    },
+    {
+     "ms": 102.2
+    },
+    {
+     "ms": 141.0
+    },
+    {
+     "ms": 146.0
+    },
+    {
+     "ms": 104.4
+    },
+    {
+     "ms": 112.3
+    },
+    {
+     "ms": 144.7
+    },
+    {
+     "ms": 149.3
+    },
+    {
+     "ms": 138.8
+    },
+    {
+     "ms": 80.9
+    },
+    {
+     "ms": 115.5
+    },
+    {
+     "ms": 112.1
+    },
+    {
+     "ms": 130.1
+    },
+    {
+     "ms": 99.4
+    },
+    {
+     "ms": 114.5
+    },
+    {
+     "ms": 103.8
+    },
+    {
+     "ms": 101.2
+    },
+    {
+     "ms": 127.2
+    },
+    {
+     "ms": 90.5
+    },
+    {
+     "ms": 124.5
+    },
+    {
+     "ms": 132.5
+    },
+    {
+     "ms": 93.7
+    },
+    {
+     "ms": 139.0
+    },
+    {
+     "ms": 126.5
+    },
+    {
+     "ms": 139.9
+    },
+    {
+     "ms": 113.5
+    },
+    {
+     "ms": 66.0
+    },
+    {
+     "ms": 125.1
+    },
+    {
+     "ms": 100.3
+    },
+    {
+     "ms": 128.5
+    },
+    {
+     "ms": 143.0
+    },
+    {
+     "ms": 101.7
+    },
+    {
+     "ms": 147.2
+    },
+    {
+     "ms": 117.2
+    },
+    {
+     "ms": 103.5
+    },
+    {
+     "ms": 127.3
+    },
+    {
+     "ms": 118.8
+    },
+    {
+     "ms": 136.2
+    },
+    {
+     "ms": 132.1
+    },
+    {
+     "ms": 109.2
+    },
+    {
+     "ms": 137.6
+    },
+    {
+     "ms": 144.6
+    },
+    {
+     "ms": 117.7
+    },
+    {
+     "ms": 159.4
+    },
+    {
+     "ms": 120.5
+    },
+    {
+     "ms": 105.6
+    },
+    {
+     "ms": 141.5
+    },
+    {
+     "ms": 124.6
+    },
+    {
+     "ms": 112.2
+    },
+    {
+     "ms": 98.3
+    },
+    {
+     "ms": 138.3
+    },
+    {
+     "ms": 131.8
+    },
+    {
+     "ms": 155.8
+    },
+    {
+     "ms": 96.6
+    },
+    {
+     "ms": 130.3
+    },
+    {
+     "ms": 157.2
+    },
+    {
+     "ms": 142.6
+    },
+    {
+     "ms": 116.5
+    },
+    {
+     "ms": 100.2
+    },
+    {
+     "ms": 119.7
+    },
+    {
+     "ms": 112.4
+    },
+    {
+     "ms": 150.8
+    },
+    {
+     "ms": 167.7
+    },
+    {
+     "ms": 143.7
+    },
+    {
+     "ms": 124.1
+    },
+    {
+     "ms": 94.3
+    },
+    {
+     "ms": 125.7
+    },
+    {
+     "ms": 101.5
+    },
+    {
+     "ms": 104.4
+    },
+    {
+     "ms": 78.2
+    },
+    {
+     "ms": 126.8
+    },
+    {
+     "ms": 132.6
+    },
+    {
+     "ms": 138.8
+    },
+    {
+     "ms": 152.0
+    },
+    {
+     "ms": 124.3
+    },
+    {
+     "ms": 118.8
+    },
+    {
+     "ms": 111.7
+    },
+    {
+     "ms": 120.0
+    },
+    {
+     "ms": 110.1
+    },
+    {
+     "ms": 131.8
+    },
+    {
+     "ms": 119.0
+    },
+    {
+     "ms": 123.0
+    },
+    {
+     "ms": 116.9
+    },
+    {
+     "ms": 124.9
+    },
+    {
+     "ms": 140.7
+    },
+    {
+     "ms": 121.4
+    },
+    {
+     "ms": 104.1
+    },
+    {
+     "ms": 87.2
+    },
+    {
+     "ms": 110.6
+    },
+    {
+     "ms": 147.4
+    },
+    {
+     "ms": 131.0
+    },
+    {
+     "ms": 141.2
+    },
+    {
+     "ms": 104.1
+    },
+    {
+     "ms": 128.6
+    },
+    {
+     "ms": 100.1
+    },
+    {
+     "ms": 137.2
+    },
+    {
+     "ms": 87.3
+    },
+    {
+     "ms": 127.0
+    },
+    {
+     "ms": 127.6
+    },
+    {
+     "ms": 83.5
+    },
+    {
+     "ms": 117.6
+    },
+    {
+     "ms": 124.1
+    },
+    {
+     "ms": 95.7
+    },
+    {
+     "ms": 121.7
+    },
+    {
+     "ms": 109.9
+    },
+    {
+     "ms": 135.8
+    },
+    {
+     "ms": 139.4
+    },
+    {
+     "ms": 124.7
+    },
+    {
+     "ms": 124.4
+    },
+    {
+     "ms": 110.9
+    },
+    {
+     "ms": 99.8
+    },
+    {
+     "ms": 89.0
+    },
+    {
+     "ms": 123.4
+    },
+    {
+     "ms": 124.6
+    },
+    {
+     "ms": 115.9
+    },
+    {
+     "ms": 121.9
+    },
+    {
+     "ms": 124.9
+    },
+    {
+     "ms": 136.1
+    },
+    {
+     "ms": 131.4
+    },
+    {
+     "ms": 157.6
+    },
+    {
+     "ms": 126.6
+    },
+    {
+     "ms": 134.7
+    },
+    {
+     "ms": 126.2
+    },
+    {
+     "ms": 144.2
+    },
+    {
+     "ms": 115.9
+    },
+    {
+     "ms": 124.5
+    },
+    {
+     "ms": 133.8
+    },
+    {
+     "ms": 87.4
+    },
+    {
+     "ms": 118.3
+    },
+    {
+     "ms": 106.4
+    },
+    {
+     "ms": 119.3
+    },
+    {
+     "ms": 83.6
+    },
+    {
+     "ms": 114.7
+    },
+    {
+     "ms": 156.6
+    },
+    {
+     "ms": 102.1
+    },
+    {
+     "ms": 129.5
+    },
+    {
+     "ms": 112.4
+    },
+    {
+     "ms": 102.3
+    },
+    {
+     "ms": 126.1
+    },
+    {
+     "ms": 107.8
+    },
+    {
+     "ms": 129.8
+    },
+    {
+     "ms": 111.0
+    },
+    {
+     "ms": 103.3
+    },
+    {
+     "ms": 123.6
+    },
+    {
+     "ms": 134.9
+    },
+    {
+     "ms": 142.4
+    },
+    {
+     "ms": 141.7
+    },
+    {
+     "ms": 144.0
+    },
+    {
+     "ms": 110.4
+    },
+    {
+     "ms": 110.8
+    },
+    {
+     "ms": 130.2
+    },
+    {
+     "ms": 133.2
+    },
+    {
+     "ms": 135.4
+    },
+    {
+     "ms": 119.8
+    },
+    {
+     "ms": 112.0
+    },
+    {
+     "ms": 128.0
+    },
+    {
+     "ms": 112.9
+    },
+    {
+     "ms": 113.7
+    },
+    {
+     "ms": 108.9
+    },
+    {
+     "ms": 104.4
+    },
+    {
+     "ms": 64.5
+    },
+    {
+     "ms": 104.5
+    },
+    {
+     "ms": 130.7
+    },
+    {
+     "ms": 115.1
+    },
+    {
+     "ms": 126.2
+    },
+    {
+     "ms": 109.1
+    },
+    {
+     "ms": 132.2
+    },
+    {
+     "ms": 92.9
+    },
+    {
+     "ms": 127.2
+    },
+    {
+     "ms": 103.8
+    },
+    {
+     "ms": 134.4
+    },
+    {
+     "ms": 107.1
+    },
+    {
+     "ms": 164.0
+    },
+    {
+     "ms": 150.6
+    },
+    {
+     "ms": 146.2
+    },
+    {
+     "ms": 124.9
+    },
+    {
+     "ms": 156.5
+    },
+    {
+     "ms": 132.4
+    },
+    {
+     "ms": 127.2
+    },
+    {
+     "ms": 129.5
+    },
+    {
+     "ms": 113.6
+    },
+    {
+     "ms": 121.2
+    },
+    {
+     "ms": 86.7
+    },
+    {
+     "ms": 135.8
+    },
+    {
+     "ms": 98.1
+    },
+    {
+     "ms": 137.3
+    },
+    {
+     "ms": 113.9
+    },
+    {
+     "ms": 98.9
+    },
+    {
+     "ms": 115.1
+    },
+    {
+     "ms": 104.0
+    },
+    {
+     "ms": 120.5
+    },
+    {
+     "ms": 114.1
+    },
+    {
+     "ms": 151.7
+    },
+    {
+     "ms": 135.6
+    },
+    {
+     "ms": 154.9
+    },
+    {
+     "ms": 119.6
+    },
+    {
+     "ms": 123.3
+    },
+    {
+     "ms": 131.9
+    },
+    {
+     "ms": 127.4
+    }
+   ],
+   "expect": {
+    "types": [
+     "hist"
+    ]
+   },
+   "reference": {
+    "rbplot": {
+     "series": [
+      {
+       "type": "hist",
+       "values": [
+        132.3,
+        162.6,
+        102.2,
+        141.0,
+        146.0,
+        104.4,
+        112.3,
+        144.7,
+        149.3,
+        138.8,
+        80.9,
+        115.5,
+        112.1,
+        130.1,
+        99.4,
+        114.5,
+        103.8,
+        101.2,
+        127.2,
+        90.5,
+        124.5,
+        132.5,
+        93.7,
+        139.0,
+        126.5,
+        139.9,
+        113.5,
+        66.0,
+        125.1,
+        100.3,
+        128.5,
+        143.0,
+        101.7,
+        147.2,
+        117.2,
+        103.5,
+        127.3,
+        118.8,
+        136.2,
+        132.1,
+        109.2,
+        137.6,
+        144.6,
+        117.7,
+        159.4,
+        120.5,
+        105.6,
+        141.5,
+        124.6,
+        112.2,
+        98.3,
+        138.3,
+        131.8,
+        155.8,
+        96.6,
+        130.3,
+        157.2,
+        142.6,
+        116.5,
+        100.2,
+        119.7,
+        112.4,
+        150.8,
+        167.7,
+        143.7,
+        124.1,
+        94.3,
+        125.7,
+        101.5,
+        104.4,
+        78.2,
+        126.8,
+        132.6,
+        138.8,
+        152.0,
+        124.3,
+        118.8,
+        111.7,
+        120.0,
+        110.1,
+        131.8,
+        119.0,
+        123.0,
+        116.9,
+        124.9,
+        140.7,
+        121.4,
+        104.1,
+        87.2,
+        110.6,
+        147.4,
+        131.0,
+        141.2,
+        104.1,
+        128.6,
+        100.1,
+        137.2,
+        87.3,
+        127.0,
+        127.6,
+        83.5,
+        117.6,
+        124.1,
+        95.7,
+        121.7,
+        109.9,
+        135.8,
+        139.4,
+        124.7,
+        124.4,
+        110.9,
+        99.8,
+        89.0,
+        123.4,
+        124.6,
+        115.9,
+        121.9,
+        124.9,
+        136.1,
+        131.4,
+        157.6,
+        126.6,
+        134.7,
+        126.2,
+        144.2,
+        115.9,
+        124.5,
+        133.8,
+        87.4,
+        118.3,
+        106.4,
+        119.3,
+        83.6,
+        114.7,
+        156.6,
+        102.1,
+        129.5,
+        112.4,
+        102.3,
+        126.1,
+        107.8,
+        129.8,
+        111.0,
+        103.3,
+        123.6,
+        134.9,
+        142.4,
+        141.7,
+        144.0,
+        110.4,
+        110.8,
+        130.2,
+        133.2,
+        135.4,
+        119.8,
+        112.0,
+        128.0,
+        112.9,
+        113.7,
+        108.9,
+        104.4,
+        64.5,
+        104.5,
+        130.7,
+        115.1,
+        126.2,
+        109.1,
+        132.2,
+        92.9,
+        127.2,
+        103.8,
+        134.4,
+        107.1,
+        164.0,
+        150.6,
+        146.2,
+        124.9,
+        156.5,
+        132.4,
+        127.2,
+        129.5,
+        113.6,
+        121.2,
+        86.7,
+        135.8,
+        98.1,
+        137.3,
+        113.9,
+        98.9,
+        115.1,
+        104.0,
+        120.5,
+        114.1,
+        151.7,
+        135.6,
+        154.9,
+        119.6,
+        123.3,
+        131.9,
+        127.4
+       ]
+      }
+     ]
+    },
+    "vega_lite": {
+     "data": {
+      "values": [
+       {
+        "ms": 132.3
+       },
+       {
+        "ms": 162.6
+       },
+       {
+        "ms": 102.2
+       },
+       {
+        "ms": 141.0
+       },
+       {
+        "ms": 146.0
+       },
+       {
+        "ms": 104.4
+       },
+       {
+        "ms": 112.3
+       },
+       {
+        "ms": 144.7
+       },
+       {
+        "ms": 149.3
+       },
+       {
+        "ms": 138.8
+       },
+       {
+        "ms": 80.9
+       },
+       {
+        "ms": 115.5
+       },
+       {
+        "ms": 112.1
+       },
+       {
+        "ms": 130.1
+       },
+       {
+        "ms": 99.4
+       },
+       {
+        "ms": 114.5
+       },
+       {
+        "ms": 103.8
+       },
+       {
+        "ms": 101.2
+       },
+       {
+        "ms": 127.2
+       },
+       {
+        "ms": 90.5
+       },
+       {
+        "ms": 124.5
+       },
+       {
+        "ms": 132.5
+       },
+       {
+        "ms": 93.7
+       },
+       {
+        "ms": 139.0
+       },
+       {
+        "ms": 126.5
+       },
+       {
+        "ms": 139.9
+       },
+       {
+        "ms": 113.5
+       },
+       {
+        "ms": 66.0
+       },
+       {
+        "ms": 125.1
+       },
+       {
+        "ms": 100.3
+       },
+       {
+        "ms": 128.5
+       },
+       {
+        "ms": 143.0
+       },
+       {
+        "ms": 101.7
+       },
+       {
+        "ms": 147.2
+       },
+       {
+        "ms": 117.2
+       },
+       {
+        "ms": 103.5
+       },
+       {
+        "ms": 127.3
+       },
+       {
+        "ms": 118.8
+       },
+       {
+        "ms": 136.2
+       },
+       {
+        "ms": 132.1
+       },
+       {
+        "ms": 109.2
+       },
+       {
+        "ms": 137.6
+       },
+       {
+        "ms": 144.6
+       },
+       {
+        "ms": 117.7
+       },
+       {
+        "ms": 159.4
+       },
+       {
+        "ms": 120.5
+       },
+       {
+        "ms": 105.6
+       },
+       {
+        "ms": 141.5
+       },
+       {
+        "ms": 124.6
+       },
+       {
+        "ms": 112.2
+       },
+       {
+        "ms": 98.3
+       },
+       {
+        "ms": 138.3
+       },
+       {
+        "ms": 131.8
+       },
+       {
+        "ms": 155.8
+       },
+       {
+        "ms": 96.6
+       },
+       {
+        "ms": 130.3
+       },
+       {
+        "ms": 157.2
+       },
+       {
+        "ms": 142.6
+       },
+       {
+        "ms": 116.5
+       },
+       {
+        "ms": 100.2
+       },
+       {
+        "ms": 119.7
+       },
+       {
+        "ms": 112.4
+       },
+       {
+        "ms": 150.8
+       },
+       {
+        "ms": 167.7
+       },
+       {
+        "ms": 143.7
+       },
+       {
+        "ms": 124.1
+       },
+       {
+        "ms": 94.3
+       },
+       {
+        "ms": 125.7
+       },
+       {
+        "ms": 101.5
+       },
+       {
+        "ms": 104.4
+       },
+       {
+        "ms": 78.2
+       },
+       {
+        "ms": 126.8
+       },
+       {
+        "ms": 132.6
+       },
+       {
+        "ms": 138.8
+       },
+       {
+        "ms": 152.0
+       },
+       {
+        "ms": 124.3
+       },
+       {
+        "ms": 118.8
+       },
+       {
+        "ms": 111.7
+       },
+       {
+        "ms": 120.0
+       },
+       {
+        "ms": 110.1
+       },
+       {
+        "ms": 131.8
+       },
+       {
+        "ms": 119.0
+       },
+       {
+        "ms": 123.0
+       },
+       {
+        "ms": 116.9
+       },
+       {
+        "ms": 124.9
+       },
+       {
+        "ms": 140.7
+       },
+       {
+        "ms": 121.4
+       },
+       {
+        "ms": 104.1
+       },
+       {
+        "ms": 87.2
+       },
+       {
+        "ms": 110.6
+       },
+       {
+        "ms": 147.4
+       },
+       {
+        "ms": 131.0
+       },
+       {
+        "ms": 141.2
+       },
+       {
+        "ms": 104.1
+       },
+       {
+        "ms": 128.6
+       },
+       {
+        "ms": 100.1
+       },
+       {
+        "ms": 137.2
+       },
+       {
+        "ms": 87.3
+       },
+       {
+        "ms": 127.0
+       },
+       {
+        "ms": 127.6
+       },
+       {
+        "ms": 83.5
+       },
+       {
+        "ms": 117.6
+       },
+       {
+        "ms": 124.1
+       },
+       {
+        "ms": 95.7
+       },
+       {
+        "ms": 121.7
+       },
+       {
+        "ms": 109.9
+       },
+       {
+        "ms": 135.8
+       },
+       {
+        "ms": 139.4
+       },
+       {
+        "ms": 124.7
+       },
+       {
+        "ms": 124.4
+       },
+       {
+        "ms": 110.9
+       },
+       {
+        "ms": 99.8
+       },
+       {
+        "ms": 89.0
+       },
+       {
+        "ms": 123.4
+       },
+       {
+        "ms": 124.6
+       },
+       {
+        "ms": 115.9
+       },
+       {
+        "ms": 121.9
+       },
+       {
+        "ms": 124.9
+       },
+       {
+        "ms": 136.1
+       },
+       {
+        "ms": 131.4
+       },
+       {
+        "ms": 157.6
+       },
+       {
+        "ms": 126.6
+       },
+       {
+        "ms": 134.7
+       },
+       {
+        "ms": 126.2
+       },
+       {
+        "ms": 144.2
+       },
+       {
+        "ms": 115.9
+       },
+       {
+        "ms": 124.5
+       },
+       {
+        "ms": 133.8
+       },
+       {
+        "ms": 87.4
+       },
+       {
+        "ms": 118.3
+       },
+       {
+        "ms": 106.4
+       },
+       {
+        "ms": 119.3
+       },
+       {
+        "ms": 83.6
+       },
+       {
+        "ms": 114.7
+       },
+       {
+        "ms": 156.6
+       },
+       {
+        "ms": 102.1
+       },
+       {
+        "ms": 129.5
+       },
+       {
+        "ms": 112.4
+       },
+       {
+        "ms": 102.3
+       },
+       {
+        "ms": 126.1
+       },
+       {
+        "ms": 107.8
+       },
+       {
+        "ms": 129.8
+       },
+       {
+        "ms": 111.0
+       },
+       {
+        "ms": 103.3
+       },
+       {
+        "ms": 123.6
+       },
+       {
+        "ms": 134.9
+       },
+       {
+        "ms": 142.4
+       },
+       {
+        "ms": 141.7
+       },
+       {
+        "ms": 144.0
+       },
+       {
+        "ms": 110.4
+       },
+       {
+        "ms": 110.8
+       },
+       {
+        "ms": 130.2
+       },
+       {
+        "ms": 133.2
+       },
+       {
+        "ms": 135.4
+       },
+       {
+        "ms": 119.8
+       },
+       {
+        "ms": 112.0
+       },
+       {
+        "ms": 128.0
+       },
+       {
+        "ms": 112.9
+       },
+       {
+        "ms": 113.7
+       },
+       {
+        "ms": 108.9
+       },
+       {
+        "ms": 104.4
+       },
+       {
+        "ms": 64.5
+       },
+       {
+        "ms": 104.5
+       },
+       {
+        "ms": 130.7
+       },
+       {
+        "ms": 115.1
+       },
+       {
+        "ms": 126.2
+       },
+       {
+        "ms": 109.1
+       },
+       {
+        "ms": 132.2
+       },
+       {
+        "ms": 92.9
+       },
+       {
+        "ms": 127.2
+       },
+       {
+        "ms": 103.8
+       },
+       {
+        "ms": 134.4
+       },
+       {
+        "ms": 107.1
+       },
+       {
+        "ms": 164.0
+       },
+       {
+        "ms": 150.6
+       },
+       {
+        "ms": 146.2
+       },
+       {
+        "ms": 124.9
+       },
+       {
+        "ms": 156.5
+       },
+       {
+        "ms": 132.4
+       },
+       {
+        "ms": 127.2
+       },
+       {
+        "ms": 129.5
+       },
+       {
+        "ms": 113.6
+       },
+       {
+        "ms": 121.2
+       },
+       {
+        "ms": 86.7
+       },
+       {
+        "ms": 135.8
+       },
+       {
+        "ms": 98.1
+       },
+       {
+        "ms": 137.3
+       },
+       {
+        "ms": 113.9
+       },
+       {
+        "ms": 98.9
+       },
+       {
+        "ms": 115.1
+       },
+       {
+        "ms": 104.0
+       },
+       {
+        "ms": 120.5
+       },
+       {
+        "ms": 114.1
+       },
+       {
+        "ms": 151.7
+       },
+       {
+        "ms": 135.6
+       },
+       {
+        "ms": 154.9
+       },
+       {
+        "ms": 119.6
+       },
+       {
+        "ms": 123.3
+       },
+       {
+        "ms": 131.9
+       },
+       {
+        "ms": 127.4
+       }
+      ]
+     },
+     "mark": "bar",
+     "encoding": {
+      "x": {
+       "field": "ms",
+       "bin": true,
+       "type": "quantitative"
+      },
+      "y": {
+       "aggregate": "count",
+       "type": "quantitative"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "mean-score",
+   "prompt": "Average score per class as a bar chart.",
+   "data": [
+    {
+     "cls": "C",
+     "score": 64
+    },
+    {
+     "cls": "A",
+     "score": 66
+    },
+    {
+     "cls": "A",
+     "score": 79
+    },
+    {
+     "cls": "A",
+     "score": 71
+    },
+    {
+     "cls": "C",
+     "score": 76
+    },
+    {
+     "cls": "B",
+     "score": 89
+    },
+    {
+     "cls": "A",
+     "score": 52
+    },
+    {
+     "cls": "C",
+     "score": 95
+    },
+    {
+     "cls": "A",
+     "score": 57
+    },
+    {
+     "cls": "A",
+     "score": 66
+    },
+    {
+     "cls": "A",
+     "score": 61
+    },
+    {
+     "cls": "A",
+     "score": 69
+    },
+    {
+     "cls": "C",
+     "score": 69
+    },
+    {
+     "cls": "C",
+     "score": 98
+    },
+    {
+     "cls": "A",
+     "score": 68
+    },
+    {
+     "cls": "B",
+     "score": 82
+    },
+    {
+     "cls": "C",
+     "score": 61
+    },
+    {
+     "cls": "B",
+     "score": 72
+    },
+    {
+     "cls": "A",
+     "score": 66
+    },
+    {
+     "cls": "A",
+     "score": 50
+    },
+    {
+     "cls": "A",
+     "score": 96
+    },
+    {
+     "cls": "C",
+     "score": 85
+    },
+    {
+     "cls": "A",
+     "score": 82
+    },
+    {
+     "cls": "B",
+     "score": 65
+    },
+    {
+     "cls": "B",
+     "score": 56
+    },
+    {
+     "cls": "C",
+     "score": 91
+    },
+    {
+     "cls": "B",
+     "score": 92
+    },
+    {
+     "cls": "B",
+     "score": 84
+    },
+    {
+     "cls": "B",
+     "score": 82
+    },
+    {
+     "cls": "B",
+     "score": 94
+    },
+    {
+     "cls": "A",
+     "score": 64
+    },
+    {
+     "cls": "B",
+     "score": 62
+    },
+    {
+     "cls": "C",
+     "score": 96
+    },
+    {
+     "cls": "C",
+     "score": 58
+    },
+    {
+     "cls": "B",
+     "score": 72
+    },
+    {
+     "cls": "A",
+     "score": 58
+    },
+    {
+     "cls": "A",
+     "score": 54
+    },
+    {
+     "cls": "C",
+     "score": 97
+    },
+    {
+     "cls": "B",
+     "score": 77
+    },
+    {
+     "cls": "A",
+     "score": 53
+    },
+    {
+     "cls": "A",
+     "score": 92
+    },
+    {
+     "cls": "B",
+     "score": 82
+    },
+    {
+     "cls": "C",
+     "score": 68
+    },
+    {
+     "cls": "C",
+     "score": 65
+    },
+    {
+     "cls": "C",
+     "score": 68
+    }
+   ],
+   "expect": {
+    "types": [
+     "bar",
+     "barh"
+    ],
+    "labels": [
+     "A",
+     "B",
+     "C"
+    ],
+    "values": {
+     "A": 66.8889,
+     "B": 77.6154,
+     "C": 77.9286
+    }
+   },
+   "reference": {
+    "rbplot": {
+     "data": [
+      {
+       "cls": "C",
+       "score": 64
+      },
+      {
+       "cls": "A",
+       "score": 66
+      },
+      {
+       "cls": "A",
+       "score": 79
+      },
+      {
+       "cls": "A",
+       "score": 71
+      },
+      {
+       "cls": "C",
+       "score": 76
+      },
+      {
+       "cls": "B",
+       "score": 89
+      },
+      {
+       "cls": "A",
+       "score": 52
+      },
+      {
+       "cls": "C",
+       "score": 95
+      },
+      {
+       "cls": "A",
+       "score": 57
+      },
+      {
+       "cls": "A",
+       "score": 66
+      },
+      {
+       "cls": "A",
+       "score": 61
+      },
+      {
+       "cls": "A",
+       "score": 69
+      },
+      {
+       "cls": "C",
+       "score": 69
+      },
+      {
+       "cls": "C",
+       "score": 98
+      },
+      {
+       "cls": "A",
+       "score": 68
+      },
+      {
+       "cls": "B",
+       "score": 82
+      },
+      {
+       "cls": "C",
+       "score": 61
+      },
+      {
+       "cls": "B",
+       "score": 72
+      },
+      {
+       "cls": "A",
+       "score": 66
+      },
+      {
+       "cls": "A",
+       "score": 50
+      },
+      {
+       "cls": "A",
+       "score": 96
+      },
+      {
+       "cls": "C",
+       "score": 85
+      },
+      {
+       "cls": "A",
+       "score": 82
+      },
+      {
+       "cls": "B",
+       "score": 65
+      },
+      {
+       "cls": "B",
+       "score": 56
+      },
+      {
+       "cls": "C",
+       "score": 91
+      },
+      {
+       "cls": "B",
+       "score": 92
+      },
+      {
+       "cls": "B",
+       "score": 84
+      },
+      {
+       "cls": "B",
+       "score": 82
+      },
+      {
+       "cls": "B",
+       "score": 94
+      },
+      {
+       "cls": "A",
+       "score": 64
+      },
+      {
+       "cls": "B",
+       "score": 62
+      },
+      {
+       "cls": "C",
+       "score": 96
+      },
+      {
+       "cls": "C",
+       "score": 58
+      },
+      {
+       "cls": "B",
+       "score": 72
+      },
+      {
+       "cls": "A",
+       "score": 58
+      },
+      {
+       "cls": "A",
+       "score": 54
+      },
+      {
+       "cls": "C",
+       "score": 97
+      },
+      {
+       "cls": "B",
+       "score": 77
+      },
+      {
+       "cls": "A",
+       "score": 53
+      },
+      {
+       "cls": "A",
+       "score": 92
+      },
+      {
+       "cls": "B",
+       "score": 82
+      },
+      {
+       "cls": "C",
+       "score": 68
+      },
+      {
+       "cls": "C",
+       "score": 65
+      },
+      {
+       "cls": "C",
+       "score": 68
+      }
+     ],
+     "mark": "bar",
+     "encode": {
+      "x": "cls",
+      "y": "score",
+      "aggregate": "mean"
+     }
+    },
+    "vega_lite": {
+     "data": {
+      "values": [
+       {
+        "cls": "C",
+        "score": 64
+       },
+       {
+        "cls": "A",
+        "score": 66
+       },
+       {
+        "cls": "A",
+        "score": 79
+       },
+       {
+        "cls": "A",
+        "score": 71
+       },
+       {
+        "cls": "C",
+        "score": 76
+       },
+       {
+        "cls": "B",
+        "score": 89
+       },
+       {
+        "cls": "A",
+        "score": 52
+       },
+       {
+        "cls": "C",
+        "score": 95
+       },
+       {
+        "cls": "A",
+        "score": 57
+       },
+       {
+        "cls": "A",
+        "score": 66
+       },
+       {
+        "cls": "A",
+        "score": 61
+       },
+       {
+        "cls": "A",
+        "score": 69
+       },
+       {
+        "cls": "C",
+        "score": 69
+       },
+       {
+        "cls": "C",
+        "score": 98
+       },
+       {
+        "cls": "A",
+        "score": 68
+       },
+       {
+        "cls": "B",
+        "score": 82
+       },
+       {
+        "cls": "C",
+        "score": 61
+       },
+       {
+        "cls": "B",
+        "score": 72
+       },
+       {
+        "cls": "A",
+        "score": 66
+       },
+       {
+        "cls": "A",
+        "score": 50
+       },
+       {
+        "cls": "A",
+        "score": 96
+       },
+       {
+        "cls": "C",
+        "score": 85
+       },
+       {
+        "cls": "A",
+        "score": 82
+       },
+       {
+        "cls": "B",
+        "score": 65
+       },
+       {
+        "cls": "B",
+        "score": 56
+       },
+       {
+        "cls": "C",
+        "score": 91
+       },
+       {
+        "cls": "B",
+        "score": 92
+       },
+       {
+        "cls": "B",
+        "score": 84
+       },
+       {
+        "cls": "B",
+        "score": 82
+       },
+       {
+        "cls": "B",
+        "score": 94
+       },
+       {
+        "cls": "A",
+        "score": 64
+       },
+       {
+        "cls": "B",
+        "score": 62
+       },
+       {
+        "cls": "C",
+        "score": 96
+       },
+       {
+        "cls": "C",
+        "score": 58
+       },
+       {
+        "cls": "B",
+        "score": 72
+       },
+       {
+        "cls": "A",
+        "score": 58
+       },
+       {
+        "cls": "A",
+        "score": 54
+       },
+       {
+        "cls": "C",
+        "score": 97
+       },
+       {
+        "cls": "B",
+        "score": 77
+       },
+       {
+        "cls": "A",
+        "score": 53
+       },
+       {
+        "cls": "A",
+        "score": 92
+       },
+       {
+        "cls": "B",
+        "score": 82
+       },
+       {
+        "cls": "C",
+        "score": 68
+       },
+       {
+        "cls": "C",
+        "score": 65
+       },
+       {
+        "cls": "C",
+        "score": 68
+       }
+      ]
+     },
+     "mark": "bar",
+     "encoding": {
+      "x": {
+       "field": "cls",
+       "type": "nominal"
+      },
+      "y": {
+       "field": "score",
+       "aggregate": "mean",
+       "type": "quantitative"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "segments-horizontal",
+   "prompt": "Horizontal bar chart of ARR by segment (names are long).",
+   "data": [
+    {
+     "segment": "Enterprise Accounts",
+     "arr": 420
+    },
+    {
+     "segment": "Mid-Market Segment",
+     "arr": 260
+    },
+    {
+     "segment": "Small Business",
+     "arr": 155
+    },
+    {
+     "segment": "Self-Serve Trials",
+     "arr": 90
+    }
+   ],
+   "expect": {
+    "types": [
+     "barh"
+    ],
+    "labels": [
+     "Enterprise Accounts",
+     "Mid-Market Segment",
+     "Small Business",
+     "Self-Serve Trials"
+    ],
+    "values": {
+     "Enterprise Accounts": 420,
+     "Mid-Market Segment": 260,
+     "Small Business": 155,
+     "Self-Serve Trials": 90
+    }
+   },
+   "reference": {
+    "rbplot": {
+     "series": [
+      {
+       "type": "barh",
+       "y": [
+        "Enterprise Accounts",
+        "Mid-Market Segment",
+        "Small Business",
+        "Self-Serve Trials"
+       ],
+       "x": [
+        420,
+        260,
+        155,
+        90
+       ]
+      }
+     ]
+    },
+    "vega_lite": {
+     "data": {
+      "values": [
+       {
+        "segment": "Enterprise Accounts",
+        "arr": 420
+       },
+       {
+        "segment": "Mid-Market Segment",
+        "arr": 260
+       },
+       {
+        "segment": "Small Business",
+        "arr": 155
+       },
+       {
+        "segment": "Self-Serve Trials",
+        "arr": 90
+       }
+      ]
+     },
+     "mark": "bar",
+     "encoding": {
+      "y": {
+       "field": "segment",
+       "type": "nominal"
+      },
+      "x": {
+       "field": "arr",
+       "type": "quantitative"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

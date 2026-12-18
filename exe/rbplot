@@ -23,6 +23,8 @@ module Rbplot
         rbplot render <spec.json|-> [options]  Render a declarative Chart Spec v1 (or stdin `-`)
         rbplot audit <spec.json|-> [options]   Run zero-vision-token visual critique (exit 1 on errors)
         rbplot schema                          Print Chart Spec v1 JSON Schema (Draft 2020-12)
+        rbplot from-python <script.py> [-o out.rb]  Translate a Matplotlib script to Ruby
+        rbplot vega-lite <spec.json|-> -o out.svg   Render a Vega-Lite spec
         rbplot mcp                             Start built-in zero-dependency MCP JSON-RPC 2.0 stdio server
         rbplot help                            Show this help message
     TXT
@@ -54,6 +56,10 @@ module Rbplot
         run_render(argv)
       when "audit"
         run_audit(argv)
+      when "from-python"
+        run_from_python(argv)
+      when "vega-lite"
+        run_vega_lite(argv)
       else
         warn "Unknown command: #{cmd.inspect}\n\n#{HELP}"
         1
@@ -185,6 +191,28 @@ module Rbplot
       end
       puts "\n#{fig.critique.to_markdown}" if opts[:audit]
       puts "\n#{fig.describe.to_markdown}" if opts[:describe]
+    end
+
+    def run_from_python(argv)
+      out = nil
+      OptionParser.new { |o| o.on("-o", "--output FILE") { |v| out = v } }.parse!(argv)
+      src = argv.first
+      raise Rbplot::InvalidDataError, "Usage: rbplot from-python script.py [-o out.rb]" unless src
+
+      result = Rbplot::Translate::Python.convert(File.read(src, encoding: "UTF-8"))
+      out ? File.write(out, result.code) : puts(result.code)
+      result.warnings.each { |w| warn "rbplot: could not translate #{w}" }
+      result.warnings.empty? ? 0 : 2
+    end
+
+    def run_vega_lite(argv)
+      out = nil
+      OptionParser.new { |o| o.on("-o", "--output FILE") { |v| out = v } }.parse!(argv)
+      source = argv.first || "-"
+      json = source == "-" ? $stdin.read : File.read(source, encoding: "UTF-8")
+      fig = Rbplot.from_vega_lite(json)
+      out ? (fig.save(out) && puts("Saved #{out}")) : puts(fig.to_terminal)
+      0
     end
 
     def load_data_file(path)

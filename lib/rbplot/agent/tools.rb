@@ -22,9 +22,9 @@ module Rbplot
           description: "Render a publication-grade chart from a declarative Rbplot Chart Spec v1 into SVG, PNG (base64 image, supports HiDPI scale: 2), PDF, interactive HTML, or terminal Braille, returning a stateful `figure_id` for 50-token iterative edits via `rbplot_refine`, plus visual audit & statistical summary.",
           input_schema: {
             "type" => "object",
-            "required" => ["spec"],
             "properties" => {
-              "spec" => { "type" => "object", "description" => "Rbplot Chart Spec v1 object (call rbplot_spec_schema for full schema)." },
+              "spec" => { "type" => "object", "description" => "Rbplot Chart Spec v1 object (call rbplot_spec_schema for full schema). Provide this or vega_lite." },
+              "vega_lite" => { "type" => "object", "description" => "Alternatively, a Vega-Lite v5 spec with inline data.values." },
               "format" => { "type" => "string", "enum" => %w[svg png html pdf terminal scene_graph], "default" => "svg" },
               "scale" => { "type" => "number", "minimum" => 1, "maximum" => 4, "default" => 1, "description" => "HiDPI scale factor for PNG output (e.g. 2 for Retina)." },
               "output_path" => { "type" => "string", "description" => "Optional file path to save the rendered artifact to disk." },
@@ -37,7 +37,7 @@ module Rbplot
         },
         {
           name: "rbplot_refine",
-          description: "Surgically refine an existing session chart (`figure_id`) in ~50 tokens without re-sending data or the full spec. Supports `set_theme`, `set_title`, `set_subtitle`, `set_caption`, `set_labels`, `set_limits`, `set_formatters`, `set_direct_labels`, `resize`, `add_hline`, `add_vline`, `add_annotation`, `add_series`, `remove_series`, `highlight_series`, `annotate_insights`, and `auto_fix`.",
+          description: "Surgically refine an existing session chart (`figure_id`) in ~50 tokens without re-sending data or the full spec. `ops` may be RFC 6902 JSON Patch operations on the chart's Chart Spec (e.g. [{op: 'replace', path: '/title', value: 'Revenue'}, {op: 'add', path: '/series/-', value: {type: 'line', y: [1,2]}}]), or named operations: `set_theme`, `set_title`, `set_subtitle`, `set_caption`, `set_labels`, `set_limits`, `set_formatters`, `set_direct_labels`, `resize`, `add_hline`, `add_vline`, `add_annotation`, `add_series`, `remove_series`, `highlight_series`, `annotate_insights`, and `auto_fix`.",
           input_schema: {
             "type" => "object",
             "required" => %w[figure_id ops],
@@ -154,6 +154,10 @@ module Rbplot
           @figures[id.to_s]
         end
 
+        def replace(id, fig)
+          @figures[id.to_s] = fig
+        end
+
         def ids
           @figures.keys
         end
@@ -252,7 +256,13 @@ module Rbplot
       end
 
       def run_render(args, store)
-        fig = Spec.from_spec(args["spec"])
+        fig = if args["vega_lite"]
+                VegaLite.to_figure(args["vega_lite"])
+              elsif args["spec"]
+                Spec.from_spec(args["spec"])
+              else
+                return { ok: false, error: "Provide `spec` (Chart Spec v1) or `vega_lite`." }
+              end
         Patch.annotate_insights!(fig) if args["annotate_insights"]
         fixes = args.fetch("auto_fix", true) ? Critique.auto_fix!(fig)[:applied_fixes] : []
         fid = store.store(fig)
@@ -275,7 +285,14 @@ module Rbplot
         end
 
         before_sg = Snapshot.capture_scene_graph(fig)
-        patch_res = Patch.apply(fig, args["ops"] || [])
+        ops = args["ops"] || []
+        if JsonPatch.rfc6902?(ops)
+          fig = Rbplot.patch(fig, ops)
+          store.replace(fid, fig)
+          patch_res = { applied: ops.map { |o| "#{o['op'] || o[:op]} #{o['path'] || o[:path]}" } }
+        else
+          patch_res = Patch.apply(fig, ops)
+        end
         fixes = args.fetch("auto_fix", true) ? Critique.auto_fix!(fig)[:applied_fixes] : []
         after_sg = Snapshot.capture_scene_graph(fig)
         diff = Snapshot.diff(before_sg, after_sg)

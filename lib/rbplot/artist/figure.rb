@@ -453,15 +453,18 @@ module Rbplot
     # Saves the figure to disk, routing automatically by file extension:
     # `.svg` -> SVG, `.pdf` -> PDF, `.png` -> PNG, `.html`/`.htm` -> interactive HTML,
     # `.txt` -> Braille terminal art, `.json` -> Vector Scene Graph JSON, other formats -> configured backend.
-    def save(path, backend: nil)
+    # dpi: (Matplotlib compatibility) sets PNG resolution relative to 100 dpi, so
+    # dpi: 200 writes a 2x image; vector formats ignore it. scale: sets it directly.
+    def save(path, backend: nil, dpi: nil, scale: nil, **_ignored)
       target = backend ? normalize_backend(backend) : infer_backend_for_path(path)
+      png_scale = (scale || (dpi ? dpi.to_f / 100.0 : 1.0)).to_f.clamp(1.0, 4.0)
       case target
       when :svg
         File.write(path, to_svg)
       when :pdf
         File.binwrite(path, to_pdf)
       when :png
-        File.binwrite(path, to_png)
+        File.binwrite(path, to_png(scale: png_scale))
       when :html
         backend_instance = Backends.build(:html, self)
         backend_instance.save(path) { render_to(backend_instance) }

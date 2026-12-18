@@ -142,6 +142,7 @@ module Rbplot
         check_wcag_contrast(figure, sg, issues)
         check_tiny_text(sg, issues)
         check_bar_baselines(axes_list, issues)
+        check_misleading_encodings(axes_list, issues)
         check_density_and_overplotting(axes_list, issues)
         check_series_palette_and_cvd(axes_list, issues)
         check_editorial_craft(figure, axes_list, issues)
@@ -323,6 +324,65 @@ module Rbplot
             fixable: true,
             details: { axes_index: idx, horizontal: horizontal, current_limits: [lo, hi] }
           )
+        end
+      end
+
+      # Honesty checks: encodings that are technically valid but tend to mislead readers.
+      def check_misleading_encodings(axes_list, issues)
+        axes_list.each_with_index do |ax, idx|
+          tag = "Axes ##{idx + 1}"
+          bars = ax.series.select { |s| s.is_a?(Artist::BarSeries) }
+          if bars.any? && (ax.yscale.is_a?(Scale::Log) && bars.any? { |b| b.orientation != :horizontal } ||
+                           ax.xscale.is_a?(Scale::Log) && bars.any? { |b| b.orientation == :horizontal })
+            issues << Issue.new(code: :log_scale_bars, severity: :warning,
+                                message: "#{tag} draws bars on a log scale; bar length no longer encodes the value.",
+                                suggestion: "Use points or a dot plot on log scales, or a linear axis for bars.",
+                                fixable: false, details: { axes_index: idx })
+          end
+
+          areas = ax.series.select { |s| s.is_a?(Artist::AreaSeries) }
+          if areas.any? && ax.ylim && ax.ylim[0] && ax.ylim[0] > 0 && areas.all? { |a| a.y1.compact.min.to_f >= 0 }
+            issues << Issue.new(code: :area_truncated_baseline, severity: :warning,
+                                message: "#{tag} area chart starts its y axis at #{ax.ylim[0]}, so filled area exaggerates change.",
+                                suggestion: "Start area charts at zero, or use a line chart for a zoomed range.",
+                                fixable: false, details: { axes_index: idx })
+          end
+
+          ax.series.each_with_index do |s, sidx|
+            next unless s.is_a?(Artist::Line2D) && s.x.length > 3
+
+            xs = s.x.select { |v| v.is_a?(Numeric) && v.finite? }
+            unsorted = xs.each_cons(2).count { |a, b| b < a }
+            next unless unsorted.positive? && unsorted < xs.length - 1
+
+            issues << Issue.new(code: :unsorted_line_x, severity: :warning,
+                                message: "#{tag} line series ##{sidx + 1} has x values out of order, so the line zig-zags back in time.",
+                                suggestion: "Sort points by x before plotting a line, or use a scatter plot.",
+                                fixable: false, details: { axes_index: idx, series_index: sidx })
+          end
+
+          if ax.xlim && ax.xlim[0] && ax.xlim[1] && ax.xscale.is_a?(Scale::DateTime)
+            bounds = ax.series.filter_map(&:data_bounds)
+            lo = bounds.filter_map { |b| b[:xmin] }.min
+            hi = bounds.filter_map { |b| b[:xmax] }.max
+            if lo && hi && hi > lo && (ax.xlim[1] - ax.xlim[0]) < 0.25 * (hi - lo)
+              issues << Issue.new(code: :cropped_time_range, severity: :info,
+                                  message: "#{tag} shows less than a quarter of the available time range; a short window can hide the longer trend.",
+                                  suggestion: "Show the full range, or say in the subtitle why this window was chosen.",
+                                  fixable: false, details: { axes_index: idx })
+            end
+          end
+
+          ax.series.select { |s| s.is_a?(Artist::PieSeries) }.each do |pie|
+            total = pie.values.sum
+            looks_like_shares = pie.values.all? { |v| v <= 100 } && total.between?(60, 140) && (total - 100).abs > 1.5
+            next unless looks_like_shares
+
+            issues << Issue.new(code: :pie_shares_do_not_sum, severity: :warning,
+                                message: "#{tag} pie slices look like percentages but sum to #{total.round(1)}, not 100.",
+                                suggestion: "Check for missing or double-counted categories, or add an 'Other' slice.",
+                                fixable: false, details: { axes_index: idx, total: total })
+          end
         end
       end
 

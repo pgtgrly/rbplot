@@ -387,6 +387,15 @@ module Rbplot
           top_val = base + val
           next unless val.finite? && base.finite?
 
+          # Log value axes have no zero: bars start at the bottom of the axis instead.
+          value_scale = @orientation == :horizontal ? transform.xscale : transform.yscale
+          if value_scale.is_a?(Scale::Log)
+            next unless top_val.positive?
+
+            axis_min = (@orientation == :horizontal ? transform.xlim : transform.ylim).min
+            base = axis_min if base <= 0
+          end
+
           fill = @color.is_a?(Array) ? @color[i % @color.length] : @color
 
           if @orientation == :horizontal

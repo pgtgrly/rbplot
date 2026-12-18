@@ -2,6 +2,7 @@
 
 require_relative "errors"
 require_relative "xkcd_colors"
+require_relative "css_colors"
 
 module Rbplot
   module Color
@@ -155,6 +156,7 @@ module Rbplot
 
         lower = color.to_s.downcase.to_sym
         return COLOR_INDEX[lower] if COLOR_INDEX.key?(lower)
+        return EXTRA_NAMES[lower] if EXTRA_NAMES.key?(lower)
 
         raise InvalidColorError, "Unknown color symbol: #{color.inspect}"
       when String
@@ -175,6 +177,8 @@ module Rbplot
 
         lower = str.downcase.tr(" -", "_").to_sym
         return COLOR_INDEX[lower] if COLOR_INDEX.key?(lower)
+        return EXTRA_NAMES[str.downcase.to_sym] if EXTRA_NAMES.key?(str.downcase.to_sym)
+        return EXTRA_NAMES[lower] if EXTRA_NAMES.key?(lower)
 
         raise InvalidColorError, "Invalid color string: #{color.inspect}"
       else
