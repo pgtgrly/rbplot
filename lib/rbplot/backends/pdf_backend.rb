@@ -56,6 +56,12 @@ module Rbplot
         @pdf = assemble_pdf
       end
 
+      # Raw page content for multi-page documents (Rbplot::Report): drawing operators,
+      # ExtGState alpha table and embedded images, as produced by the last render.
+      def page_parts
+        { ops: @ops.dup, gstates: @gstates.dup, images: (@images || []).dup, width: @width, height: @height }
+      end
+
       def supports_images?
         true
       end
@@ -418,7 +424,7 @@ module Rbplot
       end
 
       def resolve_font_key(family, weight)
-        fam = (family || figure.theme.font_family).to_s.downcase
+        fam = (family || figure&.theme&.font_family || "Helvetica").to_s.downcase
         bold = weight.to_i >= 600
         if fam.include?("serif") && !fam.include?("sans-serif")
           bold ? "F4" : "F3"

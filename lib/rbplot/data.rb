@@ -162,7 +162,8 @@ module Rbplot
           x: xs.map { |v| Scale::DateTime.to_epoch(v) },
           y: numeric_y,
           categories: nil,
-          temporal: true
+          temporal: true,
+          raw_x: xs.first(1)
         }
       elsif xs.any? { |v| v.is_a?(String) || v.is_a?(Symbol) }
         {

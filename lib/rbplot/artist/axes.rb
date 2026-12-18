@@ -513,6 +513,9 @@ module Rbplot
     def apply_data_axis_hints!(norm)
       if norm[:temporal]
         @xscale = Scale::DateTime.new
+        # ActiveSupport::TimeWithZone values (e.g. groupdate keys) bring their zone along.
+        first = norm[:raw_x]&.first
+        @time_zone ||= first.time_zone if first.respond_to?(:time_zone) && first.time_zone.respond_to?(:local)
       elsif norm[:categories]
         @custom_xticks = norm[:x]
         @custom_xticklabels = norm[:categories]

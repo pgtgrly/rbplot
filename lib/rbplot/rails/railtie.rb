@@ -13,6 +13,10 @@ if defined?(::Rails::Railtie)
           end
         end
 
+        config.after_initialize do
+          Rbplot::Rails::Components.define!
+        end
+
         initializer "rbplot.controller_helpers" do
           ActiveSupport.on_load(:action_controller_base) do
             include Rbplot::Rails::ControllerHelpers

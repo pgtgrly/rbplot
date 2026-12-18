@@ -94,6 +94,21 @@ class TestIntegrations < Minitest::Test
     assert_includes count_fig.to_svg, "<svg"
   end
 
+  def test_active_support_time_zones_and_components
+    require_gem "active_support"
+    require "active_support/time"
+    Time.zone = "Asia/Kolkata"
+    keys = (0...10).map { |d| Time.zone.local(2025, 3, 1) + d.days }
+    fig, ax = Rbplot.subplots
+    ax.plot(keys.zip((0...10).to_a).to_h)
+    assert_equal "Asia/Kolkata", ax.time_zone.name
+    ax.compute_ticks(:x, ax.compute_limits(:x)).each { |t| assert_equal 0, Time.zone.at(t).hour }
+    assert_instance_of Rbplot::TimeZones::Named, Rbplot::TimeZones.resolve("America/New_York")
+    assert_includes fig.to_svg, "Mar"
+  ensure
+    Time.zone = nil if Time.respond_to?(:zone=)
+  end
+
   def test_polars_dataframes_everywhere
     require_gem "polars"
     df = Polars::DataFrame.new(

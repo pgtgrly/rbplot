@@ -402,6 +402,26 @@ module Rbplot
       Agent::Spec.export(self)
     end
 
+    # The same chart in another theme (rebuilt from its spec).
+    def with_theme(theme)
+      spec = to_spec
+      spec[:theme] = theme.is_a?(Theme) ? theme.name.to_s : theme.to_s
+      Theme.register(theme.name, theme) if theme.is_a?(Theme) && !Theme.registered.key?(theme.name)
+      Agent::Spec.from_spec(spec, validate: false)
+    end
+
+    # Stable cache key for fragment / HTTP caching: identical charts share a key, and
+    # any change to data, options, size, theme or rbplot version changes it.
+    def cache_key
+      require "digest"
+      payload = begin
+        JSON.generate(to_spec)
+      rescue SpecError
+        to_svg
+      end
+      "rbplot/#{VERSION}/#{Digest::SHA256.hexdigest(payload)[0, 32]}"
+    end
+
     # Full materialized defaults & computed axis bounds so agents never miss implicit renderer defaults.
     def resolved_spec
       Agent::Spec.resolved_spec(self)
