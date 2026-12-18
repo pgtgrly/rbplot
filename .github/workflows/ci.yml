@@ -101,7 +101,7 @@ jobs:
 
       - name: Install Playwright Chromium
         run: |
-          npm install --no-save playwright@1 vega@5 vega-lite@5
+          npm install --no-save playwright@1 vega@5 vega-lite@5 @ruby/wasm-wasi@2.10.1 @ruby/3.3-wasm-wasi@2.10.1
           npx playwright install --with-deps chromium
 
       - name: Run browser checks
@@ -109,6 +109,11 @@ jobs:
           ruby test/browser/build_fixtures.rb tmp/browser
           node test/browser/interactive.test.js tmp/browser
           node test/browser/vega_lite.test.mjs tmp/browser
+
+      - name: Docs playground boots rbplot in ruby.wasm
+        run: |
+          ruby script/build_wasm_bundle.rb
+          node test/browser/playground.test.js docs
 
       - name: NL-to-chart benchmark reference answers
         run: |

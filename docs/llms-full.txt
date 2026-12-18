@@ -1,6 +1,6 @@
 # rbplot
 
-> Zero-dependency, agent-native plotting library for Ruby & Rails (v0.4.0). Pure Ruby, no C extensions, no runtime gem dependencies (Ruby 3.1+). 40+ plot types (2D, 3D, Sankey, treemap, cohort retention, bullet, fan chart, ROC/PR, confusion matrix, facets); 6 backends (SVG with an adaptive light/dark mode, PDF 1.4, 2x PNG, keyboard-navigable interactive HTML, Braille terminal, scene-graph JSON); a channel grammar with calendar-aware sorting; automatic LTTB downsampling and dense-scatter rasterization; lossless Chart Spec v1 JSON round-trip; IRuby display; Rails helpers and generator; an MCP server and `ruby_llm` tools.
+> Zero-dependency, agent-native plotting library for Ruby & Rails (v0.5.0). Pure Ruby, no C extensions, no runtime gem dependencies (Ruby 3.1+). 40+ plot types (2D, 3D, Sankey, treemap, cohort retention, bullet, fan chart, ROC/PR, confusion matrix, facets); 6 backends (SVG with an adaptive light/dark mode, PDF 1.4, 2x PNG, keyboard-navigable interactive HTML, Braille terminal, scene-graph JSON); a channel grammar with calendar-aware sorting; automatic LTTB downsampling and dense-scatter rasterization; lossless Chart Spec v1 JSON round-trip; IRuby display; Rails helpers and generator; an MCP server and `ruby_llm` tools.
 
 ## Links
 - [Live Interactive Gallery, Playground & Docs](https://pranavgarg.in/rbplot/)
@@ -34,6 +34,17 @@
 - A series is a plotting call: `type` names the Axes method (`line` = `plot`, `area`, `bar`, `scatter`, `hist`, `heatmap`, ...), positional arguments use stable names (`x`, `y`, `values`, `z`, `data` for tidy rows) and every other key is that method's keyword argument. Example: `{ "type": "scatter", "x": [1,2], "y": [3,4], "c": [0.1, 0.9], "cmap": "viridis", "rasterize": false }`.
 - `Rbplot.validate_spec(spec)` rejects unknown keys with did-you-mean suggestions.
 
+## New in 0.5 (quick reference)
+- Formatting: `Rbplot.configure { |c| c.locale = :in; c.currency = "INR"; c.time_zone = "+05:30" }`; `ax.yformatter = :inr | :eur | :si | :bytes | :grouped | :percent | :compact`.
+- `fig.polish!` returns a list of editorial fixes applied. `Rbplot::Theme.from_brand("#c2410c", name: :acme)` then `theme: :acme`.
+- `Rbplot.transition(fig_a, fig_b)` animated SVG. `fig.with_theme(:dark)`, `fig.cache_key`.
+- `ax.datashade(x, y, kind: :points | :line, how: :log | :eq_hist)`; `plot(..., downsample: :minmax)`.
+- `ax.smooth(x, y)` (LOESS + bootstrap band), `ax.residplot`, `ax.predict_curve(model, [lo, hi])`, `Rbplot::Stats.linear_fit`.
+- `ax.choropleth(values, map: :world | :india | :usa | geojson, key:, projection: :equal_earth | :mercator)`, `ax.geo_scatter(lons, lats)`, `ax.network(edges, directed:)`.
+- `Rbplot.report { |r| r.heading; r.text; r.figure(fig); r.table(rows) }.to_pdf`.
+- `fig.to_interactive_html(nonce:, link:)`; per-point `tooltip:` / `href:` on plot, scatter, bar, barh.
+- Agents: `Rbplot.patch(fig_or_spec, rfc6902_ops)`, `Rbplot.from_vega_lite(spec)`, `fig.to_vega_lite`, `rbplot from-python script.py`, critique honesty codes (`log_scale_bars`, `area_truncated_baseline`, `unsorted_line_x`, `pie_shares_do_not_sum`, `cropped_time_range`).
+
 ## Large data
 - Lines over 2,500 points are LTTB-downsampled (`downsample: false` to disable).
 - Scatter layers over 4,000 points are rasterized into one embedded image on SVG / HTML / PDF / PNG (`rasterize: true | false | :auto`). A 100k-point scatter SVG is ~20 KB.
@@ -66,61 +77,439 @@
 `rbplot_dashboard`, `rbplot_chart`, `rbplot_interactive_chart`, `rbplot_auto_chart`, `rbplot_facet_chart`, `rbplot_stream_chart`, `rbplot_turbo_frame`, `rbplot_sparkline`, `rbplot_sankey_chart`, `rbplot_treemap_chart`, `rbplot_cohort_heatmap`, `rbplot_bullet_chart`, `rbplot_fan_chart`, `rbplot_roc_curve`, `rbplot_confusion_matrix`, `rbplot_waterfall_chart`, `rbplot_calendar_heatmap`, `rbplot_funnel_chart`, `rbplot_line_chart`, `rbplot_area_chart`, `rbplot_bar_chart`, `rbplot_grouped_bar_chart`, `rbplot_scatter_chart`, `rbplot_pie_chart`, `rbplot_histogram_chart`, `rbplot_heatmap_chart`, `rbplot_boxplot_chart`, `rbplot_violin_chart`, `rbplot_kde_chart`, `rbplot_candlestick_chart`, `rbplot_email_image_tag(fig, scale: 2)`, `send_rbplot_pdf/png/svg`.
 
 
-## Complete Ruby Examples
+---
 
-### 1. Channel-Based Grammar with Calendar Auto-Sorting
+# rbplot
+
+[![CI](https://github.com/pgtgrly/rbplot/actions/workflows/ci.yml/badge.svg)](https://github.com/pgtgrly/rbplot/actions/workflows/ci.yml)
+[![Docs & playground](https://img.shields.io/badge/docs-live%20playground-0f766e)](https://pranavgarg.in/rbplot/)
+[![Ruby](https://img.shields.io/badge/ruby-%3E%3D%203.1-cc342d)](https://www.ruby-lang.org/)
+[![Runtime dependencies](https://img.shields.io/badge/runtime%20deps-0-15803d)](#install)
+
+**Charts for Ruby and Rails, in pure Ruby.** One gem with no runtime dependencies renders
+publication-quality SVG, PDF, PNG, interactive HTML and terminal charts. It needs no
+Python, Node.js, headless browser or ImageMagick.
+
 ```ruby
 require "rbplot"
 
-rows = [
-  { day: "Fri", tier: "Pro", rev: 42_000 },
-  { day: "Mon", tier: "Pro", rev: 28_000 },
-  { day: "Wed", tier: "Pro", rev: 35_000 }
-]
-
-fig = Rbplot.grammar(rows, title: "Weekday Revenue", theme: :adaptive)
-            .mark(:bar)
-            .encode(x: :day, y: :rev, color: :tier, sort: :calendar, aggregate: :sum, yformatter: :currency)
-            .to_figure
-fig.save("weekday_revenue.svg")
+fig, ax = Rbplot.subplots
+ax.title = "Weekly signups"
+ax.bar(%w[Mon Tue Wed Thu Fri], [120, 165, 218, 190, 284], show_values: true)
+fig.save("signups.svg")   # or .pdf / .png / .html / .txt
 ```
 
-### 2. Pure-Ruby ggrepel 2D Force-Directed Label Placement
-```ruby
-fig, ax = Rbplot.subplots(figsize: [7.8, 4.4], theme: :impeccable)
-ax.title = "Latency vs Throughput"
-ax.scatter(throughputs, latencies, point_labels: engine_names, repel: true)
-fig.save("benchmark.png") # crisp 2x Retina pure-Ruby PNG via fig.to_png(scale: 2)
+Gallery, live playground and cross-filter demo: **https://pranavgarg.in/rbplot/**
+
+## Why rbplot
+
+- **Works where Ruby runs.** Render charts in a Rails view, a background job, an
+  ActionMailer email, a PDF report, IRuby, or `rails console`. Output is deterministic,
+  so screenshots and snapshot tests stay stable.
+- **Good defaults.** Themes meet WCAG AA contrast. Ticks land on 1/2/2.5/5 steps and
+  date labels print only what changes ("Nov 18, 25, Dec 2"), in your time zone. Numbers
+  read like a person wrote them (`57,500`, `₹12,34,567`, `1.5 MiB`). Text is measured with
+  real font metrics, so labels never collide; `fig.polish!` applies editorial fixes.
+- **Handles real data.** Lines are downsampled (LTTB or min/max envelopes), dense
+  scatters are rasterized into one embedded image, and `ax.datashade` renders a million
+  points in about a second. Grammar charts on ActiveRecord run their `GROUP BY` in the
+  database. NaN, empty and extreme inputs never crash a backend.
+- **One chart format for code and agents.** Every figure serializes to Chart Spec v1
+  JSON and rebuilds pixel-identically with `Rbplot.from_spec`. Agents can edit charts with
+  JSON Patch, write Vega-Lite instead, and get honesty checks from `fig.critique`. An MCP
+  server (`rbplot mcp`) and `ruby_llm` tools are built in.
+
+## Install
+
+```bash
+bundle add rbplot --github pgtgrly/rbplot   # Bundler / Rails
+gem install rbplot                          # once published to RubyGems
 ```
 
-### 3. Zero-CDN Client-Side Cross-Filtering Dashboard (Rails & Standalone)
+Rails apps can then run `rails generate rbplot:install` to add an initializer (default
+theme) and, with Stimulus, a controller that turns drag-to-zoom into Turbo navigation.
+
+## Examples
+
+### Object API (Matplotlib-style)
+
 ```ruby
-dash = Rbplot.dashboard(Order.where(paid: true), title: "Revenue Command Center", theme: :adaptive) do |d|
+fig, (left, right) = Rbplot.subplots(1, 2, figsize: [10, 4], sharey: true)
+left.plot(dates, mrr, label: "MRR")
+left.axhline(50_000, label: "Target")
+right.scatter(seats, mrr, c: churn, cmap: :viridis, point_labels: names, repel: true)
+File.binwrite("report@2x.png", fig.to_png(scale: 2))
+```
+
+### Grammar of graphics, straight from ActiveRecord, DuckDB or Polars
+
+```ruby
+Rbplot.grammar(Order.select(:day, :tier, :total), title: "Revenue by weekday")
+      .mark(:bar)
+      .encode(x: :day, y: :total, color: :tier, aggregate: :sum, sort: :calendar, yformatter: :currency)
+      .to_figure
+      .save("revenue.svg")
+```
+
+### Rails views and email
+
+```erb
+<%= rbplot_line_chart(User.group_by_day(:created_at).count, title: "Daily signups") %>
+<%= rbplot_interactive_chart { |fig, ax| ax.plot(@dates, @values) } %>
+<%= rbplot_email_image_tag(@weekly_report, scale: 2) %>   <%# PNG with alt text %>
+```
+
+### Cross-filtering dashboard (no JavaScript build, no CDN)
+
+```ruby
+Rbplot.dashboard(rows, title: "Revenue") do |d|
   d.filter(:tier)
   d.kpi("Total MRR", :mrr, agg: :sum, format: :currency)
-  d.bar(x: :region, y: :mrr, title: "MRR by Region", format: :currency)
-  d.line(x: :month, y: :mrr, title: "Monthly MRR", format: :currency)
-  d.scatter(x: :seats, y: :mrr, color: :tier)
-  d.table(columns: %i[month region tier seats mrr], limit: 10)
-end
-dash.save("dashboard.html")
+  d.bar(x: :region, y: :mrr)
+  d.line(x: :month, y: :mrr)
+end.save("dashboard.html")
 ```
 
-### 4. Native MCP Apps Server (Claude Desktop, Cursor, VS Code Copilot)
-```json
-{
-  "mcpServers": {
-    "rbplot": {
-      "command": "rbplot",
-      "args": ["mcp"]
-    }
-  }
-}
-```
+### Chart Spec v1 (JSON)
 
-### 5. RubyLLM v2.0 Native Tool Bridge
 ```ruby
-chat = RubyLLM.chat(model: "claude-sonnet-4")
-              .with_tools(*Rbplot.ruby_llm_tools)
-chat.ask("Plot monthly MRR from these rows, audit WCAG contrast, and highlight Q4.")
+spec = fig.to_spec                 # plain Hash, JSON-safe
+same = Rbplot.from_spec(spec)      # pixel-identical figure
+Rbplot.validate_spec(spec)         # unknown keys get "did you mean" suggestions
 ```
+
+Spec series use the Ruby method's own parameter names (`{ "type": "bar", "x": [...],
+"y": [...], "show_values": true }`), so anything the Ruby API accepts can be written as
+JSON. The JSON Schema is at
+[schemas/spec.v1.json](https://pranavgarg.in/rbplot/schemas/spec.v1.json).
+
+### Maps, statistics and networks
+
+```ruby
+ax.choropleth({ "Kerala" => 96, "Bihar" => 70, "IN-MH" => 84 }, map: :india, cmap: :blues)
+ax.smooth(x, y)                                   # robust LOESS with a bootstrap band
+ax.network([["api", "db"], ["web", "api"]], directed: true)
+```
+
+### PDF reports and Vega-Lite
+
+```ruby
+Rbplot.report(title: "Q4 review") { |r| r.text("Revenue grew 18%."); r.figure(fig); r.table(rows) }.save("q4.pdf")
+fig = Rbplot.from_vega_lite(vega_lite_spec)      # and fig.to_vega_lite
+```
+
+### Notebooks
+
+Figures, grammar charts and dashboards display inline in IRuby/Jupyter. You get
+interactive HTML, with SVG and alt-text fallbacks.
+
+### AI agents
+
+```json
+{ "mcpServers": { "rbplot": { "command": "rbplot", "args": ["mcp"] } } }
+```
+
+```ruby
+RubyLLM.chat.with_tools(*Rbplot.ruby_llm_tools).ask("Plot monthly MRR and highlight Q4")
+```
+
+## What's included
+
+| | |
+|---|---|
+| **Maps** | World, India and US boundaries (Natural Earth), choropleths, geographic scatter, your own GeoJSON |
+| **Plot types (40+)** | line, step, area, scatter, bar/barh, grouped and stacked bars, histogram, box, violin, KDE, ECDF, errorbar, candlestick, heatmap, contour, hexbin, quiver, streamplot, ridgeline, pie/donut, waterfall, funnel, Sankey, treemap, cohort retention, bullet, fan chart, ROC/PR, confusion matrix, calendar heatmap, polar, 3D surface/wireframe/scatter, facets, joint and pair plots |
+| **Outputs** | SVG (with an adaptive light/dark mode), PDF 1.4, PNG (2× Retina), interactive HTML (tooltips, zoom, keyboard navigation, data table view), Braille terminal, scene-graph JSON |
+| **Data inputs** | Arrays, Hashes (`{ date => value }`), row Hashes, ActiveRecord relations and results, DuckDB results, Polars and Rover DataFrames, Numo::NArray |
+| **Themes** | `:impeccable` (default), `:rails`, `:adaptive`, `:dark`, `:publication`, `:minimal`, `:matplotlib` |
+| **Agent tooling** | MCP server, `ruby_llm` tools, OpenAI/Anthropic/Gemini tool schemas, JSON Patch edits, Vega-Lite in and out, visual and honesty critique, statistical descriptions and alt text, snapshot diffs, `rbplot from-python` |
+| **Rails** | View helpers, `rails g rbplot:install`, ViewComponent and Phlex components, Turbo-driven zoom, dark-mode email images, PDF reports, CSP nonces |
+
+## Development
+
+```bash
+bundle install
+bundle exec rake test             # unit, golden-image, robustness and round-trip tests
+bundle exec rake coverage         # line coverage for lib/ (CI requires 85%)
+bundle exec rake golden:update    # re-record golden images after an intended visual change
+BUNDLE_WITH=integrations bundle install   # optional: Numo, Polars, Railties integration tests
+```
+
+Guides: [dashboards](docs/guides/rails-dashboards.md), [emails](docs/guides/rails-emails.md),
+[PDF reports](docs/guides/pdf-reports.md), [maps and networks](docs/guides/maps-and-networks.md).
+Policies: [STABILITY.md](STABILITY.md), [SECURITY.md](SECURITY.md). Typed signatures:
+[`sig/rbplot.rbs`](sig/rbplot.rbs).
+
+See [ROADMAP.md](ROADMAP.md) for where the project is heading, and
+[`llms.txt`](https://pranavgarg.in/rbplot/llms.txt) for a compact API reference aimed
+at AI assistants.
+
+## License
+
+MIT. Built by [Pranav Garg](https://pranavgarg.in/).
+
+
+---
+
+# Maps and network graphs
+
+## Choropleths
+
+Bundled boundaries (Natural Earth, public domain): `:world` (countries), `:india`
+(states and union territories) and `:usa` (states, with Alaska and Hawaii inset). Keys
+can be names, ISO codes, or state codes.
+
+```ruby
+fig, ax = Rbplot.subplots(figsize: [8, 4.5])
+ax.title = "Population (millions)"
+ax.choropleth({ "India" => 1428, "CHN" => 1425, "us" => 335, "Brazil" => 216 }, cmap: :viridis)
+
+fig2, ax2 = Rbplot.subplots(figsize: [5, 5.5])
+ax2.choropleth({ "Kerala" => 96, "Bihar" => 70, "IN-MH" => 84 }, map: :india, cmap: :blues)
+ax2.geo_scatter([77.2, 72.88], [28.61, 19.07], label: "Metros")
+```
+
+`choropleth` returns the series; `series.unmatched` lists keys that matched no region,
+which catches spelling differences.
+
+Disputed borders follow Natural Earth's default worldview. For official maps, bring your
+own GeoJSON:
+
+```ruby
+ax.choropleth(values, map: "districts.geojson", key: "district_name", projection: :mercator)
+```
+
+Projections: `:equal_earth` (default for the world), `:mercator`, `:equirectangular`.
+
+## Network graphs
+
+```ruby
+edges = [["api", "db"], ["api", "cache"], ["web", "api"], ["worker", "db"], ["cron", "worker"]]
+fig, ax = Rbplot.subplots
+ax.title = "Service dependencies"
+ax.network(edges, directed: true, labels: true)
+```
+
+Layout is deterministic for a given `seed:`. Nodes are coloured by community and sized by
+degree, and labels avoid each other.
+
+
+---
+
+# PDF reports
+
+`Rbplot::Report` builds multi-page PDFs in pure Ruby: headings, wrapped paragraphs, vector
+charts and tables, with page numbers. No Prawn or headless browser needed.
+
+```ruby
+report = Rbplot.report(title: "Q4 revenue review", subtitle: "Prepared 5 January", author: "Finance") do |r|
+  r.heading("Summary")
+  r.text("Revenue grew 18% quarter over quarter. Enterprise accounted for most of the increase.")
+
+  fig, ax = Rbplot.subplots(figsize: [7, 3.5])
+  ax.title = "ARR by quarter"
+  ax.bar(%w[Q1 Q2 Q3 Q4], [120, 165, 218, 284], show_values: true)
+  r.figure(fig, caption: "Figure 1. Annual recurring revenue, $K.")
+
+  r.heading("By region", level: 2)
+  r.table([["Region", "MRR", "Growth"],
+           ["Europe", 1_200_000, "12%"],
+           ["India", 950_000, "31%"]])
+end
+
+report.save("q4-review.pdf")
+```
+
+From a Rails controller:
+
+```ruby
+send_data report.to_pdf, filename: "q4-review.pdf", type: "application/pdf"
+```
+
+Charts stay vector (sharp at any zoom); dense scatter layers are embedded as images.
+Numbers in tables are formatted with `Rbplot.config.locale`, and numeric columns align
+right.
+
+If you already use Prawn, embed a chart as a high-resolution image:
+
+```ruby
+Rbplot::Prawn.image(pdf, fig, width: 480)
+```
+
+
+---
+
+# Dashboards in Rails
+
+Server-rendered charts with no JavaScript build. Everything below works in a stock
+Rails app after `bundle add rbplot --github pgtgrly/rbplot`.
+
+## 1. Set up
+
+```bash
+bin/rails generate rbplot:install --theme=adaptive
+```
+
+This writes `config/initializers/rbplot.rb` (default theme) and, if your app uses
+Stimulus, `app/javascript/controllers/rbplot_brush_controller.js`.
+
+## 2. A chart straight from ActiveRecord
+
+```erb
+<%= rbplot_line_chart(Order.group_by_day(:created_at).sum(:total),
+                      title: "Revenue per day", yformatter: :currency) %>
+```
+
+`group_by_day` comes from the groupdate gem. Its `ActiveSupport::TimeWithZone` keys carry
+the zone, so date ticks fall on local midnights.
+
+For grouped totals, let the database do the work:
+
+```ruby
+@chart = Rbplot.grammar(Order.where(created_at: 90.days.ago..), title: "Revenue by plan")
+               .mark(:bar)
+               .encode(x: :plan, y: :total, aggregate: :sum, yformatter: :currency)
+# runs SELECT plan, SUM(total) ... GROUP BY plan; rows are never loaded
+```
+
+```erb
+<%= raw @chart.to_figure.to_html %>
+```
+
+## 3. Interactive charts that drive Turbo
+
+```erb
+<div data-controller="rbplot-brush" data-rbplot-brush-frame-value="orders">
+  <%= rbplot_interactive_chart(link: "orders") { |fig, ax| ax.plot(@days, @totals) } %>
+</div>
+<%= turbo_frame_tag "orders", src: orders_path %>
+```
+
+Drag across the chart to zoom: ticks are recomputed, and the controller reloads the
+`orders` frame with `?xmin=…&xmax=…`. Read them in the controller (date axes send Unix
+seconds):
+
+```ruby
+range = Time.zone.at(params[:xmin].to_f)..Time.zone.at(params[:xmax].to_f) if params[:xmin]
+@orders = Order.where(created_at: range || 30.days.ago..)
+```
+
+Charts rendered with the same `link:` zoom together.
+
+## 4. Components and caching
+
+```erb
+<%= render Rbplot::Rails::ChartComponent.new(interactive: true) { |fig, ax| ax.bar(@labels, @values) } %>
+```
+
+Rendering is deterministic, so a figure's spec digest makes a good cache key:
+
+```erb
+<% cache fig.cache_key do %>
+  <%= raw fig.to_html %>
+<% end %>
+```
+
+## 5. A cross-filtering dashboard in one call
+
+```erb
+<%= rbplot_dashboard(@rows, title: "Revenue") do |d|
+  d.filter(:region)
+  d.kpi("Total", :total, agg: :sum, format: :currency)
+  d.bar(x: :plan, y: :total)
+  d.line(x: :month, y: :total)
+  d.table(columns: %i[month region plan total])
+end %>
+```
+
+Strict CSP works out of the box: the helpers pass `content_security_policy_nonce` to the
+inline script and style.
+
+
+---
+
+# Charts in emails
+
+Most email clients block JavaScript and SVG, and Gmail blocks `data:` images. The
+reliable approach is an inline-attached PNG. rbplot also attaches a dark-mode variant for
+clients that honour `prefers-color-scheme` (Apple Mail, Outlook on macOS and iOS).
+
+```ruby
+class ReportMailer < ApplicationMailer
+  include Rbplot::Rails::Mailer
+
+  def weekly(user)
+    fig, ax = Rbplot.subplots(figsize: [6, 3])
+    ax.title = "Signups this week"
+    ax.bar(%w[Mon Tue Wed Thu Fri Sat Sun], user.signups_by_weekday, show_values: true)
+
+    attach_rbplot(fig, name: "signups", dark: true)   # signups.png + signups-dark.png, 2x resolution
+    mail(to: user.email, subject: "Your weekly report")
+  end
+end
+```
+
+```erb
+<%# app/views/report_mailer/weekly.html.erb %>
+<%= rbplot_mail_picture("signups", alt: "Signups by weekday", width: 600) %>
+```
+
+`rbplot_mail_picture` renders a `<picture>` element whose `<source>` switches to the dark
+PNG under `prefers-color-scheme: dark`; other clients show the light image. Alt text is
+required: many clients block images until the reader allows them.
+
+To use your brand colours in light and dark:
+
+```ruby
+light = Rbplot::Theme.from_brand("#c2410c", name: :acme)
+Rbplot::Theme.from_brand("#c2410c", dark: true, name: :acme_dark)
+attach_rbplot(fig.with_theme(:acme), name: "signups", dark: :acme_dark)
+```
+
+
+---
+
+# Stability and deprecation policy
+
+rbplot follows [Semantic Versioning](https://semver.org/). Before 1.0, minor
+releases (0.x) may change behaviour, but every change is listed in the CHANGELOG
+and removals go through a deprecation first.
+
+## What counts as public API
+
+- Everything declared in [`sig/rbplot.rbs`](sig/rbplot.rbs). That file is generated
+  from the code (`ruby script/generate_rbs.rb`) and CI fails if it is stale, so the
+  documented surface and the real one cannot drift.
+- Chart Spec v1 (`rbplot.spec.v1`): keys accepted by `Rbplot.validate_spec`, and the
+  rule that a series is a plotting call whose keys are the Ruby method's parameter
+  names. New optional keys may be added in minor releases; existing keys keep their
+  meaning for the life of v1.
+- The CLI commands listed by `rbplot help`, and the MCP tool names and argument
+  names.
+
+Not public: anything under `Rbplot::Backends`, `Rbplot::Artist`, `Rbplot::Agent`
+internals not listed in the signatures, private methods, and the exact pixels of
+the default themes (visual defaults improve between releases; golden-image tests
+pin them per release).
+
+## Deprecations
+
+1. A deprecated method or option keeps working for at least one minor release (and
+   until the next major after 1.0).
+2. It warns once per process on stderr through `Rbplot.deprecate`, naming the
+   replacement. (These warnings show even when Ruby's own `:deprecated` category is
+   off, since that category is hidden by default.)
+3. The CHANGELOG lists it under **Deprecated** with the planned removal version.
+
+Control the warnings with `RBPLOT_DEPRECATIONS`:
+
+| Value | Effect |
+|---|---|
+| unset / `warn` | warn once per message |
+| `0` / `false` | silent |
+| `raise` | raise `Rbplot::Deprecation::Error` (use in CI before upgrading) |
+
+## Supported Ruby versions
+
+Ruby 3.1 and newer. A Ruby version is dropped only in a minor release, and only after
+it reaches end of life upstream.

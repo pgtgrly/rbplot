@@ -296,7 +296,16 @@ module Rbplot
     end
 
     # Picks the highest-contrast readable ink on any surface color.
-    def accessible_text_on(bg, dark: "#18181b", light: "#faf9f6")
+    #
+    # With the :adaptive theme, palette colours swap to lighter variants in dark mode
+    # while colormap colours do not. Text on a palette fill uses the theme's ink and
+    # paper (which swap with it); text on any other fill uses fixed near-black and
+    # near-white, so a heatmap cell stays readable in both modes.
+    def accessible_text_on(bg, dark: nil, light: nil)
+      adaptive_fill = defined?(Backends::SvgBackend::ADAPTIVE_COLOR_MAP) &&
+                      Backends::SvgBackend::ADAPTIVE_COLOR_MAP.key?(resolve(bg))
+      dark ||= adaptive_fill ? "#18181b" : "#141416"
+      light ||= adaptive_fill ? "#faf9f6" : "#fdfdfb"
       contrast_ratio(dark, bg) >= contrast_ratio(light, bg) ? dark : light
     end
 

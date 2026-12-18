@@ -678,6 +678,7 @@ module Rbplot
                  edge_color: edge_color, label: label, zorder: zorder
         )
         map_axes!
+        set_aspect(:auto) # a graph has no true aspect ratio: use the whole panel
         @series << artist
         artist
       end

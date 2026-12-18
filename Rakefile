@@ -10,9 +10,9 @@ Rake::TestTask.new(:test) do |t|
   t.verbose = false
 end
 
-desc "Build interactive documentation site into docs/index.html"
+desc "Build the documentation site (home, gallery, reference, playground, guides) into docs/"
 task :docs do
-  ruby "examples/build_docs.rb", "docs/index.html"
+  ruby "examples/build_site.rb"
 end
 
 desc "Run 100,000-point LTTB performance benchmark"

@@ -777,6 +777,8 @@ module Rbplot
       def interaction_text(template, raw_x, raw_y, fx, fy, label)
         if template.respond_to?(:call)
           template.call(raw_x, raw_y, label).to_s
+        elsif !template.to_s.include?("%")
+          template.to_s
         else
           format(template.to_s, x: fx, y: fy, label: label)
         end
