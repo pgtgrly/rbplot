@@ -6,6 +6,7 @@ require_relative "axes/layout_engine"
 require_relative "axes/renderers"
 require_relative "axes/plotting_dsl"
 require_relative "axes/model_plots"
+require_relative "axes/map_plots"
 require_relative "../color"
 require_relative "../data"
 require_relative "../mathtext"
@@ -22,6 +23,7 @@ module Rbplot
   class Axes
     include PlottingDSL
     include ModelPlots
+    include MapPlots
     include LayoutEngine
     include Renderers
 

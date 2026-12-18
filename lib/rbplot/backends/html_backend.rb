@@ -214,6 +214,9 @@ module Rbplot
                 var k = 1 / (f1 - f0);
                 var tx = a.x - (a.x + f0 * a.width) * k;
                 zoomState[ai] = { k: k, tx: tx, d0: d0, d1: d1 };
+                // Map tiles cannot stretch with a horizontal zoom: hide them until reset
+                // (to_webgl_html re-tiles as you zoom and pan).
+                svg.querySelectorAll('.rp-tiles[data-area="' + ai + '"]').forEach(function(g){ g.style.display = "none"; });
                 svg.querySelectorAll('.rp-series[data-area="' + ai + '"]').forEach(function(g){
                   g.setAttribute("transform", "matrix(" + k + ",0,0,1," + tx + ",0)");
                   g.querySelectorAll("circle, text").forEach(function(el){
@@ -230,6 +233,7 @@ module Rbplot
               }
               function resetZoom(fromLink) {
                 Object.keys(zoomState).forEach(function(ai){
+                  svg.querySelectorAll('.rp-tiles[data-area="' + ai + '"]').forEach(function(g){ g.style.display = ""; });
                   svg.querySelectorAll('.rp-series[data-area="' + ai + '"]').forEach(function(g){
                     g.removeAttribute("transform");
                     g.querySelectorAll("circle, text").forEach(function(el){ el.removeAttribute("transform"); });

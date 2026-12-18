@@ -546,10 +546,10 @@ module Rbplot
 
       def hexbin(x_vals, y_vals, c: nil, gridsize: 16, cmap: :viridis, mincnt: 1,
                  edgecolor: nil, edgewidth: 0.5, colorbar: true, colorbar_label: nil,
-                 alpha: 0.95, zorder: 2)
+                 alpha: 0.95, zorder: 2, regular: false)
         artist = Artist::HexbinSeries.new(
           x_vals, y_vals, c: c, gridsize: gridsize, cmap: cmap, mincnt: mincnt,
-          edgecolor: edgecolor, edgewidth: edgewidth, alpha: alpha, zorder: zorder
+          edgecolor: edgecolor, edgewidth: edgewidth, alpha: alpha, zorder: zorder, regular: regular
         )
         if colorbar
           @colorbar_config = { visible: true, label: colorbar_label, cmap: artist.cmap,

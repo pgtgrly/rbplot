@@ -598,9 +598,13 @@ module Rbplot
     class HexbinSeries < Base
       attr_reader :x, :y, :gridsize, :cmap, :vmin, :vmax, :bins
 
+      # regular: true lays the hexagons out in data units (rows dx * sqrt(3) apart), so they are
+      # regular on equal-aspect axes such as maps; the default fits gridsize hexagons across
+      # the plot whatever the aspect.
       def initialize(x, y, c: nil, gridsize: 16, cmap: :viridis, mincnt: 1,
-                     edgecolor: nil, edgewidth: 0.5, alpha: 0.95, zorder: 2)
+                     edgecolor: nil, edgewidth: 0.5, alpha: 0.95, zorder: 2, regular: false)
         super(zorder: zorder, alpha: alpha)
+        @regular = regular
         @x = Data.to_array(x).map(&:to_f)
         @y = Data.to_array(y).map(&:to_f)
         raise InvalidDataError, "hexbin requires equal-length x and y arrays" unless @x.length == @y.length
@@ -638,6 +642,11 @@ module Rbplot
         span = (@vmax - @vmin).abs < 1e-12 ? 1.0 : (@vmax - @vmin)
         # Pixel hex radius so hexagons are perfectly regular on screen
         r_px = box[:width] / (@gridsize * Math.sqrt(3.0))
+        if @regular
+          x0, = transform.data_to_px(0.0, 0.0)
+          x1, = transform.data_to_px(@dx, 0.0)
+          r_px = (x1 - x0).abs / Math.sqrt(3.0)
+        end
         stroke_col = @edgecolor || transform.theme.axes_facecolor
 
         @bins.each_value do |bin|
@@ -671,7 +680,8 @@ module Rbplot
         yspan = (ymax - ymin).abs < 1e-12 ? 1.0 : (ymax - ymin)
 
         dx = xspan / @gridsize.to_f
-        dy = yspan / (@gridsize * 0.72).to_f
+        dy = @regular ? dx * Math.sqrt(3.0) : yspan / (@gridsize * 0.72).to_f
+        @dx = dx
 
         @x.each_with_index do |xv, i|
           yv = @y[i]

@@ -68,6 +68,16 @@ module Rbplot
         (@below ||= []) << [area, mark, @elements.length, @clip_id]
       end
 
+      # Map tiles make their plot area zoomable even without GPU layers, so the widget re-tiles.
+      def draw_tiles(layer, box, view, transform = nil)
+        super
+        return unless transform.instance_of?(Axes::Transform)
+
+        idx = @plot_areas.length - 1
+        area = @plot_areas[idx]
+        @gl_areas[idx] ||= area_info(transform) if area && same_box?(area, transform.plot_box)
+      end
+
       def capture_gpu(series, transform)
         return false unless transform.instance_of?(Axes::Transform)
         return false unless GPU_SCALES.any? { |k| transform.xscale.instance_of?(k) } &&
@@ -660,9 +670,46 @@ module Rbplot
           var tx0 = a.x + (b[0] - c[0]) / (c[1] - c[0]) * a.width - kx * a.x;
           var ty0 = (a.y + a.height) * (1 - ky) - (b[2] - c[2]) / (c[3] - c[2]) * a.height;
           wrap.querySelectorAll('.rp-series[data-area="' + ai + '"]').forEach(function(g) {
-            if (!g.firstElementChild) return;
+            if (!g.firstElementChild || g.querySelector(".rp-tiles")) return;
             g.setAttribute("transform", "matrix(" + kx + ",0,0," + ky + "," + tx0 + "," + ty0 + ")");
             g.style.vectorEffect = "non-scaling-stroke";
+          });
+        }
+
+        // Slippy-map tiles (Axes#tiles): web mercator, so the view in degrees maps straight to
+        // tile numbers. Tiles still in view are kept; new ones are added and old ones dropped.
+        var XLINK = "http://www.w3.org/1999/xlink";
+        function retile(a) {
+          wrap.querySelectorAll('.rp-tiles[data-area="' + a.index + '"]').forEach(function(g) {
+            var o; try { o = JSON.parse(g.getAttribute("data-tiles")); } catch (e) { return; }
+            var c = a.cur, sx = c[1] - c[0], sy = c[3] - c[2];
+            if (!(sx > 0 && sy > 0)) return;
+            var ppd = a.width * (a.scale || 1) * dpr / sx;
+            var z = Math.max(0, Math.min(o.maxzoom, Math.ceil(Math.log(ppd * 360 / 256) / Math.LN2)));
+            var n = Math.pow(2, z), deg = 360 / n;
+            var tx0 = Math.floor((c[0] + 180) / deg), tx1 = Math.ceil((c[1] + 180) / deg) - 1;
+            var ty0 = Math.max(0, Math.floor((180 - c[3]) / deg)), ty1 = Math.min(n - 1, Math.ceil((180 - c[2]) / deg) - 1);
+            if ((tx1 - tx0 + 1) * (ty1 - ty0 + 1) > 256) return;
+            var old = {};
+            g.querySelectorAll("image").forEach(function(im) { old[im.getAttributeNS(XLINK, "href") || im.getAttribute("href")] = im; });
+            for (var ty = ty0; ty <= ty1; ty++) {
+              for (var tx = tx0; tx <= tx1; tx++) {
+                var x = ((tx % n) + n) % n, sub = o.subdomains ? o.subdomains.charAt((x + ty) % o.subdomains.length) : "";
+                var url = o.url.replace("{z}", z).replace("{x}", x).replace("{y}", ty).replace("{s}", sub).replace("{r}", dpr > 1 ? "@2x" : "");
+                var im = old[url];
+                if (im) { delete old[url]; } else {
+                  im = document.createElementNS(NS, "image");
+                  im.setAttribute("preserveAspectRatio", "none");
+                  im.setAttributeNS(XLINK, "xlink:href", url);
+                  g.appendChild(im);
+                }
+                im.setAttribute("x", a.x + (tx * deg - 180 - c[0]) / sx * a.width);
+                im.setAttribute("y", a.y + a.height - (180 - ty * deg - c[2]) / sy * a.height);
+                im.setAttribute("width", deg / sx * a.width + 0.4);
+                im.setAttribute("height", deg / sy * a.height + 0.4);
+              }
+            }
+            Object.keys(old).forEach(function(k) { old[k].remove(); });
           });
         }
         function clearSeriesTransforms(a) {
@@ -686,6 +733,7 @@ module Rbplot
         function changed(a) {
           var b = a.base, c = a.cur, moved = b[0] !== c[0] || b[1] !== c[1] || b[2] !== c[2] || b[3] !== c[3];
           redrawAxes(a);
+          retile(a);
           if (!moved) clearSeriesTransforms(a);
           resetBtn.style.display = areas.some(function(x) { return x.base.join() !== x.cur.join(); }) ? "inline-block" : "none";
           schedule();

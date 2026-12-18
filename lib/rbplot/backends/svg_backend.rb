@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "securerandom"
+require "json"
 require_relative "base"
 require_relative "../mathtext"
 
@@ -269,6 +270,29 @@ module Rbplot
         data = [canvas.to_png].pack("m0")
         @elements << %(<image x="#{fmt(x)}" y="#{fmt(y)}" width="#{fmt(width)}" height="#{fmt(height)}" ) +
                      %(preserveAspectRatio="none" xlink:href="data:image/png;base64,#{data}" />)
+        @uses_xlink = true
+      end
+
+      # Map tiles for the current view as <image> elements (see Artist::TileLayer); the
+      # interactive widgets read data-tiles to fetch new ones as the view changes.
+      def draw_tiles(layer, box, view, _transform = nil)
+        span_x = view[1] - view[0]
+        span_y = view[3] - view[2]
+        return if span_x <= 0 || span_y <= 0
+
+        opts = JSON.generate(layer.options_json)
+        opacity = layer.alpha.to_f < 1 ? %( opacity="#{fmt(layer.alpha)}") : ""
+        @elements << %(<g class="rp-tiles" data-area="#{@plot_areas.length - 1}" data-tiles="#{esc(opts)}"#{opacity}>)
+        Geo.tiles_for(view, box[:width], maxzoom: layer.maxzoom).each do |z, x, y, left, top, deg|
+          px = box[:x] + (left - view[0]) / span_x * box[:width]
+          py = box[:y] + box[:height] - (top - view[2]) / span_y * box[:height]
+          w = deg / span_x * box[:width]
+          h = deg / span_y * box[:height]
+          url = Geo.tile_url(layer.template, z, x, y, subdomains: layer.subdomains)
+          @elements << %(<image x="#{fmt(px)}" y="#{fmt(py)}" width="#{fmt(w + 0.4)}" height="#{fmt(h + 0.4)}" ) +
+                       %(preserveAspectRatio="none" xlink:href="#{esc(url)}" />)
+        end
+        @elements << "</g>"
         @uses_xlink = true
       end
 

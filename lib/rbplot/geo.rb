@@ -360,8 +360,9 @@ module Rbplot
       attr_reader :cmap, :vmin, :vmax, :matched, :unmatched
 
       def initialize(features, values, projection:, cmap: :viridis, vmin: nil, vmax: nil, missing_color: nil,
-                     edgecolor: nil, edgewidth: 0.5, label: nil, zorder: 2, alpha: 1.0, format: :auto)
+                     edgecolor: nil, edgewidth: 0.5, label: nil, zorder: 2, alpha: 1.0, format: :auto, basemap: false)
         super(zorder: zorder, alpha: alpha, label: label)
+        @basemap = basemap
         @projection = projection
         @cmap = cmap.to_sym
         @missing_color = missing_color
@@ -382,12 +383,13 @@ module Rbplot
         @vmax = (vmax || found.max || 1.0).to_f
       end
 
+      # A basemap (regions drawn under other map layers) has no colour scale.
       def colormapped?
-        true
+        !@basemap
       end
 
       def auto_colorbar?
-        true
+        !@basemap
       end
 
       def data_bounds

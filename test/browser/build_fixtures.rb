@@ -79,3 +79,10 @@ views = [[bx, by, "y"], [bx, bz, "z"]].map do |xs, ys, name|
   f.to_webgl_html(link: "rows")
 end
 File.write(File.join(out, "brush.html"), page.call(views.join))
+
+# Map tiles (tiles.test.js): a mercator map with tiles from a local URL template (never fetched).
+tile_fig = Rbplot.figure(width: 640, height: 480)
+tile_ax = tile_fig.add_subplot
+tile_ax.tiles("http://127.0.0.1:9/{z}/{x}/{y}.png", attribution: "Test tiles")
+tile_ax.geo_scatter([72.88, 77.21, 88.36, 80.27], [19.07, 28.61, 22.57, 13.08], s: 60)
+File.write(File.join(out, "tiles.html"), page.call(tile_fig.to_webgl_html))

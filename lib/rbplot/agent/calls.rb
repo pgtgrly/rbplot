@@ -26,7 +26,7 @@ module Rbplot
         regplot: "regplot", broken_barh: "broken_barh", waterfall: "waterfall",
         calendar_heatmap: "calendar_heatmap", funnel: "funnel", sankey: "sankey", treemap: "treemap",
         cohort_heatmap: "cohort_heatmap", datashade: "datashade", smooth: "smooth", residplot: "residplot",
-        choropleth: "choropleth", geo_scatter: "geo_scatter", network: "network", bullet: "bullet", fan_chart: "fan_chart",
+        choropleth: "choropleth", geo_scatter: "geo_scatter", geo_hexbin: "geo_hexbin", dot_density: "dot_density", cartogram: "cartogram", tiles: "tiles", network: "network", bullet: "bullet", fan_chart: "fan_chart",
         confusion_matrix: "confusion_matrix", roc_curve: "roc_curve", pr_curve: "pr_curve",
         plot3d: "plot3d", scatter3d: "scatter3d", plot_surface: "surface3d",
         plot_wireframe: "wireframe3d", axhline: "axhline", axvline: "axvline",
@@ -66,7 +66,7 @@ module Rbplot
 
       # The plotting method itself (not the recorder's *args wrapper).
       def dsl_method(name)
-        [Axes::PlottingDSL, Axes::ModelPlots].each do |mod|
+        [Axes::PlottingDSL, Axes::ModelPlots, Axes::MapPlots].each do |mod|
           return mod.instance_method(name) if mod.method_defined?(name) || mod.private_method_defined?(name)
         end
         Axes.instance_method(name)
