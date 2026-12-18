@@ -429,6 +429,7 @@ module Rbplot
             )
           end
 
+          next if ax.hide_xticklabels && ax.hide_yticklabels
           next if ax.series.all? do |s|
             (s.respond_to?(:full_canvas?) && s.full_canvas?) ||
               s.is_a?(Artist::PieSeries) || s.is_a?(Artist::FunnelSeries) || s.is_a?(Artist::CalendarHeatmapSeries)

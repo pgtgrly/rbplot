@@ -6,6 +6,7 @@ require_relative "../saas_primitives"
 require_relative "../statistical_extras"
 require_relative "../projection_3d"
 require_relative "../datashade"
+require_relative "../network"
 require_relative "../../color"
 require_relative "../../data"
 require_relative "../../scale"
@@ -614,6 +615,110 @@ module Rbplot
         )
         @series << artist
         artist
+      end
+
+      # Choropleth map: regions coloured by value.
+      #   ax.choropleth({ "India" => 3.2, "BRA" => 2.1, "us" => 1.4 })          # world, by name or ISO code
+      #   ax.choropleth({ "Kerala" => 96, "Bihar" => 70 }, map: :india)
+      #   ax.choropleth(values, map: "districts.geojson", key: "district")
+      def choropleth(values, map: :world, key: nil, projection: :auto, cmap: :viridis, vmin: nil, vmax: nil,
+                     missing_color: nil, edgecolor: nil, edgewidth: 0.5, colorbar: true, colorbar_label: nil,
+                     format: :auto, label: nil, zorder: 2)
+        proj = projection == :auto ? Geo.default_projection(map) : projection.to_sym
+        raise InvalidStyleError, "projection must be one of #{Geo::PROJECTIONS.join(', ')}" unless Geo::PROJECTIONS.include?(proj)
+
+        feats = Geo.features(map, key: key)
+        artist = Artist::ChoroplethSeries.new(
+          feats, values.is_a?(Hash) ? values : Data.to_rows(values).to_h { |r| [r.values[0], r.values[1]] },
+          projection: proj, cmap: cmap, vmin: vmin, vmax: vmax, missing_color: missing_color,
+          edgecolor: edgecolor, edgewidth: edgewidth, label: label, zorder: zorder, format: format
+        )
+        @geo_projection = proj
+        map_axes!
+        @colorbar_config = colorbar ? { visible: true, label: colorbar_label, cmap: artist.cmap, vmin: artist.vmin, vmax: artist.vmax } : { visible: false }
+        @series << artist
+        artist
+      end
+
+      # Points at longitude/latitude, projected to match a choropleth on the same axes
+      # (or drawn on their own with a light world basemap when basemap: true).
+      def geo_scatter(lons, lats, projection: nil, basemap: false, **scatter_opts)
+        proj = (projection || @geo_projection || :equal_earth).to_sym
+        if basemap && @geo_projection.nil?
+          choropleth({}, map: :world, projection: proj, colorbar: false, missing_color: theme.grid_color)
+        end
+        pts = Data.to_array(lons).zip(Data.to_array(lats)).map { |lon, lat| Geo.project(lon.to_f, lat.to_f, proj) }
+        @geo_projection ||= proj
+        map_axes!
+        scatter(pts.map(&:first), pts.map(&:last), **scatter_opts)
+      end
+
+      def map_axes!
+        set_aspect(:equal)
+        grid(false)
+        @hide_xticklabels = true
+        @hide_yticklabels = true
+        @spines.each_value { |s| s[:visible] = false }
+        @custom_xticks = []
+        @custom_yticks = []
+        @x_margin = 0.01
+        @y_margin = 0.01
+      end
+      private :map_axes!
+
+      # Network graph.
+      #   ax.network([["Ana", "Bo"], ["Bo", "Cy", 3.0]])            # [source, target, weight]
+      #   ax.network({ "api" => %w[db cache], "web" => %w[api] }, directed: true)
+      # Nodes are coloured by community (label propagation) and sized by degree.
+      def network(edges, nodes: nil, directed: false, layout: :force, iterations: 250, seed: 7,
+                  node_color: nil, node_size: :degree, labels: :auto, edge_color: nil, label: nil, zorder: 3)
+        artist = Artist::NetworkSeries.new(
+          edges, nodes: nodes, directed: directed, layout: layout, iterations: iterations, seed: seed,
+                 palette: theme.palette, node_color: node_color, node_size: node_size, labels: labels,
+                 edge_color: edge_color, label: label, zorder: zorder
+        )
+        map_axes!
+        @series << artist
+        artist
+      end
+
+      # LOESS smoother with an optional bootstrap confidence band.
+      #   ax.smooth(x, y)                          # robust LOESS, 95% bootstrap band
+      #   ax.smooth(x, y, frac: 0.3, ci: false)    # tighter fit, no band
+      def smooth(x_vals, y_vals, frac: 0.5, ci: true, level: 0.95, n_boot: 120, seed: 42,
+                 scatter: true, color: :default, label: nil, markersize: 3.2, linewidth: 2.4, grid: 80)
+        xs = Data.to_array(x_vals)
+        ys = Data.to_array(y_vals)
+        resolved = (color == :default || color.nil?) ? next_color : color
+        scatter(xs, ys, color: resolved, s: markersize, alpha: 0.35, tooltips: false) if scatter
+        gx, gy = Stats.loess(xs, ys, frac: frac, grid: grid)
+        if ci
+          lower, upper = Stats.bootstrap_band(xs, ys, gx, n: n_boot, level: level, seed: seed) do |bx, by, grid_x|
+            Stats.loess(bx, by, frac: frac, iterations: 1, at: grid_x).last
+          end
+          fill_between(gx, upper, lower, color: resolved, alpha: 0.16, linewidth: 0)
+        end
+        plot(gx, gy, color: resolved, linewidth: linewidth, label: label || "LOESS (frac #{frac})")
+      end
+
+      # Residuals of a least-squares line against x, with a zero reference line.
+      def residplot(x_vals, y_vals, color: :default, label: "Residuals")
+        xs = Data.to_array(x_vals).map(&:to_f)
+        fit = Stats.linear_fit(xs, y_vals)
+        axhline(0, color: theme.zero_line_color, linestyle: :dashed)
+        scatter(xs, fit[:residuals], color: color, label: label)
+        fit
+      end
+
+      # Curve from any fitted model that answers #predict (Rumale, or your own), over
+      # the x range. Inputs are passed as a Numo::DFloat column when Numo is loaded,
+      # else as an Array of one-element rows.
+      def predict_curve(model, x_range, points: 120, color: :default, label: "Model", linewidth: 2.4)
+        lo, hi = x_range.minmax.map(&:to_f)
+        gx = Array.new(points) { |i| lo + (hi - lo) * i / (points - 1).to_f }
+        input = defined?(::Numo::DFloat) ? ::Numo::DFloat.cast(gx.map { |v| [v] }) : gx.map { |v| [v] }
+        gy = Data.to_array(model.predict(input)).flatten.map(&:to_f)
+        plot(gx, gy, color: color, label: label, linewidth: linewidth)
       end
 
       def regplot(x_or_hash, y_vals = nil, x: nil, y: nil, order: 1, ci: true, scatter: true,

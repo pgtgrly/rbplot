@@ -44,6 +44,25 @@ module Rbplot
     include Notebook::FigureDisplay
   end
 
+  # Displays a figure wherever you are: inline in IRuby/Jupyter, otherwise as a
+  # Braille preview in the terminal. Returns the object, so it chains.
+  def self.show(obj, io: $stdout)
+    if defined?(::IRuby) && ::IRuby.respond_to?(:display)
+      ::IRuby.display(obj)
+    elsif obj.respond_to?(:to_terminal)
+      io.puts obj.to_terminal(color: io.respond_to?(:tty?) && io.tty?)
+    elsif obj.respond_to?(:to_figure)
+      io.puts obj.to_figure.to_terminal(color: io.respond_to?(:tty?) && io.tty?)
+    end
+    obj
+  end
+
+  class Figure
+    def show(io: $stdout)
+      Rbplot.show(self, io: io)
+    end
+  end
+
   class Grammar
     def to_iruby_mimebundle(include: [])
       to_figure.to_iruby_mimebundle(include: include)

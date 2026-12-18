@@ -719,6 +719,12 @@ module Rbplot
         return unless renderer.respond_to?(:register_interactive_points)
         return unless renderer.is_a?(Backends::HtmlBackend) || renderer.is_a?(Backends::SvgBackend)
 
+        if artist.respond_to?(:interactive_points)
+          pts = artist.interactive_points(transform)
+          renderer.register_interactive_points(series_id: sid, label: artist.label || @title || "Region", color: nil, points: pts)
+          return
+        end
+
         xs, ys, col = case artist
                       when Artist::Line2D
                         [artist.x, artist.y, artist.color]

@@ -128,6 +128,24 @@ module GoldenGallery
       b.scatter([1, 2, 3, 4], [11, 9, 15, 17])
       fig
     },
+    "india_choropleth" => lambda {
+      fig, ax = Rbplot.subplots(figsize: [4.0, 4.4])
+      ax.title = "Literacy rate (%)"
+      ax.choropleth({ "Kerala" => 96, "Bihar" => 70, "Maharashtra" => 84, "Uttar Pradesh" => 73,
+                      "Tamil Nadu" => 82, "Rajasthan" => 67, "Gujarat" => 79, "West Bengal" => 77 },
+                    map: :india, cmap: :blues)
+      fig
+    },
+    "network_communities" => lambda {
+      fig, ax = Rbplot.subplots(figsize: SIZE)
+      ax.title = "Two teams"
+      edges = []
+      %w[ana bo cy di].combination(2) { |a, b| edges << [a, b] }
+      %w[eli fay gus hal].combination(2) { |a, b| edges << [a, b] }
+      edges << %w[di eli]
+      ax.network(edges)
+      fig
+    },
     "subplots_shared" => lambda {
       fig, (a, b) = Rbplot.subplots(1, 2, figsize: [6.4, 3.0], sharey: true)
       a.title = "East"
