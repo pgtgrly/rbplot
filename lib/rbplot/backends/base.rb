@@ -57,6 +57,12 @@ module Rbplot
         yield
       end
 
+      # Optional semantic grouping (SVG emits <g class=...>), e.g. the x axis so the
+      # interactive widget can re-tick it on zoom.
+      def with_group(_css_class)
+        yield
+      end
+
       def with_legend_item(series_id:, label: nil)
         _ = series_id
         _ = label

@@ -461,24 +461,26 @@ module Rbplot
           end
         end
 
-        x_stride = compute_xtick_label_stride(x_ticks, transform, box[:width])
-        date_labels = transform.xscale.is_a?(Scale::DateTime) ? Ticker.datetime_labels(x_ticks, tz: @time_zone) : nil
-        x_ticks.each_with_index do |xv, i|
-          next unless transform.xscale.valid_value?(xv)
+        renderer.with_group("rp-xaxis") do
+          x_stride = compute_xtick_label_stride(x_ticks, transform, box[:width])
+          date_labels = transform.xscale.is_a?(Scale::DateTime) ? Ticker.datetime_labels(x_ticks, tz: @time_zone) : nil
+          x_ticks.each_with_index do |xv, i|
+            next unless transform.xscale.valid_value?(xv)
 
-          px, _ = transform.data_to_px(xv, transform.ylim[0])
-          next if px < x0 - 1.0 || px > x1 + 1.0
+            px, _ = transform.data_to_px(xv, transform.ylim[0])
+            next if px < x0 - 1.0 || px > x1 + 1.0
 
-          renderer.draw_line(px, y1, px, y1 + t.tick_length, stroke: t.spine_color, stroke_width: 0.9)
-          next if @hide_xticklabels || (x_stride > 1 && (i % x_stride) != 0)
+            renderer.draw_line(px, y1, px, y1 + t.tick_length, stroke: t.spine_color, stroke_width: 0.9)
+            next if @hide_xticklabels || (x_stride > 1 && (i % x_stride) != 0)
 
-          lbl = (@custom_xticklabels && @custom_xticklabels[i]) || date_labels&.at(i) || transform.format_x(xv)
-          if @xtick_rotation.abs > 1.0
-            renderer.draw_text(px, y1 + t.tick_length + 11.0, lbl, color: t.axis_color, size: tick_sz,
-                               anchor: :end, rotate: -@xtick_rotation, family: active_font_family, tabular_nums: true)
-          else
-            renderer.draw_text(px, y1 + t.tick_length + (inset? ? 10.0 : 12.5), lbl, color: t.axis_color, size: tick_sz,
-                               anchor: :middle, family: active_font_family, tabular_nums: true)
+            lbl = (@custom_xticklabels && @custom_xticklabels[i]) || date_labels&.at(i) || transform.format_x(xv)
+            if @xtick_rotation.abs > 1.0
+              renderer.draw_text(px, y1 + t.tick_length + 11.0, lbl, color: t.axis_color, size: tick_sz,
+                                 anchor: :end, rotate: -@xtick_rotation, family: active_font_family, tabular_nums: true)
+            else
+              renderer.draw_text(px, y1 + t.tick_length + (inset? ? 10.0 : 12.5), lbl, color: t.axis_color, size: tick_sz,
+                                 anchor: :middle, family: active_font_family, tabular_nums: true)
+            end
           end
         end
 
@@ -733,9 +735,16 @@ module Rbplot
 
         return if xs.nil? || ys.nil? || xs.empty?
 
-        # Keep embedded HTML interactive point payload compact (<= 160 points per series)
+        lbl = (artist.label && !artist.label.to_s.empty?) ? artist.label.to_s : (@ylabel || @title || sid)
+        tip = artist.tooltip_template
+        link = artist.href
+        x_labels = artist.is_a?(Artist::BarSeries) ? @custom_xticklabels : nil
+
+        # Keep the embedded payload compact: <= 160 points per series, or 2,000 when
+        # points carry their own tooltips or links.
         n = [xs.length, ys.length].min
-        stride = n > 160 ? (n / 160.0).ceil : 1
+        cap = tip || link ? 2000 : 160
+        stride = n > cap ? (n / cap.to_f).ceil : 1
         pts = []
         i = 0
         while i < n
@@ -743,13 +752,30 @@ module Rbplot
           yv = ys[i]
           if transform.valid_point?(xv, yv)
             px, py = transform.data_to_px(xv, yv)
-            pts << [px.round(1), py.round(1), transform.format_x(xv), transform.format_y(yv)]
+            fx = x_labels && x_labels[i] ? x_labels[i] : transform.format_x(xv)
+            fy = transform.format_y(yv)
+            pt = [px.round(1), py.round(1), fx, fy]
+            if tip || link
+              raw_x = x_labels && x_labels[i] ? x_labels[i] : xv
+              pt << (tip ? interaction_text(tip, raw_x, yv, fx, fy, lbl) : nil)
+              pt << (link ? interaction_text(link, raw_x, yv, fx, fy, lbl) : nil)
+            end
+            pts << pt
           end
           i += stride
         end
 
-        lbl = (artist.label && !artist.label.to_s.empty?) ? artist.label.to_s : (@ylabel || @title || sid)
         renderer.register_interactive_points(series_id: sid, label: lbl, color: col, points: pts)
+      end
+
+      def interaction_text(template, raw_x, raw_y, fx, fy, label)
+        if template.respond_to?(:call)
+          template.call(raw_x, raw_y, label).to_s
+        else
+          format(template.to_s, x: fx, y: fy, label: label)
+        end
+      rescue KeyError, ArgumentError => e
+        raise InvalidStyleError, "Bad tooltip/href template #{template.inspect}: #{e.message}. Use %{x}, %{y}, %{label}."
       end
 
       def draw_scatter_point_labels(renderer, transform, plot_box)

@@ -27,7 +27,7 @@ module Rbplot
                markersize: :default, marker_size: :default, ms: :default,
                markercolor: :default, marker_color: :default,
                step: nil, smooth: false, downsample: :auto,
-               alpha: 1.0, label: nil, zorder: 3, tooltips: true)
+               alpha: 1.0, label: nil, zorder: 3, tooltips: true, tooltip: nil, href: nil)
         if x && y && hue
           return Data.group_by_hue(x_or_y, x: x, y: y, hue: hue).map do |group_label, cols|
             plot(cols[:x], cols[:y], fmt,
@@ -98,7 +98,7 @@ module Rbplot
                   marker: :default, marker_type: :default,
                   edgecolor: nil, edgewidth: 0.7, alpha: :auto,
                   label: nil, zorder: 3, tooltips: true,
-                  point_labels: nil, repel: true, label_size: 9.5, rasterize: :auto)
+                  point_labels: nil, repel: true, label_size: 9.5, rasterize: :auto, tooltip: nil, href: nil)
         if x && y && hue
           size_col = (size.is_a?(Symbol) && size != :default) || size.is_a?(String) ? size : nil
           label_col = point_labels.is_a?(Symbol) || point_labels.is_a?(String) ? point_labels : nil
@@ -174,7 +174,7 @@ module Rbplot
               edgecolor: :default, bar_edge_color: :default, bar_edge: :default,
               edgewidth: 0.8, bar_edge_width: :default,
               alpha: 0.92, label: nil, zorder: 2, rx: 2.0, tooltips: true,
-              show_values: false, value_fmt: nil)
+              show_values: false, value_fmt: nil, tooltip: nil, href: nil)
         norm = Data.normalize_categorical(x_or_values, values, x_col: x, y_col: y)
         positions = norm[:positions]
         if bar_gap != :default && !bar_gap.nil?
@@ -213,7 +213,7 @@ module Rbplot
                color: :default, height: 0.68, left: 0.0,
                edgecolor: nil, edgewidth: 0.8, alpha: 0.92,
                label: nil, zorder: 2, rx: 2.0, tooltips: true,
-               show_values: false, value_fmt: nil)
+               show_values: false, value_fmt: nil, tooltip: nil, href: nil)
         norm = Data.normalize_categorical(y_or_values, values, x_col: y, y_col: x)
         if norm[:labels]
           @custom_yticks = norm[:positions]

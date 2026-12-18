@@ -79,6 +79,7 @@ module Rbplot
           id: series_id.to_s,
           label: (label || series_id).to_s,
           color: color.to_s,
+          area: @plot_areas.length - 1,
           points: points
         }
       end
@@ -162,10 +163,16 @@ module Rbplot
       end
 
       def with_series(id:, label: nil, color: nil)
-        attrs = [%(class="rp-series"), %(data-series-id="#{esc(id)}")]
+        attrs = [%(class="rp-series"), %(data-series-id="#{esc(id)}"), %(data-area="#{@plot_areas.length - 1}")]
         attrs << %(data-series-label="#{esc(label)}") if label && !label.to_s.empty?
         attrs << %(data-series-color="#{esc(color)}") if color.is_a?(String)
         @elements << "<g #{attrs.join(' ')}>"
+        yield
+        @elements << "</g>"
+      end
+
+      def with_group(css_class)
+        @elements << %(<g class="#{esc(css_class)}" data-area="#{@plot_areas.length - 1}">)
         yield
         @elements << "</g>"
       end

@@ -76,3 +76,29 @@ jobs:
 
       - name: Run integration tests
         run: bundle exec ruby -Ilib -Itest test/test_integrations.rb
+
+  browser:
+    name: Interactive widget in Chromium
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Playwright Chromium
+        run: |
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+
+      - name: Run browser checks
+        run: |
+          ruby test/browser/build_fixtures.rb tmp/browser
+          node test/browser/interactive.test.js tmp/browser

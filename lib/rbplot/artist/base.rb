@@ -141,6 +141,9 @@ module Rbplot
       # The Axes call that created this artist ({ method:, args:, kwargs: }), or :replayed
       # when an earlier artist's call recreates it. Used for lossless Chart Spec export.
       attr_accessor :source_call
+      # Interactive HTML only: tooltip text and click-through link per point. Each is a
+      # String template (%{x}, %{y}, %{label}) or a Proc called with (x, y, label).
+      attr_accessor :tooltip_template, :href
 
       def initialize(zorder: 2, visible: true, alpha: 1.0, label: nil, clip_on: true)
         @zorder = zorder

@@ -30,7 +30,7 @@ module Rbplot
     module Helpers
       # Renders a custom Rbplot Figure block as inline `html_safe` SVG (or interactive widget if `interactive: true`).
       def rbplot_chart(width: 720, height: 400, theme: Rbplot::Rails.default_theme, css_class: "rbplot-chart",
-                         interactive: false, **fig_opts, &block)
+                         interactive: false, link: nil, **fig_opts, &block)
         fig, ax = Rbplot::Figure.subplots(1, 1, width: width, height: height, theme: theme, **fig_opts)
         if block
           if block.arity == 1
@@ -39,7 +39,12 @@ module Rbplot
             block.call(fig, ax)
           end
         end
-        interactive ? fig.to_interactive_html : fig.to_html(css_class: css_class)
+        if interactive
+          nonce = respond_to?(:content_security_policy_nonce) ? content_security_policy_nonce : nil
+          fig.to_interactive_html(nonce: nonce, link: link)
+        else
+          fig.to_html(css_class: css_class)
+        end
       end
 
       # Renders a self-contained interactive HTML chart widget (crosshair readout, legend toggles, SVG export).

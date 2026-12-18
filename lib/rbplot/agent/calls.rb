@@ -235,6 +235,8 @@ module Rbplot
               next unless artist.respond_to?(:source_call=)
 
               artist.source_call = i.zero? ? call : :replayed
+              artist.tooltip_template = kwargs[:tooltip] if kwargs[:tooltip]
+              artist.href = kwargs[:href] if kwargs[:href]
             end
           end
           result

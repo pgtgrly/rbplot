@@ -315,8 +315,12 @@ module Rbplot
     end
 
     # Self-contained interactive HTML widget (crosshair, hover readout, clickable legend toggles, download SVG).
-    def to_interactive_html
+    # nonce: CSP nonce for the inline <style>/<script>. link: a group name; widgets on
+    # the same page with the same link zoom together.
+    def to_interactive_html(nonce: nil, link: nil)
       backend_instance = Backends.build(:html, self)
+      backend_instance.nonce = nonce
+      backend_instance.link = link
       render_to(backend_instance)
       html = backend_instance.to_html
       html.respond_to?(:html_safe) ? html.html_safe : html

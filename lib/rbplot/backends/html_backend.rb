@@ -18,8 +18,12 @@ module Rbplot
         begin_figure with_clip with_series with_legend_item register_plot_area
         register_interactive_points draw_line draw_polyline draw_polygon draw_area_gradient
         draw_rect draw_gradient_rect draw_circle draw_marker draw_wedge draw_arrow draw_text
-        supports_images? raster_scale draw_image
+        supports_images? raster_scale draw_image with_group
       ].freeze
+
+      # CSP nonce for the inline <style> and <script>, and a link group name: widgets
+      # sharing a group zoom together.
+      attr_accessor :nonce, :link
 
       def initialize(figure)
         super
@@ -90,6 +94,8 @@ module Rbplot
         pill_fg = "#faf9f6"
         accent = t.color_at(0)
         chart_label = figure.accessible_title || figure.suptitle || figure.axes.first&.title || "Interactive chart"
+        nonce_attr = @nonce ? %( nonce="#{escape_attr(@nonce)}") : ""
+        link_attr = @link ? %( data-rbplot-link="#{escape_attr(@link)}") : ""
 
         light_ui = "--rp-btn-bg:#ffffff;--rp-btn-fg:#18181b;--rp-btn-bdr:#d4d4d8;--rp-tbl-bg:#ffffff;--rp-tbl-head:#f4f4f5;--rp-tbl-bdr:#e4e4e7;--rp-accent:#{accent};"
         dark_ui  = "--rp-btn-bg:#161b26;--rp-btn-fg:#e2e8f0;--rp-btn-bdr:#2d3548;--rp-tbl-bg:#10141c;--rp-tbl-head:#181e2c;--rp-tbl-bdr:#252c3d;--rp-accent:#2dd4bf;"
@@ -102,9 +108,11 @@ module Rbplot
                   end
 
         <<~HTML
-          <div class="rp-widget" id="#{uid}-wrap" tabindex="0" role="application" aria-roledescription="interactive chart" aria-label="#{escape_attr(chart_label)}. Use Left and Right arrow keys to explore points, Up and Down to switch series, Home and End to jump, and T to toggle data table." style="position:relative;display:inline-block;width:100%;max-width:#{figure.width}px;font-family:#{escape_attr(t.font_family)};user-select:none;outline-offset:3px;">
-            <style>
+          <div class="rp-widget" id="#{uid}-wrap" tabindex="0" role="application" aria-roledescription="interactive chart" aria-label="#{escape_attr(chart_label)}. Use Left and Right arrow keys to explore points, Up and Down to switch series, Home and End to jump, T to toggle the data table, and S to hear the series."#{link_attr} style="position:relative;display:inline-block;width:100%;max-width:#{figure.width}px;font-family:#{escape_attr(t.font_family)};user-select:none;outline-offset:3px;">
+            <style#{nonce_attr}>
               #{ui_vars}
+              ##{uid}-wrap .rp-series path, ##{uid}-wrap .rp-series line, ##{uid}-wrap .rp-series polyline, ##{uid}-wrap .rp-series polygon, ##{uid}-wrap .rp-series rect{vector-effect:non-scaling-stroke;}
+              ##{uid}-wrap svg.rp-linkable{cursor:pointer;}
               ##{uid}-wrap:focus-visible{outline:2px solid var(--rp-accent);border-radius:8px;}
               ##{uid}-wrap .rp-sr-live{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
               ##{uid}-wrap .rp-btn{padding:2px 8px;border-radius:5px;border:1px solid var(--rp-btn-bdr);background:var(--rp-btn-bg);color:var(--rp-btn-fg);font-size:11px;line-height:1.4;cursor:pointer;font-family:inherit;transition:border-color 120ms ease,color 120ms ease;}
@@ -123,13 +131,13 @@ module Rbplot
             <div class="rp-toolbar" style="position:absolute;top:8px;right:10px;display:flex;gap:5px;align-items:center;z-index:5;">
               <span class="rp-readout" style="display:none;padding:2px 8px;border-radius:4px;font-size:11px;font-variant-numeric:tabular-nums;background:#{pill_bg};color:#{pill_fg};pointer-events:none;"></span>
               <button type="button" class="rp-btn rp-reset" style="display:none;">Reset</button>
-              #{has_data ? %(<button type="button" class="rp-btn rp-table-btn" aria-pressed="false" title="Toggle accessible data table (T)">Table</button><button type="button" class="rp-btn rp-csv" title="Export CSV">CSV</button>) : ""}
+              #{has_data ? %(<button type="button" class="rp-btn rp-listen" title="Hear the series as rising and falling pitch (S)">Listen</button><button type="button" class="rp-btn rp-table-btn" aria-pressed="false" title="Toggle accessible data table (T)">Table</button><button type="button" class="rp-btn rp-csv" title="Export CSV">CSV</button>) : ""}
               <button type="button" class="rp-btn rp-dl" title="Download SVG">SVG</button>
             </div>
             <div class="rp-tooltip" style="display:none;position:absolute;pointer-events:none;z-index:6;padding:6px 10px;border-radius:6px;background:#{pill_bg};color:#{pill_fg};font-size:11.5px;line-height:1.4;font-variant-numeric:tabular-nums;box-shadow:0 4px 14px rgba(0,0,0,0.22);white-space:nowrap;"></div>
             #{@svg_backend.to_svg}
             #{has_data ? %(<div class="rp-table-wrap" role="region" aria-label="Chart data table"></div>) : ""}
-            <script>
+            <script#{nonce_attr}>
             (function(){
               var wrap = document.getElementById("#{uid}-wrap");
               if (!wrap) return;
@@ -145,8 +153,192 @@ module Rbplot
               var areas = #{areas_json};
               var seriesData = #{series_json};
               var hidden = {};
-              var origVB = svg.getAttribute("viewBox");
               var zoomed = false;
+              var zoomState = {};
+              var linkGroup = wrap.getAttribute("data-rbplot-link");
+              var listenBtn = wrap.querySelector(".rp-listen");
+              var NS = "http://www.w3.org/2000/svg";
+              var MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+              // --- Data-space zoom: series move, markers and text keep their size, ticks are recomputed.
+              function frac(v, lim, scale) {
+                if (scale === "log" && v > 0 && lim[0] > 0 && lim[1] > 0) {
+                  return (Math.log10(v) - Math.log10(lim[0])) / (Math.log10(lim[1]) - Math.log10(lim[0]));
+                }
+                return (v - lim[0]) / (lim[1] - lim[0]);
+              }
+              function curXlim(ai) { var z = zoomState[ai]; return z ? [z.d0, z.d1] : areas[ai].xlim; }
+              function effX(ai, px) {
+                var z = zoomState[ai];
+                return (z && ai !== undefined) ? px * z.k + z.tx : px;
+              }
+              function niceStep(raw) {
+                var mag = Math.pow(10, Math.floor(Math.log10(raw)));
+                var steps = [1, 2, 2.5, 5, 10];
+                for (var i = 0; i < steps.length; i++) { if (steps[i] * mag >= raw * 0.999) return steps[i] * mag; }
+                return 10 * mag;
+              }
+              function fmtTick(v, step) {
+                if (Math.abs(v) < step * 1e-9) v = 0;
+                if (Math.abs(v) >= 1e6) return Number((v / 1e6).toPrecision(3)) + "M";
+                var dec = Math.max(0, -Math.floor(Math.log10(step) + 1e-9) + (String(step / Math.pow(10, Math.floor(Math.log10(step)))).indexOf(".") >= 0 ? 1 : 0));
+                return v.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec, useGrouping: Math.abs(v) >= 10000 });
+              }
+              function numberTicks(d0, d1, scale) {
+                if (scale === "log" && d0 > 0 && Math.log10(d1 / d0) >= 1.5) {
+                  var out = [];
+                  for (var e = Math.ceil(Math.log10(d0)); e <= Math.floor(Math.log10(d1)); e++) out.push([Math.pow(10, e), Math.pow(10, e).toLocaleString("en-US")]);
+                  return out;
+                }
+                var step = niceStep((d1 - d0) / 5);
+                var ticks = [];
+                for (var v = Math.ceil(d0 / step) * step; v <= d1 + step * 1e-9; v += step) ticks.push([v, fmtTick(v, step)]);
+                return ticks;
+              }
+              function dateTicks(d0, d1) {
+                var span = d1 - d0, day = 86400;
+                var fixed = [1, 5, 15, 30, 60, 300, 900, 1800, 3600, 10800, 21600, 43200, day, 2 * day, 7 * day, 14 * day];
+                var ticks = [], i, v, d;
+                for (i = 0; i < fixed.length; i++) {
+                  if (span / fixed[i] <= 7) {
+                    var st = fixed[i];
+                    for (v = Math.ceil(d0 / st) * st; v <= d1; v += st) ticks.push(v);
+                    break;
+                  }
+                }
+                if (!ticks.length) {
+                  var months = [1, 2, 3, 6, 12, 24, 60, 120, 300, 600].find(function(m){ return span / (m * 30.44 * day) <= 7; }) || 1200;
+                  d = new Date(d0 * 1000);
+                  var y = d.getUTCFullYear(), m = Math.floor(d.getUTCMonth() / Math.min(months, 12)) * Math.min(months, 12);
+                  if (months >= 12) { y = Math.floor(y / (months / 12)) * (months / 12); m = 0; }
+                  for (var guard = 0; guard < 200; guard++) {
+                    v = Date.UTC(y, m, 1) / 1000;
+                    if (v > d1) break;
+                    if (v >= d0) ticks.push(v);
+                    m += months;
+                    while (m >= 12) { m -= 12; y += 1; }
+                  }
+                }
+                return ticks.map(function(t, idx){
+                  d = new Date(t * 1000);
+                  var lbl;
+                  if (span < 2 * day) lbl = String(d.getUTCHours()).padStart(2, "0") + ":" + String(d.getUTCMinutes()).padStart(2, "0");
+                  else if (span < 120 * day) lbl = MONTHS[d.getUTCMonth()] + " " + d.getUTCDate();
+                  else if (span < 3 * 365 * day) lbl = d.getUTCMonth() === 0 || idx === 0 ? MONTHS[d.getUTCMonth()] + " " + d.getUTCFullYear() : MONTHS[d.getUTCMonth()];
+                  else lbl = String(d.getUTCFullYear());
+                  return [t, lbl];
+                });
+              }
+              function redrawTicks(ai, d0, d1) {
+                var a = areas[ai];
+                var orig = svg.querySelector('.rp-xaxis[data-area="' + ai + '"]');
+                var live = svg.querySelector('.rp-xaxis-live[data-area="' + ai + '"]');
+                if (live) live.remove();
+                if (!orig) return;
+                var proto = orig.querySelector("text"), tickProto = orig.querySelector("line");
+                orig.style.display = "none";
+                live = document.createElementNS(NS, "g");
+                live.setAttribute("class", "rp-xaxis-live");
+                live.setAttribute("data-area", ai);
+                var ticks = a.xscale === "datetime" ? dateTicks(d0, d1) : numberTicks(d0, d1, a.xscale);
+                ticks.forEach(function(tk){
+                  var px = a.x + frac(tk[0], [d0, d1], a.xscale) * a.width;
+                  if (px < a.x - 0.5 || px > a.x + a.width + 0.5) return;
+                  if (tickProto) {
+                    var ln = tickProto.cloneNode(false);
+                    ln.setAttribute("x1", px); ln.setAttribute("x2", px);
+                    live.appendChild(ln);
+                  }
+                  if (proto) {
+                    var tx = proto.cloneNode(false);
+                    tx.setAttribute("x", px);
+                    tx.removeAttribute("transform");
+                    tx.setAttribute("text-anchor", "middle");
+                    tx.textContent = tk[1];
+                    live.appendChild(tx);
+                  }
+                });
+                orig.parentNode.insertBefore(live, orig.nextSibling);
+              }
+              function zoomTo(ai, d0, d1, fromLink) {
+                var a = areas[ai];
+                if (!a || a.polar) return;
+                var f0 = frac(d0, a.xlim, a.xscale), f1 = frac(d1, a.xlim, a.xscale);
+                if (!(f1 > f0) || !isFinite(f0) || !isFinite(f1)) return;
+                var k = 1 / (f1 - f0);
+                var tx = a.x - (a.x + f0 * a.width) * k;
+                zoomState[ai] = { k: k, tx: tx, d0: d0, d1: d1 };
+                svg.querySelectorAll('.rp-series[data-area="' + ai + '"]').forEach(function(g){
+                  g.setAttribute("transform", "matrix(" + k + ",0,0,1," + tx + ",0)");
+                  g.querySelectorAll("circle, text").forEach(function(el){
+                    var cx = parseFloat(el.getAttribute(el.tagName === "circle" ? "cx" : "x")) || 0;
+                    el.setAttribute("transform", "matrix(" + (1 / k) + ",0,0,1," + (cx * (1 - 1 / k)) + ",0)");
+                  });
+                });
+                redrawTicks(ai, d0, d1);
+                zoomed = true;
+                updateResetBtn();
+                if (!fromLink && linkGroup) {
+                  document.dispatchEvent(new CustomEvent("rbplot:link", { detail: { group: linkGroup, source: wrap.id, xlim: [d0, d1], xscale: a.xscale } }));
+                }
+              }
+              function resetZoom(fromLink) {
+                Object.keys(zoomState).forEach(function(ai){
+                  svg.querySelectorAll('.rp-series[data-area="' + ai + '"]').forEach(function(g){
+                    g.removeAttribute("transform");
+                    g.querySelectorAll("circle, text").forEach(function(el){ el.removeAttribute("transform"); });
+                  });
+                  var live = svg.querySelector('.rp-xaxis-live[data-area="' + ai + '"]');
+                  if (live) live.remove();
+                  var orig = svg.querySelector('.rp-xaxis[data-area="' + ai + '"]');
+                  if (orig) orig.style.display = "";
+                });
+                zoomState = {};
+                zoomed = false;
+                if (!fromLink && linkGroup) {
+                  document.dispatchEvent(new CustomEvent("rbplot:link", { detail: { group: linkGroup, source: wrap.id, reset: true } }));
+                }
+              }
+              if (linkGroup) {
+                document.addEventListener("rbplot:link", function(ev){
+                  var d = ev.detail || {};
+                  if (d.group !== linkGroup || d.source === wrap.id) return;
+                  if (d.reset) { resetZoom(true); updateResetBtn(); return; }
+                  areas.forEach(function(a, ai){ if (!a.polar && a.xscale === d.xscale) zoomTo(ai, d.xlim[0], d.xlim[1], true); });
+                });
+              }
+
+              // --- Sonification: pitch follows the series from left to right.
+              var audioCtx = null;
+              function sonify(series) {
+                if (!series || !series.points.length) return;
+                var AC = window.AudioContext || window.webkitAudioContext;
+                if (!AC) { announce("Audio is not available in this browser"); return; }
+                audioCtx = audioCtx || new AC();
+                var pts = series.points.slice().sort(function(p, q){ return p[0] - q[0]; });
+                var ys = pts.map(function(p){ return p[1]; });
+                var top = Math.min.apply(null, ys), bottom = Math.max.apply(null, ys);
+                var dur = Math.min(4, Math.max(1.5, pts.length * 0.03));
+                var osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+                var t0 = audioCtx.currentTime + 0.05;
+                osc.type = "sine";
+                pts.forEach(function(p, i){
+                  var f = bottom === top ? 0.5 : (bottom - p[1]) / (bottom - top);
+                  osc.frequency.setValueAtTime(220 * Math.pow(4, f), t0 + dur * i / Math.max(1, pts.length - 1));
+                });
+                gain.gain.setValueAtTime(0.0001, t0);
+                gain.gain.exponentialRampToValueAtTime(0.18, t0 + 0.05);
+                gain.gain.setValueAtTime(0.18, t0 + dur - 0.08);
+                gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.start(t0); osc.stop(t0 + dur + 0.02);
+                announce("Playing " + series.label + ": higher pitch means higher values");
+              }
+              function sonifyCurrent() {
+                var visible = seriesData.filter(function(s){ return !hidden[s.id] && s.points.length > 0; });
+                sonify(visible[Math.min(kbSeries, visible.length - 1)]);
+              }
+              if (listenBtn) listenBtn.addEventListener("click", sonifyCurrent);
               var tableOpen = false;
               var tableBuilt = false;
               var kbSeries = 0;
@@ -214,9 +406,8 @@ module Rbplot
 
               function resetAll() {
                 hidden = {};
-                zoomed = false;
                 kbPoint = -1;
-                if (origVB) svg.setAttribute("viewBox", origVB);
+                resetZoom(false);
                 syncLegend();
                 if (tableOpen) toggleTable(false);
               }
@@ -309,7 +500,7 @@ module Rbplot
                 }
 
                 function showSnappedPoint(series, pt, hitArea, labelNote) {
-                  var cx = pt[0], cy = pt[1];
+                  var cx = effX(series.area, pt[0]), cy = pt[1];
                   if (hitArea) {
                     vline.setAttribute("x1", cx); vline.setAttribute("x2", cx);
                     vline.setAttribute("y1", hitArea.y); vline.setAttribute("y2", hitArea.y + hitArea.height);
@@ -321,7 +512,9 @@ module Rbplot
                   snapRing.setAttribute("cy", cy);
                   snapRing.setAttribute("stroke", series.color || "#{accent}");
                   snapRing.style.display = "";
-                  tooltip.innerHTML = '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + esc(series.color || "#{accent}") + ';margin-right:6px;"></span><strong>' + esc(series.label) + '</strong><br/>' + esc(pt[2]) + ' &middot; <strong>' + esc(pt[3]) + '</strong>';
+                  var body = pt[4] ? esc(pt[4]) : '<strong>' + esc(series.label) + '</strong><br/>' + esc(pt[2]) + ' &middot; <strong>' + esc(pt[3]) + '</strong>';
+                  tooltip.innerHTML = '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + esc(series.color || "#{accent}") + ';margin-right:6px;"></span>' + body;
+                  svg.classList.toggle("rp-linkable", !!pt[5]);
                   tooltip.style.display = "block";
                   var pos = svgToWrapPx(cx, cy);
                   var leftPx = pos.x + 14;
@@ -354,7 +547,7 @@ module Rbplot
                     if (hidden[s.id]) return;
                     for (var i = 0; i < s.points.length; i++) {
                       var p = s.points[i];
-                      var d = Math.hypot(p[0] - sx, p[1] - sy);
+                      var d = Math.hypot(effX(s.area, p[0]) - sx, p[1] - sy);
                       if (d < bestD) { bestD = d; best = { series: s, pt: p }; }
                     }
                   });
@@ -365,6 +558,10 @@ module Rbplot
                 wrap.addEventListener("keydown", function(ev){
                   if (ev.key === "t" || ev.key === "T") {
                     if (tblBtn) { ev.preventDefault(); toggleTable(); }
+                    return;
+                  }
+                  if (ev.key === "s" || ev.key === "S") {
+                    if (listenBtn) { ev.preventDefault(); sonifyCurrent(); }
                     return;
                   }
                   if (ev.key === "Escape") {
@@ -395,7 +592,7 @@ module Rbplot
                       kbPoint = kbPoint <= 0 ? s.points.length - 1 : kbPoint - 1;
                     }
                     var pt = s.points[kbPoint];
-                    var hit = areas.find(function(a){ return !a.polar && pt[0] >= a.x - 4 && pt[0] <= a.x + a.width + 4; }) || areas[0];
+                    var hit = areas[s.area] || areas[0];
                     showSnappedPoint(s, pt, hit, s.label + ", x " + pt[2] + ", y " + pt[3] + ", point " + (kbPoint + 1) + " of " + s.points.length);
                   }
                 });
@@ -428,18 +625,13 @@ module Rbplot
                     var x0 = Math.max(dragArea.x, Math.min(dragStart.sx, pos.sx));
                     var x1 = Math.min(dragArea.x + dragArea.width, Math.max(dragStart.sx, pos.sx));
                     if (x1 - x0 > 12) {
-                      var padX = (x1 - x0) * 0.08;
+                      var ai = areas.indexOf(dragArea);
+                      var lim = curXlim(ai);
                       var fx0 = (x0 - dragArea.x) / dragArea.width;
                       var fx1 = (x1 - dragArea.x) / dragArea.width;
-                      var dx0 = invScale(fx0, dragArea.xlim, dragArea.xscale);
-                      var dx1 = invScale(fx1, dragArea.xlim, dragArea.xscale);
-                      var vb = svg.viewBox.baseVal;
-                      var targetW = Math.max(40, (x1 - x0) + padX * 2);
-                      var targetH = targetW * (vb.height / vb.width);
-                      var targetY = Math.max(0, dragArea.y - (targetH - dragArea.height) * 0.5);
-                      svg.setAttribute("viewBox", (x0 - padX).toFixed(1) + " " + targetY.toFixed(1) + " " + targetW.toFixed(1) + " " + targetH.toFixed(1));
-                      zoomed = true;
-                      updateResetBtn();
+                      var dx0 = invScale(fx0, lim, dragArea.xscale);
+                      var dx1 = invScale(fx1, lim, dragArea.xscale);
+                      zoomTo(ai, dx0, dx1, false);
                       wrap.dispatchEvent(new CustomEvent("rbplot:brush", {
                         bubbles: true,
                         detail: { xlim: [dx0, dx1], ylim: dragArea.ylim, xscale: dragArea.xscale }
@@ -481,7 +673,7 @@ module Rbplot
                     tooltip.style.display = "none";
                     var fx = (sx - hit.x) / hit.width;
                     var fy = 1.0 - (sy - hit.y) / hit.height;
-                    var dx = invScale(fx, hit.xlim, hit.xscale);
+                    var dx = invScale(fx, curXlim(areas.indexOf(hit)), hit.xscale);
                     var dy = invScale(fy, hit.ylim, hit.yscale);
                     readout.textContent = "x: " + fmtVal(dx, hit.xscale) + "  y: " + fmtVal(dy, hit.yscale);
                     readout.style.display = "inline-block";
@@ -489,6 +681,15 @@ module Rbplot
                 });
 
                 svg.addEventListener("mouseleave", clearHover);
+
+                svg.addEventListener("click", function(ev){
+                  var pos = clientToSvg(ev);
+                  if (!pos) return;
+                  var nearest = findNearest(pos.sx, pos.sy);
+                  if (!nearest || !nearest.pt[5]) return;
+                  if (window.Turbo && window.Turbo.visit) window.Turbo.visit(nearest.pt[5]);
+                  else window.location.href = nearest.pt[5];
+                });
               }
             })();
             </script>
