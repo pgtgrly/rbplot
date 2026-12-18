@@ -1,0 +1,701 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pranavgarg.in/rbplot/schemas/spec.v1.json",
+  "title": "Rbplot Chart Specification v1",
+  "description": "Declarative chart specification for Rbplot (supports classic series/axes specs AND explicit channel-based Grammar specs with data/mark/encode, 43+ plot types, WCAG AA themes, and strict unknown-key diagnostics).",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "rbplot.spec.v1"
+    },
+    "width": {
+      "type": "integer",
+      "minimum": 120,
+      "maximum": 4096,
+      "default": 720
+    },
+    "height": {
+      "type": "integer",
+      "minimum": 80,
+      "maximum": 4096,
+      "default": 450
+    },
+    "theme": {
+      "type": "string",
+      "enum": [
+        "impeccable",
+        "rails",
+        "dark",
+        "matplotlib",
+        "publication",
+        "minimal",
+        "adaptive"
+      ],
+      "default": "impeccable"
+    },
+    "title": {
+      "type": "string",
+      "description": "Main chart or figure takeaway title."
+    },
+    "subtitle": {
+      "type": "string",
+      "description": "Supporting context or metric summary."
+    },
+    "caption": {
+      "type": "string",
+      "description": "Source attribution or methodology note."
+    },
+    "projection": {
+      "type": "string",
+      "enum": [
+        "rectilinear",
+        "polar",
+        "3d"
+      ],
+      "default": "rectilinear"
+    },
+    "nrows": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 8,
+      "default": 1
+    },
+    "ncols": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 8,
+      "default": 1
+    },
+    "sharex": {
+      "type": "boolean",
+      "default": false
+    },
+    "sharey": {
+      "type": "boolean",
+      "default": false
+    },
+    "auto_fix": {
+      "type": "boolean",
+      "default": false,
+      "description": "Run deterministic visual critique and calibrated auto-fix before returning."
+    },
+    "data": {
+      "type": [
+        "array",
+        "object"
+      ],
+      "description": "Tidy tabular dataset for Channel-Based Grammar mode (use with `mark` and `encode`)."
+    },
+    "mark": {
+      "type": "string",
+      "enum": [
+        "line",
+        "area",
+        "bar",
+        "barh",
+        "scatter",
+        "hist",
+        "kde",
+        "boxplot",
+        "violin",
+        "regplot",
+        "pie"
+      ],
+      "description": "Visual mark for Channel-Based Grammar mode."
+    },
+    "mark_opts": {
+      "type": "object",
+      "description": "Optional mark styling kwargs for Grammar mode (e.g. smooth, show_values, donut)."
+    },
+    "encode": {
+      "type": "object",
+      "description": "Channel mappings for Grammar mode (x, y, color, size, label, facet, sort, aggregate, formatters).",
+      "additionalProperties": false,
+      "properties": {
+        "x": {
+          "type": "string"
+        },
+        "y": {
+          "type": "string"
+        },
+        "color": {
+          "type": "string"
+        },
+        "hue": {
+          "type": "string"
+        },
+        "size": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string",
+          "description": "Column for scatter point labels (auto-placed via ggrepel 2D force repulsion)."
+        },
+        "facet": {
+          "type": "string"
+        },
+        "col_wrap": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        },
+        "sort": {
+          "type": "string",
+          "enum": [
+            "calendar",
+            "natural",
+            "ascending",
+            "descending",
+            "none"
+          ],
+          "default": "calendar"
+        },
+        "aggregate": {
+          "type": "string",
+          "enum": [
+            "sum",
+            "mean",
+            "median",
+            "count",
+            "min",
+            "max"
+          ]
+        },
+        "xformatter": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "compact",
+            "currency",
+            "percent",
+            "scientific",
+            "integer"
+          ]
+        },
+        "yformatter": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "compact",
+            "currency",
+            "percent",
+            "scientific",
+            "integer"
+          ]
+        },
+        "direct_labels": {
+          "type": "boolean"
+        }
+      }
+    },
+    "xlabel": {
+      "type": "string"
+    },
+    "ylabel": {
+      "type": "string"
+    },
+    "zlabel": {
+      "type": "string"
+    },
+    "xscale": {
+      "type": "string",
+      "enum": [
+        "linear",
+        "log",
+        "symlog",
+        "datetime"
+      ]
+    },
+    "yscale": {
+      "type": "string",
+      "enum": [
+        "linear",
+        "log",
+        "symlog",
+        "datetime"
+      ]
+    },
+    "xformatter": {
+      "type": "string",
+      "enum": [
+        "auto",
+        "compact",
+        "currency",
+        "percent",
+        "scientific",
+        "integer"
+      ]
+    },
+    "yformatter": {
+      "type": "string",
+      "enum": [
+        "auto",
+        "compact",
+        "currency",
+        "percent",
+        "scientific",
+        "integer"
+      ]
+    },
+    "xlim": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "ylim": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "xtick_rotation": {
+      "type": "number",
+      "minimum": -90,
+      "maximum": 90
+    },
+    "direct_labels": {
+      "type": "boolean"
+    },
+    "grid": {
+      "type": "boolean"
+    },
+    "legend": {
+      "type": [
+        "boolean",
+        "string",
+        "object"
+      ]
+    },
+    "series": {
+      "type": "array",
+      "description": "Series list for single-panel figures.",
+      "items": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "line",
+              "area",
+              "step",
+              "scatter",
+              "bar",
+              "barh",
+              "grouped_bar",
+              "stacked_bar",
+              "hist",
+              "boxplot",
+              "violin",
+              "kde",
+              "ecdf",
+              "candlestick",
+              "errorbar",
+              "heatmap",
+              "contour",
+              "contourf",
+              "hexbin",
+              "quiver",
+              "streamplot",
+              "ridgeline",
+              "stem",
+              "regplot",
+              "pie",
+              "waterfall",
+              "calendar_heatmap",
+              "funnel",
+              "sankey",
+              "treemap",
+              "cohort_heatmap",
+              "bullet",
+              "fan_chart",
+              "confusion_matrix",
+              "roc_curve",
+              "pr_curve",
+              "plot3d",
+              "scatter3d",
+              "surface3d",
+              "wireframe3d"
+            ]
+          },
+          "x": {
+            "type": "array",
+            "description": "X values (numbers, category labels, or ISO-8601 date strings)."
+          },
+          "y": {
+            "type": "array",
+            "description": "Y numeric values."
+          },
+          "z": {
+            "type": "array",
+            "description": "Z values or 2D matrix for heatmap/contour/surface3d."
+          },
+          "values": {
+            "type": [
+              "array",
+              "object"
+            ],
+            "description": "1D array or {category: value} mapping for bar/pie/hist/kde/waterfall/funnel/calendar_heatmap."
+          },
+          "data": {
+            "type": [
+              "array",
+              "object"
+            ],
+            "description": "Tidy array of row objects or columnar hash (use with x_field/y_field/hue_field)."
+          },
+          "x_field": {
+            "type": "string"
+          },
+          "y_field": {
+            "type": "string"
+          },
+          "hue_field": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string"
+          },
+          "cmap": {
+            "type": "string",
+            "enum": [
+              "viridis",
+              "plasma",
+              "inferno",
+              "magma",
+              "cividis",
+              "turbo",
+              "coolwarm",
+              "rdylbu",
+              "spectral",
+              "ylgnbu",
+              "rocket",
+              "mako",
+              "blues",
+              "greens",
+              "reds",
+              "greys"
+            ]
+          },
+          "linewidth": {
+            "type": "number"
+          },
+          "linestyle": {
+            "type": "string"
+          },
+          "marker": {
+            "type": "string"
+          },
+          "alpha": {
+            "type": "number",
+            "minimum": 0.0,
+            "maximum": 1.0
+          },
+          "smooth": {
+            "type": "boolean"
+          },
+          "show_values": {
+            "type": "boolean"
+          },
+          "annotate": {
+            "type": "boolean"
+          },
+          "point_labels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Point text labels for scatter (auto-repelled via 2D ggrepel physics)."
+          },
+          "repel": {
+            "type": "boolean",
+            "default": true
+          },
+          "donut": {
+            "type": "number",
+            "minimum": 0.0,
+            "maximum": 0.9
+          }
+        }
+      }
+    },
+    "axes": {
+      "type": "array",
+      "description": "Panel specifications for multi-subplot GridSpec layouts.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "row": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "col": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "rowspan": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "colspan": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "projection": {
+            "type": "string",
+            "enum": [
+              "rectilinear",
+              "polar",
+              "3d"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "subtitle": {
+            "type": "string"
+          },
+          "xlabel": {
+            "type": "string"
+          },
+          "ylabel": {
+            "type": "string"
+          },
+          "xscale": {
+            "type": "string",
+            "enum": [
+              "linear",
+              "log",
+              "symlog",
+              "datetime"
+            ]
+          },
+          "yscale": {
+            "type": "string",
+            "enum": [
+              "linear",
+              "log",
+              "symlog",
+              "datetime"
+            ]
+          },
+          "xformatter": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "compact",
+              "currency",
+              "percent",
+              "scientific",
+              "integer"
+            ]
+          },
+          "yformatter": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "compact",
+              "currency",
+              "percent",
+              "scientific",
+              "integer"
+            ]
+          },
+          "direct_labels": {
+            "type": "boolean"
+          },
+          "series": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "type"
+              ],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "line",
+                    "area",
+                    "step",
+                    "scatter",
+                    "bar",
+                    "barh",
+                    "grouped_bar",
+                    "stacked_bar",
+                    "hist",
+                    "boxplot",
+                    "violin",
+                    "kde",
+                    "ecdf",
+                    "candlestick",
+                    "errorbar",
+                    "heatmap",
+                    "contour",
+                    "contourf",
+                    "hexbin",
+                    "quiver",
+                    "streamplot",
+                    "ridgeline",
+                    "stem",
+                    "regplot",
+                    "pie",
+                    "waterfall",
+                    "calendar_heatmap",
+                    "funnel",
+                    "sankey",
+                    "treemap",
+                    "cohort_heatmap",
+                    "bullet",
+                    "fan_chart",
+                    "confusion_matrix",
+                    "roc_curve",
+                    "pr_curve",
+                    "plot3d",
+                    "scatter3d",
+                    "surface3d",
+                    "wireframe3d"
+                  ]
+                },
+                "x": {
+                  "type": "array",
+                  "description": "X values (numbers, category labels, or ISO-8601 date strings)."
+                },
+                "y": {
+                  "type": "array",
+                  "description": "Y numeric values."
+                },
+                "z": {
+                  "type": "array",
+                  "description": "Z values or 2D matrix for heatmap/contour/surface3d."
+                },
+                "values": {
+                  "type": [
+                    "array",
+                    "object"
+                  ],
+                  "description": "1D array or {category: value} mapping for bar/pie/hist/kde/waterfall/funnel/calendar_heatmap."
+                },
+                "data": {
+                  "type": [
+                    "array",
+                    "object"
+                  ],
+                  "description": "Tidy array of row objects or columnar hash (use with x_field/y_field/hue_field)."
+                },
+                "x_field": {
+                  "type": "string"
+                },
+                "y_field": {
+                  "type": "string"
+                },
+                "hue_field": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "color": {
+                  "type": "string"
+                },
+                "cmap": {
+                  "type": "string",
+                  "enum": [
+                    "viridis",
+                    "plasma",
+                    "inferno",
+                    "magma",
+                    "cividis",
+                    "turbo",
+                    "coolwarm",
+                    "rdylbu",
+                    "spectral",
+                    "ylgnbu",
+                    "rocket",
+                    "mako",
+                    "blues",
+                    "greens",
+                    "reds",
+                    "greys"
+                  ]
+                },
+                "linewidth": {
+                  "type": "number"
+                },
+                "linestyle": {
+                  "type": "string"
+                },
+                "marker": {
+                  "type": "string"
+                },
+                "alpha": {
+                  "type": "number",
+                  "minimum": 0.0,
+                  "maximum": 1.0
+                },
+                "smooth": {
+                  "type": "boolean"
+                },
+                "show_values": {
+                  "type": "boolean"
+                },
+                "annotate": {
+                  "type": "boolean"
+                },
+                "point_labels": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Point text labels for scatter (auto-repelled via 2D ggrepel physics)."
+                },
+                "repel": {
+                  "type": "boolean",
+                  "default": true
+                },
+                "donut": {
+                  "type": "number",
+                  "minimum": 0.0,
+                  "maximum": 0.9
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "series"
+        ]
+      }
+    },
+    "hlines": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "vlines": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "annotations": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  }
+}

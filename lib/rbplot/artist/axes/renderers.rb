@@ -2,6 +2,7 @@
 
 require_relative "../projection_3d"
 require_relative "../../color"
+require_relative "../../layout/repel"
 require_relative "../../mathtext"
 require_relative "../../scale"
 require_relative "../../ticker"
@@ -103,8 +104,9 @@ module Rbplot
         end
 
         draw_direct_labels(renderer, transform, plot_box) if @direct_labels && !pie_mode
+        draw_scatter_point_labels(renderer, transform, plot_box) unless pie_mode
         draw_inset_zoom_indicators(renderer, transform) unless @inset_zoom_indicators.empty?
-        @annotations.each { |ann| ann.draw(renderer, transform) }
+        draw_annotations(renderer, transform, plot_box) unless @annotations.empty?
         draw_colorbar(renderer, plot_box, cb_spec) if cb_spec
         draw_legend(renderer, plot_box, leg_entries, loc: leg_loc) if leg_visible && leg_loc != :top_inline
         render_insets(renderer, plot_box)
@@ -716,6 +718,139 @@ module Rbplot
 
         lbl = (artist.label && !artist.label.to_s.empty?) ? artist.label.to_s : (@ylabel || @title || sid)
         renderer.register_interactive_points(series_id: sid, label: lbl, color: col, points: pts)
+      end
+
+      def draw_scatter_point_labels(renderer, transform, plot_box)
+        scatters = @series.select { |s| s.is_a?(Artist::ScatterSeries) && s.visible && s.point_labels && !s.point_labels.empty? }
+        return if scatters.empty?
+
+        t = theme
+        obstacles = []
+        @series.each do |s|
+          next unless s.is_a?(Artist::ScatterSeries) && s.visible
+
+          s.x.each_with_index do |xv, i|
+            yv = s.y[i]
+            next unless transform.valid_point?(xv, yv)
+
+            px, py = transform.data_to_px(xv, yv)
+            obstacles << { x: px, y: py, r: s.sizes[i] || s.sizes.first || 4.5 }
+          end
+        end
+
+        repel_items = []
+        static_items = []
+
+        scatters.each do |s|
+          size = s.label_size || 9.5
+          s.x.each_with_index do |xv, i|
+            lbl = s.point_labels[i]
+            next if lbl.nil? || lbl.empty?
+
+            yv = s.y[i]
+            next unless transform.valid_point?(xv, yv)
+
+            px, py = transform.data_to_px(xv, yv)
+            r = s.sizes[i] || s.sizes.first || 4.5
+            item = {
+              label: lbl,
+              ax: px,
+              ay: py,
+              r: r,
+              size: size,
+              w: [lbl.length * size * 0.57 + 6.0, 18.0].max,
+              h: size + 4.0,
+              color: s.point_color_at(i)
+            }
+            if s.repel
+              repel_items << item
+            else
+              static_items << item
+            end
+          end
+        end
+
+        halo_bg = (t.axes_facecolor && t.axes_facecolor != "none") ? t.axes_facecolor : t.figure_facecolor
+
+        unless repel_items.empty?
+          placed = Layout::Repel.solve(repel_items, bounds: plot_box, obstacles: obstacles, iterations: 95, padding: 4.5)
+          placed.each_with_index do |p, idx|
+            sz = repel_items[idx][:size]
+            if p[:leader_from] && p[:leader_to]
+              renderer.draw_line(
+                p[:leader_from][0], p[:leader_from][1],
+                p[:leader_to][0], p[:leader_to][1],
+                stroke: t.subtitle_color, stroke_width: 0.9, alpha: 0.68
+              )
+            end
+            renderer.draw_rect(
+              p[:x0] + 0.5, p[:y0] + 0.5, p[:w] - 1.0, p[:h] - 1.0,
+              fill: halo_bg, stroke: nil, alpha: 0.84, rx: 2.5
+            )
+            renderer.draw_text(
+              p[:lx], p[:ly], p[:label],
+              color: t.text_color, size: sz, weight: 500,
+              anchor: :middle, baseline: :central, family: active_font_family
+            )
+          end
+        end
+
+        static_items.each do |it|
+          renderer.draw_text(
+            it[:ax], it[:ay] - it[:r] - 5.0, it[:label],
+            color: t.text_color, size: it[:size], weight: 500,
+            anchor: :middle, baseline: :auto, family: active_font_family
+          )
+        end
+      end
+
+      def draw_annotations(renderer, transform, plot_box)
+        explicit = @annotations.select { |a| !a.respond_to?(:explicit_xytext?) || a.explicit_xytext? }
+        auto_anns = @annotations.select { |a| a.respond_to?(:explicit_xytext?) && !a.explicit_xytext? && a.visible }
+
+        explicit.each { |ann| ann.draw(renderer, transform) }
+
+        if auto_anns.length <= 1
+          auto_anns.each { |ann| ann.draw(renderer, transform) }
+          return
+        end
+
+        t = theme
+        items = auto_anns.filter_map do |ann|
+          next unless transform.valid_point?(ann.xy[0], ann.xy[1])
+
+          px, py = transform.data_to_px(ann.xy[0], ann.xy[1])
+          sz = ann.size || 10.5
+          {
+            ann: ann,
+            label: ann.text,
+            ax: px,
+            ay: py,
+            r: 5.0,
+            w: [ann.text.length * sz * 0.58 + 8.0, 24.0].max,
+            h: sz + 5.0,
+            color: ann.color || t.text_color
+          }
+        end
+        return if items.empty?
+
+        placed = Layout::Repel.solve(items, bounds: plot_box, iterations: 80, padding: 5.0)
+        placed.each_with_index do |p, idx|
+          ann = items[idx][:ann]
+          col = ann.color || t.text_color
+          if p[:leader_from] && p[:leader_to]
+            renderer.draw_line(
+              p[:leader_from][0], p[:leader_from][1],
+              p[:leader_to][0], p[:leader_to][1],
+              stroke: ann.arrow_color || col, stroke_width: 1.1, alpha: 0.72
+            )
+          end
+          renderer.draw_text(
+            p[:lx], p[:ly], p[:label],
+            color: col, size: ann.size, weight: ann.weight,
+            anchor: :middle, baseline: :central, family: active_font_family
+          )
+        end
       end
     end
   end

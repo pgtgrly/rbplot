@@ -82,25 +82,52 @@ module Rbplot
         t = figure.theme
         areas_json = JSON.generate(@svg_backend.plot_areas).gsub("</", "<\\/")
         series_json = JSON.generate(@svg_backend.interactive_points).gsub("</", "<\\/")
-        has_csv = !@svg_backend.interactive_points.empty?
+        has_data = !@svg_backend.interactive_points.empty?
         dark = Color.relative_luminance(t.figure_facecolor) < 0.25
-        pill_bg = dark ? "rgba(17,19,24,0.95)" : "rgba(24,24,27,0.94)"
+        adaptive = t.adaptive?
+        pill_bg = dark ? "rgba(15,17,23,0.96)" : "rgba(24,24,27,0.95)"
         pill_fg = "#faf9f6"
-        btn_border = dark ? "#3f4451" : "#d4d4d8"
-        btn_bg = dark ? "#171a21" : "#ffffff"
-        btn_fg = t.text_color
         accent = t.color_at(0)
+        chart_label = figure.accessible_title || figure.suptitle || figure.axes.first&.title || "Interactive chart"
+
+        light_ui = "--rp-btn-bg:#ffffff;--rp-btn-fg:#18181b;--rp-btn-bdr:#d4d4d8;--rp-tbl-bg:#ffffff;--rp-tbl-head:#f4f4f5;--rp-tbl-bdr:#e4e4e7;--rp-accent:#{accent};"
+        dark_ui  = "--rp-btn-bg:#161b26;--rp-btn-fg:#e2e8f0;--rp-btn-bdr:#2d3548;--rp-tbl-bg:#10141c;--rp-tbl-head:#181e2c;--rp-tbl-bdr:#252c3d;--rp-accent:#2dd4bf;"
+        ui_vars = if adaptive
+                    "##{uid}-wrap{#{light_ui}}\n@media (prefers-color-scheme:dark){##{uid}-wrap{#{dark_ui}}}\n.dark ##{uid}-wrap,[data-theme=\"dark\"] ##{uid}-wrap{#{dark_ui}}\n.light ##{uid}-wrap,[data-theme=\"light\"] ##{uid}-wrap{#{light_ui}}"
+                  elsif dark
+                    "##{uid}-wrap{#{dark_ui}}"
+                  else
+                    "##{uid}-wrap{#{light_ui}}"
+                  end
 
         <<~HTML
-          <div class="rp-widget" id="#{uid}-wrap" style="position:relative;display:inline-block;width:100%;max-width:#{figure.width}px;font-family:#{escape_attr(t.font_family)};user-select:none;">
+          <div class="rp-widget" id="#{uid}-wrap" tabindex="0" role="application" aria-roledescription="interactive chart" aria-label="#{escape_attr(chart_label)}. Use Left and Right arrow keys to explore points, Up and Down to switch series, Home and End to jump, and T to toggle data table." style="position:relative;display:inline-block;width:100%;max-width:#{figure.width}px;font-family:#{escape_attr(t.font_family)};user-select:none;outline-offset:3px;">
+            <style>
+              #{ui_vars}
+              ##{uid}-wrap:focus-visible{outline:2px solid var(--rp-accent);border-radius:8px;}
+              ##{uid}-wrap .rp-sr-live{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+              ##{uid}-wrap .rp-btn{padding:2px 8px;border-radius:5px;border:1px solid var(--rp-btn-bdr);background:var(--rp-btn-bg);color:var(--rp-btn-fg);font-size:11px;line-height:1.4;cursor:pointer;font-family:inherit;transition:border-color 120ms ease,color 120ms ease;}
+              ##{uid}-wrap .rp-btn:hover{border-color:var(--rp-accent);color:var(--rp-accent);}
+              ##{uid}-wrap .rp-btn[aria-pressed="true"]{background:var(--rp-accent);color:#090b0f;border-color:var(--rp-accent);font-weight:600;}
+              ##{uid}-wrap .rp-table-wrap{display:none;max-height:#{[figure.height - 44, 240].max}px;overflow:auto;border:1px solid var(--rp-tbl-bdr);border-radius:8px;background:var(--rp-tbl-bg);color:var(--rp-btn-fg);margin-top:34px;user-select:text;}
+              ##{uid}-wrap .rp-table-wrap table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums;}
+              ##{uid}-wrap .rp-table-wrap th{position:sticky;top:0;text-align:left;padding:7px 10px;background:var(--rp-tbl-head);border-bottom:1px solid var(--rp-tbl-bdr);font-weight:600;}
+              ##{uid}-wrap .rp-table-wrap td{padding:6px 10px;border-bottom:1px solid var(--rp-tbl-bdr);}
+              @media (max-width:520px){
+                ##{uid}-wrap .rp-toolbar{position:static !important;justify-content:flex-end;flex-wrap:wrap;margin-bottom:6px;}
+                ##{uid}-wrap .rp-table-wrap{margin-top:6px;}
+              }
+            </style>
+            <div class="rp-sr-live" aria-live="polite" aria-atomic="true"></div>
             <div class="rp-toolbar" style="position:absolute;top:8px;right:10px;display:flex;gap:5px;align-items:center;z-index:5;">
               <span class="rp-readout" style="display:none;padding:2px 8px;border-radius:4px;font-size:11px;font-variant-numeric:tabular-nums;background:#{pill_bg};color:#{pill_fg};pointer-events:none;"></span>
-              <button type="button" class="rp-reset" style="display:none;padding:2px 8px;border-radius:4px;border:1px solid #{btn_border};background:#{btn_bg};color:#{btn_fg};font-size:11px;cursor:pointer;">Reset</button>
-              #{has_csv ? %(<button type="button" class="rp-csv" title="Export CSV" style="padding:2px 8px;border-radius:4px;border:1px solid #{btn_border};background:#{btn_bg};color:#{btn_fg};font-size:11px;cursor:pointer;">CSV</button>) : ""}
-              <button type="button" class="rp-dl" title="Download SVG" style="padding:2px 8px;border-radius:4px;border:1px solid #{btn_border};background:#{btn_bg};color:#{btn_fg};font-size:11px;cursor:pointer;">SVG</button>
+              <button type="button" class="rp-btn rp-reset" style="display:none;">Reset</button>
+              #{has_data ? %(<button type="button" class="rp-btn rp-table-btn" aria-pressed="false" title="Toggle accessible data table (T)">Table</button><button type="button" class="rp-btn rp-csv" title="Export CSV">CSV</button>) : ""}
+              <button type="button" class="rp-btn rp-dl" title="Download SVG">SVG</button>
             </div>
             <div class="rp-tooltip" style="display:none;position:absolute;pointer-events:none;z-index:6;padding:6px 10px;border-radius:6px;background:#{pill_bg};color:#{pill_fg};font-size:11.5px;line-height:1.4;font-variant-numeric:tabular-nums;box-shadow:0 4px 14px rgba(0,0,0,0.22);white-space:nowrap;"></div>
             #{@svg_backend.to_svg}
+            #{has_data ? %(<div class="rp-table-wrap" role="region" aria-label="Chart data table"></div>) : ""}
             <script>
             (function(){
               var wrap = document.getElementById("#{uid}-wrap");
@@ -108,14 +135,29 @@ module Rbplot
               var svg = wrap.querySelector("svg");
               var readout = wrap.querySelector(".rp-readout");
               var tooltip = wrap.querySelector(".rp-tooltip");
+              var srLive = wrap.querySelector(".rp-sr-live");
               var resetBtn = wrap.querySelector(".rp-reset");
               var dlBtn = wrap.querySelector(".rp-dl");
               var csvBtn = wrap.querySelector(".rp-csv");
+              var tblBtn = wrap.querySelector(".rp-table-btn");
+              var tblWrap = wrap.querySelector(".rp-table-wrap");
               var areas = #{areas_json};
               var seriesData = #{series_json};
               var hidden = {};
               var origVB = svg.getAttribute("viewBox");
               var zoomed = false;
+              var tableOpen = false;
+              var tableBuilt = false;
+              var kbSeries = 0;
+              var kbPoint = -1;
+
+              function esc(s) {
+                return String(s).replace(/[&<>"]/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]; });
+              }
+
+              function announce(msg) {
+                if (srLive) srLive.textContent = msg;
+              }
 
               function updateResetBtn() {
                 var anyHidden = Object.keys(hidden).some(function(k){ return hidden[k]; });
@@ -143,11 +185,39 @@ module Rbplot
                 });
               });
 
+              function toggleTable(forceState) {
+                if (!tblBtn || !tblWrap) return;
+                tableOpen = typeof forceState === "boolean" ? forceState : !tableOpen;
+                tblBtn.setAttribute("aria-pressed", tableOpen ? "true" : "false");
+                if (tableOpen && !tableBuilt) {
+                  var html = '<table><thead><tr><th scope="col">Series</th><th scope="col">X</th><th scope="col">Y</th></tr></thead><tbody>';
+                  seriesData.forEach(function(s){
+                    s.points.forEach(function(p){
+                      html += '<tr><td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + esc(s.color || "#{accent}") + ';margin-right:6px;"></span>' + esc(s.label) + '</td><td>' + esc(p[2]) + '</td><td><strong>' + esc(p[3]) + '</strong></td></tr>';
+                    });
+                  });
+                  html += '</tbody></table>';
+                  tblWrap.innerHTML = html;
+                  tableBuilt = true;
+                }
+                svg.style.display = tableOpen ? "none" : "";
+                tblWrap.style.display = tableOpen ? "block" : "none";
+                if (tableOpen) {
+                  tooltip.style.display = "none";
+                  readout.style.display = "none";
+                }
+                announce(tableOpen ? "Showing accessible data table view" : "Showing interactive chart view");
+              }
+
+              if (tblBtn) tblBtn.addEventListener("click", function(){ toggleTable(); });
+
               function resetAll() {
                 hidden = {};
                 zoomed = false;
+                kbPoint = -1;
                 if (origVB) svg.setAttribute("viewBox", origVB);
                 syncLegend();
+                if (tableOpen) toggleTable(false);
               }
               resetBtn.addEventListener("click", resetAll);
               svg.addEventListener("dblclick", resetAll);
@@ -207,6 +277,14 @@ module Rbplot
                 brushRect.style.display = "none";
                 svg.appendChild(brushRect);
 
+                function clearHover() {
+                  vline.style.display = "none";
+                  hline.style.display = "none";
+                  snapRing.style.display = "none";
+                  readout.style.display = "none";
+                  tooltip.style.display = "none";
+                }
+
                 function clientToSvg(ev) {
                   var rect = svg.getBoundingClientRect();
                   var vb = svg.viewBox.baseVal;
@@ -216,6 +294,43 @@ module Rbplot
                     sy: vb.y + (ev.clientY - rect.top) * (vb.height / rect.height),
                     rect: rect
                   };
+                }
+
+                function svgToWrapPx(sx, sy) {
+                  var rect = svg.getBoundingClientRect();
+                  var vb = svg.viewBox.baseVal;
+                  if (!rect.width || !vb.width) return { x: 16, y: 16, w: 300 };
+                  return {
+                    x: ((sx - vb.x) / vb.width) * rect.width,
+                    y: ((sy - vb.y) / vb.height) * rect.height,
+                    w: rect.width
+                  };
+                }
+
+                function showSnappedPoint(series, pt, hitArea, labelNote) {
+                  var cx = pt[0], cy = pt[1];
+                  if (hitArea) {
+                    vline.setAttribute("x1", cx); vline.setAttribute("x2", cx);
+                    vline.setAttribute("y1", hitArea.y); vline.setAttribute("y2", hitArea.y + hitArea.height);
+                    hline.setAttribute("x1", hitArea.x); hline.setAttribute("x2", hitArea.x + hitArea.width);
+                    hline.setAttribute("y1", cy); hline.setAttribute("y2", cy);
+                    vline.style.display = ""; hline.style.display = "";
+                  }
+                  snapRing.setAttribute("cx", cx);
+                  snapRing.setAttribute("cy", cy);
+                  snapRing.setAttribute("stroke", series.color || "#{accent}");
+                  snapRing.style.display = "";
+                  tooltip.innerHTML = '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + esc(series.color || "#{accent}") + ';margin-right:6px;"></span><strong>' + esc(series.label) + '</strong><br/>' + esc(pt[2]) + ' &middot; <strong>' + esc(pt[3]) + '</strong>';
+                  tooltip.style.display = "block";
+                  var pos = svgToWrapPx(cx, cy);
+                  var leftPx = pos.x + 14;
+                  var topPx = pos.y - 16;
+                  if (leftPx + 180 > pos.w) leftPx = Math.max(6, pos.x - 185);
+                  if (topPx < 6) topPx = 12;
+                  tooltip.style.left = leftPx + "px";
+                  tooltip.style.top = topPx + "px";
+                  readout.style.display = "none";
+                  if (labelNote) announce(labelNote);
                 }
 
                 function fmtVal(v, scale) {
@@ -244,6 +359,45 @@ module Rbplot
                   });
                   return best;
                 }
+
+                // Chartability / Data Navigator Keyboard Exploration
+                wrap.addEventListener("keydown", function(ev){
+                  if (ev.key === "t" || ev.key === "T") {
+                    if (tblBtn) { ev.preventDefault(); toggleTable(); }
+                    return;
+                  }
+                  if (ev.key === "Escape") {
+                    ev.preventDefault();
+                    clearHover();
+                    if (tableOpen) toggleTable(false);
+                    return;
+                  }
+                  if (tableOpen) return;
+                  var visible = seriesData.filter(function(s){ return !hidden[s.id] && s.points.length > 0; });
+                  if (visible.length === 0) return;
+
+                  if (ev.key === "ArrowRight" || ev.key === "ArrowLeft" || ev.key === "ArrowUp" || ev.key === "ArrowDown" || ev.key === "Home" || ev.key === "End") {
+                    ev.preventDefault();
+                    if (kbSeries >= visible.length) kbSeries = 0;
+                    var s = visible[kbSeries];
+                    if (ev.key === "ArrowUp" || ev.key === "ArrowDown") {
+                      kbSeries = (kbSeries + (ev.key === "ArrowDown" ? 1 : -1) + visible.length) % visible.length;
+                      s = visible[kbSeries];
+                      kbPoint = Math.min(Math.max(kbPoint, 0), s.points.length - 1);
+                    } else if (ev.key === "Home") {
+                      kbPoint = 0;
+                    } else if (ev.key === "End") {
+                      kbPoint = s.points.length - 1;
+                    } else if (ev.key === "ArrowRight") {
+                      kbPoint = kbPoint < 0 ? 0 : (kbPoint + 1) % s.points.length;
+                    } else if (ev.key === "ArrowLeft") {
+                      kbPoint = kbPoint <= 0 ? s.points.length - 1 : kbPoint - 1;
+                    }
+                    var pt = s.points[kbPoint];
+                    var hit = areas.find(function(a){ return !a.polar && pt[0] >= a.x - 4 && pt[0] <= a.x + a.width + 4; }) || areas[0];
+                    showSnappedPoint(s, pt, hit, s.label + ", x " + pt[2] + ", y " + pt[3] + ", point " + (kbPoint + 1) + " of " + s.points.length);
+                  }
+                });
 
                 var dragStart = null;
                 var dragArea = null;
@@ -311,39 +465,17 @@ module Rbplot
                   var hit = areas.find(function(a){
                     return !a.polar && sx >= a.x && sx <= a.x + a.width && sy >= a.y && sy <= a.y + a.height;
                   });
-                  if (!hit) {
-                    vline.style.display = "none";
-                    hline.style.display = "none";
-                    snapRing.style.display = "none";
-                    readout.style.display = "none";
-                    tooltip.style.display = "none";
-                    return;
-                  }
+                  if (!hit) { clearHover(); return; }
 
                   var nearest = findNearest(sx, sy);
-                  var cx = nearest ? nearest.pt[0] : sx;
-                  var cy = nearest ? nearest.pt[1] : sy;
-                  vline.setAttribute("x1", cx); vline.setAttribute("x2", cx);
-                  vline.setAttribute("y1", hit.y); vline.setAttribute("y2", hit.y + hit.height);
-                  hline.setAttribute("x1", hit.x); hline.setAttribute("x2", hit.x + hit.width);
-                  hline.setAttribute("y1", cy); hline.setAttribute("y2", cy);
-                  vline.style.display = ""; hline.style.display = "";
-
                   if (nearest) {
-                    snapRing.setAttribute("cx", cx);
-                    snapRing.setAttribute("cy", cy);
-                    snapRing.setAttribute("stroke", nearest.series.color || "#{accent}");
-                    snapRing.style.display = "";
-                    tooltip.innerHTML = '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + (nearest.series.color || "#{accent}") + ';margin-right:6px;"></span><strong>' + nearest.series.label + '</strong><br/>' + nearest.pt[2] + ' &middot; <strong>' + nearest.pt[3] + '</strong>';
-                    tooltip.style.display = "block";
-                    var leftPx = ev.clientX - pos.rect.left + 14;
-                    var topPx = ev.clientY - pos.rect.top - 16;
-                    if (leftPx + 170 > pos.rect.width) leftPx = Math.max(6, leftPx - 190);
-                    if (topPx < 6) topPx = 12;
-                    tooltip.style.left = leftPx + "px";
-                    tooltip.style.top = topPx + "px";
-                    readout.style.display = "none";
+                    showSnappedPoint(nearest.series, nearest.pt, hit, null);
                   } else {
+                    vline.setAttribute("x1", sx); vline.setAttribute("x2", sx);
+                    vline.setAttribute("y1", hit.y); vline.setAttribute("y2", hit.y + hit.height);
+                    hline.setAttribute("x1", hit.x); hline.setAttribute("x2", hit.x + hit.width);
+                    hline.setAttribute("y1", sy); hline.setAttribute("y2", sy);
+                    vline.style.display = ""; hline.style.display = "";
                     snapRing.style.display = "none";
                     tooltip.style.display = "none";
                     var fx = (sx - hit.x) / hit.width;
@@ -355,13 +487,7 @@ module Rbplot
                   }
                 });
 
-                svg.addEventListener("mouseleave", function(){
-                  vline.style.display = "none";
-                  hline.style.display = "none";
-                  snapRing.style.display = "none";
-                  readout.style.display = "none";
-                  tooltip.style.display = "none";
-                });
+                svg.addEventListener("mouseleave", clearHover);
               }
             })();
             </script>

@@ -1,0 +1,113 @@
+# rbplot
+
+> Zero-dependency, agent-native, better-than-Matplotlib plotting library for Ruby & Rails (v0.3.0). Pure Ruby with zero C extensions and zero runtime gem dependencies (Ruby 3.1–3.4+). Ships 43+ plot types (2D, 3D, Sankey, Treemap, Cohort Retention, Bullet, Fan Chart, ML ROC/PR/Confusion Matrix, FacetGrid), 6+1 native backends (SVG with `:adaptive` dark/light CSS vars, PDF 1.4, 2x Retina PNG with Unicode `€£₹¥μσ±` vector glyphs, Chartability keyboard-navigable HTML with Table toggle & brush zoom, ANSI Braille Terminal, SceneGraph JSON, optional GR), Channel-Based Grammar of Graphics with natural/calendar auto-sorting, pure-Ruby `ggrepel` 2D force-directed label repulsion, Mosaic-style client-side cross-filtering `Rbplot.dashboard`, `ruby_llm` v2 tool adapter, DuckDB/ActiveRecord direct bridging, and an official MCP Apps (SEP-1865 `ui://rbplot/viewer`) + MCP 2026-07-28 (`server/discover`) server.
+
+## Links
+- [Live Interactive Gallery, Playground & Docs](https://pranavgarg.in/rbplot/)
+- [Full LLM Documentation](https://pranavgarg.in/rbplot/llms-full.txt)
+- [Chart Spec v1 JSON Schema (Draft 2020-12)](https://pranavgarg.in/rbplot/schemas/spec.v1.json)
+- [GitHub Repository](https://github.com/pgtgrly/rbplot)
+
+## One-Command Install
+- Rails / Bundler: `bundle add rbplot --github pgtgrly/rbplot`
+- RubyGems (when published): `gem install rbplot`
+- Require: `require "rbplot"`
+
+## MCP Apps Server (SEP-1865 + MCP 2026-07-28)
+- Command: `rbplot mcp`
+- Protocol: `2026-07-28` (`server/discover`), `2025-03-26`, `2024-11-05`
+- Extension: `io.modelcontextprotocol/ui` (`2026-01-26`) serving `ui://rbplot/viewer` (`mimeType: "text/html;profile=mcp-app"`) with bidirectional `rbplot_refine` controls (theme toggle, auto-insights, auto-fix, SVG download) inside Claude, ChatGPT, VS Code Copilot, Cursor, and Goose.
+- 8 Stateful Tools (with `_meta.ui.resourceUri` on visual tools + `structuredContent` + `resolved_spec`):
+  - `rbplot_render`: Compile classic or Channel Grammar (`data` + `mark` + `encode`) Chart Spec v1 -> returns `figure_id`, SVG/PNG/PDF/HTML/Terminal, `resolved_spec`, 15-check `audit`, and statistical `description`.
+  - `rbplot_refine`: Surgical ~50-token edits on `figure_id` (`set_theme`, `set_title`, `highlight_series`, `annotate_insights`, `add_hline`, `auto_fix`, etc.) -> returns updated visual + structural diff.
+  - `rbplot_auto_plot`: Profile raw JSON data -> choose optimal chart type & formatting -> returns `figure_id` + rationale.
+  - `rbplot_critique`: 15-check deterministic visual QA (overflow, AABB text collisions, WCAG 2.1 AA contrast, OKLab CVD separability, bar zero baseline, pie micro-slivers, dual-axis ambiguity, overplotting) + Calibrated No-Revision Gate (`should_revise?`, `revision_scope`).
+  - `rbplot_describe`: Deterministic stats (peaks, troughs, % change, Pearson `r`, outliers) & WCAG alt-text.
+  - `rbplot_diff`: Structural SceneGraph + optional RGBA pixel regression diff between two `figure_id`s or specs.
+  - `rbplot_spec_schema` / `rbplot_list_themes`.
+- Native Ruby AI Frameworks:
+  - `Rbplot.ruby_llm_tools` (`chat.with_tools(*Rbplot.ruby_llm_tools)` for `ruby_llm` v2.0)
+  - `Rbplot.tool_definitions(format: :mcp | :openai | :anthropic | :gemini)`
+
+## Research-Backed SOTA Features (v0.3.0)
+- **Channel-Based Grammar of Graphics** (`Rbplot.grammar(data).mark(:bar).encode(x:, y:, color:, size:, label:, facet:, sort: :calendar, aggregate: :sum, yformatter: :currency)` and declarative `Rbplot.from_spec({ data:, mark:, encode: })`): eliminates LLM encoding-mismatch failures (arXiv:2610.01873).
+- **Natural / Calendar Category Sorting**: `Mon..Sun`, `Jan..Dec`, `Q1 2025..Q4 2026`, `Low..Critical`, `XS..XXL`, and natural numeric prefixes automatically sort semantically instead of alphabetically (`Fri, Mon, Sat...`).
+- **Strict Unknown-Key Rejection + `fig.resolved_spec`**: Unknown keys raise `Rbplot::SpecError` with Levenshtein `Did you mean...?` suggestions; `fig.resolved_spec` materializes all computed defaults (`xlim`, `ylim`, theme, formatters, scales).
+- **Calibrated No-Revision Gate (arXiv:2611.38442)**: `report.should_revise?` / `report.revision_scope` (`:none | :minor_style | :structural`) stops `auto_fix!` from over-editing already-A+ charts unless `force: true`.
+- **Pure-Ruby `ggrepel` 2D Force-Directed Label Placement**: `ax.scatter(xs, ys, point_labels: names, repel: true)` and `Rbplot::Layout::Repel.solve` eliminate crowded scatter & annotation collisions with hairline leader lines.
+- **Chartability / CMU Data Navigator Accessibility**: `fig.to_interactive_html` includes `tabindex="0"`, `ArrowLeft`/`ArrowRight` point stepping, `ArrowUp`/`ArrowDown` series switching, `Home`/`End` jumps, `aria-live="polite"` readouts, `T` toggle for a semantic HTML `<table>`, snapping tooltips, brush-zoom (`rbplot:brush`), and mobile reflow.
+- **Mosaic-Style Cross-Filtering Dashboards**: `Rbplot.dashboard(rows) { |d| d.filter(:tier); d.kpi(...); d.bar(...); d.line(...); d.scatter(...); d.table(...) }` compiles to one zero-CDN client-side cross-filtering HTML widget (< 2ms updates).
+- **Zero-Coupling Data Bridges**: Native support for `ActiveRecord::Relation` (`#pluck`), `ActiveRecord::Result`, `DuckDB::Result`, `Polars::DataFrame`, `Rover::DataFrame`, `Numo::NArray`, columnar Hashes, and row Hashes.
+
+## Themes
+`:impeccable` (default), `:adaptive` (auto light/dark CSS custom properties via `prefers-color-scheme` & `.dark`), `:rails`, `:dark`, `:matplotlib`, `:publication` (Okabe-Ito), `:minimal`.
+
+## 43+ Plot Types
+- **Executive & Flow**: `sankey`, `treemap`, `cohort_heatmap`, `bullet`, `waterfall`, `calendar_heatmap`, `funnel`, `Rbplot.sparkline`
+- **AI / ML & Observability**: `fan_chart`, `confusion_matrix`, `roc_curve`, `pr_curve`, `regplot`
+- **2D & Categorical**: `plot`, `step`, `area`/`fill_between`, `fill`, `scatter` (with `point_labels:` + `repel:`), `bar`, `barh`, `grouped_bar`, `stacked_bar`, `stacked_bar_z`, `stem`, `errorbar`, `candlestick`, `broken_barh`, `pie`
+- **Statistical & Scientific**: `hist`, `boxplot`, `violinplot`, `kde`, `rug`, `ecdf`, `ridgeline`, `heatmap`/`imshow`, `contour`, `contourf`, `hexbin`, `quiver`, `streamplot`, `Rbplot.jointplot`, `Rbplot.pairplot`, `Rbplot.facet`
+- **Polar, 3D & Animation**: `projection: :polar`, `projection: :"3d"` (`plot_surface`, `plot_wireframe`, `plot3d`, `scatter3d`), `Rbplot.animate` (`to_svg`, `to_gif`)
+
+## Rails Helpers (Auto-loaded via Railtie)
+`rbplot_dashboard`, `rbplot_chart`, `rbplot_interactive_chart`, `rbplot_auto_chart`, `rbplot_facet_chart`, `rbplot_stream_chart`, `rbplot_turbo_frame`, `rbplot_sparkline`, `rbplot_sankey_chart`, `rbplot_treemap_chart`, `rbplot_cohort_heatmap`, `rbplot_bullet_chart`, `rbplot_fan_chart`, `rbplot_roc_curve`, `rbplot_confusion_matrix`, `rbplot_waterfall_chart`, `rbplot_calendar_heatmap`, `rbplot_funnel_chart`, `rbplot_line_chart`, `rbplot_area_chart`, `rbplot_bar_chart`, `rbplot_grouped_bar_chart`, `rbplot_scatter_chart`, `rbplot_pie_chart`, `rbplot_histogram_chart`, `rbplot_heatmap_chart`, `rbplot_boxplot_chart`, `rbplot_violin_chart`, `rbplot_kde_chart`, `rbplot_candlestick_chart`, `rbplot_email_image_tag(fig, scale: 2)`, `send_rbplot_pdf/png/svg`.
+
+
+## Complete Ruby Examples
+
+### 1. Channel-Based Grammar with Calendar Auto-Sorting
+```ruby
+require "rbplot"
+
+rows = [
+  { day: "Fri", tier: "Pro", rev: 42_000 },
+  { day: "Mon", tier: "Pro", rev: 28_000 },
+  { day: "Wed", tier: "Pro", rev: 35_000 }
+]
+
+fig = Rbplot.grammar(rows, title: "Weekday Revenue", theme: :adaptive)
+            .mark(:bar)
+            .encode(x: :day, y: :rev, color: :tier, sort: :calendar, aggregate: :sum, yformatter: :currency)
+            .to_figure
+fig.save("weekday_revenue.svg")
+```
+
+### 2. Pure-Ruby ggrepel 2D Force-Directed Label Placement
+```ruby
+fig, ax = Rbplot.subplots(figsize: [7.8, 4.4], theme: :impeccable)
+ax.title = "Latency vs Throughput"
+ax.scatter(throughputs, latencies, point_labels: engine_names, repel: true)
+fig.save("benchmark.png") # crisp 2x Retina pure-Ruby PNG via fig.to_png(scale: 2)
+```
+
+### 3. Zero-CDN Client-Side Cross-Filtering Dashboard (Rails & Standalone)
+```ruby
+dash = Rbplot.dashboard(Order.where(paid: true), title: "Revenue Command Center", theme: :adaptive) do |d|
+  d.filter(:tier)
+  d.kpi("Total MRR", :mrr, agg: :sum, format: :currency)
+  d.bar(x: :region, y: :mrr, title: "MRR by Region", format: :currency)
+  d.line(x: :month, y: :mrr, title: "Monthly MRR", format: :currency)
+  d.scatter(x: :seats, y: :mrr, color: :tier)
+  d.table(columns: %i[month region tier seats mrr], limit: 10)
+end
+dash.save("dashboard.html")
+```
+
+### 4. Native MCP Apps Server (Claude Desktop, Cursor, VS Code Copilot)
+```json
+{
+  "mcpServers": {
+    "rbplot": {
+      "command": "rbplot",
+      "args": ["mcp"]
+    }
+  }
+}
+```
+
+### 5. RubyLLM v2.0 Native Tool Bridge
+```ruby
+chat = RubyLLM.chat(model: "claude-sonnet-4")
+              .with_tools(*Rbplot.ruby_llm_tools)
+chat.ask("Plot monthly MRR from these rows, audit WCAG contrast, and highlight Q4.")
+```

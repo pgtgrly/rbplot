@@ -5,14 +5,16 @@ require "date"
 require "time"
 require_relative "../color"
 require_relative "../errors"
+require_relative "../grammar"
 require_relative "../theme"
 require_relative "critique"
 
 module Rbplot
   module Agent
     # Declarative Chart Spec v1 compiler, validator, JSON Schema generator, and round-trip exporter.
-    # Enables zero-hallucination chart creation by AI agents (`Rbplot.from_spec`, `Rbplot.spec_schema`,
-    # `fig.to_spec`) with self-healing "Did you mean...?" diagnostics on invalid keys or values.
+    # Supports both classic series/axes specs and explicit Channel-Based Grammar specs (`data` + `mark` + `encode`),
+    # strict unknown-key rejection with "Did you mean...?" diagnostics, and `resolved_spec` default readback
+    # (solving the 3 primary LLM DSL failure modes documented in arXiv:2610.01873).
     module Spec
       SPEC_VERSION = "rbplot.spec.v1"
 
@@ -30,6 +32,37 @@ module Rbplot
       VALID_FORMATTERS = %w[auto compact currency percent scientific integer].freeze
       VALID_PROJECTIONS = %w[rectilinear polar 3d].freeze
       VALID_COLORMAPS = Color::COLORMAPS.keys.map(&:to_s).freeze
+      VALID_MARKS = Grammar::SUPPORTED_MARKS.map(&:to_s).freeze
+      VALID_AGGS = Grammar::SUPPORTED_AGGS.map(&:to_s).freeze
+      VALID_SORTS = %w[calendar natural ascending descending none].freeze
+
+      ALLOWED_AXES_KEYS = %i[
+        row col rowspan colspan projection title subtitle caption
+        xlabel ylabel zlabel xscale yscale xformatter yformatter
+        xlim ylim zlim xtick_rotation direct_labels minor_ticks grid
+        aspect view_init legend colorbar series hlines vlines hspans vspans annotations
+      ].freeze
+
+      ALLOWED_TOP_KEYS = (ALLOWED_AXES_KEYS + %i[
+        schema width height figsize theme facecolor responsive suptitle
+        nrows ncols sharex sharey auto_fix axes
+        data mark mark_opts encode
+      ]).uniq.freeze
+
+      ALLOWED_SERIES_KEYS = %i[
+        type x y y2 z values data x_field y_field hue_field
+        label labels categories color cmap linewidth linestyle marker alpha
+        smooth step where downsample gradient s size c point_labels repel label_size
+        width bottom height left show_values bins density cumulative fill rug complementary
+        open high low close yerr xerr xticklabels yticklabels annotate colorbar
+        levels gridsize u v overlap order ci show_r2 donut total_label show_conversion
+        flows period_prefix metrics target_color p50 p10 p25 p75 p90 p99 bands
+        matrix normalize y_true y_score
+      ].freeze
+
+      ALLOWED_ENCODE_KEYS = %i[
+        x y color hue size label facet col_wrap sort aggregate xformatter yformatter direct_labels
+      ].freeze
 
       ISO_DATE_RE = /\A\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:?\d{2})?)?\z/.freeze
 
@@ -79,14 +112,59 @@ module Rbplot
         spec
       end
 
+      # Returns the complete resolved configuration (all implicit defaults materialized: theme, computed
+      # xlim/ylim, scales, formatters, direct_labels, and resolved series colors/types) so agents never
+      # suffer from silent renderer defaults (arXiv:2610.01873).
+      def resolved_spec(figure)
+        axes_resolved = figure.subplots_list.map do |ax|
+          xlim = ax.xlim || ax.compute_limits(:x)
+          ylim = ax.ylim || ax.compute_limits(:y)
+          {
+            title: ax.title,
+            subtitle: ax.subtitle,
+            xlabel: ax.xlabel,
+            ylabel: ax.ylabel,
+            projection: ax.projection.to_s,
+            xlim: xlim&.map { |v| v.to_f.round(4) },
+            ylim: ylim&.map { |v| v.to_f.round(4) },
+            xscale: ax.xscale.class.name.split("::").last.downcase,
+            yscale: ax.yscale.class.name.split("::").last.downcase,
+            xformatter: ax.xformatter&.to_s || "auto",
+            yformatter: ax.yformatter&.to_s || "auto",
+            direct_labels: !!ax.direct_labels,
+            xtick_rotation: ax.xtick_rotation.to_f.round(1),
+            grid: ax.grid_enabled?,
+            series: ax.series.map do |s|
+              {
+                type: s.class.name.split("::").last.downcase.sub(/series\z/, ""),
+                label: s.label,
+                color: s.respond_to?(:color) ? s.color : nil,
+                points: s.respond_to?(:y) && s.y.respond_to?(:length) ? s.y.length : (s.respond_to?(:values) && s.values.respond_to?(:length) ? s.values.length : nil)
+              }.compact
+            end
+          }.compact
+        end
+
+        {
+          schema: SPEC_VERSION,
+          theme: figure.theme.name.to_s,
+          adaptive_css_vars: figure.theme.adaptive?,
+          width: figure.width,
+          height: figure.height,
+          suptitle: figure.suptitle,
+          axes: axes_resolved
+        }.compact
+      end
+
       # JSON Schema (Draft 2020-12) for Chart Spec v1 — ready for MCP, OpenAI, Anthropic, and Gemini tool schemas.
       def schema
         {
           "$schema" => "https://json-schema.org/draft/2020-12/schema",
-          "$id" => "https://pgtgrly.github.io/rbplot/schemas/spec.v1.json",
+          "$id" => "https://pranavgarg.in/rbplot/schemas/spec.v1.json",
           "title" => "Rbplot Chart Specification v1",
-          "description" => "Declarative chart specification for Rbplot (supports 30+ plot types, multi-panel subplots, WCAG AA themes, and automatic visual QA).",
+          "description" => "Declarative chart specification for Rbplot (supports classic series/axes specs AND explicit channel-based Grammar specs with data/mark/encode, 43+ plot types, WCAG AA themes, and strict unknown-key diagnostics).",
           "type" => "object",
+          "additionalProperties" => false,
           "properties" => {
             "schema" => { "type" => "string", "const" => SPEC_VERSION },
             "width" => { "type" => "integer", "minimum" => 120, "maximum" => 4096, "default" => 720 },
@@ -100,7 +178,30 @@ module Rbplot
             "ncols" => { "type" => "integer", "minimum" => 1, "maximum" => 8, "default" => 1 },
             "sharex" => { "type" => "boolean", "default" => false },
             "sharey" => { "type" => "boolean", "default" => false },
-            "auto_fix" => { "type" => "boolean", "default" => false, "description" => "Run deterministic visual critique and auto-fix before returning." },
+            "auto_fix" => { "type" => "boolean", "default" => false, "description" => "Run deterministic visual critique and calibrated auto-fix before returning." },
+            "data" => { "type" => %w[array object], "description" => "Tidy tabular dataset for Channel-Based Grammar mode (use with `mark` and `encode`)." },
+            "mark" => { "type" => "string", "enum" => VALID_MARKS, "description" => "Visual mark for Channel-Based Grammar mode." },
+            "mark_opts" => { "type" => "object", "description" => "Optional mark styling kwargs for Grammar mode (e.g. smooth, show_values, donut)." },
+            "encode" => {
+              "type" => "object",
+              "description" => "Channel mappings for Grammar mode (x, y, color, size, label, facet, sort, aggregate, formatters).",
+              "additionalProperties" => false,
+              "properties" => {
+                "x" => { "type" => "string" },
+                "y" => { "type" => "string" },
+                "color" => { "type" => "string" },
+                "hue" => { "type" => "string" },
+                "size" => { "type" => "string" },
+                "label" => { "type" => "string", "description" => "Column for scatter point labels (auto-placed via ggrepel 2D force repulsion)." },
+                "facet" => { "type" => "string" },
+                "col_wrap" => { "type" => "integer", "minimum" => 1, "maximum" => 6 },
+                "sort" => { "type" => "string", "enum" => VALID_SORTS, "default" => "calendar" },
+                "aggregate" => { "type" => "string", "enum" => VALID_AGGS },
+                "xformatter" => { "type" => "string", "enum" => VALID_FORMATTERS },
+                "yformatter" => { "type" => "string", "enum" => VALID_FORMATTERS },
+                "direct_labels" => { "type" => "boolean" }
+              }
+            },
             "xlabel" => { "type" => "string" },
             "ylabel" => { "type" => "string" },
             "zlabel" => { "type" => "string" },
@@ -175,18 +276,22 @@ module Rbplot
             "smooth" => { "type" => "boolean" },
             "show_values" => { "type" => "boolean" },
             "annotate" => { "type" => "boolean" },
+            "point_labels" => { "type" => "array", "items" => { "type" => "string" }, "description" => "Point text labels for scatter (auto-repelled via 2D ggrepel physics)." },
+            "repel" => { "type" => "boolean", "default" => true },
             "donut" => { "type" => "number", "minimum" => 0.0, "maximum" => 0.9 }
           }
         }
       end
 
-      # --- Validation with DidYouMean Suggestions ---
+      # --- Validation with Strict Unknown-Key Rejection & DidYouMean Suggestions ---
 
       def validate_spec(spec)
         diags = []
         unless spec.is_a?(Hash)
           return [{ path: "$", message: "Spec must be a JSON object / Hash", suggestion: nil }]
         end
+
+        check_unknown_keys(spec, ALLOWED_TOP_KEYS, "$", diags)
 
         if spec[:theme] && !VALID_THEMES.include?(spec[:theme].to_s)
           diags << enum_diag("$.theme", spec[:theme], VALID_THEMES)
@@ -204,7 +309,9 @@ module Rbplot
           diags << { path: "$.height", message: "height must be a number >= 80", suggestion: "Use e.g. 450" }
         end
 
-        if spec[:axes].is_a?(Array)
+        if spec[:data] && (spec[:mark] || spec[:encode])
+          validate_grammar_spec(spec, diags)
+        elsif spec[:axes].is_a?(Array)
           diags << { path: "$.axes", message: "axes array cannot be empty", suggestion: "Provide at least one panel" } if spec[:axes].empty?
           spec[:axes].each_with_index { |ax_spec, i| validate_axes_spec(ax_spec, "$.axes[#{i}]", diags) }
         elsif spec[:series].is_a?(Array)
@@ -212,12 +319,34 @@ module Rbplot
         else
           diags << {
             path: "$",
-            message: "Spec must define either `series` (single panel) or `axes` (multi-panel).",
-            suggestion: "Add `series: [{ type: 'line', x: [...], y: [...] }]`"
+            message: "Spec must define `series` (single panel), `axes` (multi-panel), or `data` + `mark` + `encode` (Channel Grammar).",
+            suggestion: "Add `series: [{ type: 'line', x: [...], y: [...] }]` or `data: [...], mark: 'bar', encode: { x: 'day', y: 'sales' }`"
           }
         end
 
         diags
+      end
+
+      def validate_grammar_spec(spec, diags)
+        mark = spec[:mark]&.to_s
+        if mark.nil? || mark.empty?
+          diags << { path: "$.mark", message: "Missing required `mark` for Grammar spec", suggestion: "Choose one of: #{VALID_MARKS.join(', ')}" }
+        elsif !VALID_MARKS.include?(mark)
+          diags << enum_diag("$.mark", mark, VALID_MARKS)
+        end
+
+        enc = spec[:encode]
+        unless enc.is_a?(Hash) && !enc.empty?
+          diags << { path: "$.encode", message: "Grammar spec requires a non-empty `encode` channel map", suggestion: "Use e.g. { x: 'day', y: 'revenue' }" }
+          return
+        end
+
+        check_unknown_keys(enc, ALLOWED_ENCODE_KEYS, "$.encode", diags)
+        diags << enum_diag("$.encode.sort", enc[:sort], VALID_SORTS) if enc[:sort] && !VALID_SORTS.include?(enc[:sort].to_s)
+        diags << enum_diag("$.encode.aggregate", enc[:aggregate], VALID_AGGS) if enc[:aggregate] && !VALID_AGGS.include?(enc[:aggregate].to_s)
+        %i[xformatter yformatter].each do |k|
+          diags << enum_diag("$.encode.#{k}", enc[k], VALID_FORMATTERS) if enc[k] && !VALID_FORMATTERS.include?(enc[k].to_s)
+        end
       end
 
       def validate_axes_spec(ax, path, diags)
@@ -225,6 +354,8 @@ module Rbplot
           diags << { path: path, message: "Axes spec must be an object", suggestion: nil }
           return
         end
+
+        check_unknown_keys(ax, ALLOWED_AXES_KEYS, path, diags) unless path == "$"
 
         %i[xscale yscale].each do |k|
           diags << enum_diag("#{path}.#{k}", ax[k], VALID_SCALES) if ax[k] && !VALID_SCALES.include?(ax[k].to_s)
@@ -249,6 +380,8 @@ module Rbplot
             next
           end
 
+          check_unknown_keys(s, ALLOWED_SERIES_KEYS, sp, diags)
+
           t = s[:type]&.to_s
           if t.nil? || t.empty?
             diags << { path: "#{sp}.type", message: "Missing required `type`", suggestion: "Choose one of: #{PLOT_TYPES.first(10).join(', ')}, ..." }
@@ -266,9 +399,51 @@ module Rbplot
         end
       end
 
+      def check_unknown_keys(hash, allowed, path, diags)
+        allowed_strs = allowed.map(&:to_s)
+        hash.each_key do |k|
+          next if allowed.include?(k.to_sym)
+
+          best = closest_match(k.to_s, allowed_strs)
+          sugg = best ? "Did you mean #{best.inspect}?" : "Remove unknown key #{k.to_s.inspect}"
+          diags << { path: "#{path}.#{k}", message: "Unknown property #{k.to_s.inspect}", suggestion: sugg }
+        end
+      end
+
       # --- Compilation into Rbplot::Figure ---
 
       def build_figure(spec)
+        if spec[:data] && spec[:mark] && spec[:encode]
+          g = Grammar.new(
+            normalize_tidy_rows(spec[:data]),
+            title: spec[:title] || spec[:suptitle],
+            subtitle: spec[:subtitle],
+            caption: spec[:caption],
+            theme: spec[:theme]&.to_sym,
+            width: spec[:width] || 760,
+            height: spec[:height] || 440
+          )
+          mark_opts = spec[:mark_opts].is_a?(Hash) ? spec[:mark_opts] : {}
+          g.mark(spec[:mark].to_sym, **mark_opts)
+          enc = spec[:encode].transform_values { |v| v.is_a?(String) ? v : v }
+          enc[:sort] = enc[:sort].to_sym if enc[:sort]
+          enc[:aggregate] = enc[:aggregate].to_sym if enc[:aggregate]
+          enc[:xformatter] = enc[:xformatter].to_sym if enc[:xformatter]
+          enc[:yformatter] = enc[:yformatter].to_sym if enc[:yformatter]
+          g.encode(**enc)
+          fig = g.to_figure
+          ax = fig.axes.first
+          if ax
+            ax.xlabel = spec[:xlabel] if spec[:xlabel]
+            ax.ylabel = spec[:ylabel] if spec[:ylabel]
+            ax.xformatter = spec[:xformatter].to_sym if spec[:xformatter]
+            ax.yformatter = spec[:yformatter].to_sym if spec[:yformatter]
+            ax.direct_labels = true if spec[:direct_labels]
+          end
+          Critique.auto_fix!(fig) if spec[:auto_fix]
+          return fig
+        end
+
         fig_opts = {
           width: spec[:width],
           height: spec[:height],
@@ -433,7 +608,14 @@ module Rbplot
           opts = common.merge(compact_opts(smooth: s[:smooth], gradient: s.key?(:gradient) ? s[:gradient] : :auto))
           ax.area(x || (0...(y || s[:values]).length).to_a, y || s[:values], s[:y2] || 0.0, **opts)
         when "scatter"
-          opts = common.merge(compact_opts(s: s[:s] || s[:size], c: s[:c], cmap: s[:cmap]&.to_sym))
+          opts = common.merge(compact_opts(
+            s: s[:s] || s[:size],
+            c: s[:c],
+            cmap: s[:cmap]&.to_sym,
+            point_labels: s[:point_labels],
+            repel: s.key?(:repel) ? s[:repel] : nil,
+            label_size: s[:label_size]
+          ))
           ax.scatter(x, y, **opts)
         when "bar"
           opts = common.merge(compact_opts(width: s[:width], bottom: s[:bottom], show_values: s[:show_values]))

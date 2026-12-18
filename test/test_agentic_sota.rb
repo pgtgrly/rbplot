@@ -352,8 +352,8 @@ class TestAgenticSota < Minitest::Test
     assert crit_payload["improved"]
     assert crit_payload["after"]["passed"]
 
-    # Resources list & schema read
-    assert_equal 2, responses[4]["result"]["resources"].length
+    # Resources list & schema read (llms.txt, schema.json, ui://rbplot/viewer)
+    assert_equal 3, responses[4]["result"]["resources"].length
     schema_txt = responses[5]["result"]["contents"].first["text"]
     assert_includes schema_txt, "rbplot.spec.v1"
   end

@@ -26,6 +26,7 @@ module Rbplot
     # DataFrame, or Array of Hashes/records) suitable for `x: :col, y: :col` extraction.
     def tabular?(obj)
       return false if obj.nil? || obj.is_a?(Numeric) || obj.is_a?(String) || obj.is_a?(Symbol)
+      return true if sql_result_like?(obj)
       return true if dataframe_like?(obj)
       return true if activerecord_relation_like?(obj)
       return true if obj.is_a?(Hash) && !obj.empty? && obj.values.all? { |v| v.is_a?(Array) || v.respond_to?(:to_a) }
@@ -34,10 +35,15 @@ module Rbplot
     end
 
     # Extracts named columns `{ col => Array }` from any tidy tabular Ruby/Rails source.
-    # Uses single-query `ActiveRecord::Relation#pluck` automatically when available.
+    # Supports ActiveRecord::Relation (`#pluck`), ActiveRecord::Result, DuckDB::Result,
+    # Polars/Rover/Daru DataFrames, columnar Hashes, and Arrays of Hashes/Structs.
     def extract_columns(source, *cols)
       requested = cols.compact
       raise InvalidDataError, "At least one column name is required" if requested.empty?
+
+      if sql_result_like?(source)
+        return extract_sql_result_columns(source, requested)
+      end
 
       if activerecord_relation_like?(source) && requested.all? { |c| c.is_a?(Symbol) || c.is_a?(String) }
         plucked = source.pluck(*requested)
@@ -350,6 +356,136 @@ module Rbplot
       return sorted[lo] if lo == hi
 
       sorted[lo] + (sorted[hi] - sorted[lo]) * (rank - lo)
+    end
+
+    WEEKDAY_ORDER = {
+      "mon" => 0, "monday" => 0, "tue" => 1, "tues" => 1, "tuesday" => 1,
+      "wed" => 2, "wednesday" => 2, "thu" => 3, "thur" => 3, "thurs" => 3, "thursday" => 3,
+      "fri" => 4, "friday" => 4, "sat" => 5, "saturday" => 5, "sun" => 6, "sunday" => 6
+    }.freeze
+
+    MONTH_ORDER = {
+      "jan" => 0, "january" => 0, "feb" => 1, "february" => 1, "mar" => 2, "march" => 2,
+      "apr" => 3, "april" => 3, "may" => 4, "jun" => 5, "june" => 5,
+      "jul" => 6, "july" => 6, "aug" => 7, "august" => 7, "sep" => 8, "sept" => 8, "september" => 8,
+      "oct" => 9, "october" => 9, "nov" => 10, "november" => 10, "dec" => 11, "december" => 11
+    }.freeze
+
+    ORDINAL_SCALES = [
+      WEEKDAY_ORDER,
+      MONTH_ORDER,
+      { "q1" => 0, "q2" => 1, "q3" => 2, "q4" => 3 },
+      { "xs" => 0, "s" => 1, "m" => 2, "l" => 3, "xl" => 4, "xxl" => 5, "2xl" => 5 },
+      { "low" => 0, "med" => 1, "medium" => 1, "high" => 2, "critical" => 3, "urgent" => 3 }
+    ].freeze
+
+    # Sorts categorical labels using semantic calendar/ordinal ordering when detected
+    # (Mon..Sun, Jan..Dec, Q1..Q4, Low..Critical, XS..XXL, or natural numeric suffixes),
+    # preventing Vega-Lite's classic alphabetical "Fri, Mon, Sat..." failure mode (arXiv:2610.01873).
+    def natural_sort_categories(labels)
+      strs = labels.map(&:to_s)
+      return strs if strs.length <= 1
+
+      lowers = strs.map { |s| s.strip.downcase }
+      ORDINAL_SCALES.each do |scale_map|
+        if lowers.all? { |s| scale_map.key?(s) }
+          return strs.sort_by { |s| scale_map[s.strip.downcase] }
+        end
+      end
+
+      # Quarter + Year (e.g. "Q1 2025", "2026-Q2")
+      if lowers.all? { |s| /\A(?:q([1-4])\s*(\d{2,4})|(\d{2,4})[-\s]?q([1-4]))\z/.match?(s) }
+        return strs.sort_by do |s|
+          m = /\A(?:q([1-4])\s*(\d{2,4})|(\d{2,4})[-\s]?q([1-4]))\z/i.match(s.strip)
+          q = (m[1] || m[4]).to_i
+          yr = (m[2] || m[3]).to_i
+          yr += 2000 if yr < 100
+          [yr, q]
+        end
+      end
+
+      # Preserve insertion order for general arbitrary category labels unless natural numeric tokens match
+      if strs.all? { |s| /\d/.match?(s) }
+        return strs.sort_by do |s|
+          s.scan(/\d+|\D+/).map { |tok| /\A\d+\z/.match?(tok) ? [0, tok.to_i] : [1, tok.downcase] }
+        end
+      end
+
+      strs
+    end
+
+    # Normalizes any tabular source (Array<Hash>, columnar Hash, DuckDB::Result, ActiveRecord::Result,
+    # ActiveRecord::Relation, Polars/Rover DataFrame) into an Array of symbol-keyed Hashes.
+    def to_rows(source)
+      return [] if source.nil?
+
+      if sql_result_like?(source)
+        cols = sql_result_columns(source).map(&:to_sym)
+        return sql_result_rows(source).map do |r|
+          r.is_a?(Hash) ? r.transform_keys(&:to_sym) : cols.zip(r).to_h
+        end
+      end
+
+      if source.is_a?(Array) && !source.empty? && source.first.is_a?(Hash)
+        return source.map { |r| r.transform_keys(&:to_sym) }
+      end
+
+      if source.is_a?(Hash) && source.values.all? { |v| v.is_a?(Array) }
+        keys = source.keys.map(&:to_sym)
+        len = source.values.map(&:length).min || 0
+        return (0...len).map { |i| keys.each_with_object({}) { |k, h| h[k] = source[k] ? source[k][i] : source[k.to_s][i] } }
+      end
+
+      if dataframe_like?(source)
+        keys = (source.respond_to?(:columns) ? source.columns : source.vectors.to_a).map(&:to_sym)
+        cols = keys.each_with_object({}) { |k, h| h[k] = to_array(fetch_df_column(source, k)) }
+        len = cols.values.map(&:length).min || 0
+        return (0...len).map { |i| keys.each_with_object({}) { |k, h| h[k] = cols[k][i] } }
+      end
+
+      if activerecord_relation_like?(source) && source.respond_to?(:column_names)
+        keys = source.column_names.map(&:to_sym)
+        return source.pluck(*keys).map { |row| keys.zip(row).to_h }
+      end
+
+      []
+    end
+
+    # Duck-types DuckDB::Result (`.columns` + `.each`), ActiveRecord::Result (`.columns` + `.rows`),
+    # and SQLite3/PG result sets without requiring any external database gems.
+    def sql_result_like?(obj)
+      return false if obj.is_a?(Hash) || obj.is_a?(Array)
+
+      (obj.respond_to?(:columns) && obj.respond_to?(:rows)) ||
+        (obj.respond_to?(:columns) && obj.respond_to?(:each) && !obj.respond_to?(:[])) ||
+        (obj.class.name.to_s.include?("DuckDB::Result") && obj.respond_to?(:columns))
+    end
+
+    def sql_result_columns(res)
+      res.columns.map { |c| c.respond_to?(:name) ? c.name.to_s : c.to_s }
+    end
+
+    def sql_result_rows(res)
+      if res.respond_to?(:rows)
+        res.rows
+      elsif res.respond_to?(:to_a)
+        res.to_a
+      else
+        arr = []
+        res.each { |r| arr << r }
+        arr
+      end
+    end
+
+    def extract_sql_result_columns(res, requested)
+      col_names = sql_result_columns(res)
+      raw_rows = sql_result_rows(res)
+      requested.each_with_object({}) do |col, out|
+        idx = col_names.index(col.to_s)
+        raise InvalidDataError, "Column #{col.inspect} not found in SQL result (#{col_names.join(', ')})" unless idx
+
+        out[col] = raw_rows.map { |r| r.is_a?(Hash) ? (r[col.to_s] || r[col.to_sym]) : r[idx] }
+      end
     end
 
     def activerecord_relation_like?(obj)

@@ -88,7 +88,7 @@ module Rbplot
         artist
       end
 
-      # Scatter plot supporting positional `(x, y)` or tidy `scatter(df, x: :a, y: :b, hue: :group, size: :weight)`.
+      # Scatter plot supporting positional `(x, y)` or tidy `scatter(df, x: :a, y: :b, hue: :group, size: :weight, point_labels: :name)`.
       def scatter(x_or_y, y_vals = nil,
                   x: nil, y: nil, hue: nil,
                   color: :default, marker_color: :default, c: nil,
@@ -96,16 +96,24 @@ module Rbplot
                   s: :default, size: :default, marker_size: :default,
                   marker: :default, marker_type: :default,
                   edgecolor: nil, edgewidth: 0.7, alpha: 0.88,
-                  label: nil, zorder: 3, tooltips: true)
+                  label: nil, zorder: 3, tooltips: true,
+                  point_labels: nil, repel: true, label_size: 9.5)
         if x && y && hue
           size_col = size.is_a?(Symbol) || size.is_a?(String) ? size : nil
+          label_col = point_labels.is_a?(Symbol) || point_labels.is_a?(String) ? point_labels : nil
+          rows = label_col ? Data.to_rows(x_or_y) : nil
           return Data.group_by_hue(x_or_y, x: x, y: y, hue: hue, size: size_col).map do |group_label, cols|
             grp_sizes = cols[:size] ? normalize_bubble_column(cols[:size]) : size
+            grp_labels = if label_col && rows
+                           rows.select { |r| (r[hue] || r[hue.to_sym] || r[hue.to_s]).to_s == group_label.to_s }
+                               .map { |r| (r[label_col] || r[label_col.to_sym] || r[label_col.to_s]).to_s }
+                         end
             scatter(cols[:x], cols[:y],
                     s: s, size: grp_sizes, marker_size: marker_size,
                     marker: marker, marker_type: marker_type,
                     edgecolor: edgecolor, edgewidth: edgewidth, alpha: alpha,
-                    label: group_label, zorder: zorder, tooltips: tooltips)
+                    label: group_label, zorder: zorder, tooltips: tooltips,
+                    point_labels: grp_labels, repel: repel, label_size: label_size)
           end
         end
 
@@ -113,6 +121,12 @@ module Rbplot
           size_vals = Data.extract_columns(x_or_y, size)[size]
           size = normalize_bubble_column(size_vals)
         end
+
+        resolved_point_labels = if x && y && (point_labels.is_a?(Symbol) || point_labels.is_a?(String))
+                                  Data.extract_columns(x_or_y, point_labels)[point_labels]
+                                else
+                                  point_labels
+                                end
 
         norm = Data.normalize_xy(x_or_y, y_vals, x_col: x, y_col: y)
         apply_data_axis_hints!(norm) unless polar?
@@ -133,7 +147,8 @@ module Rbplot
           color: resolved_color, size: resolved_size, marker: resolved_marker,
           c: c, cmap: cmap, vmin: vmin, vmax: vmax,
           edgecolor: edgecolor, edgewidth: edgewidth, alpha: alpha,
-          label: label, zorder: zorder, tooltips: tooltips
+          label: label, zorder: zorder, tooltips: tooltips,
+          point_labels: resolved_point_labels, repel: repel, label_size: label_size
         )
         @series << artist
         artist

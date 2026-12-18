@@ -2,6 +2,28 @@
 
 All notable changes to `rbplot` are documented in this file.
 
+## [0.3.0] - 2026-12-18
+
+### Added — 2026 Research-Backed SOTA, Interactive Analytics & Official MCP Apps
+- **Channel-Based Grammar of Graphics (`Rbplot.grammar` & Chart Spec v1 Grammar Mode)**:
+  - Explicit channel API (`Rbplot.grammar(data).mark(:bar).encode(x:, y:, color:, size:, label:, facet:, sort: :calendar, aggregate: :sum, yformatter: :currency)`) and declarative `Rbplot.from_spec({ data:, mark:, encode: })` directly solving LLM encoding-mismatch errors (`arXiv:2610.01873`).
+  - Automatic **Natural / Calendar Category Sorting** (`Rbplot::Data.natural_sort_categories`) ordering weekdays (`Mon..Sun`), months (`Jan..Dec`), quarters (`Q1 2025..Q4 2026`), priorities, sizes, and numeric prefixes semantically instead of alphabetically.
+  - **Strict Unknown-Key Rejection** with Levenshtein `Did you mean...?` diagnostics + **`fig.resolved_spec`** materializing all computed defaults (`xlim`, `ylim`, theme, scales, formatters).
+  - **Calibrated No-Revision Gate (`arXiv:2611.38442`)**: `Report#should_revise?` & `Report#revision_scope` (`:none | :minor_style | :structural`) stop `auto_fix!` from degrading already-clean A+ charts unless `force: true`.
+- **Pure-Ruby `ggrepel` 2D Force-Directed Label Placement (`Rbplot::Layout::Repel`)**:
+  - `ax.scatter(..., point_labels:, repel: true)` and auto-placed annotations run a deterministic 2D physics solver (golden-angle init, AABB repulsion, marker-obstacle repulsion, spring attraction, strict plot-box clamping, and crisp hairline leader lines) achieving 0 label overlaps on dense clusters.
+- **Chartability / CMU Data Navigator Accessibility (`HtmlBackend` v3)**:
+  - `fig.to_interactive_html` now includes `tabindex="0"`, `ArrowLeft`/`ArrowRight` point stepping, `ArrowUp`/`ArrowDown` series switching, `Home`/`End` jumps, `aria-live="polite"` readouts, `T` toggle for a full semantic HTML `<table>`, adaptive dark/light toolbar buttons, and mobile reflow.
+- **Mosaic-Style Client-Side Cross-Filtering Dashboards (`Rbplot::Dashboard` & `rbplot_dashboard`)**:
+  - Zero-CDN interactive dashboards compiling from Ruby/Rails (`filter`, `kpi`, `bar`, `line`, `scatter`, `table`) with instantaneous `< 2ms` linked cross-filtering and `rbplot:filter` DOM events.
+- **Ecosystem & Official MCP Apps (SEP-1865 + MCP 2026-07-28)**:
+  - Official **MCP Apps Extension (`io.modelcontextprotocol/ui`, `2026-01-26`)**: serves interactive `ui://rbplot/viewer` (`mimeType: "text/html;profile=mcp-app"`), attaches `_meta.ui.resourceUri` to visual tools, and returns `structuredContent` with live SVG + `resolved_spec` for Claude, ChatGPT, VS Code Copilot, Cursor, and Goose.
+  - **MCP `2026-07-28` `server/discover`** stateless capability discovery endpoint.
+  - **`Rbplot.ruby_llm_tools`** (`Rbplot::Integrations::RubyLLM`) native zero-coupling tool bridge for `ruby_llm` v2.0.
+  - Zero-coupling **DuckDB::Result** & **ActiveRecord::Result** direct duck-typing in `Rbplot::Data`.
+- **Editorial Docs Site + Full SEO & AEO**:
+  - Redesigned `https://pranavgarg.in/rbplot/` with toggleable Obsidian/Alabaster editorial styling, live interactive Hero telemetry, live Cross-Filtering Dashboard, live Chart Spec v1 + `ruby.wasm` Playground, 1200×630 native `og-image.png`, JSON-LD `@graph` (`SoftwareSourceCode`, `FAQPage`, `HowTo`), `robots.txt` for search & AI crawlers, `sitemap.xml`, `llms.txt`, `llms-full.txt`, and published `schemas/spec.v1.json`.
+
 ## [0.2.0] - 2026-12-18
 
 ### Added — Beyond Matplotlib & Agentic v2

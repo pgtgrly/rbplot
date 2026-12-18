@@ -50,6 +50,18 @@ module Rbplot
           errors.empty? && @score >= 75
         end
 
+        # Calibrated No-Revision Gate (arXiv:2611.38442): prevents agents from over-editing
+        # already-clean figures over minor cosmetic nits.
+        def should_revise?
+          !errors.empty? || @score < 92
+        end
+
+        def revision_scope
+          return :none unless should_revise?
+
+          errors.empty? ? :minor_style : :structural
+        end
+
         def fixable_issues
           @issues.select(&:fixable)
         end
@@ -57,6 +69,8 @@ module Rbplot
         def to_h
           {
             passed: passed?,
+            should_revise: should_revise?,
+            revision_scope: revision_scope.to_s,
             score: @score,
             grade: @grade,
             counts: {
@@ -74,7 +88,8 @@ module Rbplot
         end
 
         def to_markdown
-          lines = ["### Rbplot Visual Critique — Score: **#{@score}/100 (#{@grade})** #{passed? ? 'PASS' : 'NEEDS ATTENTION'}"]
+          gate = should_revise? ? "REVISE (#{revision_scope})" : "LOCK (no revision needed)"
+          lines = ["### Rbplot Visual Critique — Score: **#{@score}/100 (#{@grade})** #{passed? ? 'PASS' : 'NEEDS ATTENTION'} · Gate: `#{gate}`"]
           if @issues.empty?
             lines << "- No visual, contrast, baseline, or layout issues detected."
           else
@@ -103,7 +118,7 @@ module Rbplot
 
       module_function
 
-      # Runs the 12-check deterministic audit on a `Rbplot::Figure`.
+      # Runs the 15-check deterministic audit on a `Rbplot::Figure`.
       def audit(figure)
         sg = Backends::SceneGraphBackend.new(figure)
         figure.render_to(sg)
@@ -143,11 +158,21 @@ module Rbplot
         Report.new(score: score, issues: issues, metrics: metrics)
       end
 
-      # Applies deterministic visual/data-viz repairs for fixable issues and returns before/after reports.
-      def auto_fix!(figure, max_passes: 2)
+      # Applies deterministic visual/data-viz repairs for fixable issues, respecting the
+      # calibrated No-Revision Gate unless `force: true`.
+      def auto_fix!(figure, max_passes: 2, force: false)
         before = audit(figure)
-        applied = []
+        if !force && !before.should_revise?
+          return {
+            before: before,
+            after: before,
+            improved: false,
+            skipped_by_gate: true,
+            applied_fixes: []
+          }
+        end
 
+        applied = []
         max_passes.times do
           report = audit(figure)
           break if report.fixable_issues.empty?
@@ -168,6 +193,7 @@ module Rbplot
           before: before,
           after: after,
           improved: after.score > before.score || after.errors.length < before.errors.length,
+          skipped_by_gate: false,
           applied_fixes: applied.uniq
         }
       end

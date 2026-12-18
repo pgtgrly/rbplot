@@ -362,6 +362,13 @@ module Rbplot
         rbplot_image_tag(figure, alt: alt, css_class: css_class, format: :png, scale: scale)
       end
 
+      # Renders a zero-CDN interactive cross-filtering dashboard directly in Rails ERB/ViewComponent views.
+      def rbplot_dashboard(data, title: nil, subtitle: nil, theme: :adaptive, **opts, &block)
+        dash = Rbplot::Dashboard.new(data, title: title, subtitle: subtitle, theme: theme, **opts)
+        yield(dash) if block
+        dash.to_html
+      end
+
       private
 
       def multi_series_hash?(data)

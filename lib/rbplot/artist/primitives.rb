@@ -165,14 +165,17 @@ module Rbplot
       end
     end
 
-    # Scatter plot supporting uniform or per-point sizes (`s:`) and colors/colormaps (`c:`, `cmap:`).
+    # Scatter plot supporting uniform or per-point sizes (`s:`), colormaps (`c:`, `cmap:`),
+    # and automatic non-overlapping `ggrepel`-style point labels (`point_labels:`, `repel: true`).
     class ScatterSeries < Base
-      attr_reader :x, :y, :sizes, :marker, :cmap, :cvalues, :vmin, :vmax, :edgecolor
+      attr_reader :x, :y, :sizes, :marker, :cmap, :cvalues, :vmin, :vmax, :edgecolor,
+                  :point_labels, :repel, :label_size
       attr_accessor :color
 
       def initialize(x, y, color:, size: 5.0, marker: :solid_circle,
                      c: nil, cmap: :viridis, vmin: nil, vmax: nil,
-                     edgecolor: nil, edgewidth: 0.7, alpha: 0.88, label: nil, zorder: 3, tooltips: true)
+                     edgecolor: nil, edgewidth: 0.7, alpha: 0.88, label: nil, zorder: 3, tooltips: true,
+                     point_labels: nil, repel: true, label_size: 9.5)
         super(zorder: zorder, alpha: alpha, label: label)
         @x = x
         @y = y
@@ -183,6 +186,9 @@ module Rbplot
         @edgecolor = edgecolor ? Color.resolve(edgecolor) : nil
         @edgewidth = edgewidth.to_f
         @tooltips = tooltips
+        @point_labels = point_labels ? point_labels.map { |v| v.nil? ? nil : v.to_s } : nil
+        @repel = repel
+        @label_size = label_size.to_f
 
         if c.is_a?(Array) && c.all? { |v| v.is_a?(Numeric) }
           @cvalues = c.map(&:to_f)
@@ -196,6 +202,17 @@ module Rbplot
         else
           @cvalues = nil
           @point_colors = nil
+        end
+      end
+
+      def point_color_at(i)
+        if @cvalues
+          span = (@vmax - @vmin).abs < 1e-12 ? 1.0 : (@vmax - @vmin)
+          Color.colormap(@cmap, (@cvalues[i] - @vmin) / span)
+        elsif @point_colors
+          @point_colors[i % @point_colors.length]
+        else
+          @color
         end
       end
 
@@ -1271,6 +1288,8 @@ module Rbplot
 
     # Text label or arrow callout annotation in data coordinates.
     class Annotation < Base
+      attr_reader :text, :xy, :xytext, :color, :size, :weight, :arrow, :arrow_color
+
       def initialize(text, xy:, xytext: nil, color: nil, size: 11.0,
                      weight: 500, ha: :left, va: :auto, arrow: false,
                      arrow_color: nil, alpha: 1.0, zorder: 5)
@@ -1280,6 +1299,7 @@ module Rbplot
           Scale::DateTime.temporal?(xy[0]) ? Scale::DateTime.to_epoch(xy[0]) : xy[0].to_f,
           xy[1].to_f
         ]
+        @explicit_xytext = !xytext.nil?
         @xytext = xytext ? [
           Scale::DateTime.temporal?(xytext[0]) ? Scale::DateTime.to_epoch(xytext[0]) : xytext[0].to_f,
           xytext[1].to_f
@@ -1291,6 +1311,10 @@ module Rbplot
         @va = va
         @arrow = arrow || !xytext.nil?
         @arrow_color = arrow_color ? Color.resolve(arrow_color) : nil
+      end
+
+      def explicit_xytext?
+        @explicit_xytext
       end
 
       def draw(renderer, transform)

@@ -161,11 +161,26 @@ module Rbplot
 
       module_function
 
+      UI_TOOLS = %w[rbplot_render rbplot_auto_plot rbplot_refine].freeze
+      UI_RESOURCE_URI = "ui://rbplot/viewer"
+
       # Exports tool schemas in `:mcp`, `:openai`, `:anthropic`, or `:gemini` wire formats.
       def definitions(format: :mcp)
         case format.to_sym
         when :mcp
-          DEFINITIONS.map { |d| { "name" => d[:name], "description" => d[:description], "inputSchema" => d[:input_schema] } }
+          DEFINITIONS.map do |d|
+            entry = { "name" => d[:name], "description" => d[:description], "inputSchema" => d[:input_schema] }
+            if UI_TOOLS.include?(d[:name])
+              entry["_meta"] = {
+                "ui" => {
+                  "resourceUri" => UI_RESOURCE_URI,
+                  "visibility" => %w[model app]
+                },
+                "ui/resourceUri" => UI_RESOURCE_URI
+              }
+            end
+            entry
+          end
         when :openai
           DEFINITIONS.map do |d|
             { "type" => "function", "function" => { "name" => d[:name], "description" => d[:description], "parameters" => d[:input_schema] } }
@@ -355,15 +370,18 @@ module Rbplot
       def package_figure_output(fig, format:, output_path:, include_audit:, include_description:, scale: 1.0, extra: {})
         payload = { format: format, width: fig.width, height: fig.height }.merge(extra)
         image_base64 = nil
+        app_svg = nil
 
         case format
         when "svg"
           svg = fig.to_svg
+          app_svg = svg
           File.write(output_path, svg) if output_path
           payload[:svg] = output_path ? nil : svg
           payload[:bytes] = svg.bytesize
         when "png"
           png = fig.to_png(scale: scale)
+          app_svg = fig.to_svg
           File.binwrite(output_path, png) if output_path
           image_base64 = [png].pack("m0")
           payload[:png_bytes] = png.bytesize
@@ -371,11 +389,13 @@ module Rbplot
           payload[:mime_type] = "image/png"
         when "pdf"
           pdf = fig.to_pdf
+          app_svg = fig.to_svg
           File.binwrite(output_path, pdf) if output_path
           payload[:pdf_base64] = output_path ? nil : [pdf].pack("m0")
           payload[:bytes] = pdf.bytesize
         when "html"
           html = fig.to_interactive_html.to_s
+          app_svg = fig.to_svg
           File.write(output_path, html) if output_path
           payload[:html] = output_path ? nil : html
           payload[:bytes] = html.bytesize
@@ -392,10 +412,11 @@ module Rbplot
         end
 
         payload[:output_path] = output_path if output_path
+        payload[:resolved_spec] = Spec.resolved_spec(fig)
         payload[:audit] = Critique.audit(fig).to_h if include_audit
         payload[:description] = Describe.summarize(fig).to_h if include_description
 
-        { ok: true, data: payload.compact, image_base64: image_base64 }
+        { ok: true, data: payload.compact, image_base64: image_base64, app_svg: app_svg }
       end
 
       def stringify_top(hash)

@@ -379,8 +379,9 @@ module Rbplot
     alias audit critique
 
     # Automatically repairs fixable visual issues (bar baseline, overplotting, collisions, CVD palette).
-    def auto_fix!(max_passes: 2)
-      Agent::Critique.auto_fix!(self, max_passes: max_passes)
+    # Respects the Calibrated No-Revision Gate (arXiv:2611.38442) unless `force: true`.
+    def auto_fix!(max_passes: 2, force: false)
+      Agent::Critique.auto_fix!(self, max_passes: max_passes, force: force)
     end
 
     # Deterministic statistical summary & WCAG screen-reader alt-text (`Rbplot::Agent::Describe::Summary`).
@@ -391,6 +392,11 @@ module Rbplot
     # Round-trip Chart Spec v1 Hash representation for storage, patching, and agent workflows.
     def to_spec
       Agent::Spec.export(self)
+    end
+
+    # Full materialized defaults & computed axis bounds so agents never miss implicit renderer defaults.
+    def resolved_spec
+      Agent::Spec.resolved_spec(self)
     end
 
     def to_spec_json(pretty: false)

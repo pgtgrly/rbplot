@@ -9,6 +9,7 @@ require_relative "rbplot/scale"
 require_relative "rbplot/ticker"
 require_relative "rbplot/data"
 require_relative "rbplot/layout"
+require_relative "rbplot/layout/repel"
 require_relative "rbplot/artist/base"
 require_relative "rbplot/artist/primitives"
 require_relative "rbplot/artist/advanced_primitives"
@@ -21,6 +22,8 @@ require_relative "rbplot/artist/figure"
 require_relative "rbplot/sparkline"
 require_relative "rbplot/seaborn"
 require_relative "rbplot/facet"
+require_relative "rbplot/grammar"
+require_relative "rbplot/dashboard"
 require_relative "rbplot/animation"
 require_relative "rbplot/pyplot"
 require_relative "rbplot/backends/base"
@@ -38,6 +41,7 @@ require_relative "rbplot/agent/auto"
 require_relative "rbplot/agent/patch"
 require_relative "rbplot/agent/snapshot"
 require_relative "rbplot/agent/tools"
+require_relative "rbplot/integrations/ruby_llm"
 require_relative "rbplot/mcp/server"
 require_relative "rbplot/rails/helpers"
 require_relative "rbplot/rails/controller_helpers"
@@ -74,6 +78,18 @@ module Rbplot
   # Seaborn-grade Small Multiples / FacetGrid (`Rbplot.facet(df, col: :region, kind: :line, x: :month, y: :mrr)`).
   def self.facet(data, **opts, &block)
     FacetGrid.build(data, **opts, &block)
+  end
+
+  # Explicit Channel-Based Grammar of Graphics (`Rbplot.grammar(rows).mark(:bar).encode(x: :day, y: :sales)`).
+  def self.grammar(data, **opts)
+    Grammar.new(data, **opts)
+  end
+
+  # Zero-CDN Mosaic-style client-side cross-filtering interactive dashboard (`Rbplot.dashboard(rows) { |d| ... }`).
+  def self.dashboard(data, **opts, &block)
+    dash = Dashboard.new(data, **opts)
+    yield(dash) if block
+    dash
   end
 
   # Pure-Ruby CSS SVG / GIF89a animation builder.
@@ -125,6 +141,11 @@ module Rbplot
   # Unified agent tool execution dispatcher (`rbplot_render`, `rbplot_auto_plot`, `rbplot_critique`, ...).
   def self.execute_tool(name, arguments = {})
     Agent::Tools.execute(name, arguments)
+  end
+
+  # Native `ruby_llm` v2.0 tool bridge (`chat.with_tools(*Rbplot.ruby_llm_tools)`).
+  def self.ruby_llm_tools(**opts)
+    Integrations::RubyLLM.tools(**opts)
   end
 
   # Builds a zero-dependency stdio MCP server instance (`Rbplot.mcp_server.run`).

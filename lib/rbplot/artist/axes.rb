@@ -252,6 +252,10 @@ module Rbplot
       grid(visible)
     end
 
+    def grid_enabled?
+      @grid_override ? !!@grid_override[:visible] : theme.grid_axis != :none
+    end
+
     def spine(side, visible: nil, color: nil, width: nil)
       s = @spines[side.to_sym]
       raise InvalidStyleError, "Unknown spine #{side.inspect}" unless s
@@ -483,7 +487,7 @@ module Rbplot
 
     def normalize_marker_px(val)
       v = val.to_f
-      return [v * 3.2, 3.0].max if v <= 3.0
+      return [v * 3.2, 2.8].max if v <= 2.0
       return Math.sqrt(v) if v > 18.0
 
       v

@@ -4,15 +4,22 @@ require "json"
 require_relative "../version"
 require_relative "../agent/tools"
 require_relative "../agent/spec"
+require_relative "app_view"
 
 module Rbplot
   module MCP
     # Zero-dependency Model Context Protocol (MCP) JSON-RPC 2.0 server over stdio (`rbplot mcp`).
-    # Supports both standard newline-delimited JSON-RPC (MCP stdio spec) and LSP-style
-    # Content-Length framing so it works seamlessly with Claude Code, Claude Desktop, Cursor,
-    # Windsurf, Antigravity, and custom agent harnesses.
+    # Supports:
+    # - MCP 2026-07-28 `server/discover` stateless capability discovery
+    # - Official MCP Apps Extension (SEP-1865, 2026-01-26) serving `ui://rbplot/viewer`
+    #   (`text/html;profile=mcp-app`) + `structuredContent` for live interactive charts in Claude,
+    #   ChatGPT, VS Code Copilot, Cursor, and Goose
+    # - Standard newline-delimited JSON-RPC AND LSP Content-Length framing
     class Server
-      PROTOCOL_VERSION = "2024-11-05"
+      PROTOCOL_VERSION = "2026-07-28"
+      SUPPORTED_PROTOCOLS = %w[2026-07-28 2025-03-26 2024-11-05].freeze
+      MCP_APPS_EXTENSION = "io.modelcontextprotocol/ui"
+      MCP_APPS_VERSION = "2026-01-26"
 
       def initialize(input: $stdin, output: $stdout, err: $stderr)
         @input = input
@@ -40,18 +47,19 @@ module Rbplot
         params = msg["params"] || {}
 
         case method
+        when "server/discover"
+          ok_response(id, {
+            "protocolVersions" => SUPPORTED_PROTOCOLS,
+            "serverInfo" => server_info,
+            "capabilities" => server_capabilities,
+            "instructions" => "Use rbplot_auto_plot for raw JSON data, rbplot_render for Chart Spec v1 (classic or Channel Grammar data/mark/encode), and rbplot_refine for 50-token surgical edits on a session figure_id."
+          })
         when "initialize"
           client_ver = params["protocolVersion"] || PROTOCOL_VERSION
           ok_response(id, {
             "protocolVersion" => client_ver,
-            "capabilities" => {
-              "tools" => {},
-              "resources" => {}
-            },
-            "serverInfo" => {
-              "name" => "rbplot",
-              "version" => Rbplot::VERSION
-            }
+            "capabilities" => server_capabilities,
+            "serverInfo" => server_info
           })
         when "notifications/initialized", "notifications/cancelled"
           nil
@@ -75,6 +83,13 @@ module Rbplot
                 "name" => "Rbplot Chart Spec v1 JSON Schema",
                 "description" => "Draft 2020-12 JSON Schema for zero-hallucination chart specs",
                 "mimeType" => "application/schema+json"
+              },
+              {
+                "uri" => AppView::RESOURCE_URI,
+                "name" => "Rbplot Interactive Chart Viewer (MCP App)",
+                "description" => "Bidirectional interactive SVG chart viewer with theme toggle, auto-insights, and visual audit badge (SEP-1865)",
+                "mimeType" => AppView::MIME_TYPE,
+                "_meta" => { "ui" => { "prefersBorder" => true } }
               }
             ]
           })
@@ -92,6 +107,20 @@ module Rbplot
       end
 
       private
+
+      def server_info
+        { "name" => "rbplot", "version" => Rbplot::VERSION }
+      end
+
+      def server_capabilities
+        {
+          "tools" => {},
+          "resources" => {},
+          "extensions" => {
+            MCP_APPS_EXTENSION => { "version" => MCP_APPS_VERSION }
+          }
+        }
+      end
 
       def handle_tool_call(id, params)
         tool_name = params["name"]
@@ -111,7 +140,20 @@ module Rbplot
             "type" => "text",
             "text" => JSON.pretty_generate(res[:data])
           }
-          ok_response(id, { "content" => content, "isError" => false })
+          payload = { "content" => content, "isError" => false }
+          if Agent::Tools::UI_TOOLS.include?(tool_name.to_s)
+            structured = {
+              "figure_id" => res[:data][:figure_id],
+              "width" => res[:data][:width],
+              "height" => res[:data][:height],
+              "svg" => res[:app_svg] || res[:data][:svg],
+              "audit" => res[:data][:audit],
+              "description" => res[:data][:description],
+              "resolved_spec" => res[:data][:resolved_spec]
+            }.compact
+            payload["structuredContent"] = structured
+          end
+          ok_response(id, payload)
         else
           err_payload = { error: res[:error], diagnostics: res[:diagnostics] }.compact
           ok_response(id, {
@@ -133,6 +175,15 @@ module Rbplot
         when "rbplot://schema.json"
           ok_response(id, {
             "contents" => [{ "uri" => uri, "mimeType" => "application/schema+json", "text" => JSON.pretty_generate(Agent::Spec.schema) }]
+          })
+        when AppView::RESOURCE_URI
+          ok_response(id, {
+            "contents" => [{
+              "uri" => uri,
+              "mimeType" => AppView::MIME_TYPE,
+              "text" => AppView.html,
+              "_meta" => { "ui" => { "prefersBorder" => true } }
+            }]
           })
         else
           error_response(id, -32_602, "Unknown resource URI: #{uri}")
