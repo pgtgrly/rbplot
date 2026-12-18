@@ -5,6 +5,7 @@ require_relative "axes/transforms"
 require_relative "axes/layout_engine"
 require_relative "axes/renderers"
 require_relative "axes/plotting_dsl"
+require_relative "axes/model_plots"
 require_relative "../color"
 require_relative "../data"
 require_relative "../mathtext"
@@ -20,6 +21,7 @@ module Rbplot
   # - `Axes::Renderers`    (Cartesian, Polar, and 3D painter's-algorithm rendering)
   class Axes
     include PlottingDSL
+    include ModelPlots
     include LayoutEngine
     include Renderers
 
@@ -518,7 +520,38 @@ module Rbplot
       end
     end
 
+    # Quantities with units (ruby-units, Unitwise): the first series fixes each axis's unit,
+    # later series are converted into it, and axis labels gain "(unit)".
+    def apply_unit_hints!(norm)
+      { x: [:x_unit, :x_raw], y: [:y_unit, :y_raw] }.each do |axis, (ukey, rkey)|
+        next unless norm[ukey]
+
+        current = axis == :x ? @x_unit : @y_unit
+        if current.nil?
+          axis == :x ? @x_unit = norm[ukey] : @y_unit = norm[ukey]
+        elsif current != norm[ukey]
+          norm[axis].replace(Data.convert_units(norm[rkey], current).map { |v| v.nil? ? Float::NAN : v })
+        end
+      end
+    end
+
+    def display_xlabel
+      label_with_unit(@xlabel, @x_unit)
+    end
+
+    def display_ylabel
+      label_with_unit(@ylabel, @y_unit)
+    end
+
+    def label_with_unit(label, unit)
+      return label if unit.nil? || unit.empty?
+      return unit if label.nil? || label.empty?
+
+      label.include?(unit) ? label : "#{label} (#{unit})"
+    end
+
     def apply_data_axis_hints!(norm)
+      apply_unit_hints!(norm)
       if norm[:temporal]
         @xscale = Scale::DateTime.new
         # ActiveSupport::TimeWithZone values (e.g. groupdate keys) bring their zone along.

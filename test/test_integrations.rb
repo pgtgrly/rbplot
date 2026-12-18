@@ -129,4 +129,28 @@ class TestIntegrations < Minitest::Test
     series_ax.plot(df["rev"])
     assert_includes series_fig.to_svg, "<svg"
   end
+
+  def test_polars_frame_accessor
+    require_gem "polars"
+    Rbplot::FrameAccessor.install!
+    df = Polars::DataFrame.new({ "plan" => %w[pro free pro team], "mrr" => [10, 4, 12, 30] })
+    fig = df.rbplot.bar(x: "plan", y: "mrr", title: "MRR by plan")
+    svg = fig.to_svg
+    assert_includes svg, ">MRR by plan<"
+    assert_includes svg, ">team<"
+    assert_includes df.rbplot.hist(x: "mrr").to_svg, "<svg"
+  end
+
+  def test_ruby_units_and_unitwise_axes
+    require_gem "ruby-units"
+    require_gem "unitwise"
+    fig, ax = Rbplot.subplots
+    ax.plot([1, 2], [Unit.new("10 km/h"), Unit.new("20 km/h")], label: "car")
+    bike = ax.plot([1, 2], [Unit.new("5 mph"), Unit.new("10 mph")], label: "bike")
+    assert_in_delta 8.04672, bike.y[0], 1e-6
+    assert_includes fig.to_svg, ">km/h<"
+    _, ax2 = Rbplot.subplots
+    line = ax2.plot([1, 2], [Unitwise(3, "kilometer"), Unitwise(2500, "meter")])
+    assert_equal [3.0, 2.5], line.y
+  end
 end

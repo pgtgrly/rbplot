@@ -273,7 +273,7 @@ module Rbplot
 
         Artist::Projection3D::BoxRenderer.draw_cube(
           renderer, t3d,
-          xlabel: @xlabel, ylabel: @ylabel, zlabel: @zlabel,
+          xlabel: display_xlabel, ylabel: display_ylabel, zlabel: @zlabel,
           font_family: active_font_family
         )
 
@@ -560,19 +560,19 @@ module Rbplot
 
       def draw_axis_labels(renderer, box, left_pad = nil)
         t = theme
-        if !@hide_xticklabels && @xlabel && !@xlabel.empty?
+        if !@hide_xticklabels && display_xlabel && !display_xlabel.empty?
           lx = box[:x] + box[:width] / 2.0
           ly = box[:y] + box[:height] + (@xtick_rotation.abs > 10.0 ? 52.0 : 36.0)
-          renderer.draw_text(lx, ly, @xlabel, color: t.text_color, size: t.label_size,
+          renderer.draw_text(lx, ly, display_xlabel, color: t.text_color, size: t.label_size,
                              weight: 500, anchor: :middle, family: active_font_family)
         end
 
-        return unless !@hide_yticklabels && @ylabel && !@ylabel.empty?
+        return unless !@hide_yticklabels && display_ylabel && !display_ylabel.empty?
 
         offset = left_pad ? [left_pad - 14.0, 42.0].max : 48.0
         lx = box[:x] - offset
         ly = box[:y] + box[:height] / 2.0
-        renderer.draw_text(lx, ly, @ylabel, color: t.text_color, size: t.label_size,
+        renderer.draw_text(lx, ly, display_ylabel, color: t.text_color, size: t.label_size,
                            weight: 500, anchor: :middle, rotate: -90, family: active_font_family)
       end
 

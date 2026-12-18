@@ -177,5 +177,189 @@ module Rbplot
       end
       h
     end
+
+    # ------------------------------------------------------------------ distributions
+
+    # Inverse standard normal CDF (Acklam's rational approximation, |error| < 1.2e-9).
+    def norm_ppf(p)
+      raise InvalidDataError, "probability must be in (0, 1)" unless p.positive? && p < 1
+
+      a = [-3.969683028665376e+01, 2.209460984245205e+02, -2.759285104469687e+02, 1.383577518672690e+02, -3.066479806614716e+01, 2.506628277459239e+00]
+      b = [-5.447609879822406e+01, 1.615858368580409e+02, -1.556989798598866e+02, 6.680131188771972e+01, -1.328068155288572e+01]
+      c = [-7.784894002430293e-03, -3.223964580411365e-01, -2.400758277161838e+00, -2.549732539343734e+00, 4.374664141464968e+00, 2.938163982698783e+00]
+      d = [7.784695709041462e-03, 3.224671290700398e-01, 2.445134137142996e+00, 3.754408661907416e+00]
+      if p < 0.02425
+        q = Math.sqrt(-2 * Math.log(p))
+        (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1)
+      elsif p > 1 - 0.02425
+        -norm_ppf(1 - p)
+      else
+        q = p - 0.5
+        r = q * q
+        (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q /
+          (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1)
+      end
+    end
+
+    # Theoretical normal quantiles (Blom plotting positions) against the sorted sample.
+    def qq(values)
+      ys = values.map(&:to_f).select(&:finite?).sort
+      n = ys.length
+      raise InvalidDataError, "Q-Q plot needs at least 3 values" if n < 3
+
+      xs = (1..n).map { |i| norm_ppf((i - 0.375) / (n + 0.25)) }
+      [xs, ys]
+    end
+
+    # ------------------------------------------------------------------ survival
+
+    # Kaplan-Meier survival curve with Greenwood variance and log-log confidence limits.
+    # Returns [{ time:, survival:, lower:, upper:, at_risk:, events:, censored: }], starting
+    # at time 0 with survival 1.
+    def kaplan_meier(durations, events, level: 0.95)
+      pairs = durations.map(&:to_f).zip(events.map { |e| e == true || e.to_s == "1" || e == 1 })
+      raise InvalidDataError, "kaplan_meier needs durations and events of equal length" unless durations.length == events.length
+
+      z = norm_ppf(0.5 + level / 2.0)
+      at_risk = pairs.length
+      s = 1.0
+      var_sum = 0.0
+      out = [{ time: 0.0, survival: 1.0, lower: 1.0, upper: 1.0, at_risk: at_risk, events: 0, censored: 0 }]
+      pairs.group_by(&:first).sort.each do |t, group|
+        d = group.count(&:last)
+        c = group.length - d
+        if d.positive?
+          s *= (1.0 - d.to_f / at_risk)
+          var_sum += d.to_f / (at_risk * (at_risk - d)) if at_risk > d
+        end
+        lo, hi = loglog_band(s, var_sum, z)
+        out << { time: t, survival: s, lower: lo, upper: hi, at_risk: at_risk, events: d, censored: c }
+        at_risk -= group.length
+      end
+      out
+    end
+
+    def loglog_band(s, var_sum, z)
+      return [s, s] if s <= 0 || s >= 1 || var_sum.zero?
+
+      se = Math.sqrt(var_sum) / Math.log(s).abs
+      [s**Math.exp(z * se), s**Math.exp(-z * se)]
+    end
+
+    # ------------------------------------------------------------------ meta-analysis
+
+    # Inverse-variance fixed-effect pooled estimate from [estimate, standard_error] pairs.
+    def pooled(estimates, ses, level: 0.95)
+      w = ses.map { |se| 1.0 / (se.to_f**2) }
+      est = estimates.each_with_index.sum { |e, i| e.to_f * w[i] } / w.sum
+      se = Math.sqrt(1.0 / w.sum)
+      z = norm_ppf(0.5 + level / 2.0)
+      { estimate: est, lower: est - z * se, upper: est + z * se, weights: w.map { |x| x / w.sum } }
+    end
+
+    # ------------------------------------------------------------------ forecasting
+
+    # Additive Holt-Winters (level, trend, optional season). Parameters are fitted by a
+    # coarse grid search on one-step-ahead squared error unless given. Returns
+    # { forecast:, lower:, upper:, fitted:, alpha:, beta:, gamma:, season:, sigma: }.
+    def holt_winters(values, horizon: 12, season: :auto, alpha: nil, beta: nil, gamma: nil, level: 0.95)
+      y = values.map(&:to_f)
+      raise InvalidDataError, "forecast needs at least 6 finite values" if y.length < 6 || y.any? { |v| !v.finite? }
+
+      m = season == :auto ? detect_season(y) : season&.to_i
+      m = nil if m && (m < 2 || y.length < 2 * m)
+      grid = [0.05, 0.15, 0.3, 0.5, 0.7, 0.9]
+      best = nil
+      (alpha ? [alpha] : grid).each do |a|
+        (beta ? [beta] : [0.0, 0.05, 0.15, 0.3]).each do |b|
+          (m ? (gamma ? [gamma] : [0.05, 0.2, 0.4]) : [0.0]).each do |g|
+            fit = hw_run(y, a, b, g, m)
+            best = fit.merge(alpha: a, beta: b, gamma: g) if best.nil? || fit[:sse] < best[:sse]
+          end
+        end
+      end
+      n_err = [y.length - (m || 1) - 1, 1].max
+      sigma = Math.sqrt(best[:sse] / n_err)
+      z = norm_ppf(0.5 + level / 2.0)
+      lvl, trend, seas = best[:state]
+      forecast = (1..horizon).map { |h| lvl + h * trend + (m ? seas[(y.length + h - 1) % m] : 0.0) }
+      spread = (1..horizon).map { |h| z * sigma * Math.sqrt(1 + (h - 1) * best[:alpha]**2 * (1 + h * best[:beta])**2 / [h, 1].max) }
+      { forecast: forecast, lower: forecast.zip(spread).map { |f, s| f - s }, upper: forecast.zip(spread).map { |f, s| f + s },
+        fitted: best[:fitted], alpha: best[:alpha], beta: best[:beta], gamma: best[:gamma], season: m, sigma: sigma }
+    end
+
+    def hw_run(y, a, b, g, m)
+      if m
+        first = y.first(m)
+        lvl = first.sum / m
+        trend = y.length >= 2 * m ? (y[m, m].sum - first.sum) / (m * m).to_f : 0.0
+        seas = first.map { |v| v - lvl }
+      else
+        lvl = y[0]
+        trend = y[1] - y[0]
+        seas = nil
+      end
+      sse = 0.0
+      fitted = []
+      start = m || 1
+      y.each_with_index do |v, t|
+        s_t = m ? seas[t % m] : 0.0
+        pred = lvl + trend + s_t
+        fitted << (t < start ? v : pred)
+        next if t < start
+
+        sse += (v - pred)**2
+        prev = lvl
+        lvl = a * (v - s_t) + (1 - a) * (lvl + trend)
+        trend = b * (lvl - prev) + (1 - b) * trend
+        seas[t % m] = g * (v - lvl) + (1 - g) * s_t if m
+      end
+      { sse: sse, fitted: fitted, state: [lvl, trend, seas] }
+    end
+
+    # The candidate period (7, 12, 24, 52, 4) with the strongest autocorrelation above 0.3.
+    def detect_season(y)
+      mean = y.sum / y.length
+      denom = y.sum { |v| (v - mean)**2 }
+      return nil if denom.zero?
+
+      diffs = y.each_cons(2).map { |a, b| b - a } # remove trend before looking for cycles
+      dm = diffs.sum / diffs.length
+      dd = diffs.sum { |v| (v - dm)**2 }
+      return nil if dd.zero?
+
+      scored = [4, 7, 12, 24, 52].select { |p| diffs.length > 2 * p }.map do |p|
+        r = (0...(diffs.length - p)).sum { |i| (diffs[i] - dm) * (diffs[i + p] - dm) } / dd
+        [r, p]
+      end
+      r, p = scored.max
+      r && r > 0.3 ? p : nil
+    end
+
+    # Indices of anomalies: each point against a line fitted through its neighbours
+    # (so trends and edges are fine), scaled by the neighbours' median absolute deviation.
+    def anomalies(values, window: 24, threshold: 3.5)
+      y = values.map(&:to_f)
+      half = [window.to_i / 2, 2].max
+      y.each_index.select do |i|
+        lo = [i - half, 0].max
+        hi = [i + half, y.length - 1].min
+        js = (lo..hi).reject { |j| j == i || !y[j].finite? }
+        next false if js.length < 4 || !y[i].finite?
+
+        n = js.length.to_f
+        mx = js.sum / n
+        my = js.sum { |j| y[j] } / n
+        sxx = js.sum { |j| (j - mx)**2 }
+        slope = sxx.zero? ? 0.0 : js.sum { |j| (j - mx) * (y[j] - my) } / sxx
+        resid = js.map { |j| y[j] - (my + slope * (j - mx)) }
+        mad = quantile(resid.map(&:abs).sort, 0.5)
+        scale = mad.zero? ? resid.sum(&:abs) / n : 1.4826 * mad
+        # A perfectly smooth neighbourhood has no spread: compare against a tiny share of the range.
+        floor = 1e-6 * ((y.select(&:finite?).max || 0) - (y.select(&:finite?).min || 0)).abs
+        scale = [scale, floor, 1e-12].max
+        (y[i] - (my + slope * (i - mx))).abs / scale > threshold
+      end
+    end
   end
 end

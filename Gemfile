@@ -23,4 +23,6 @@ group :integrations, optional: true do
   gem "administrate", ">= 0.20"
   gem "blazer", ">= 3.0"
   gem "avo", ">= 3.0"
+  gem "ruby-units", ">= 4.0"
+  gem "unitwise", ">= 2.3"
 end

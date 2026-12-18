@@ -159,6 +159,17 @@ module Rbplot
 
       return { x: [], y: [], categories: nil, temporal: false } if xs.empty?
 
+      units = {}
+      if (u = unit_of(ys))
+        units[:y_unit] = u
+        units[:y_raw] = ys
+        ys = convert_units(ys, u)
+      end
+      if (u = unit_of(xs))
+        units[:x_unit] = u
+        units[:x_raw] = xs
+        xs = convert_units(xs, u)
+      end
       numeric_y = ys.map { |v| v.nil? ? Float::NAN : v.to_f }
 
       if xs.all? { |v| Scale::DateTime.temporal?(v) }
@@ -183,6 +194,27 @@ module Rbplot
           categories: nil,
           temporal: false
         }
+      end.merge(units)
+    end
+
+    # Unit of the first quantity in values (ruby-units Unit or Unitwise::Measurement), or nil.
+    def unit_of(values)
+      v = values.find { |x| !x.nil? }
+      if v.respond_to?(:scalar) && v.respond_to?(:units) && v.respond_to?(:convert_to)
+        v.units.to_s
+      elsif v.respond_to?(:value) && v.respond_to?(:unit) && v.respond_to?(:convert_to)
+        v.unit.to_s
+      end
+    end
+
+    # Plain floats in `unit` (nil stays nil).
+    def convert_units(values, unit)
+      values.map do |v|
+        next nil if v.nil?
+
+        q = v.convert_to(unit)
+        # ruby-units: #scalar in the unit; Unitwise: #value (its #scalar is in base units).
+        (q.respond_to?(:units) ? q.scalar : q.value).to_f
       end
     end
 

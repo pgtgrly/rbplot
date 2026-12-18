@@ -16,6 +16,7 @@ if defined?(::Rails::Railtie)
         config.after_initialize do
           Rbplot::Rails::Components.define!
           Rbplot::Admin.define!
+          Rbplot::FrameAccessor.install!
         end
 
         # Partials for the Administrate field (fields/rbplot_chart/_show, _index, _form).
