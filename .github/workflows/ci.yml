@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    name: Ruby ${{ matrix.ruby-version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        ruby-version: ["3.1", "3.2", "3.3", "3.4"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ matrix.ruby-version }}
+          bundler-cache: true
+
+      - name: Syntax check (ruby -wc)
+        run: |
+          for f in $(find lib test examples -name '*.rb' | sort) exe/rbplot; do
+            ruby -wc "$f"
+          done
+
+      - name: Run Minitest suite
+        run: bundle exec rake test
+
+      - name: Run 100k-point LTTB benchmark
+        run: ruby examples/benchmark_100k.rb
+
+      - name: Build gem & verify one-command local install + CLI
+        run: |
+          gem build rbplot.gemspec
+          GEM_HOME=/tmp/rbplot_ci_gem gem install --local ./rbplot-*.gem --no-document
+          GEM_HOME=/tmp/rbplot_ci_gem ruby -rrbplot -e 'fig = Rbplot.auto({ "A" => 10, "B" => 25, "C" => 18 }); abort("audit failed") unless fig.critique.passed?; puts "OK: #{fig.to_svg.bytesize} bytes"'
+          GEM_HOME=/tmp/rbplot_ci_gem /tmp/rbplot_ci_gem/bin/rbplot version
+          GEM_HOME=/tmp/rbplot_ci_gem /tmp/rbplot_ci_gem/bin/rbplot schema > /dev/null

@@ -1,0 +1,62 @@
+# Rbplot — LLM & Agent Quick Reference (`llms.txt`)
+
+> SOTA agent-native, Matplotlib-grade, zero-dependency plotting library for Ruby & Rails with Impeccable WCAG AA visual craft, 6 pure-Ruby backends (`:svg`, `:pdf`, `:png`, `:html`, `:terminal`, `:scene_graph`, optional `:gr`), zero-vision-token visual QA (`critique` / `auto_fix!`), declarative Chart Spec v1 + JSON Schema, statistical readback (`describe`), intent-driven auto-charting (`Rbplot.auto`), snapshot diffing (`Rbplot.diff`), and a built-in stdio MCP server (`rbplot mcp`).
+
+## One-Command Install
+- Rails / Bundler: `bundle add rbplot --github pgtgrly/rbplot`
+- RubyGems: `gem install rbplot`
+- Require: `require "rbplot"`
+
+## Built-in MCP Server & Universal Tool Schemas
+- CLI: `rbplot mcp` (JSON-RPC 2.0 over stdio; supports JSONL and Content-Length framing)
+- MCP tools: `rbplot_render`, `rbplot_auto_plot`, `rbplot_critique`, `rbplot_describe`, `rbplot_spec_schema`, `rbplot_list_themes`
+- MCP resources: `rbplot://llms.txt`, `rbplot://schema.json`
+- Framework export: `Rbplot.tool_definitions(format: :mcp | :openai | :anthropic | :gemini)`
+- Direct dispatch: `Rbplot.execute_tool("rbplot_render", { "spec" => ..., "format" => "png" })`
+
+## Agent-Native APIs
+- **Declarative Chart Spec v1**:
+  - `fig = Rbplot.from_spec(hash_or_json)` (supports `theme`, `width`, `height`, `title`, `subtitle`, `caption`, `xlabel`, `ylabel`, `xscale`, `yscale`, `xformatter`, `yformatter`, `direct_labels`, `auto_fix`, `series: [{ type:, x:, y:, values:, data:, x_field:, y_field:, hue_field:, ... }]`, or multi-panel `axes: [...]`, `hlines`, `vlines`, `annotations`)
+  - `Rbplot.validate_spec(spec)` -> returns structured diagnostics with `DidYouMean` suggestions
+  - `Rbplot.spec_schema` -> Draft 2020-12 JSON Schema Hash
+  - `fig.to_spec` / `fig.to_spec_json(pretty: true)`
+- **Zero-Vision-Token Visual Critique & Auto-Fix**:
+  - `report = fig.critique` (alias `fig.audit`) -> `score` (0..100), `grade` (A+..F), `passed?`, `issues` (12 checks: canvas overflow, text AABB collision, WCAG 2.1 AA contrast, OKLab Deuteranopia/Protanopia separability, bar zero-baseline truncation, scatter overplotting, dense unthinned lines, editorial completeness), `to_h`, `to_json`, `to_markdown`
+  - `res = fig.auto_fix!` -> deterministically fixes baseline truncation, scatter overplotting, dense lines, colliding labels, CVD-unsafe palettes; returns `{ before:, after:, improved:, applied_fixes: }`
+- **Deterministic Statistical Readback & Scene Graph**:
+  - `summary = fig.describe` -> `alt_text`, `insights`, per-series stats (`min`, `max`, `mean`, `median`, `std`, `pct_change`, `trend`, `r2`, `pearson_r`, `outlier_count`), `to_markdown`, `to_json`
+  - `fig.scene_graph` / `fig.to_scene_json` -> exact rendered vector bounding boxes, text nodes, colors, plot areas
+- **Intent-Driven Auto-Charting**:
+  - `fig = Rbplot.auto(data, x: nil, y: nil, hue: nil, intent: :auto, title: nil, theme: nil, polish: true)`
+  - Profiles Array<Hash>, columnar Hash, `{ category => value }`, `{ Date => value }`, 1D numeric Array, 2D numeric matrix, ActiveRecord/Polars; exposes `fig.auto_rationale`
+- **Deterministic Visual Regression Diff**:
+  - `diff = Rbplot.diff(fig_a, fig_b, pixel: false)` -> `identical?`, `structural_identical?`, `changes`, `pixel_diff`, `to_markdown`
+
+## Core Constructors & Themes
+- `fig, ax = Rbplot.subplots(nrows = 1, ncols = 1, sharex: false, sharey: false, projection: :rectilinear, figsize: [7.2, 4.5], theme: nil)`
+- `fig = Rbplot.figure(width: 720, height: 450, theme: :impeccable)`
+- `Rbplot.style.use(:dark)` / `Rbplot.style.context(:publication) { ... }`
+- Themes: `:impeccable` (default), `:rails`, `:dark`, `:matplotlib`, `:publication` (Okabe-Ito), `:minimal`
+
+## 35+ Plot Methods on `Axes` (also on `Figure` & `Rbplot::Pyplot`)
+- 2D: `plot`, `step`, `area` / `fill_between`, `fill`, `scatter`, `bar`, `barh`, `grouped_bar`, `stacked_bar`, `stacked_bar_z`, `stem`, `errorbar`, `candlestick`, `broken_barh`, `pie`
+- Statistical / Scientific: `hist`, `boxplot`, `violinplot`, `kde`, `rug`, `ecdf`, `regplot`, `ridgeline`, `heatmap` / `imshow`, `contour`, `contourf`, `hexbin`, `quiver`, `streamplot`, `Rbplot.jointplot`, `Rbplot.pairplot`
+- SaaS: `waterfall`, `calendar_heatmap`, `funnel`, `Rbplot.sparkline`
+- 3D (`projection: :"3d"`): `plot_surface`, `plot_wireframe`, `plot3d`, `scatter3d`, `view_init(elev:, azim:)`
+- Animation: `Rbplot.animate(frames:, fps: 8) { |fig, ax, f| ... }` -> `to_svg`, `to_gif`, `save("a.gif")`
+- Annotations & Reflines: `axhline`, `axvline`, `axhspan`, `axvspan`, `text`, `annotate`
+
+## Export Backends
+- `fig.to_svg` / `fig.to_pdf` / `fig.to_png` / `fig.to_png_data_uri` / `fig.to_interactive_html` / `fig.to_terminal` / `fig.to_scene_json`
+- `fig.save(path)` auto-routes `.svg`, `.pdf`, `.png`, `.html`, `.txt`, `.json`
+
+## Rails Helpers (Auto-loaded via Railtie)
+- View: `rbplot_chart`, `rbplot_interactive_chart`, `rbplot_turbo_frame`, `rbplot_sparkline`, `rbplot_line_chart`, `rbplot_area_chart`, `rbplot_bar_chart`, `rbplot_grouped_bar_chart`, `rbplot_waterfall_chart`, `rbplot_calendar_heatmap`, `rbplot_funnel_chart`, `rbplot_scatter_chart`, `rbplot_pie_chart`, `rbplot_histogram_chart`, `rbplot_heatmap_chart`, `rbplot_boxplot_chart`, `rbplot_violin_chart`, `rbplot_kde_chart`, `rbplot_candlestick_chart`
+- Mailer: `rbplot_email_image_tag(fig, alt:)` / `rbplot_image_tag(fig, format: :png)`
+- Controller: `send_rbplot_pdf`, `send_rbplot_png`, `send_rbplot_svg`
+
+## Color & Perceptual Utilities
+- `Rbplot::Color.oklch(l, c, h)`, `oklch_ramp(h, steps: 7)`, `rgb_to_oklab(c)`, `delta_e(c1, c2)`, `simulate_cvd(c, :deuteranopia | :protanopia | :tritanopia)`, `cvd_safe_palette?(colors)`, `contrast_ratio(fg, bg)`, `wcag_aa?(fg, bg)`, `accessible_text_on(bg)`, `colormap(name, t)`
+
+## CLI
+- `rbplot version`, `rbplot demo [dir]`, `rbplot plot data.csv [-x c] [-y c] [-o out.svg] [--audit] [--describe]`, `rbplot render spec.json [--fix] [-o out.png]`, `rbplot audit spec.json [--fix] [--json]`, `rbplot schema`, `rbplot mcp`

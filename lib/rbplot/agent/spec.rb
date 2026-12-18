@@ -1,0 +1,642 @@
+# frozen_string_literal: true
+
+require "json"
+require "date"
+require "time"
+require_relative "../color"
+require_relative "../errors"
+require_relative "../theme"
+require_relative "critique"
+
+module Rbplot
+  module Agent
+    # Declarative Chart Spec v1 compiler, validator, JSON Schema generator, and round-trip exporter.
+    # Enables zero-hallucination chart creation by AI agents (`Rbplot.from_spec`, `Rbplot.spec_schema`,
+    # `fig.to_spec`) with self-healing "Did you mean...?" diagnostics on invalid keys or values.
+    module Spec
+      SPEC_VERSION = "rbplot.spec.v1"
+
+      PLOT_TYPES = %w[
+        line area step scatter bar barh grouped_bar stacked_bar
+        hist boxplot violin kde ecdf candlestick errorbar
+        heatmap contour contourf hexbin quiver streamplot ridgeline
+        stem regplot pie waterfall calendar_heatmap funnel
+        plot3d scatter3d surface3d wireframe3d
+      ].freeze
+
+      VALID_THEMES = %w[impeccable rails dark matplotlib publication minimal].freeze
+      VALID_SCALES = %w[linear log symlog datetime].freeze
+      VALID_FORMATTERS = %w[auto compact currency percent scientific integer].freeze
+      VALID_PROJECTIONS = %w[rectilinear polar 3d].freeze
+      VALID_COLORMAPS = Color::COLORMAPS.keys.map(&:to_s).freeze
+
+      ISO_DATE_RE = /\A\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:?\d{2})?)?\z/.freeze
+
+      module_function
+
+      # Compiles a JSON string or Ruby Hash into a full `Rbplot::Figure`.
+      def from_spec(input, validate: true)
+        raw = parse_input(input)
+        spec = deep_symbolize(raw)
+        if validate
+          diags = validate_spec(spec)
+          unless diags.empty?
+            summary = diags.map { |d| "#{d[:path]}: #{d[:message]}#{d[:suggestion] ? " (#{d[:suggestion]})" : ''}" }.join("; ")
+            raise SpecError.new("Invalid Rbplot spec: #{summary}", diagnostics: diags)
+          end
+        end
+
+        build_figure(spec)
+      end
+
+      # Validates a spec Hash/JSON and returns an Array of structured diagnostic hashes (`[]` when valid).
+      def validate(input)
+        raw = parse_input(input)
+        validate_spec(deep_symbolize(raw))
+      rescue SpecError => e
+        e.diagnostics
+      end
+
+      # Exports any `Rbplot::Figure` (declarative or imperative) into a serializable Spec v1 Hash.
+      def export(figure)
+        spec = {
+          schema: SPEC_VERSION,
+          width: figure.width,
+          height: figure.height,
+          theme: figure.theme.name.to_s
+        }
+        spec[:title] = figure.suptitle if figure.suptitle && !figure.suptitle.empty?
+        spec[:subtitle] = figure.fig_subtitle if figure.fig_subtitle && !figure.fig_subtitle.empty?
+        spec[:caption] = figure.caption if figure.caption && !figure.caption.empty?
+
+        axes_specs = figure.axes.map { |ax| export_axes(ax) }
+        if axes_specs.length == 1
+          spec.merge!(axes_specs.first)
+        else
+          spec[:axes] = axes_specs
+        end
+        spec
+      end
+
+      # JSON Schema (Draft 2020-12) for Chart Spec v1 — ready for MCP, OpenAI, Anthropic, and Gemini tool schemas.
+      def schema
+        {
+          "$schema" => "https://json-schema.org/draft/2020-12/schema",
+          "$id" => "https://pgtgrly.github.io/rbplot/schemas/spec.v1.json",
+          "title" => "Rbplot Chart Specification v1",
+          "description" => "Declarative chart specification for Rbplot (supports 30+ plot types, multi-panel subplots, WCAG AA themes, and automatic visual QA).",
+          "type" => "object",
+          "properties" => {
+            "schema" => { "type" => "string", "const" => SPEC_VERSION },
+            "width" => { "type" => "integer", "minimum" => 120, "maximum" => 4096, "default" => 720 },
+            "height" => { "type" => "integer", "minimum" => 80, "maximum" => 4096, "default" => 450 },
+            "theme" => { "type" => "string", "enum" => VALID_THEMES, "default" => "impeccable" },
+            "title" => { "type" => "string", "description" => "Main chart or figure takeaway title." },
+            "subtitle" => { "type" => "string", "description" => "Supporting context or metric summary." },
+            "caption" => { "type" => "string", "description" => "Source attribution or methodology note." },
+            "projection" => { "type" => "string", "enum" => VALID_PROJECTIONS, "default" => "rectilinear" },
+            "nrows" => { "type" => "integer", "minimum" => 1, "maximum" => 8, "default" => 1 },
+            "ncols" => { "type" => "integer", "minimum" => 1, "maximum" => 8, "default" => 1 },
+            "sharex" => { "type" => "boolean", "default" => false },
+            "sharey" => { "type" => "boolean", "default" => false },
+            "auto_fix" => { "type" => "boolean", "default" => false, "description" => "Run deterministic visual critique and auto-fix before returning." },
+            "xlabel" => { "type" => "string" },
+            "ylabel" => { "type" => "string" },
+            "zlabel" => { "type" => "string" },
+            "xscale" => { "type" => "string", "enum" => VALID_SCALES },
+            "yscale" => { "type" => "string", "enum" => VALID_SCALES },
+            "xformatter" => { "type" => "string", "enum" => VALID_FORMATTERS },
+            "yformatter" => { "type" => "string", "enum" => VALID_FORMATTERS },
+            "xlim" => { "type" => "array", "items" => { "type" => "number" }, "minItems" => 2, "maxItems" => 2 },
+            "ylim" => { "type" => "array", "items" => { "type" => "number" }, "minItems" => 2, "maxItems" => 2 },
+            "xtick_rotation" => { "type" => "number", "minimum" => -90, "maximum" => 90 },
+            "direct_labels" => { "type" => "boolean" },
+            "grid" => { "type" => "boolean" },
+            "legend" => { "type" => %w[boolean string object] },
+            "series" => {
+              "type" => "array",
+              "description" => "Series list for single-panel figures.",
+              "items" => series_item_schema
+            },
+            "axes" => {
+              "type" => "array",
+              "description" => "Panel specifications for multi-subplot GridSpec layouts.",
+              "items" => {
+                "type" => "object",
+                "properties" => {
+                  "row" => { "type" => "integer", "minimum" => 0 },
+                  "col" => { "type" => "integer", "minimum" => 0 },
+                  "rowspan" => { "type" => "integer", "minimum" => 1 },
+                  "colspan" => { "type" => "integer", "minimum" => 1 },
+                  "projection" => { "type" => "string", "enum" => VALID_PROJECTIONS },
+                  "title" => { "type" => "string" },
+                  "subtitle" => { "type" => "string" },
+                  "xlabel" => { "type" => "string" },
+                  "ylabel" => { "type" => "string" },
+                  "xscale" => { "type" => "string", "enum" => VALID_SCALES },
+                  "yscale" => { "type" => "string", "enum" => VALID_SCALES },
+                  "xformatter" => { "type" => "string", "enum" => VALID_FORMATTERS },
+                  "yformatter" => { "type" => "string", "enum" => VALID_FORMATTERS },
+                  "direct_labels" => { "type" => "boolean" },
+                  "series" => { "type" => "array", "items" => series_item_schema }
+                },
+                "required" => ["series"]
+              }
+            },
+            "hlines" => { "type" => "array", "items" => { "type" => "object" } },
+            "vlines" => { "type" => "array", "items" => { "type" => "object" } },
+            "annotations" => { "type" => "array", "items" => { "type" => "object" } }
+          }
+        }
+      end
+
+      def series_item_schema
+        {
+          "type" => "object",
+          "required" => ["type"],
+          "properties" => {
+            "type" => { "type" => "string", "enum" => PLOT_TYPES },
+            "x" => { "type" => "array", "description" => "X values (numbers, category labels, or ISO-8601 date strings)." },
+            "y" => { "type" => "array", "description" => "Y numeric values." },
+            "z" => { "type" => "array", "description" => "Z values or 2D matrix for heatmap/contour/surface3d." },
+            "values" => { "type" => %w[array object], "description" => "1D array or {category: value} mapping for bar/pie/hist/kde/waterfall/funnel/calendar_heatmap." },
+            "data" => { "type" => %w[array object], "description" => "Tidy array of row objects or columnar hash (use with x_field/y_field/hue_field)." },
+            "x_field" => { "type" => "string" },
+            "y_field" => { "type" => "string" },
+            "hue_field" => { "type" => "string" },
+            "label" => { "type" => "string" },
+            "color" => { "type" => "string" },
+            "cmap" => { "type" => "string", "enum" => VALID_COLORMAPS },
+            "linewidth" => { "type" => "number" },
+            "linestyle" => { "type" => "string" },
+            "marker" => { "type" => "string" },
+            "alpha" => { "type" => "number", "minimum" => 0.0, "maximum" => 1.0 },
+            "smooth" => { "type" => "boolean" },
+            "show_values" => { "type" => "boolean" },
+            "annotate" => { "type" => "boolean" },
+            "donut" => { "type" => "number", "minimum" => 0.0, "maximum" => 0.9 }
+          }
+        }
+      end
+
+      # --- Validation with DidYouMean Suggestions ---
+
+      def validate_spec(spec)
+        diags = []
+        unless spec.is_a?(Hash)
+          return [{ path: "$", message: "Spec must be a JSON object / Hash", suggestion: nil }]
+        end
+
+        if spec[:theme] && !VALID_THEMES.include?(spec[:theme].to_s)
+          diags << enum_diag("$.theme", spec[:theme], VALID_THEMES)
+        end
+
+        if spec[:projection] && !VALID_PROJECTIONS.include?(spec[:projection].to_s)
+          diags << enum_diag("$.projection", spec[:projection], VALID_PROJECTIONS)
+        end
+
+        if spec[:width] && (!spec[:width].is_a?(Numeric) || spec[:width] < 100)
+          diags << { path: "$.width", message: "width must be a number >= 100", suggestion: "Use e.g. 720" }
+        end
+
+        if spec[:height] && (!spec[:height].is_a?(Numeric) || spec[:height] < 80)
+          diags << { path: "$.height", message: "height must be a number >= 80", suggestion: "Use e.g. 450" }
+        end
+
+        if spec[:axes].is_a?(Array)
+          diags << { path: "$.axes", message: "axes array cannot be empty", suggestion: "Provide at least one panel" } if spec[:axes].empty?
+          spec[:axes].each_with_index { |ax_spec, i| validate_axes_spec(ax_spec, "$.axes[#{i}]", diags) }
+        elsif spec[:series].is_a?(Array)
+          validate_axes_spec(spec, "$", diags)
+        else
+          diags << {
+            path: "$",
+            message: "Spec must define either `series` (single panel) or `axes` (multi-panel).",
+            suggestion: "Add `series: [{ type: 'line', x: [...], y: [...] }]`"
+          }
+        end
+
+        diags
+      end
+
+      def validate_axes_spec(ax, path, diags)
+        unless ax.is_a?(Hash)
+          diags << { path: path, message: "Axes spec must be an object", suggestion: nil }
+          return
+        end
+
+        %i[xscale yscale].each do |k|
+          diags << enum_diag("#{path}.#{k}", ax[k], VALID_SCALES) if ax[k] && !VALID_SCALES.include?(ax[k].to_s)
+        end
+        %i[xformatter yformatter].each do |k|
+          diags << enum_diag("#{path}.#{k}", ax[k], VALID_FORMATTERS) if ax[k] && !VALID_FORMATTERS.include?(ax[k].to_s)
+        end
+        if ax[:projection] && !VALID_PROJECTIONS.include?(ax[:projection].to_s)
+          diags << enum_diag("#{path}.projection", ax[:projection], VALID_PROJECTIONS)
+        end
+
+        series = ax[:series]
+        unless series.is_a?(Array) && !series.empty?
+          diags << { path: "#{path}.series", message: "series must be a non-empty array", suggestion: "Add at least one series object" }
+          return
+        end
+
+        series.each_with_index do |s, idx|
+          sp = "#{path}.series[#{idx}]"
+          unless s.is_a?(Hash)
+            diags << { path: sp, message: "Series item must be an object", suggestion: nil }
+            next
+          end
+
+          t = s[:type]&.to_s
+          if t.nil? || t.empty?
+            diags << { path: "#{sp}.type", message: "Missing required `type`", suggestion: "Choose one of: #{PLOT_TYPES.first(10).join(', ')}, ..." }
+          elsif !PLOT_TYPES.include?(t)
+            diags << enum_diag("#{sp}.type", t, PLOT_TYPES)
+          end
+
+          if s[:cmap] && !VALID_COLORMAPS.include?(s[:cmap].to_s)
+            diags << enum_diag("#{sp}.cmap", s[:cmap], VALID_COLORMAPS)
+          end
+
+          if s[:color] && !Color.valid?(s[:color])
+            diags << { path: "#{sp}.color", message: "Invalid color #{s[:color].inspect}", suggestion: "Use hex like '#0f766e' or a named color" }
+          end
+        end
+      end
+
+      # --- Compilation into Rbplot::Figure ---
+
+      def build_figure(spec)
+        fig_opts = {
+          width: spec[:width],
+          height: spec[:height],
+          figsize: spec[:figsize],
+          theme: spec[:theme]&.to_sym,
+          facecolor: spec[:facecolor],
+          responsive: spec.key?(:responsive) ? spec[:responsive] : true
+        }
+
+        if spec[:axes].is_a?(Array)
+          fig_opts[:title] = spec[:title] || spec[:suptitle]
+          fig_opts[:subtitle] = spec[:subtitle]
+          fig_opts[:caption] = spec[:caption]
+          fig = Figure.new(**fig_opts)
+
+          nrows = spec[:nrows] || ((spec[:axes].filter_map { |a| a[:row] }.max || 0) + 1)
+          ncols = spec[:ncols] || ((spec[:axes].filter_map { |a| a[:col] }.max || 0) + 1)
+          if nrows == 1 && ncols == 1 && spec[:axes].length > 1
+            ncols = [spec[:axes].length, 2].min
+            nrows = (spec[:axes].length.to_f / ncols).ceil
+          end
+
+          gs = fig.add_gridspec(nrows, ncols)
+          grid = Array.new(nrows) { Array.new(ncols) }
+
+          spec[:axes].each_with_index do |ax_spec, idx|
+            r = ax_spec[:row] || (idx / ncols)
+            c = ax_spec[:col] || (idx % ncols)
+            rs = ax_spec[:rowspan] || 1
+            cs = ax_spec[:colspan] || 1
+            row_sel = rs > 1 ? (r...(r + rs)) : r
+            col_sel = cs > 1 ? (c...(c + cs)) : c
+            proj = (ax_spec[:projection] || spec[:projection] || :rectilinear).to_sym
+            ax = fig.add_subplot(gs[row_sel, col_sel], projection: proj)
+            grid[r][c] = ax if r < nrows && c < ncols
+            populate_axes(ax, ax_spec)
+          end
+
+          if (spec[:sharex] || spec[:sharey]) && grid.flatten.none?(&:nil?)
+            fig.configure_shared_axes!(grid, sharex: spec[:sharex], sharey: spec[:sharey])
+          end
+        else
+          proj = (spec[:projection] || :rectilinear).to_sym
+          fig, ax = Figure.subplots(1, 1, projection: proj, **fig_opts)
+          ax.title = spec[:title] if spec[:title]
+          ax.subtitle = spec[:subtitle] if spec[:subtitle]
+          ax.caption = spec[:caption] if spec[:caption]
+          fig.suptitle(spec[:suptitle]) if spec[:suptitle]
+          populate_axes(ax, spec)
+        end
+
+        Critique.auto_fix!(fig) if spec[:auto_fix]
+        fig
+      end
+
+      def populate_axes(ax, spec)
+        ax.title = spec[:title] if spec[:title] && ax.title.nil?
+        ax.subtitle = spec[:subtitle] if spec[:subtitle] && ax.subtitle.nil?
+        ax.caption = spec[:caption] if spec[:caption] && ax.caption.nil?
+        ax.xlabel = spec[:xlabel] if spec[:xlabel]
+        ax.ylabel = spec[:ylabel] if spec[:ylabel]
+        ax.zlabel = spec[:zlabel] if spec[:zlabel]
+        ax.set_xscale(spec[:xscale].to_sym) if spec[:xscale]
+        ax.set_yscale(spec[:yscale].to_sym) if spec[:yscale]
+        ax.xformatter = spec[:xformatter].to_sym if spec[:xformatter]
+        ax.yformatter = spec[:yformatter].to_sym if spec[:yformatter]
+        ax.set_xlim(spec[:xlim]) if spec[:xlim]
+        ax.set_ylim(spec[:ylim]) if spec[:ylim]
+        ax.set_zlim(spec[:zlim]) if spec[:zlim]
+        ax.xtick_rotation = spec[:xtick_rotation].to_f if spec[:xtick_rotation]
+        ax.direct_labels = true if spec[:direct_labels]
+        ax.minorticks_on if spec[:minor_ticks]
+        ax.grid(spec[:grid]) if spec.key?(:grid)
+        ax.set_aspect(spec[:aspect].is_a?(String) ? spec[:aspect].to_sym : spec[:aspect]) if spec[:aspect]
+
+        if spec[:view_init].is_a?(Hash)
+          ax.view_init(elev: spec[:view_init][:elev], azim: spec[:view_init][:azim])
+        end
+
+        if spec.key?(:legend)
+          case spec[:legend]
+          when true, false then ax.legend(spec[:legend])
+          when String, Symbol then ax.legend(true, loc: spec[:legend].to_sym)
+          when Hash
+            ax.legend(
+              spec[:legend].fetch(:visible, true),
+              loc: (spec[:legend][:loc] || :auto).to_sym,
+              title: spec[:legend][:title],
+              frame: spec[:legend][:frame]
+            )
+          end
+        end
+
+        if spec[:colorbar]
+          cb = spec[:colorbar].is_a?(Hash) ? spec[:colorbar] : {}
+          ax.colorbar(true, label: cb[:label], cmap: cb[:cmap]&.to_sym)
+        end
+
+        (spec[:series] || []).each { |s| add_series(ax, s) }
+
+        Array(spec[:hlines]).each do |h|
+          ax.axhline(h[:y], color: h[:color], linestyle: h[:linestyle] || :dashed, label: h[:label])
+        end
+        Array(spec[:vlines]).each do |v|
+          ax.axvline(coerce_scalar(v[:x]), color: v[:color], linestyle: v[:linestyle] || :dashed, label: v[:label])
+        end
+        Array(spec[:hspans]).each do |s|
+          ax.axhspan(s[:y0], s[:y1], color: s[:color], alpha: s[:alpha] || 0.14, label: s[:label])
+        end
+        Array(spec[:vspans]).each do |s|
+          ax.axvspan(coerce_scalar(s[:x0]), coerce_scalar(s[:x1]), color: s[:color], alpha: s[:alpha] || 0.14, label: s[:label])
+        end
+        Array(spec[:annotations]).each do |ann|
+          ax.annotate(
+            ann[:text].to_s,
+            xy: [coerce_scalar(ann[:xy][0]), ann[:xy][1].to_f],
+            xytext: ann[:xytext] ? [coerce_scalar(ann[:xytext][0]), ann[:xytext][1].to_f] : nil,
+            color: ann[:color],
+            arrow: ann.fetch(:arrow, true)
+          )
+        end
+      end
+
+      def add_series(ax, s)
+        type = s[:type].to_s
+        common = compact_opts(
+          label: s[:label],
+          color: s[:color],
+          alpha: s[:alpha],
+          linewidth: s[:linewidth],
+          linestyle: s[:linestyle],
+          marker: s[:marker]
+        )
+
+        # Support tidy DataFrame/rows directly in spec (`data`, `x_field`, `y_field`, `hue_field`)
+        if s[:data] && s[:x_field] && s[:y_field]
+          tidy_opts = common.merge(compact_opts(
+            x: s[:x_field].to_sym,
+            y: s[:y_field].to_sym,
+            hue: s[:hue_field]&.to_sym,
+            smooth: s[:smooth]
+          ))
+          rows = normalize_tidy_rows(s[:data])
+          case type
+          when "line" then return ax.plot(rows, **tidy_opts)
+          when "scatter" then return ax.scatter(rows, **tidy_opts)
+          when "area" then return ax.area(rows, **tidy_opts)
+          end
+        end
+
+        x = coerce_array(s[:x])
+        y = coerce_array(s[:y])
+
+        case type
+        when "line"
+          opts = common.merge(compact_opts(smooth: s[:smooth], step: s[:step]&.to_sym, downsample: s[:downsample]))
+          x ? ax.plot(x, y, **opts) : ax.plot(y || s[:values], **opts)
+        when "step"
+          opts = common.merge(compact_opts(where: (s[:where] || :post).to_sym))
+          x ? ax.step(x, y, **opts) : ax.step(y || s[:values], **opts)
+        when "area"
+          opts = common.merge(compact_opts(smooth: s[:smooth], gradient: s.key?(:gradient) ? s[:gradient] : :auto))
+          ax.area(x || (0...(y || s[:values]).length).to_a, y || s[:values], s[:y2] || 0.0, **opts)
+        when "scatter"
+          opts = common.merge(compact_opts(s: s[:s] || s[:size], c: s[:c], cmap: s[:cmap]&.to_sym))
+          ax.scatter(x, y, **opts)
+        when "bar"
+          opts = common.merge(compact_opts(width: s[:width], bottom: s[:bottom], show_values: s[:show_values]))
+          if s[:values].is_a?(Hash)
+            ax.bar(stringify_keys(s[:values]), **opts)
+          else
+            ax.bar(x || (0...(y || s[:values]).length).to_a, y || s[:values], **opts)
+          end
+        when "barh"
+          opts = common.merge(compact_opts(height: s[:height], left: s[:left], show_values: s[:show_values]))
+          if s[:values].is_a?(Hash)
+            ax.barh(stringify_keys(s[:values]), **opts)
+          else
+            ax.barh(y || x, s[:values] || y, **opts)
+          end
+        when "grouped_bar"
+          ax.grouped_bar(stringify_keys(s[:values]), categories: s[:categories], show_values: !!s[:show_values])
+        when "stacked_bar"
+          ax.stacked_bar(stringify_keys(s[:values]), categories: s[:categories])
+        when "hist"
+          ax.hist(s[:values] || x || y, **common.merge(compact_opts(bins: s[:bins], density: s[:density], cumulative: s[:cumulative])))
+        when "boxplot"
+          ax.boxplot(s[:values].is_a?(Hash) ? stringify_keys(s[:values]) : (s[:values] || y), labels: s[:labels])
+        when "violin"
+          ax.violinplot(s[:values].is_a?(Hash) ? stringify_keys(s[:values]) : (s[:values] || y), labels: s[:labels])
+        when "kde"
+          ax.kde(s[:values] || x || y, **common.merge(compact_opts(fill: s[:fill], rug: s[:rug])))
+        when "ecdf"
+          ax.ecdf(s[:values] || x || y, **common.merge(compact_opts(complementary: s[:complementary])))
+        when "candlestick"
+          ax.candlestick(s[:open], s[:high], s[:low], s[:close], x: x)
+        when "errorbar"
+          ax.errorbar(x, y, yerr: s[:yerr], xerr: s[:xerr], **common)
+        when "heatmap"
+          ax.heatmap(s[:z] || s[:values], cmap: (s[:cmap] || :viridis).to_sym,
+                                          xticklabels: s[:xticklabels], yticklabels: s[:yticklabels],
+                                          annotate: !!s[:annotate], colorbar: s.fetch(:colorbar, true))
+        when "contour"
+          ax.contour(x, y, s[:z], levels: s[:levels] || 10, cmap: (s[:cmap] || :viridis).to_sym)
+        when "contourf"
+          ax.contourf(x, y, s[:z], levels: s[:levels] || 10, cmap: (s[:cmap] || :viridis).to_sym, colorbar: s.fetch(:colorbar, true))
+        when "hexbin"
+          ax.hexbin(x, y, c: s[:c], gridsize: s[:gridsize] || 14, cmap: (s[:cmap] || :viridis).to_sym, colorbar: s.fetch(:colorbar, true))
+        when "quiver"
+          ax.quiver(x, y, s[:u], s[:v], **compact_opts(color: s[:color], cmap: s[:cmap]&.to_sym))
+        when "streamplot"
+          ax.streamplot(x, y, s[:u], s[:v], **compact_opts(color: s[:color], cmap: s[:cmap]&.to_sym, density: s[:density]))
+        when "ridgeline"
+          ax.ridgeline(stringify_keys(s[:values]), overlap: s[:overlap] || 0.55, cmap: (s[:cmap] || :viridis).to_sym)
+        when "stem"
+          ax.stem(x || (0...(y || s[:values]).length).to_a, y || s[:values], **common)
+        when "regplot"
+          ax.regplot(x, y, order: s[:order] || 1, ci: s.fetch(:ci, true), show_r2: s.fetch(:show_r2, true), **common)
+        when "pie"
+          ax.pie(s[:values].is_a?(Hash) ? stringify_keys(s[:values]) : s[:values], labels: s[:labels], donut: (s[:donut] || 0.0).to_f)
+        when "waterfall"
+          ax.waterfall(stringify_keys(s[:values]), total_label: s[:total_label] || "Total")
+        when "calendar_heatmap"
+          date_map = s[:values].each_with_object({}) { |(k, v), h| h[Date.parse(k.to_s)] = v.to_f }
+          ax.calendar_heatmap(date_map, cmap: (s[:cmap] || :greens).to_sym)
+        when "funnel"
+          ax.funnel(stringify_keys(s[:values]), show_conversion: s.fetch(:show_conversion, true))
+        when "plot3d"
+          ax.plot3d(x, y, s[:z], **common)
+        when "scatter3d"
+          ax.scatter3d(x, y, s[:z], **common.merge(compact_opts(c: s[:c], cmap: s[:cmap]&.to_sym)))
+        when "surface3d"
+          ax.plot_surface(x, y, s[:z], cmap: (s[:cmap] || :viridis).to_sym)
+        when "wireframe3d"
+          ax.plot_wireframe(x, y, s[:z], **compact_opts(color: s[:color]))
+        end
+      end
+
+      def export_axes(ax)
+        h = {}
+        h[:title] = ax.title if ax.title
+        h[:subtitle] = ax.subtitle if ax.subtitle
+        h[:caption] = ax.caption if ax.caption
+        h[:xlabel] = ax.xlabel if ax.xlabel
+        h[:ylabel] = ax.ylabel if ax.ylabel
+        h[:zlabel] = ax.zlabel if ax.zlabel
+        h[:projection] = ax.projection.to_s unless ax.projection == :rectilinear
+        h[:xlim] = ax.xlim if ax.xlim
+        h[:ylim] = ax.ylim if ax.ylim
+        h[:direct_labels] = true if ax.direct_labels
+        h[:xtick_rotation] = ax.xtick_rotation if ax.xtick_rotation.abs > 0.1
+        h[:series] = ax.series.filter_map { |s| export_series(s) }
+        h
+      end
+
+      def export_series(s)
+        case s
+        when Artist::Line2D
+          compact_opts(type: "line", x: s.x, y: s.y, label: s.label, color: s.color, linewidth: s.linewidth, smooth: s.smooth || nil)
+        when Artist::ScatterSeries
+          compact_opts(type: "scatter", x: s.x, y: s.y, label: s.label, color: s.color, alpha: s.alpha)
+        when Artist::AreaSeries
+          compact_opts(type: "area", x: s.x, y: s.y1, label: s.label, color: s.color)
+        when Artist::BarSeries
+          t = s.orientation == :horizontal ? "barh" : "bar"
+          compact_opts(type: t, x: s.positions, y: s.values, label: s.label, show_values: s.show_values || nil)
+        when Artist::HistogramSeries
+          compact_opts(type: "hist", values: s.counts, label: s.label, color: s.color)
+        when Artist::PieSeries
+          compact_opts(type: "pie", values: s.values, labels: s.labels, donut: s.donut)
+        else
+          compact_opts(type: s.class.name.split("::").last.downcase.sub(/series\z/, ""), label: s.label)
+        end
+      end
+
+      # --- Internal Utilities ---
+
+      def parse_input(input)
+        case input
+        when String
+          begin
+            JSON.parse(input)
+          rescue JSON::ParserError => e
+            raise SpecError.new("Invalid JSON: #{e.message}", diagnostics: [{ path: "$", message: e.message, suggestion: "Provide valid JSON" }])
+          end
+        when Hash
+          input
+        else
+          raise SpecError.new("Expected Hash or JSON String, got #{input.class}", diagnostics: [{ path: "$", message: "Unsupported input type", suggestion: nil }])
+        end
+      end
+
+      def deep_symbolize(obj)
+        case obj
+        when Hash
+          obj.each_with_object({}) { |(k, v), h| h[k.to_sym] = deep_symbolize(v) }
+        when Array
+          obj.map { |v| deep_symbolize(v) }
+        else
+          obj
+        end
+      end
+
+      def stringify_keys(hash)
+        hash.each_with_object({}) { |(k, v), h| h[k.to_s] = v }
+      end
+
+      def normalize_tidy_rows(data)
+        return data unless data.is_a?(Array)
+
+        data.map do |row|
+          next row unless row.is_a?(Hash)
+
+          row.each_with_object({}) { |(k, v), h| h[k.to_sym] = coerce_scalar(v) }
+        end
+      end
+
+      def coerce_array(arr)
+        return nil if arr.nil?
+
+        arr.map { |v| coerce_scalar(v) }
+      end
+
+      def coerce_scalar(val)
+        return val unless val.is_a?(String)
+        return val unless ISO_DATE_RE.match?(val)
+
+        val.include?(":") ? Time.parse(val) : Date.parse(val)
+      rescue ArgumentError
+        val
+      end
+
+      def compact_opts(hash)
+        hash.reject { |_, v| v.nil? }
+      end
+
+      def enum_diag(path, given, valid_list)
+        best = closest_match(given.to_s, valid_list)
+        sugg = best ? "Did you mean #{best.inspect}? Valid options: #{valid_list.join(', ')}" : "Valid options: #{valid_list.join(', ')}"
+        { path: path, message: "Invalid value #{given.inspect}", suggestion: sugg }
+      end
+
+      def closest_match(str, candidates)
+        target = str.downcase
+        best = candidates.min_by { |c| levenshtein(target, c.downcase) }
+        return nil unless best
+
+        dist = levenshtein(target, best.downcase)
+        dist <= [target.length, best.length].max / 2 + 1 ? best : nil
+      end
+
+      def levenshtein(a, b)
+        m = a.length
+        n = b.length
+        return n if m.zero?
+        return m if n.zero?
+
+        prev = (0..n).to_a
+        curr = Array.new(n + 1, 0)
+        (1..m).each do |i|
+          curr[0] = i
+          (1..n).each do |j|
+            cost = a[i - 1] == b[j - 1] ? 0 : 1
+            curr[j] = [prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost].min
+          end
+          prev, curr = curr, prev
+        end
+        prev[n]
+      end
+    end
+  end
+end

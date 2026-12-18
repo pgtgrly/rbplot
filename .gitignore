@@ -1,0 +1,32 @@
+# Compiled C extension artifacts
+ext/grruby/Makefile
+ext/grruby/mkmf.log
+ext/grruby/*.o
+ext/grruby/*.so
+ext/grruby/*.bundle
+ext/grruby/*.dll
+lib/grruby/*.so
+lib/grruby/*.bundle
+lib/grruby/*.dll
+
+# Gem & build artifacts
+*.gem
+pkg/
+tmp/
+coverage/
+doc/
+.yardoc/
+
+# Generated chart previews
+*.bmp
+*.svg
+*.png
+*.pdf
+!docs/**/*.svg
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+Gemfile.lock

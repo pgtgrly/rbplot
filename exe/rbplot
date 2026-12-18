@@ -1,0 +1,210 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require "csv"
+require "fileutils"
+require "json"
+require "optparse"
+
+$LOAD_PATH.unshift(File.expand_path("../lib", __dir__))
+require "rbplot"
+
+module Rbplot
+  class CLI
+    HELP = <<~TXT
+      rbplot #{Rbplot::VERSION} — SOTA agent-native, zero-dependency plotting library for Ruby & Rails
+
+      Usage:
+        rbplot version                         Print rbplot version
+        rbplot demo [dir]                      Generate multi-backend demo charts & live Braille preview
+        rbplot plot <file.csv|json> [options]  Auto-chart a CSV or JSON file (renders Braille if -o omitted)
+        rbplot render <spec.json|-> [options]  Render a declarative Chart Spec v1 (or stdin `-`)
+        rbplot audit <spec.json|-> [options]   Run zero-vision-token visual critique (exit 1 on errors)
+        rbplot schema                          Print Chart Spec v1 JSON Schema (Draft 2020-12)
+        rbplot mcp                             Start built-in zero-dependency MCP JSON-RPC 2.0 stdio server
+        rbplot help                            Show this help message
+    TXT
+
+    def self.run(argv)
+      new.run(argv)
+    end
+
+    def run(argv)
+      cmd = argv.shift
+      case cmd
+      when nil, "help", "-h", "--help"
+        puts HELP
+        0
+      when "version", "-v", "--version"
+        puts "rbplot #{Rbplot::VERSION}"
+        0
+      when "schema"
+        puts JSON.pretty_generate(Rbplot.spec_schema)
+        0
+      when "mcp"
+        Rbplot.mcp_server.run
+        0
+      when "demo"
+        run_demo(argv.first || "rbplot_demo")
+      when "plot"
+        run_plot(argv)
+      when "render"
+        run_render(argv)
+      when "audit"
+        run_audit(argv)
+      else
+        warn "Unknown command: #{cmd.inspect}\n\n#{HELP}"
+        1
+      end
+    rescue Rbplot::SpecError => e
+      warn e.message
+      e.diagnostics.each { |d| warn "  - #{d[:path]}: #{d[:message]} (#{d[:suggestion]})" }
+      1
+    rescue Rbplot::Error, StandardError => e
+      warn "Error: #{e.message}"
+      1
+    end
+
+    private
+
+    def run_demo(dir)
+      FileUtils.mkdir_p(dir)
+      months = %w[Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec]
+      mrr = [42_000, 46_500, 51_200, 58_000, 64_400, 71_900, 79_200, 86_500, 94_100, 103_400, 114_800, 128_500]
+
+      fig, ax = Rbplot.subplots(1, 1, width: 760, height: 440, theme: :impeccable)
+      ax.title = "Monthly Recurring Revenue Growth"
+      ax.subtitle = "Zero-dependency rbplot v#{Rbplot::VERSION} — exported to SVG, PNG, PDF, HTML, Terminal & SceneGraph"
+      ax.caption = "Generated with `rbplot demo`"
+      ax.area(months, mrr, smooth: true, label: "Actual MRR")
+      ax.yformatter = :currency
+      ax.ylabel = "USD"
+
+      %w[svg png pdf html txt json].each do |ext|
+        path = File.join(dir, "mrr_demo.#{ext}")
+        fig.save(path)
+        puts "  wrote #{path} (#{File.size(path)} bytes)"
+      end
+
+      report = fig.critique
+      summary = fig.describe
+      puts "\nVisual Audit: #{report.score}/100 (#{report.grade}) — #{report.passed? ? 'PASS' : 'NEEDS ATTENTION'}"
+      puts "Insight: #{summary.alt_text}\n\n"
+      puts fig.to_terminal(cols: 76, rows: 18, color: $stdout.tty?)
+      0
+    end
+
+    def run_plot(argv)
+      opts = { theme: :impeccable, intent: :auto, polish: true, audit: false, describe: false }
+      parser = OptionParser.new do |o|
+        o.banner = "Usage: rbplot plot <file.csv|json> [options]"
+        o.on("-x COL", "X column name") { |v| opts[:x] = v }
+        o.on("-y COL", "Y column name") { |v| opts[:y] = v }
+        o.on("--hue COL", "Grouping column name") { |v| opts[:hue] = v }
+        o.on("--intent INTENT", "Chart intent (auto, trend, comparison, distribution, relationship, waterfall, funnel)") { |v| opts[:intent] = v.to_sym }
+        o.on("--theme THEME", "Theme (impeccable, rails, dark, matplotlib, publication, minimal)") { |v| opts[:theme] = v.to_sym }
+        o.on("--title TEXT", "Chart title") { |v| opts[:title] = v }
+        o.on("-o PATH", "--output PATH", "Output file (.svg, .png, .pdf, .html, .txt, .json)") { |v| opts[:output] = v }
+        o.on("--audit", "Print visual critique report") { opts[:audit] = true }
+        o.on("--describe", "Print deterministic statistical summary") { opts[:describe] = true }
+        o.on("--no-polish", "Disable automatic visual auto_fix!") { opts[:polish] = false }
+      end
+      parser.parse!(argv)
+
+      file = argv.shift
+      raise Rbplot::InvalidDataError, "Provide a CSV or JSON input file. #{parser}" unless file
+
+      data = load_data_file(file)
+      fig = Rbplot.auto(
+        data,
+        x: opts[:x], y: opts[:y], hue: opts[:hue],
+        intent: opts[:intent], title: opts[:title],
+        theme: opts[:theme], polish: opts[:polish]
+      )
+      emit_figure(fig, opts)
+      0
+    end
+
+    def run_render(argv)
+      opts = { fix: false, audit: false, describe: false }
+      parser = OptionParser.new do |o|
+        o.banner = "Usage: rbplot render <spec.json|-> [options]"
+        o.on("-o PATH", "--output PATH", "Output file (.svg, .png, .pdf, .html, .txt, .json)") { |v| opts[:output] = v }
+        o.on("--fix", "Run visual auto_fix! before rendering") { opts[:fix] = true }
+        o.on("--audit", "Print visual critique report") { opts[:audit] = true }
+        o.on("--describe", "Print deterministic statistical summary") { opts[:describe] = true }
+      end
+      parser.parse!(argv)
+
+      source = argv.shift || "-"
+      json_str = source == "-" ? $stdin.read : File.read(source)
+      fig = Rbplot.from_spec(json_str)
+      fig.auto_fix! if opts[:fix]
+      emit_figure(fig, opts)
+      0
+    end
+
+    def run_audit(argv)
+      opts = { fix: false, json: false }
+      parser = OptionParser.new do |o|
+        o.banner = "Usage: rbplot audit <spec.json|-> [options]"
+        o.on("--fix", "Apply auto_fix! and report before/after scores") { opts[:fix] = true }
+        o.on("--json", "Output JSON report") { opts[:json] = true }
+      end
+      parser.parse!(argv)
+
+      source = argv.shift || "-"
+      json_str = source == "-" ? $stdin.read : File.read(source)
+      fig = Rbplot.from_spec(json_str)
+
+      if opts[:fix]
+        res = fig.auto_fix!
+        if opts[:json]
+          puts JSON.pretty_generate(before: res[:before].to_h, after: res[:after].to_h, applied_fixes: res[:applied_fixes])
+        else
+          puts "Before: #{res[:before].score}/100 (#{res[:before].grade}) -> After: #{res[:after].score}/100 (#{res[:after].grade})"
+          res[:applied_fixes].each { |f| puts "  fixed: #{f}" }
+          puts res[:after].to_markdown
+        end
+        return res[:after].passed? ? 0 : 1
+      end
+
+      report = fig.critique
+      puts(opts[:json] ? report.to_json(pretty: true) : report.to_markdown)
+      report.passed? ? 0 : 1
+    end
+
+    def emit_figure(fig, opts)
+      if opts[:output]
+        fig.save(opts[:output])
+        puts "Saved #{opts[:output]} (#{File.size(opts[:output])} bytes)"
+      else
+        puts fig.to_terminal(cols: 78, rows: 20, color: $stdout.tty?)
+      end
+      puts "\n#{fig.critique.to_markdown}" if opts[:audit]
+      puts "\n#{fig.describe.to_markdown}" if opts[:describe]
+    end
+
+    def load_data_file(path)
+      if File.extname(path).downcase == ".json"
+        JSON.parse(File.read(path))
+      else
+        rows = []
+        CSV.foreach(path, headers: true) do |row|
+          rows << row.to_h.transform_values { |v| coerce_csv_value(v) }
+        end
+        rows
+      end
+    end
+
+    def coerce_csv_value(val)
+      return nil if val.nil? || val.strip.empty?
+      return val.to_i if /\A-?\d+\z/.match?(val.strip)
+      return val.to_f if /\A-?\d+\.\d+\z/.match?(val.strip)
+
+      val.strip
+    end
+  end
+end
+
+exit Rbplot::CLI.run(ARGV)

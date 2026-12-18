@@ -1,0 +1,126 @@
+# frozen_string_literal: true
+
+require_relative "rbplot/version"
+require_relative "rbplot/errors"
+require_relative "rbplot/color"
+require_relative "rbplot/theme"
+require_relative "rbplot/mathtext"
+require_relative "rbplot/scale"
+require_relative "rbplot/ticker"
+require_relative "rbplot/data"
+require_relative "rbplot/layout"
+require_relative "rbplot/artist/base"
+require_relative "rbplot/artist/primitives"
+require_relative "rbplot/artist/advanced_primitives"
+require_relative "rbplot/artist/saas_primitives"
+require_relative "rbplot/artist/statistical_extras"
+require_relative "rbplot/artist/projection_3d"
+require_relative "rbplot/artist/axes"
+require_relative "rbplot/artist/figure"
+require_relative "rbplot/sparkline"
+require_relative "rbplot/seaborn"
+require_relative "rbplot/animation"
+require_relative "rbplot/pyplot"
+require_relative "rbplot/backends/base"
+require_relative "rbplot/backends/svg_backend"
+require_relative "rbplot/backends/pdf_backend"
+require_relative "rbplot/backends/png_backend"
+require_relative "rbplot/backends/html_backend"
+require_relative "rbplot/backends/terminal_backend"
+require_relative "rbplot/backends/gr_backend"
+require_relative "rbplot/backends/scene_graph_backend"
+require_relative "rbplot/agent/critique"
+require_relative "rbplot/agent/describe"
+require_relative "rbplot/agent/spec"
+require_relative "rbplot/agent/auto"
+require_relative "rbplot/agent/snapshot"
+require_relative "rbplot/agent/tools"
+require_relative "rbplot/mcp/server"
+require_relative "rbplot/rails/helpers"
+require_relative "rbplot/rails/controller_helpers"
+require_relative "rbplot/rails/railtie"
+
+module Rbplot
+  # Top-level convenience shortcut matching Matplotlib's `plt.subplots`.
+  def self.subplots(nrows = 1, ncols = 1, **opts, &block)
+    Figure.subplots(nrows, ncols, **opts, &block)
+  end
+
+  # Top-level convenience shortcut for creating a Figure.
+  def self.figure(**opts, &block)
+    fig = Figure.new(**opts)
+    yield(fig) if block
+    fig
+  end
+
+  # Minimalist inline sparkline helper (`Rbplot.sparkline(values, smooth: true).to_svg`).
+  def self.sparkline(values, **opts)
+    Sparkline.new(values, **opts)
+  end
+
+  # Seaborn-style bivariate joint distribution + marginal KDEs.
+  def self.jointplot(x_or_data, y = nil, **opts)
+    Seaborn.jointplot(x_or_data, y, **opts)
+  end
+
+  # Seaborn-style N x N pairwise scatter + diagonal KDE matrix.
+  def self.pairplot(data, **opts)
+    Seaborn.pairplot(data, **opts)
+  end
+
+  # Pure-Ruby CSS SVG / GIF89a animation builder.
+  def self.animate(frames:, fps: 8, **opts, &block)
+    Animation.new(frames: frames, fps: fps, **opts, &block)
+  end
+
+  # Style manager matching Matplotlib's `plt.style` (`Rbplot.style.use(:dark)`, `Rbplot.style.context(:dark) { ... }`).
+  def self.style
+    Style
+  end
+
+  # --- SOTA Agent-Native APIs ---
+
+  # Compiles a declarative Chart Spec v1 (Hash or JSON string) into a full `Rbplot::Figure`.
+  def self.from_spec(spec, validate: true)
+    Agent::Spec.from_spec(spec, validate: validate)
+  end
+
+  # Validates a Chart Spec v1 Hash/JSON and returns structured diagnostics with DidYouMean suggestions.
+  def self.validate_spec(spec)
+    Agent::Spec.validate(spec)
+  end
+
+  # Returns the Draft 2020-12 JSON Schema for Chart Spec v1 (for structured LLM outputs & MCP).
+  def self.spec_schema
+    Agent::Spec.schema
+  end
+
+  # Smart intent-driven auto-charting: profiles raw Ruby/Rails/CSV/JSON data and builds a polished Figure.
+  def self.auto(data, **opts)
+    Agent::Auto.build(data, **opts)
+  end
+
+  class << self
+    alias smart_plot auto
+  end
+
+  # Deterministic structural & optional pixel-level visual regression diff between two Figures.
+  def self.diff(fig_a, fig_b, **opts)
+    Agent::Snapshot.diff(fig_a, fig_b, **opts)
+  end
+
+  # Universal tool schema definitions (`:mcp`, `:openai`, `:anthropic`, `:gemini`) for agent frameworks.
+  def self.tool_definitions(format: :mcp)
+    Agent::Tools.definitions(format: format)
+  end
+
+  # Unified agent tool execution dispatcher (`rbplot_render`, `rbplot_auto_plot`, `rbplot_critique`, ...).
+  def self.execute_tool(name, arguments = {})
+    Agent::Tools.execute(name, arguments)
+  end
+
+  # Builds a zero-dependency stdio MCP server instance (`Rbplot.mcp_server.run`).
+  def self.mcp_server(**opts)
+    MCP::Server.new(**opts)
+  end
+end

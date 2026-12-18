@@ -1,0 +1,394 @@
+# frozen_string_literal: true
+
+require_relative "errors"
+require_relative "scale"
+
+module Rbplot
+  # Normalizes Ruby & Rails data inputs — Arrays, Hashes, ActiveRecord::Relation,
+  # Enumerable of records/Hashes, Polars/Rover/Daru DataFrames, Numo::NArray, Matrix —
+  # into clean plot-ready structures with zero runtime dependencies.
+  #
+  # Also provides pure-Ruby LTTB downsampling (100k+ points in milliseconds) and
+  # Fritsch-Carlson monotone cubic spline interpolation (overshoot-free smooth curves).
+  module Data
+    module_function
+
+    # Converts a 1D input (Array, Range, Enumerable, Numo::NArray, Polars::Series) to a Ruby Array.
+    def to_array(obj)
+      return [] if obj.nil?
+      return obj if obj.is_a?(Array)
+      return obj.to_a if obj.respond_to?(:to_a)
+
+      raise InvalidDataError, "Expected Array or Enumerable, got #{obj.class}"
+    end
+
+    # Detects whether an object looks like a tabular source (ActiveRecord::Relation,
+    # DataFrame, or Array of Hashes/records) suitable for `x: :col, y: :col` extraction.
+    def tabular?(obj)
+      return false if obj.nil? || obj.is_a?(Numeric) || obj.is_a?(String) || obj.is_a?(Symbol)
+      return true if dataframe_like?(obj)
+      return true if activerecord_relation_like?(obj)
+      return true if obj.is_a?(Hash) && !obj.empty? && obj.values.all? { |v| v.is_a?(Array) || v.respond_to?(:to_a) }
+
+      obj.is_a?(Array) && !obj.empty? && (obj.first.is_a?(Hash) || record_like?(obj.first))
+    end
+
+    # Extracts named columns `{ col => Array }` from any tidy tabular Ruby/Rails source.
+    # Uses single-query `ActiveRecord::Relation#pluck` automatically when available.
+    def extract_columns(source, *cols)
+      requested = cols.compact
+      raise InvalidDataError, "At least one column name is required" if requested.empty?
+
+      if activerecord_relation_like?(source) && requested.all? { |c| c.is_a?(Symbol) || c.is_a?(String) }
+        plucked = source.pluck(*requested)
+        if requested.length == 1
+          return { requested.first => plucked }
+        end
+
+        return requested.each_with_index.each_with_object({}) do |(col, idx), out|
+          out[col] = plucked.map { |row| row[idx] }
+        end
+      end
+
+      if dataframe_like?(source)
+        return requested.each_with_object({}) do |col, out|
+          out[col] = to_array(fetch_df_column(source, col))
+        end
+      end
+
+      if source.is_a?(Hash)
+        return requested.each_with_object({}) do |col, out|
+          val = source.key?(col) ? source[col] : (source[col.to_s] || source[col.to_sym])
+          raise InvalidDataError, "Column #{col.inspect} not found in Hash" if val.nil?
+
+          out[col] = to_array(val)
+        end
+      end
+
+      rows = to_array(source)
+      requested.each_with_object({}) do |col, out|
+        out[col] = rows.map { |row| fetch_row_value(row, col) }
+      end
+    end
+
+    # Groups tabular rows by `hue:` preserving first-seen category order.
+    # Returns `{ group_label => { x: [...], y: [...], size: [...] | nil } }`.
+    def group_by_hue(source, x:, y:, hue:, size: nil)
+      cols = extract_columns(source, x, y, hue, size)
+      xs = cols[x]
+      ys = cols[y]
+      hues = cols[hue]
+      sizes = size ? cols[size] : nil
+
+      groups = {}
+      hues.each_with_index do |hv, i|
+        key = hv.nil? ? "nil" : hv.to_s
+        bucket = (groups[key] ||= { x: [], y: [], size: sizes ? [] : nil })
+        bucket[:x] << xs[i]
+        bucket[:y] << ys[i]
+        bucket[:size] << sizes[i] if sizes
+      end
+      groups
+    end
+
+    # Normalizes `(x, y)` inputs where users may pass:
+    #   - `(x_array, y_array)`
+    #   - `(y_array)` -> auto-generates `x = [0, 1, ..., n-1]`
+    #   - `({ label_or_date => value })` -> splits into keys and values
+    #   - `(tabular_source, x: :col_x, y: :col_y)` -> extracts columns via Data.extract_columns
+    # Returns `{ x: [...], y: [...], categories: [...] | nil, temporal: Boolean }`.
+    def normalize_xy(x_or_y, y = nil, x_col: nil, y_col: nil)
+      if x_col && y_col
+        cols = extract_columns(x_or_y, x_col, y_col)
+        xs = cols[x_col]
+        ys = cols[y_col]
+      elsif y.nil? && x_or_y.is_a?(Hash)
+        xs = x_or_y.keys
+        ys = x_or_y.values
+      elsif y.nil?
+        ys = to_array(x_or_y)
+        xs = (0...ys.length).to_a
+      else
+        xs = to_array(x_or_y)
+        ys = to_array(y)
+      end
+
+      if xs.length != ys.length
+        raise InvalidDataError, "x and y lengths must match (got #{xs.length} vs #{ys.length})"
+      end
+
+      return { x: [], y: [], categories: nil, temporal: false } if xs.empty?
+
+      numeric_y = ys.map { |v| v.nil? ? Float::NAN : v.to_f }
+
+      if xs.all? { |v| Scale::DateTime.temporal?(v) }
+        {
+          x: xs.map { |v| Scale::DateTime.to_epoch(v) },
+          y: numeric_y,
+          categories: nil,
+          temporal: true
+        }
+      elsif xs.any? { |v| v.is_a?(String) || v.is_a?(Symbol) }
+        {
+          x: (0...xs.length).map(&:to_f),
+          y: numeric_y,
+          categories: xs.map(&:to_s),
+          temporal: false
+        }
+      else
+        {
+          x: xs.map(&:to_f),
+          y: numeric_y,
+          categories: nil,
+          temporal: false
+        }
+      end
+    end
+
+    # Normalizes bar-like `(x_or_values, values = nil)` inputs, including tidy `x:, y:` tables.
+    def normalize_categorical(x_or_values, values = nil, x_col: nil, y_col: nil)
+      if x_col && y_col
+        cols = extract_columns(x_or_values, x_col, y_col)
+        return normalize_categorical(cols[x_col], cols[y_col])
+      end
+
+      if values.nil? && x_or_values.is_a?(Hash)
+        labels = x_or_values.keys.map(&:to_s)
+        vals = x_or_values.values.map(&:to_f)
+        { positions: (0...vals.length).map(&:to_f), values: vals, labels: labels }
+      elsif values.nil?
+        vals = to_array(x_or_values).map(&:to_f)
+        { positions: (0...vals.length).map(&:to_f), values: vals, labels: nil }
+      else
+        xs = to_array(x_or_values)
+        vals = to_array(values).map(&:to_f)
+        if xs.length != vals.length
+          raise InvalidDataError, "labels/x and values lengths must match (#{xs.length} vs #{vals.length})"
+        end
+
+        if xs.any? { |v| v.is_a?(String) || v.is_a?(Symbol) }
+          { positions: (0...vals.length).map(&:to_f), values: vals, labels: xs.map(&:to_s) }
+        else
+          { positions: xs.map(&:to_f), values: vals, labels: nil }
+        end
+      end
+    end
+
+    # Steinarsson's Largest-Triangle-Three-Buckets (LTTB) downsampling algorithm.
+    # Preserves visual peaks, valleys, and endpoints while reducing 100k+ points to `threshold`.
+    def downsample_lttb(xs, ys, threshold: 1000)
+      n = xs.length
+      limit = [threshold.to_i, 3].max
+      return [xs, ys] if n <= limit
+
+      out_x = Array.new(limit)
+      out_y = Array.new(limit)
+      out_x[0] = xs[0]
+      out_y[0] = ys[0]
+      out_x[limit - 1] = xs[n - 1]
+      out_y[limit - 1] = ys[n - 1]
+
+      bucket_size = (n - 2).to_f / (limit - 2)
+      prev_idx = 0
+
+      (0...(limit - 2)).each do |i|
+        # Next bucket average point (C)
+        next_start = ((i + 1) * bucket_size).floor + 1
+        next_end = [((i + 2) * bucket_size).floor + 1, n].min
+        avg_x = 0.0
+        avg_y = 0.0
+        count = 0
+        idx = next_start
+        while idx < next_end
+          xv = xs[idx]
+          yv = ys[idx]
+          if xv.finite? && yv.finite?
+            avg_x += xv
+            avg_y += yv
+            count += 1
+          end
+          idx += 1
+        end
+        if count > 0
+          avg_x /= count
+          avg_y /= count
+        else
+          avg_x = xs[next_start] || 0.0
+          avg_y = ys[next_start] || 0.0
+        end
+
+        # Current bucket range
+        cur_start = (i * bucket_size).floor + 1
+        cur_end = [((i + 1) * bucket_size).floor + 1, n - 1].min
+        ax = xs[prev_idx]
+        ay = ys[prev_idx]
+
+        max_area = -1.0
+        best_idx = cur_start
+        j = cur_start
+        while j < cur_end
+          bx = xs[j]
+          by = ys[j]
+          if bx.finite? && by.finite?
+            area = ((ax - avg_x) * (by - ay) - (ax - bx) * (avg_y - ay)).abs
+            if area > max_area
+              max_area = area
+              best_idx = j
+            end
+          end
+          j += 1
+        end
+
+        out_x[i + 1] = xs[best_idx]
+        out_y[i + 1] = ys[best_idx]
+        prev_idx = best_idx
+      end
+
+      [out_x, out_y]
+    end
+
+    # Fritsch-Carlson monotone cubic Hermite spline interpolation.
+    # Produces smooth editorial curves without synthetic overshoot or negative dips.
+    def monotone_spline(points, samples_per_segment: 8)
+      n = points.length
+      return points if n < 3
+
+      xs = points.map(&:first)
+      ys = points.map(&:last)
+      # Require strictly increasing x for monotone Hermite; otherwise fall back cleanly
+      return points unless xs.each_cons(2).all? { |a, b| b > a + 1e-12 }
+
+      h = Array.new(n - 1) { |i| xs[i + 1] - xs[i] }
+      delta = Array.new(n - 1) { |i| (ys[i + 1] - ys[i]) / h[i] }
+
+      m = Array.new(n, 0.0)
+      m[0] = delta[0]
+      m[n - 1] = delta[n - 2]
+      (1...(n - 1)).each do |i|
+        if delta[i - 1] * delta[i] <= 0.0
+          m[i] = 0.0
+        else
+          w1 = 2.0 * h[i] + h[i - 1]
+          w2 = h[i] + 2.0 * h[i - 1]
+          m[i] = (w1 + w2) / (w1 / delta[i - 1] + w2 / delta[i])
+        end
+      end
+
+      # Clamp tangents to prevent overshoot on steep transitions
+      (0...(n - 1)).each do |i|
+        if delta[i].abs < 1e-12
+          m[i] = 0.0
+          m[i + 1] = 0.0
+        else
+          a = m[i] / delta[i]
+          b = m[i + 1] / delta[i]
+          r = Math.hypot(a, b)
+          if r > 3.0
+            tau = 3.0 / r
+            m[i] = tau * a * delta[i]
+            m[i + 1] = tau * b * delta[i]
+          end
+        end
+      end
+
+      steps = [samples_per_segment.to_i, 2].max
+      out = []
+      (0...(n - 1)).each do |i|
+        hi = h[i]
+        steps.times do |s|
+          t = s.to_f / steps
+          t2 = t * t
+          t3 = t2 * t
+          h00 = 2.0 * t3 - 3.0 * t2 + 1.0
+          h10 = t3 - 2.0 * t2 + t
+          h01 = -2.0 * t3 + 3.0 * t2
+          h11 = t3 - t2
+          px = xs[i] + t * hi
+          py = h00 * ys[i] + h10 * hi * m[i] + h01 * ys[i + 1] + h11 * hi * m[i + 1]
+          out << [px, py]
+        end
+      end
+      out << points.last
+      out
+    end
+
+    # Computes basic 5-number summary + outliers for box plots.
+    def boxplot_stats(values, whis: 1.5)
+      arr = to_array(values).compact.map(&:to_f).select(&:finite?).sort
+      raise InvalidDataError, "Boxplot requires at least one finite value" if arr.empty?
+
+      q1 = percentile(arr, 25.0)
+      med = percentile(arr, 50.0)
+      q3 = percentile(arr, 75.0)
+      iqr = q3 - q1
+      low_fence = q1 - whis * iqr
+      high_fence = q3 + whis * iqr
+
+      inliers = arr.select { |v| v >= low_fence && v <= high_fence }
+      whisker_low = inliers.first || arr.first
+      whisker_high = inliers.last || arr.last
+      outliers = arr.reject { |v| v >= low_fence && v <= high_fence }
+
+      {
+        q1: q1,
+        median: med,
+        q3: q3,
+        whisker_low: whisker_low,
+        whisker_high: whisker_high,
+        outliers: outliers,
+        min: arr.first,
+        max: arr.last
+      }
+    end
+
+    def percentile(sorted, p)
+      return sorted.first if sorted.length == 1
+
+      rank = (p / 100.0) * (sorted.length - 1)
+      lo = rank.floor
+      hi = rank.ceil
+      return sorted[lo] if lo == hi
+
+      sorted[lo] + (sorted[hi] - sorted[lo]) * (rank - lo)
+    end
+
+    def activerecord_relation_like?(obj)
+      obj.respond_to?(:pluck) && !obj.is_a?(Array) && !obj.is_a?(Hash)
+    end
+
+    def dataframe_like?(obj)
+      return false if obj.is_a?(Hash) || obj.is_a?(Array)
+
+      (obj.respond_to?(:columns) || obj.respond_to?(:vectors)) && obj.respond_to?(:[])
+    end
+
+    def record_like?(obj)
+      !obj.nil? && !obj.is_a?(Numeric) && !obj.is_a?(String) && !obj.is_a?(Symbol) && !obj.is_a?(Array) && !Scale::DateTime.temporal?(obj)
+    end
+
+    def fetch_df_column(df, col)
+      return df[col.to_s] if df.respond_to?(:columns) && df.columns.include?(col.to_s)
+      return df[col.to_sym] if df.respond_to?(:columns) && df.columns.include?(col.to_sym)
+
+      df[col]
+    rescue StandardError
+      df[col.to_s]
+    end
+
+    def fetch_row_value(row, col)
+      if row.is_a?(Hash)
+        return row[col] if row.key?(col)
+        return row[col.to_sym] if row.key?(col.to_sym)
+        return row[col.to_s] if row.key?(col.to_s)
+
+        raise InvalidDataError, "Column #{col.inspect} missing from row hash"
+      elsif row.respond_to?(col)
+        row.public_send(col)
+      elsif row.respond_to?(:[])
+        row[col]
+      else
+        raise InvalidDataError, "Cannot extract column #{col.inspect} from #{row.class}"
+      end
+    end
+  end
+end
