@@ -50,6 +50,7 @@ module Rbplot
     # Formats `v` with up to `max_decimals` decimals (trailing zeros dropped) and
     # digit grouping when `group` is true.
     def plain(v, max_decimals: 4, group: false, locale: nil, indian: nil)
+      return (v.nan? ? "NaN" : (v.positive? ? "∞" : "−∞")) if v.is_a?(Float) && !v.finite?
       info = locale_info(locale)
       indian = info[:indian] if indian.nil?
       return "0" if v.abs < 1e-12
@@ -78,6 +79,7 @@ module Rbplot
     end
 
     def compact(v, locale: nil, indian: nil, decimals: 2)
+      return (v.nan? ? "NaN" : (v.positive? ? "∞" : "−∞")) if v.is_a?(Float) && !v.finite?
       info = locale_info(locale)
       indian = info[:indian] if indian.nil?
       sign = v.negative? ? "-" : ""
@@ -132,6 +134,12 @@ module Rbplot
 
     # Entry point used by Ticker.format_number.
     def apply(v, style, locale: nil)
+      if v.is_a?(Float) && !v.finite?
+        return "NaN" if v.nan?
+
+        return v.positive? ? "∞" : "−∞"
+      end
+
       case style
       when :auto, nil
         if v != 0.0 && (v.abs >= 1e6 || v.abs < 1e-3) then compact(v, locale: locale)

@@ -164,7 +164,11 @@ module Rbplot
       def forecast(x_vals, y_vals, horizon: 12, season: :auto, level: 0.95, color: :default, label: nil)
         xs = Data.to_array(x_vals)
         ys = Data.to_array(y_vals).map(&:to_f)
-        fit = Stats.holt_winters(ys, horizon: horizon, season: season, level: level)
+        horizon = (horizon || 12).to_f
+        raise InvalidDataError, "forecast horizon must be 1 to 10,000 steps" unless horizon.finite? && horizon.between?(1, 10_000)
+
+        horizon = horizon.round
+        fit = Stats.holt_winters(ys, horizon: horizon, season: season || :auto, level: level || 0.95)
         times = xs.first.is_a?(Time) || (defined?(::ActiveSupport::TimeWithZone) && xs.first.is_a?(::ActiveSupport::TimeWithZone))
         num = xs.map { |v| times ? v.to_f : v.to_f }
         steps = num.each_cons(2).map { |p, q| q - p }.sort

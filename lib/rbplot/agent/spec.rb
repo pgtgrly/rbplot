@@ -83,7 +83,30 @@ module Rbplot
         end
 
         allow_files ? build_figure(spec) : Geo.restrict_sources { build_figure(spec) }
+      rescue *MALFORMED => e
+        raise SpecError.new("Invalid Rbplot spec: could not build the chart (#{e.class}: #{e.message.to_s[0, 160]})",
+                            diagnostics: [{ path: "$", message: e.message.to_s[0, 160], suggestion: "Check value types against the schema" }])
       end
+
+      # Series fields that hold one value per point (matrices such as z live elsewhere).
+      SCALAR_ARRAY_KEYS = %i[x y y2 yerr xerr s size c open high low close labels categories].freeze
+
+      # Counts and sizes a spec may ask for: generous for real charts, but a model (or an
+      # attacker) asking for 1e308 forecast steps or bins gets a diagnostic, not a hung process.
+      SERIES_LIMITS = {
+        bins: 1..10_000, gridsize: 1..2_000, levels: 1..500, iterations: 0..20_000, n_boot: 0..20_000,
+        horizon: 1..10_000, season: 1..10_000, window: 1..1_000_000, order: 0..10, overlap: 0..20,
+        density: 0..20, width: 0..1_000_000, linewidth: 0..200, s: 0..10_000, size: 0..10_000, markersize: 0..500,
+        capsize: 0..200, node_width: 0..2_000, node_pad: 0..2_000, gap: 0..2_000, spread: 0..50, per: 1e-300..1e300
+      }.freeze
+
+      # Bounds that keep layout arithmetic finite (a spec could otherwise ask for a 1e308 gap).
+      NUMERIC_LIMITS = { width: 100..8192, height: 80..8192, wspace: 0..2, hspace: 0..2, nrows: 1..24, ncols: 1..24 }.freeze
+
+      # Errors that mean the input was malformed rather than that rbplot failed: a spec that
+      # validates but carries, say, a string where numbers belong surfaces as a SpecError.
+      MALFORMED = [NoMethodError, TypeError, ArgumentError, EncodingError, FloatDomainError, ZeroDivisionError,
+                   RangeError, KeyError, IndexError, Math::DomainError].freeze
 
       # Validates a spec Hash/JSON and returns an Array of structured diagnostic hashes (`[]` when valid).
       def validate(input)
@@ -345,6 +368,19 @@ module Rbplot
           diags << { path: "$.height", message: "height must be a number >= 80", suggestion: "Use e.g. 450" }
         end
 
+        NUMERIC_LIMITS.each do |key, range|
+          next unless spec.key?(key) && !spec[key].nil?
+
+          v = spec[key]
+          next if v.is_a?(Numeric) && v.finite? && range.cover?(v)
+
+          diags << { path: "$.#{key}", message: "#{key} must be a number from #{range.min} to #{range.max}", suggestion: nil }
+        end
+        if spec.key?(:figsize) && !(spec[:figsize].is_a?(Array) && spec[:figsize].length == 2 &&
+                                     spec[:figsize].all? { |v| v.is_a?(Numeric) && v.finite? && v.between?(1, 80) })
+          diags << { path: "$.figsize", message: "figsize must be [width, height] in inches, each 1 to 80", suggestion: "Use e.g. [8, 5]" }
+        end
+
         if spec[:data] && (spec[:mark] || spec[:encode])
           validate_grammar_spec(spec, diags)
         elsif spec[:axes].is_a?(Array)
@@ -392,6 +428,14 @@ module Rbplot
         end
 
         check_unknown_keys(ax, ALLOWED_AXES_KEYS, path, diags) unless path == "$"
+        %i[title subtitle caption xlabel ylabel zlabel].each do |k|
+          next unless ax.key?(k) && !ax[k].nil? && !ax[k].is_a?(String)
+
+          diags << { path: "#{path}.#{k}", message: "#{k} must be a string", suggestion: nil }
+        end
+        if ax.key?(:aspect) && !(ax[:aspect].is_a?(Numeric) || %w[equal auto].include?(ax[:aspect].to_s))
+          diags << { path: "#{path}.aspect", message: "aspect must be \"equal\", \"auto\" or a number", suggestion: "Use \"equal\" for maps" }
+        end
 
         %i[xscale yscale].each do |k|
           diags << enum_diag("#{path}.#{k}", ax[k], VALID_SCALES) if ax[k] && !VALID_SCALES.include?(ax[k].to_s)
@@ -403,6 +447,11 @@ module Rbplot
           diags << enum_diag("#{path}.projection", ax[:projection], VALID_PROJECTIONS)
         end
 
+        %i[twinx twiny].each { |k| validate_axes_spec(ax[k], "#{path}.#{k}", diags) if ax[k].is_a?(Hash) }
+        Array(ax[:insets]).each_with_index do |ins, i|
+          validate_axes_spec(ins, "#{path}.insets[#{i}]", diags) if ins.is_a?(Hash)
+        end
+
         series = ax[:series]
         unless series.is_a?(Array) && !series.empty?
           diags << { path: "#{path}.series", message: "series must be a non-empty array", suggestion: "Add at least one series object" }
@@ -411,6 +460,23 @@ module Rbplot
 
         series.each_with_index do |s, idx|
           sp = "#{path}.series[#{idx}]"
+          if s.is_a?(Hash)
+            SERIES_LIMITS.each do |k, range|
+              v = s[k]
+              next unless v.is_a?(Numeric) && !(v.finite? && range.cover?(v))
+
+              diags << { path: "#{sp}.#{k}", message: "#{k} must be between #{range.min} and #{range.max}", suggestion: nil }
+            end
+            if s.key?(:where) && !%w[pre post mid].include?(s[:where].to_s)
+              diags << enum_diag("#{sp}.where", s[:where], %w[pre post mid])
+            end
+            SCALAR_ARRAY_KEYS.each do |k|
+              v = s[k]
+              next unless v.is_a?(Array) && !v.all? { |e| e.nil? || e.is_a?(Numeric) || e.is_a?(String) || e == true || e == false }
+
+              diags << { path: "#{sp}.#{k}", message: "#{k} must be a list of numbers, strings or nulls", suggestion: nil }
+            end
+          end
           unless s.is_a?(Hash)
             diags << { path: sp, message: "Series item must be an object", suggestion: nil }
             next
@@ -856,8 +922,12 @@ module Rbplot
       def parse_input(input)
         case input
         when String
+          unless input.dup.force_encoding(Encoding::UTF_8).valid_encoding?
+            raise SpecError.new("Spec JSON must be valid UTF-8", diagnostics: [{ path: "$", message: "invalid UTF-8", suggestion: "Send UTF-8 text" }])
+          end
+
           begin
-            JSON.parse(input)
+            JSON.parse(input.dup.force_encoding(Encoding::UTF_8))
           rescue JSON::ParserError => e
             raise SpecError.new("Invalid JSON: #{e.message}", diagnostics: [{ path: "$", message: e.message, suggestion: "Provide valid JSON" }])
           end
@@ -871,12 +941,19 @@ module Rbplot
       def deep_symbolize(obj)
         case obj
         when Hash
-          obj.each_with_object({}) { |(k, v), h| h[k.to_sym] = deep_symbolize(v) }
+          obj.each_with_object({}) { |(k, v), h| h[scrub(k.to_s).to_sym] = deep_symbolize(v) }
         when Array
           obj.map { |v| deep_symbolize(v) }
+        when String
+          scrub(obj)
         else
           obj
         end
+      end
+
+      # Strings from outside may carry invalid UTF-8; replace bad bytes instead of failing later.
+      def scrub(str)
+        str.valid_encoding? ? str : str.scrub("\uFFFD")
       end
 
       def stringify_keys(hash)

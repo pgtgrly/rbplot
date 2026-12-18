@@ -61,6 +61,7 @@ module Rbplot
 
     # Returns an Array of Feature (rings are [[lon, lat], ...] outer rings).
     def features(map, key: nil, worldview: nil, detail: nil)
+      map = map.scrub("\uFFFD") if map.is_a?(String) && !map.valid_encoding?
       name = bundled_name(map)
       if name
         view = normalize_worldview(worldview.nil? ? Rbplot.config.worldview : worldview)
@@ -334,6 +335,8 @@ module Rbplot
                .compact.map { |k| k.to_s.downcase }.uniq
         Feature.new(name: name.to_s, keys: keys, rings: polys.map { |p| p.first.map { |lon, lat| [lon.to_f, lat.to_f] } })
       end
+    rescue NoMethodError, TypeError, ArgumentError, FloatDomainError, RangeError => e
+      raise InvalidDataError, "map: GeoJSON is malformed (#{e.class})"
     end
 
     # A single map in rbplot's own compact format (as written by script/build_map_packs.rb).
@@ -384,6 +387,7 @@ module Rbplot
     end
 
     def default_projection(map)
+      map = map.scrub("\uFFFD") if map.is_a?(String) && !map.valid_encoding?
       bundled_name(map) == :world ? :equal_earth : :mercator
     end
   end
@@ -443,7 +447,7 @@ module Rbplot
       def interactive_points(transform)
         @features.filter_map do |f|
           ring = f[:rings].max_by(&:length)
-          next unless ring
+          next if ring.nil? || ring.empty?
 
           cx = ring.sum(&:first) / ring.length
           cy = ring.sum(&:last) / ring.length

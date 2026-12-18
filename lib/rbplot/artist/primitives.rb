@@ -387,7 +387,7 @@ module Rbplot
           val = @values[i]
           base = @base_offsets[i]
           top_val = base + val
-          next unless val.finite? && base.finite?
+          next unless val.finite? && base.finite? && pos.to_f.finite?
 
           # Log value axes have no zero: bars start at the bottom of the axis instead.
           value_scale = @orientation == :horizontal ? transform.xscale : transform.yscale
@@ -407,6 +407,8 @@ module Rbplot
             x0, y0 = transform.data_to_px(pos - half, base)
             x1, y1 = transform.data_to_px(pos + half, top_val)
           end
+
+          next unless x0.finite? && x1.finite? && y0.finite? && y1.finite?
 
           rx = [x0, x1].min
           ry = [y0, y1].min
@@ -1144,6 +1146,10 @@ module Rbplot
         else
           v = Data.to_array(err).map { |x| x.to_f.abs }
           [v, v]
+        end.tap do |lo, hi|
+          unless lo.length == n && hi.length == n
+            raise InvalidDataError, "error bars need one value per point (#{n}), got #{lo.length}"
+          end
         end
       end
     end

@@ -163,7 +163,10 @@ module Rbplot
       end
 
       def apply_aspect_ratio(box, xlim, ylim, aspect)
-        ratio = aspect == :equal ? 1.0 : aspect.to_f
+        ratio = if aspect.to_s == "equal" then 1.0
+                elsif aspect.is_a?(Numeric) then aspect.to_f
+                else return box # :auto and anything else
+                end
         return box if ratio <= 0 || !ratio.finite?
 
         dx = (xlim[1] - xlim[0]).abs
@@ -216,6 +219,8 @@ module Rbplot
         max_y = box[:y] + box[:height] - 7.0
         min_gap = 14.5
 
+        max_y = min_y if max_y < min_y # a plot area shorter than two labels
+        anchors = anchors.select { |a| a[:y].finite? }
         items = anchors.map { |a| a.merge(label_y: a[:y].clamp(min_y, max_y)) }.sort_by { |a| a[:label_y] }
 
         14.times do

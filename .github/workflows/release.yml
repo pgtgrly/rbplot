@@ -38,3 +38,12 @@ jobs:
 
       - name: Publish to RubyGems
         uses: rubygems/release-gem@v1
+
+      - name: GitHub release with the gem and its SBOM (CycloneDX)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gem build rbplot.gemspec -o "rbplot-${GITHUB_REF_NAME#v}.gem"
+          ruby script/sbom.rb "rbplot-${GITHUB_REF_NAME#v}.gem" > "rbplot-${GITHUB_REF_NAME#v}.cdx.json"
+          gh release create "$GITHUB_REF_NAME" "rbplot-${GITHUB_REF_NAME#v}.gem" "rbplot-${GITHUB_REF_NAME#v}.cdx.json" \
+            --title "rbplot ${GITHUB_REF_NAME#v}" --notes "See CHANGELOG.md. The .cdx.json file is the CycloneDX SBOM."

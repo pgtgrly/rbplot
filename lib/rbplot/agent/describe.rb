@@ -363,9 +363,11 @@ module Rbplot
 
         sxx = st[:sxx]
         syy = st[:syy]
+        return nil unless sxx.finite? && syy.finite? && st[:sxy].finite?
         return nil if sxx < 1e-12 || syy < 1e-12
 
-        (st[:sxy] / Math.sqrt(sxx * syy)).clamp(-1.0, 1.0)
+        r = st[:sxy] / Math.sqrt(sxx * syy)
+        r.finite? ? r.clamp(-1.0, 1.0) : nil
       end
 
       def detect_outliers(vals)

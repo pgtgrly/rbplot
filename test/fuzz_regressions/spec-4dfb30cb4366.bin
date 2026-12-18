@@ -1,0 +1,1 @@
+{"schema":"rbplot.spec.v1","width":600,"height":350,"theme":"impeccable","title":"Traffic by device","xformatter":"auto","yformatter":"percent","legend":{"visible":true,"loc":"auto"},"aspect":"auto","series":[{"type":"stacked_bar","values":{"Mobile":[0.55,0.62,0.7],"Desktop":[0.4,0.33,0.25],"Tablet":[0.05,-1e308,0.05]},"categories":["2023","2024","2025"]}]}

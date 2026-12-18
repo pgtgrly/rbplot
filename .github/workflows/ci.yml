@@ -116,6 +116,44 @@ jobs:
           bundle exec ruby -Ilib -Itest test/test_rails_product.rb
           bundle exec ruby -Ilib test/integration/dashboard_app.rb
 
+  fuzz:
+    name: Fuzz the parsers (spec, Vega-Lite, GeoJSON, shapefile, dBASE, TrueType)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+
+      - name: Fonts for the TrueType seed
+        run: sudo apt-get install -y --no-install-recommends fonts-liberation
+
+      - name: Seed corpus
+        run: bundle exec ruby fuzz/seeds.rb
+
+      - name: Reproducible fuzz runs (seeded, 3,000 inputs each)
+        run: |
+          for t in spec vega_lite geojson shapefile dbf truetype; do
+            bundle exec ruby fuzz/run.rb "$t" 900 1 3000
+          done
+
+      - name: Fresh inputs (random seed, 60 s each; failures save the input)
+        continue-on-error: true
+        run: |
+          for t in spec vega_lite geojson shapefile dbf truetype; do
+            bundle exec ruby fuzz/run.rb "$t" 60 || true
+          done
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fuzz-crashes
+          path: fuzz/crashes/
+          if-no-files-found: ignore
+
   pdf-standards:
     name: PDF/A-2b and PDF/UA-1 (veraPDF)
     runs-on: ubuntu-latest

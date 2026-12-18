@@ -1,0 +1,1 @@
+{"schema":"rbplot.spec.v1","width":600,"height":350,"theme":"impeccable","title":"Price of the Pro plan","xformatter":"auto","yformatter":"currency","aspect":"auto","series":[{"type":"step","x":[0,1,2,3,4,5,6],"y":[99,99,149,149,149,199,199],"where":0}]}

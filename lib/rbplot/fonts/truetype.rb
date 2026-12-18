@@ -38,6 +38,8 @@ module Rbplot
         read_name
         read_post_and_os2
         @glyph_cache = {}
+      rescue NoMethodError, TypeError, ArgumentError, RangeError, FloatDomainError, IndexError => e
+        raise InvalidDataError, "font is malformed (#{e.class})"
       end
 
       # Glyph id for a character (0 = .notdef).
@@ -59,13 +61,23 @@ module Rbplot
       end
 
       # Contours of a glyph: [[[x, y, on_curve], ...], ...] in font units (composites resolved).
+      # Points one glyph may expand to (composites can reuse components exponentially).
+      MAX_GLYPH_POINTS = 100_000
+
       def contours(gid, depth = 0)
-        @glyph_cache[gid] ||= read_glyph(gid, depth)
+        @glyph_cache[gid] ||= begin
+          @point_budget = MAX_GLYPH_POINTS
+          read_glyph(gid, depth)
+        end
+      rescue NoMethodError, TypeError, ArgumentError, RangeError, FloatDomainError, IndexError => e
+        raise InvalidDataError, "font is malformed (#{e.class})"
       end
 
       # Contours flattened to polygons (quadratic curves subdivided), in font units.
       def polygons(gid, steps: 4)
         (@polygon_cache ||= {})[[gid, steps]] ||= contours(gid).map { |c| flatten_contour(c, steps) }.freeze
+      rescue NoMethodError, TypeError, ArgumentError, RangeError, FloatDomainError, IndexError => e
+        raise InvalidDataError, "font is malformed (#{e.class})"
       end
 
       # The raw `glyf` record of a glyph, and the component glyph ids it references.
@@ -76,6 +88,8 @@ module Rbplot
         rec = @data.byteslice(@tables["glyf"][0] + start, stop - start)
         n = rec.unpack1("s>")
         [rec, n.negative? ? composite_components(rec) : []]
+      rescue NoMethodError, TypeError, ArgumentError, RangeError, FloatDomainError, IndexError => e
+        raise InvalidDataError, "font is malformed (#{e.class})"
       end
 
       # A copy of the font whose glyph outlines are kept only for `gids` (plus their
@@ -111,13 +125,28 @@ module Rbplot
           tables[t] = @data.byteslice(*@tables[t]) if @tables[t] && !tables.key?(t)
         end
         build_font(tables)
+      rescue NoMethodError, TypeError, ArgumentError, RangeError, FloatDomainError, IndexError => e
+        raise InvalidDataError, "font is malformed (#{e.class})"
       end
 
       private
 
-      def u16(o) = @data.getbyte(o) << 8 | @data.getbyte(o + 1)
+      def u16(o)
+        a = o >= 0 && @data.getbyte(o)
+        b = o >= 0 && @data.getbyte(o + 1)
+        raise InvalidDataError, "font data is truncated" unless a && b
+
+        a << 8 | b
+      end
+
       def s16(o) = (v = u16(o)) >= 0x8000 ? v - 0x10000 : v
-      def u32(o) = @data.byteslice(o, 4).unpack1("N")
+
+      def u32(o)
+        bytes = o >= 0 && @data.byteslice(o, 4)
+        raise InvalidDataError, "font data is truncated" unless bytes && bytes.bytesize == 4
+
+        bytes.unpack1("N")
+      end
 
       def read_directory(base)
         n = u16(base + 4)
@@ -128,7 +157,8 @@ module Rbplot
       end
 
       def read_head
-        o = @tables["head"][0]
+        o, len = @tables["head"]
+        raise InvalidDataError, "font head table is truncated" if len < 54 || o + len > @data.bytesize
         @units_per_em = u16(o + 18)
         @bbox = [s16(o + 36), s16(o + 38), s16(o + 40), s16(o + 42)]
         @long_loca = s16(o + 50) == 1
@@ -170,11 +200,17 @@ module Rbplot
         deltas = starts + segx2
         ranges = deltas + segx2
         map = {}
+        budget = 0x20000 # code points a format-4 table can map; more means a crafted table
         (segx2 / 2).times do |i|
           e = u16(ends + 2 * i)
           s = u16(starts + 2 * i)
           d = u16(deltas + 2 * i)
           r = u16(ranges + 2 * i)
+          next if e < s
+
+          budget -= e - s + 1
+          raise InvalidDataError, "font character map is too large" if budget.negative?
+
           (s..e).each do |c|
             next if c == 0xFFFF
 
@@ -193,10 +229,16 @@ module Rbplot
       def read_cmap12(so)
         n = u32(so + 12)
         map = {}
+        budget = 0x110000 # every Unicode code point once
         n.times do |i|
           g = so + 16 + 12 * i
           s = u32(g)
           e = u32(g + 4)
+          next if e < s
+
+          budget -= e - s + 1
+          raise InvalidDataError, "font character map is too large" if budget.negative?
+
           start_gid = u32(g + 8)
           (s..e).each { |c| map[c] = start_gid + (c - s) }
         end
@@ -257,7 +299,11 @@ module Rbplot
 
       def read_simple(o, ncont)
         ends = (0...ncont).map { |i| u16(o + 10 + 2 * i) }
+        raise InvalidDataError, "glyph contour ends are not increasing" unless ends.each_cons(2).all? { |a, b| b > a }
+
         npts = ends.last.to_i + 1
+        @point_budget -= npts + ncont
+        raise InvalidDataError, "glyph is too complex" if @point_budget.negative?
         p = o + 10 + 2 * ncont
         p += 2 + u16(p) # instructions
         flags = []
@@ -309,6 +355,9 @@ module Rbplot
         p = o + 10
         out = []
         loop do
+          @point_budget -= 64 # each component visited costs work even when it adds no points
+          raise InvalidDataError, "glyph is too complex" if @point_budget.negative?
+
           flags = u16(p)
           gid = u16(p + 2)
           p += 4
@@ -343,6 +392,9 @@ module Rbplot
             p += 8
           end
           read_glyph(gid, depth + 1).each do |contour|
+            @point_budget -= contour.length # copies at every level count too
+            raise InvalidDataError, "glyph is too complex" if @point_budget.negative?
+
             out << contour.map { |x, y, on| [a * x + c * y + dx, b * x + d * y + dy, on] }
           end
           break if (flags & 0x20).zero?

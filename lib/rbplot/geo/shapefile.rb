@@ -37,6 +37,8 @@ module Rbplot
           idx += 1
         end
         records
+      rescue NoMethodError, TypeError, ArgumentError, RangeError, FloatDomainError => e
+        raise InvalidDataError, "#{File.basename(path.to_s)} is not a valid shapefile (#{e.class})"
       end
 
       def sibling(path, ext)
@@ -59,7 +61,13 @@ module Rbplot
         return nil unless POLYGON_TYPES.include?(type)
 
         num_parts, num_points = content[36, 8].unpack("VV")
+        if num_parts.nil? || num_points.nil? || 44 + 4 * num_parts + 16 * num_points > content.bytesize
+          raise InvalidDataError, "shapefile record is truncated"
+        end
         parts = content[44, 4 * num_parts].unpack("V*")
+        unless parts.each_cons(2).all? { |a, b| a <= b } && parts.all? { |q| q < num_points }
+          raise InvalidDataError, "shapefile record has invalid part offsets"
+        end
         coords = content[44 + 4 * num_parts, 16 * num_points].unpack("E*")
         rings = parts.each_with_index.map do |start, i|
           stop = i + 1 < parts.length ? parts[i + 1] : num_points
@@ -103,6 +111,7 @@ module Rbplot
           fields << [name, type, size]
           off += 32
         end
+        count = [count, record_len.positive? ? (data.bytesize - header_len) / record_len : 0].min.clamp(0, 10_000_000)
         Array.new(count) do |i|
           rec = data.byteslice(header_len + i * record_len, record_len)
           next {} if rec.nil? || rec.empty?
@@ -114,6 +123,8 @@ module Rbplot
             [name, dbf_value(raw, type, encoding)]
           end
         end
+      rescue NoMethodError, TypeError, ArgumentError, RangeError, EncodingError => e
+        raise InvalidDataError, "#{File.basename(path.to_s)} is not a valid dBASE file (#{e.class})"
       end
 
       def dbf_value(raw, type, encoding)

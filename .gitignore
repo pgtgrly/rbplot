@@ -34,3 +34,6 @@ packages/wasm/rbplot.rb
 packages/wasm/LICENSE
 packages/wasm/node_modules/
 packages/wasm/package-lock.json
+fuzz/corpus/
+fuzz/work/
+fuzz/crashes/

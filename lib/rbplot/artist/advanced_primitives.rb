@@ -745,6 +745,9 @@ module Rbplot
           @u = Data.to_array(u).map(&:to_f)
           @v = Data.to_array(v).map(&:to_f)
         end
+        unless [@y, @u, @v].all? { |a| a.length == @x.length }
+          raise InvalidDataError, "quiver needs x, y, u and v of the same length (got #{[@x, @y, @u, @v].map(&:length).join(', ')})"
+        end
 
         @mags = @u.each_with_index.map { |uv, i| Math.hypot(uv, @v[i]) }
         @vmin = @mags.min || 0.0
@@ -941,6 +944,8 @@ module Rbplot
             cx = group_left + (j + 0.5) * slot_w
             x0, y0 = transform.data_to_px(cx - bar_w / 2.0, 0.0)
             x1, y1 = transform.data_to_px(cx + bar_w / 2.0, val)
+            next unless x0.finite? && x1.finite? && y0.finite? && y1.finite?
+
             rx = [x0, x1].min
             ry = [y0, y1].min
             rw = (x1 - x0).abs
@@ -1121,6 +1126,7 @@ module Rbplot
         end
         @yrange = [yrange[0].to_f, yrange[1].to_f]
         @colors = color.is_a?(Array) ? color.map { |c| Color.resolve(c) } : [Color.resolve(color)]
+        raise InvalidStyleError, "broken_barh color: list is empty" if @colors.empty?
         @edgecolor = edgecolor ? Color.resolve(edgecolor) : nil
         @edgewidth = edgewidth.to_f
         @bar_labels = bar_labels

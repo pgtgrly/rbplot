@@ -367,6 +367,7 @@ module Rbplot
 
       xs = points.map(&:first)
       ys = points.map(&:last)
+      return points unless (xs + ys).all? { |v| v.is_a?(Numeric) && v.finite? }
       # Require strictly increasing x for monotone Hermite; otherwise fall back cleanly
       return points unless xs.each_cons(2).all? { |a, b| b > a + 1e-12 }
 

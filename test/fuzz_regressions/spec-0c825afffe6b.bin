@@ -1,0 +1,1 @@
+{"schema":"rbplot.spec.v1","width":600,"height":400,"theme":"impeccable","xformatter":"auto","yformatter":"auto","aspect":"auto","series":[{"type":"cohort_heatmap","values":{"Jan":[100.0,82.0,67.2,55.1,[],37.1],"Feb":[100.0,83.2,69.2,57.6,47.9],"Mar":[100.0,84.4,71.2,60.1],"Apr":[100.0,85.6,73.3],"May":[100.0,86.8]}}]}

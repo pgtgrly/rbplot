@@ -1,0 +1,1 @@
+{"schema":"rbplot.spec.v1","width":600,"height":350,"theme":"impeccable","title":"Units sold","xformatter":"auto","yformatter":"auto","legend":{"visible":true,"loc":"auto"},"aspect":"auto","series":[{"type":"grouped_bar","values":{"Plan":[-1e308,55,30],"Actual":[44,51,1e308]},"categories":["North","South","East"],"show_values":true}]}

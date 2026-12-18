@@ -1,0 +1,1 @@
+{"data":{"values":[{"t":4294967296,"v":1},{"t":"20²5-02-01","v":4}]},"mark":{"type":"line","point":true},"encoding":{"x":{"field":"t","tqpe":"temporel"},"y":{"field":"v","type":"quantitative","aggregate":"sum"}}}

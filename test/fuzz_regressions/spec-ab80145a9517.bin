@@ -1,0 +1,1 @@
+{"schema":"rbplot.spec.v1","width":500,"height":400,"theme":"impeccable","subtitle":"Accuracy:50)","xlabel":"Predicted","ylabel":"Actual","ÿÿÿmatter":"auto","yformatter":"auto","grid":false,"aspect":"auto","series":[{"type":"confusion_matrix","z":[[50,3,2],[4,41,5],[1,6,38]],"labels":["cat","dog","fox"],"normalize":true}]}

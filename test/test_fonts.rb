@@ -244,3 +244,57 @@ class TestFonts < Minitest::Test
     assert_operator partial, :>, 50, "edges are anti-aliased"
   end
 end
+
+# Hostile fonts built byte by byte (no real font data), for the parser's resource limits.
+class TestHostileFonts < Minitest::Test
+  def font_with(glyphs)
+    glyf = +"".b
+    offsets = []
+    glyphs.each do |g|
+      offsets << glyf.bytesize
+      glyf << g << ("\x00".b * ((4 - g.bytesize % 4) % 4))
+    end
+    offsets << glyf.bytesize
+    head = ("\x00".b * 54).tap do |h|
+      h[18, 2] = [1000].pack("n")
+      h[50, 2] = [1].pack("n") # long loca
+    end
+    hhea = ("\x00".b * 36).tap { |h| h[34, 2] = [glyphs.length].pack("n") }
+    maxp = [0x00005000, glyphs.length].pack("Nn")
+    hmtx = ([500, 0] * glyphs.length).pack("n*")
+    tables = { "head" => head, "hhea" => hhea, "maxp" => maxp, "hmtx" => hmtx, "loca" => offsets.pack("N*"), "glyf" => glyf }
+    Rbplot::Fonts::TrueType.new(Rbplot::Fonts::TrueType.allocate.send(:build_font, tables))
+  end
+
+  def simple_triangle
+    [1, 0, 0, 10, 10].pack("s>5") + [2].pack("n") + [0].pack("n") + [1, 1, 1].pack("C3") + [0, 5, 10, 0, 10, 0].pack("s>6")
+  end
+
+  # A composite glyph made of `count` copies of glyph `gid`.
+  def composite(gid, count)
+    rec = [-1, 0, 0, 10, 10].pack("s>5")
+    count.times { |i| rec << [(i < count - 1 ? 0x20 : 0) | 0x01, gid, 0, 0].pack("nns>s>") }
+    rec
+  end
+
+  def test_exponential_composites_are_refused_quickly
+    font = font_with(["".b, simple_triangle, composite(1, 60), composite(2, 60), composite(3, 60), composite(4, 60)])
+    assert_equal 3, font.contours(1).first.length
+    started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    assert_raises(Rbplot::InvalidDataError) { font.polygons(5) } # 60^4 triangles
+    assert_operator Process.clock_gettime(Process::CLOCK_MONOTONIC) - started, :<, 2.0
+  end
+
+  def test_contour_ends_must_increase
+    bad = [2, 0, 0, 10, 10].pack("s>5") + [5, 2].pack("n2") + [0].pack("n") + ([1] * 3).pack("C3") + ([0] * 6).pack("s>6")
+    font = font_with(["".b, bad])
+    assert_raises(Rbplot::InvalidDataError) { font.contours(1) }
+  end
+
+  def test_truncated_tables_are_rejected
+    font = font_with(["".b, simple_triangle])
+    data = font.data.dup
+    assert_raises(Rbplot::InvalidDataError) { Rbplot::Fonts::TrueType.new(data.byteslice(0, 60)) }
+    assert_raises(Rbplot::InvalidDataError) { Rbplot::Fonts::TrueType.new("\x00\x01\x00\x00".b + data.byteslice(4, 8).to_s) }
+  end
+end

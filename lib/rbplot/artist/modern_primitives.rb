@@ -470,11 +470,16 @@ module Rbplot
 
       def normalize_cohorts(cohorts)
         cohorts.map do |k, v|
-          if v.is_a?(Hash)
-            { label: k.to_s, size: v[:size] || v["size"], values: Array(v[:values] || v["values"]) }
-          else
-            { label: k.to_s, size: nil, values: Array(v) }
+          row = if v.is_a?(Hash)
+                  { label: k.to_s, size: v[:size] || v["size"], values: Array(v[:values] || v["values"]) }
+                else
+                  { label: k.to_s, size: nil, values: Array(v) }
+                end
+          unless row[:values].all? { |x| x.nil? || x.is_a?(Numeric) }
+            raise InvalidDataError, "cohort #{row[:label].inspect}: values must be numbers or nil"
           end
+
+          row
         end
       end
     end

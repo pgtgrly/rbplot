@@ -54,6 +54,9 @@ module Rbplot
         ax.subtitle = subtitle if subtitle
         render_view(ax, spec, "$")
         fig
+      rescue *Spec::MALFORMED => e
+        raise SpecError.new("Invalid Vega-Lite spec: #{e.class}: #{e.message.to_s[0, 160]}",
+                            diagnostics: [{ path: "$", message: e.message.to_s[0, 160], suggestion: nil }])
       end
 
       def render_view(ax, spec, path)
@@ -207,9 +210,10 @@ module Rbplot
 
       def stringify(obj)
         case obj
-        when Hash then obj.to_h { |k, v| [k.to_s, stringify(v)] }
+        when Hash then obj.to_h { |k, v| [Spec.scrub(k.to_s), stringify(v)] }
         when Array then obj.map { |v| stringify(v) }
         when Symbol then obj.to_s
+        when String then Spec.scrub(obj)
         else obj
         end
       end
