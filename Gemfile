@@ -25,4 +25,5 @@ group :integrations, optional: true do
   gem "avo", ">= 3.0"
   gem "ruby-units", ">= 4.0"
   gem "unitwise", ">= 2.3"
+  gem "anthropic", ">= 2.0"
 end

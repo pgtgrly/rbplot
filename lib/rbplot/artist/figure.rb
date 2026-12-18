@@ -301,10 +301,12 @@ module Rbplot
     # --- Multi-Backend Rendering & Export ---
 
     # Zero-dependency pure-Ruby SVG 1.1 string.
-    def to_svg
+    # embed_spec: true stores the Chart Spec inside the SVG (see Rbplot.from_image).
+    def to_svg(embed_spec: Rbplot.config.embed_spec)
       backend_instance = Backends.build(:svg, self)
       render_to(backend_instance)
-      backend_instance.to_svg
+      svg = backend_instance.to_svg
+      embed_spec ? ImageSpec.embed_svg(svg, to_spec) : svg
     end
 
     # Embeddable HTML snippet (returns html_safe String automatically in Rails).
@@ -352,12 +354,13 @@ module Rbplot
     end
 
     # Zero-dependency pure-Ruby RGBA PNG binary string (supports `scale: 2` for Retina HiDPI).
-    def to_png(native: :auto, scale: 1)
+    def to_png(native: :auto, scale: 1, embed_spec: Rbplot.config.embed_spec)
       backend_instance = Backends.build(:png, self)
       backend_instance.native = native if backend_instance.respond_to?(:native=)
       backend_instance.scale = scale.to_f if backend_instance.respond_to?(:scale=)
       render_to(backend_instance)
-      backend_instance.to_png
+      png = backend_instance.to_png
+      embed_spec ? ImageSpec.embed_png(png, to_spec) : png
     end
 
     # Base64 PNG data URI — works universally in Gmail, Outlook, Apple Mail, Slack, and `<img src>`.
@@ -413,6 +416,11 @@ module Rbplot
     # Deterministic statistical summary & WCAG screen-reader alt-text (`Rbplot::Agent::Describe::Summary`).
     def describe
       Agent::Describe.summarize(self)
+    end
+
+    # Answers a question from the chart's data ("Which month peaked?"); see Agent::Ask.
+    def ask(question)
+      Agent::Ask.ask(self, question)
     end
 
     # Round-trip Chart Spec v1 Hash representation for storage, patching, and agent workflows.
@@ -473,16 +481,16 @@ module Rbplot
     # `.txt` -> Braille terminal art, `.json` -> Vector Scene Graph JSON, other formats -> configured backend.
     # dpi: (Matplotlib compatibility) sets PNG resolution relative to 100 dpi, so
     # dpi: 200 writes a 2x image; vector formats ignore it. scale: sets it directly.
-    def save(path, backend: nil, dpi: nil, scale: nil, **_ignored)
+    def save(path, backend: nil, dpi: nil, scale: nil, embed_spec: Rbplot.config.embed_spec, **_ignored)
       target = backend ? normalize_backend(backend) : infer_backend_for_path(path)
       png_scale = (scale || (dpi ? dpi.to_f / 100.0 : 1.0)).to_f.clamp(1.0, 4.0)
       case target
       when :svg
-        File.write(path, to_svg)
+        File.write(path, to_svg(embed_spec: embed_spec))
       when :pdf
         File.binwrite(path, to_pdf)
       when :png
-        File.binwrite(path, to_png(scale: png_scale))
+        File.binwrite(path, to_png(scale: png_scale, embed_spec: embed_spec))
       when :html
         backend_instance = Backends.build(:html, self)
         backend_instance.save(path) { render_to(backend_instance) }

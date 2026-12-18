@@ -28,7 +28,8 @@ module Rbplot
         rbplot maps list                       Bundled maps, worldviews and optional packs
         rbplot maps install [medium] [--url U] Download a map pack (checked against its SHA-256)
         rbplot maps geojson <file.shp> [-o out.geojson]  Convert a shapefile to GeoJSON
-        rbplot mcp                             Start built-in zero-dependency MCP JSON-RPC 2.0 stdio server
+        rbplot mcp [--rails] [--require FILE]  Start the MCP stdio server (--rails: boot the app in the
+                                               current directory and serve its registered charts)
         rbplot help                            Show this help message
     TXT
 
@@ -49,8 +50,7 @@ module Rbplot
         puts JSON.pretty_generate(Rbplot.spec_schema)
         0
       when "mcp"
-        Rbplot.mcp_server.run
-        0
+        run_mcp(argv)
       when "demo"
         run_demo(argv.first || "rbplot_demo")
       when "plot"
@@ -158,33 +158,63 @@ module Rbplot
     end
 
     def run_audit(argv)
-      opts = { fix: false, json: false }
+      opts = { fix: false, format: "markdown", fail_on: "error" }
       parser = OptionParser.new do |o|
-        o.banner = "Usage: rbplot audit <spec.json|-> [options]"
+        o.banner = "Usage: rbplot audit <spec.json ...|-> [options]"
         o.on("--fix", "Apply auto_fix! and report before/after scores") { opts[:fix] = true }
-        o.on("--json", "Output JSON report") { opts[:json] = true }
+        o.on("--json", "Output JSON report") { opts[:format] = "json" }
+        o.on("--format FORMAT", %w[markdown json github], "markdown (default), json or github (Actions annotations)") { |v| opts[:format] = v }
+        o.on("--fail-on LEVEL", %w[error warning never], "Exit 1 on errors (default), warnings, or never") { |v| opts[:fail_on] = v }
       end
       parser.parse!(argv)
+      sources = argv.empty? ? ["-"] : argv
 
-      source = argv.shift || "-"
-      json_str = source == "-" ? $stdin.read : File.read(source, encoding: "UTF-8")
-      fig = Rbplot.from_spec(json_str)
+      failed = false
+      sources.each do |source|
+        json_str = source == "-" ? $stdin.read : File.read(source, encoding: "UTF-8")
+        fig = Rbplot.from_spec(json_str)
 
-      if opts[:fix]
-        res = fig.auto_fix!
-        if opts[:json]
-          puts JSON.pretty_generate(before: res[:before].to_h, after: res[:after].to_h, applied_fixes: res[:applied_fixes])
-        else
-          puts "Before: #{res[:before].score}/100 (#{res[:before].grade}) -> After: #{res[:after].score}/100 (#{res[:after].grade})"
-          res[:applied_fixes].each { |f| puts "  fixed: #{f}" }
-          puts res[:after].to_markdown
+        if opts[:fix]
+          res = fig.auto_fix!
+          if opts[:format] == "json"
+            puts JSON.pretty_generate(file: source, before: res[:before].to_h, after: res[:after].to_h, applied_fixes: res[:applied_fixes])
+          else
+            puts "#{source}: #{res[:before].score}/100 (#{res[:before].grade}) -> #{res[:after].score}/100 (#{res[:after].grade})"
+            res[:applied_fixes].each { |f| puts "  fixed: #{f}" }
+            puts res[:after].to_markdown if opts[:format] == "markdown"
+          end
+          failed ||= audit_failed?(res[:after], opts[:fail_on])
+          next
         end
-        return res[:after].passed? ? 0 : 1
-      end
 
-      report = fig.critique
-      puts(opts[:json] ? report.to_json(pretty: true) : report.to_markdown)
-      report.passed? ? 0 : 1
+        report = fig.critique
+        case opts[:format]
+        when "json" then puts report.to_json(pretty: true)
+        when "github" then github_annotations(source, report).each { |line| puts line }
+        else puts(sources.length > 1 ? "## #{source}\n\n#{report.to_markdown}" : report.to_markdown)
+        end
+        failed ||= audit_failed?(report, opts[:fail_on])
+      end
+      failed ? 1 : 0
+    end
+
+    def audit_failed?(report, level)
+      case level
+      when "never" then false
+      when "warning" then !(report.errors.empty? && report.warnings.empty?)
+      else !report.errors.empty?
+      end
+    end
+
+    # GitHub Actions workflow commands: one annotation per issue, on the spec file.
+    def github_annotations(source, report)
+      kinds = { error: "error", warning: "warning", info: "notice" }
+      esc = ->(s) { s.to_s.gsub("%", "%25").gsub("\r", "%0D").gsub("\n", "%0A") }
+      prop = ->(s) { esc.call(s).gsub(":", "%3A").gsub(",", "%2C") }
+      report.issues.map do |i|
+        msg = [i.message, i.suggestion].compact.join(" ")
+        "::#{kinds.fetch(i.severity, 'notice')} file=#{prop.call(source)},title=#{prop.call("rbplot #{i.code}")}::#{esc.call(msg)}"
+      end
     end
 
     def emit_figure(fig, opts)
@@ -208,6 +238,26 @@ module Rbplot
       out ? File.write(out, result.code) : puts(result.code)
       result.warnings.each { |w| warn "rbplot: could not translate #{w}" }
       result.warnings.empty? ? 0 : 2
+    end
+
+    def run_mcp(argv)
+      requires = []
+      rails = false
+      OptionParser.new do |o|
+        o.on("--rails") { rails = true }
+        o.on("--require FILE") { |v| requires << v }
+      end.parse!(argv)
+      if rails
+        env = File.expand_path("config/environment.rb")
+        raise Rbplot::InvalidDataError, "No Rails app here (#{env} not found)" unless File.exist?(env)
+
+        require env
+        Dir[File.expand_path("config/rbplot_charts.rb"), File.expand_path("app/charts/**/*.rb")].sort.each { |f| require f }
+        Rbplot::Admin.define! if defined?(Rbplot::Admin)
+      end
+      requires.each { |f| require File.expand_path(f) }
+      Rbplot.mcp_server.run
+      0
     end
 
     def run_maps(argv)

@@ -91,7 +91,10 @@ module Rbplot
                 "mimeType" => AppView::MIME_TYPE,
                 "_meta" => { "ui" => { "prefersBorder" => true } }
               }
-            ]
+            ] + Catalog.entries.map do |e|
+              { "uri" => "rbplot://charts/#{e.name}", "name" => e.name.to_s, "description" => e.description,
+                "mimeType" => "image/svg+xml" }
+            end
           })
         when "resources/read"
           handle_resource_read(id, params)
@@ -175,6 +178,14 @@ module Rbplot
         when "rbplot://schema.json"
           ok_response(id, {
             "contents" => [{ "uri" => uri, "mimeType" => "application/schema+json", "text" => JSON.pretty_generate(Agent::Spec.schema) }]
+          })
+        when %r{\Arbplot://charts/([\w.-]+)\z}
+          fig = Catalog.render(Regexp.last_match(1))
+          ok_response(id, {
+            "contents" => [
+              { "uri" => uri, "mimeType" => "image/svg+xml", "text" => fig.to_svg },
+              { "uri" => "#{uri}#spec", "mimeType" => "application/json", "text" => JSON.generate(fig.to_spec) }
+            ]
           })
         when AppView::RESOURCE_URI
           ok_response(id, {

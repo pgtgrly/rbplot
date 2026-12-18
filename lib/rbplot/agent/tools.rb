@@ -103,6 +103,36 @@ module Rbplot
           }
         },
         {
+          name: "rbplot_ask",
+          description: "Answer a question about a chart from its data (peaks, lows, totals, averages, trends, a value at a point, change between points, comparisons). Returns text plus the evidence used, or says it cannot answer.",
+          input_schema: {
+            "type" => "object",
+            "properties" => {
+              "question" => { "type" => "string" },
+              "spec" => { "type" => "object" },
+              "figure_id" => { "type" => "string" }
+            },
+            "required" => ["question"]
+          }
+        },
+        {
+          name: "rbplot_app_charts",
+          description: "List the named charts this application offers (registered with Rbplot.register_chart), with their parameters.",
+          input_schema: { "type" => "object", "properties" => {} }
+        },
+        {
+          name: "rbplot_app_chart",
+          description: "Render one of the application's named charts with live data. Returns the SVG, its Chart Spec and a description.",
+          input_schema: {
+            "type" => "object",
+            "properties" => {
+              "name" => { "type" => "string" },
+              "params" => { "type" => "object" }
+            },
+            "required" => ["name"]
+          }
+        },
+        {
           name: "rbplot_diff",
           description: "Deterministically compare two session figures (`figure_a`, `figure_b`) or Chart Specs structurally via SceneGraph and optionally pixel-by-pixel via RGBA buffers.",
           input_schema: {
@@ -215,6 +245,15 @@ module Rbplot
           run_describe(args, store)
         when "rbplot_diff"
           run_diff(args, store)
+        when "rbplot_ask"
+          fig = resolve_target_figure(args, store)
+          { ok: true, data: Ask.ask(fig, args["question"].to_s).to_h }
+        when "rbplot_app_charts"
+          { ok: true, data: { charts: Catalog.entries.map(&:to_h) } }
+        when "rbplot_app_chart"
+          fig = Catalog.render(args["name"].to_s, args["params"] || {})
+          id = store.respond_to?(:store) ? store.store(fig) : nil
+          { ok: true, data: { figure_id: id, svg: fig.to_svg, spec: fig.to_spec, description: Describe.summarize(fig).alt_text }.compact }
         when "rbplot_spec_schema"
           {
             ok: true,

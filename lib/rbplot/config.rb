@@ -12,7 +12,9 @@ module Rbplot
   #     c.fiscal_year_start = 4  # April-March fiscal years: "Q1 FY26" ticks
   #   end
   class Config
-    attr_accessor :locale, :currency, :time_zone, :worldview, :map_detail, :fiscal_year_start, :fiscal_year_label
+    attr_accessor :locale, :currency, :time_zone, :worldview, :map_detail, :fiscal_year_start, :fiscal_year_label,
+                  # Store the Chart Spec inside SVG and PNG output (Rbplot.from_image reads it back).
+                  :embed_spec
 
     def initialize
       reset!
@@ -26,6 +28,7 @@ module Rbplot
       @map_detail = nil
       @fiscal_year_start = nil
       @fiscal_year_label = nil
+      @embed_spec = false
       self
     end
   end

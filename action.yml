@@ -1,0 +1,34 @@
+name: rbplot audit
+description: Check Chart Spec files for misleading or unreadable charts and annotate the pull request.
+author: Pranav Garg
+branding:
+  icon: bar-chart-2
+  color: green
+inputs:
+  paths:
+    description: Glob patterns for Chart Spec JSON files, separated by spaces (** is recursive).
+    default: "**/*.rbplot.json"
+  fail-on:
+    description: Fail the step on "error" (default), "warning", or "never".
+    default: error
+  ruby-version:
+    description: Ruby to set up; leave empty to use the Ruby already on the runner.
+    default: "3.3"
+runs:
+  using: composite
+  steps:
+    - if: inputs.ruby-version != ''
+      uses: ruby/setup-ruby@v1
+      with:
+        ruby-version: ${{ inputs.ruby-version }}
+    - name: Audit chart specs
+      shell: bash
+      env:
+        RBPLOT_PATHS: ${{ inputs.paths }}
+        RBPLOT_FAIL_ON: ${{ inputs.fail-on }}
+      run: |
+        shopt -s globstar nullglob
+        files=()
+        for pattern in $RBPLOT_PATHS; do files+=($pattern); done
+        if [ ${#files[@]} -eq 0 ]; then echo "No chart specs matched: $RBPLOT_PATHS"; exit 0; fi
+        ruby -I "$GITHUB_ACTION_PATH/lib" "$GITHUB_ACTION_PATH/exe/rbplot" audit --format github --fail-on "$RBPLOT_FAIL_ON" "${files[@]}"
