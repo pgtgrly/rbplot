@@ -73,9 +73,18 @@ module Rbplot
           plot_box = apply_aspect_ratio(plot_box, eff_xlim, eff_ylim, @aspect)
         end
 
+        unless pie_mode || inset?
+          renderer.register_plot_area(
+            box: plot_box, xlim: eff_xlim, ylim: eff_ylim,
+            xscale: scale_name(@xscale), yscale: scale_name(@yscale), polar: false
+          )
+        end
+
         unless pie_mode
           bg = @facecolor ? Color.resolve(@facecolor) : t.axes_facecolor
-          renderer.draw_rect(plot_box[:x], plot_box[:y], plot_box[:width], plot_box[:height], fill: bg, stroke: nil)
+          renderer.with_group(inset? ? "rp-inset-bg" : "rp-axes-bg") do
+            renderer.draw_rect(plot_box[:x], plot_box[:y], plot_box[:width], plot_box[:height], fill: bg, stroke: nil)
+          end
         end
 
         x_label_map = (@custom_xticks && @custom_xticklabels) ? @custom_xticks.zip(@custom_xticklabels).to_h : nil
@@ -86,18 +95,11 @@ module Rbplot
           x_label_map: x_label_map, time_zone: @time_zone
         )
 
-        unless pie_mode || inset?
-          renderer.register_plot_area(
-            box: plot_box, xlim: eff_xlim, ylim: eff_ylim,
-            xscale: scale_name(@xscale), yscale: scale_name(@yscale), polar: false
-          )
-        end
-
         x_ticks = pie_mode ? [] : compute_ticks(:x, eff_xlim)
         y_ticks = pie_mode ? [] : compute_ticks(:y, eff_ylim)
         x_minor = (!pie_mode && (@minor_ticks || minor_grid_enabled?)) ? compute_minor_ticks(:x, x_ticks, eff_xlim) : []
         y_minor = (!pie_mode && (@minor_ticks || minor_grid_enabled?)) ? compute_minor_ticks(:y, y_ticks, eff_ylim) : []
-        draw_grid(renderer, transform, x_ticks, y_ticks, x_minor, y_minor) unless pie_mode
+        renderer.with_group("rp-grid") { draw_grid(renderer, transform, x_ticks, y_ticks, x_minor, y_minor) } unless pie_mode
 
         renderer.with_clip(plot_box[:x], plot_box[:y], plot_box[:width], plot_box[:height]) do
           @series.each_with_index.sort_by { |s, i| [s.zorder, i] }.each do |artist, idx|
@@ -485,20 +487,22 @@ module Rbplot
         end
 
         left_vis = @spines[:left][:visible].nil? ? t.spines_visible[:left] : @spines[:left][:visible]
-        y_ticks.each_with_index do |yv, i|
-          next unless transform.yscale.valid_value?(yv)
+        renderer.with_group("rp-yaxis") do
+          y_ticks.each_with_index do |yv, i|
+            next unless transform.yscale.valid_value?(yv)
 
-          _, py = transform.data_to_px(transform.xlim[0], yv)
-          next if py < y0 - 1.0 || py > y1 + 1.0
+            _, py = transform.data_to_px(transform.xlim[0], yv)
+            next if py < y0 - 1.0 || py > y1 + 1.0
 
-          if left_vis
-            renderer.draw_line(x0 - t.tick_length, py, x0, py, stroke: t.spine_color, stroke_width: 0.9)
+            if left_vis
+              renderer.draw_line(x0 - t.tick_length, py, x0, py, stroke: t.spine_color, stroke_width: 0.9)
+            end
+            next if @hide_yticklabels
+
+            lbl = (@custom_yticklabels && @custom_yticklabels[i]) || transform.format_y(yv)
+            renderer.draw_text(x0 - t.tick_length - 4.0, py, lbl, color: t.axis_color, size: tick_sz,
+                               anchor: :end, baseline: :central, family: active_font_family, tabular_nums: true)
           end
-          next if @hide_yticklabels
-
-          lbl = (@custom_yticklabels && @custom_yticklabels[i]) || transform.format_y(yv)
-          renderer.draw_text(x0 - t.tick_length - 4.0, py, lbl, color: t.axis_color, size: tick_sz,
-                             anchor: :end, baseline: :central, family: active_font_family, tabular_nums: true)
         end
       end
 

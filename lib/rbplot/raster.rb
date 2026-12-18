@@ -35,7 +35,9 @@ module Rbplot
       attr_writer :canvas_class
 
       def canvas_class
-        @canvas_class || Canvas
+        return @canvas_class if @canvas_class
+
+        Native.enabled? && defined?(Native::Canvas) ? Native::Canvas : Canvas
       end
     end
 

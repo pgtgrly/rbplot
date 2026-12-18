@@ -126,29 +126,28 @@ module Rbplot
       end
 
       def summarize_xy_series(type, name, xs, ys, ax, insights)
-        pairs = xs.zip(ys).select { |x, y| x.is_a?(Numeric) && y.is_a?(Numeric) && x.finite? && y.finite? }
-        return { type: type, label: name, count: 0 } if pairs.empty?
+        st = series_stats(xs, ys)
+        return { type: type, label: name, count: 0 } if st[:count].zero?
 
-        vals = pairs.map(&:last)
-        stats = basic_stats(vals)
-        first_y = vals.first
-        last_y = vals.last
+        stats = stats_hash(st)
+        first_y = ys[st[:first_index]]
+        last_y = ys[st[:last_index]]
         delta = last_y - first_y
         pct = first_y.abs > 1e-9 ? ((delta / first_y.abs) * 100.0).round(1) : nil
 
-        peak_pair = pairs.max_by(&:last)
-        trough_pair = pairs.min_by(&:last)
-        trend_info = linear_trend(pairs)
-        outliers = detect_outliers(vals)
+        peak_pair = [xs[st[:peak_index]], ys[st[:peak_index]]]
+        trough_pair = [xs[st[:trough_index]], ys[st[:trough_index]]]
+        trend_info = trend_from(st)
+        outlier_count = st[:outliers]
 
         lbl = name || ax.ylabel || "Series"
-        if pct && pairs.length >= 2
+        if pct && st[:count] >= 2
           dir = delta >= 0 ? "increased" : "decreased"
           insights << "#{lbl} #{dir} by #{pct.abs}% (from #{fmt_num(first_y)} to #{fmt_num(last_y)}), peaking at #{fmt_num(peak_pair[1])}."
         else
           insights << "#{lbl} spans #{fmt_num(stats[:min])} to #{fmt_num(stats[:max])} (mean #{fmt_num(stats[:mean])})."
         end
-        insights << "#{lbl} contains #{outliers.length} statistical outlier(s) (|z| > 2.5)." unless outliers.empty?
+        insights << "#{lbl} contains #{outlier_count} statistical outlier(s) (|z| > 2.5)." unless outlier_count.zero?
 
         stats.merge(
           type: type,
@@ -161,32 +160,78 @@ module Rbplot
           trough: { x: format_x_val(trough_pair[0], ax), y: trough_pair[1].round(4) },
           trend: trend_info[:direction],
           r2: trend_info[:r2],
-          outlier_count: outliers.length
+          outlier_count: outlier_count
         )
       end
 
       def summarize_scatter(name, xs, ys, insights)
-        pairs = xs.zip(ys).select { |x, y| x.is_a?(Numeric) && y.is_a?(Numeric) && x.finite? && y.finite? }
-        return { type: "scatter", label: name, count: 0 } if pairs.empty?
+        st = series_stats(xs, ys)
+        return { type: "scatter", label: name, count: 0 } if st[:count].zero?
 
-        x_vals = pairs.map(&:first)
-        y_vals = pairs.map(&:last)
-        r = pearson_correlation(x_vals, y_vals)
-        stats = basic_stats(y_vals)
+        r = pearson_from(st)
+        stats = stats_hash(st)
 
         if r
           strength = r.abs >= 0.7 ? "strong" : (r.abs >= 0.4 ? "moderate" : "weak")
           sign = r >= 0 ? "positive" : "negative"
-          insights << "#{name || 'Scatter'} shows a #{strength} #{sign} correlation (r = #{r.round(2)}, n = #{pairs.length})."
+          insights << "#{name || 'Scatter'} shows a #{strength} #{sign} correlation (r = #{r.round(2)}, n = #{st[:count]})."
         end
 
         stats.merge(
           type: "scatter",
           label: name,
-          x_min: x_vals.min.round(4),
-          x_max: x_vals.max.round(4),
+          x_min: st[:x_min].round(4),
+          x_max: st[:x_max].round(4),
           pearson_r: r&.round(3)
         )
+      end
+
+      # Everything the series summaries need, in one place (rbplot-native computes the
+      # same numbers in one pass). Pairs where both values are finite numbers count.
+      def series_stats(xs, ys)
+        if Native.enabled? && (fast = Native.xy_summary(xs, ys))
+          return fast
+        end
+
+        idx = xs.each_index.select do |i|
+          x = xs[i]
+          y = ys[i]
+          x.is_a?(Numeric) && y.is_a?(Numeric) && x.finite? && y.finite?
+        end
+        return { count: 0 } if idx.empty?
+
+        x_vals = idx.map { |i| xs[i] }
+        vals = idx.map { |i| ys[i] }
+        n = vals.length
+        sorted = vals.sort
+        mean = vals.sum / n.to_f
+        mid = n / 2
+        var = vals.sum { |v| (v - mean)**2 } / n.to_f
+        std = Math.sqrt(var)
+        mx = x_vals.sum / n.to_f
+        peak = idx[vals.each_index.max_by { |i| vals[i] }]
+        trough = idx[vals.each_index.min_by { |i| vals[i] }]
+        outliers = n < 5 || std < 1e-9 ? 0 : vals.count { |v| ((v - mean).abs / std) > 2.5 }
+        {
+          count: n, first_index: idx.first, last_index: idx.last, peak_index: peak, trough_index: trough,
+          x_min: x_vals.min, x_max: x_vals.max, min: sorted.first, max: sorted.last,
+          median: n.odd? ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2.0,
+          mean: mean, var: var, mx: mx, my: mean,
+          sxx: x_vals.sum { |x| (x - mx)**2 }, syy: vals.sum { |y| (y - mean)**2 },
+          sxy: x_vals.zip(vals).sum { |x, y| (x - mx) * (y - mean) },
+          outliers: outliers
+        }
+      end
+
+      def stats_hash(st)
+        {
+          count: st[:count],
+          min: st[:min].round(4),
+          max: st[:max].round(4),
+          mean: st[:mean].round(4),
+          median: st[:median].round(4),
+          std: Math.sqrt(st[:var]).round(4)
+        }
       end
 
       def summarize_bars(name, positions, values, ax, insights)
@@ -282,16 +327,17 @@ module Rbplot
       def linear_trend(pairs)
         return { direction: "flat", slope: 0.0, r2: 0.0 } if pairs.length < 3
 
-        n = pairs.length.to_f
-        xs = pairs.map(&:first)
-        ys = pairs.map(&:last)
-        mx = xs.sum / n
-        my = ys.sum / n
-        sxx = xs.sum { |x| (x - mx)**2 }
-        syy = ys.sum { |y| (y - my)**2 }
+        trend_from(series_stats(pairs.map(&:first), pairs.map(&:last)))
+      end
+
+      def trend_from(st)
+        return { direction: "flat", slope: 0.0, r2: 0.0 } if st[:count] < 3
+
+        sxx = st[:sxx]
+        syy = st[:syy]
         return { direction: "flat", slope: 0.0, r2: 0.0 } if sxx < 1e-12 || syy < 1e-12
 
-        sxy = pairs.sum { |x, y| (x - mx) * (y - my) }
+        sxy = st[:sxy]
         slope = sxy / sxx
         r2 = (sxy**2) / (sxx * syy)
         return { direction: "flat", slope: 0.0, r2: 0.0 } unless slope.finite? && r2.finite?
@@ -309,17 +355,17 @@ module Rbplot
       end
 
       def pearson_correlation(xs, ys)
-        return nil if xs.length < 3
+        pearson_from(series_stats(xs, ys))
+      end
 
-        n = xs.length.to_f
-        mx = xs.sum / n
-        my = ys.sum / n
-        sxx = xs.sum { |x| (x - mx)**2 }
-        syy = ys.sum { |y| (y - my)**2 }
+      def pearson_from(st)
+        return nil if st[:count] < 3
+
+        sxx = st[:sxx]
+        syy = st[:syy]
         return nil if sxx < 1e-12 || syy < 1e-12
 
-        sxy = xs.zip(ys).sum { |x, y| (x - mx) * (y - my) }
-        (sxy / Math.sqrt(sxx * syy)).clamp(-1.0, 1.0)
+        (st[:sxy] / Math.sqrt(sxx * syy)).clamp(-1.0, 1.0)
       end
 
       def detect_outliers(vals)

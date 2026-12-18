@@ -10,7 +10,8 @@ group :development, :test do
   gem "rexml", "~> 3.3"
 end
 
-# Optional data libraries exercised by test/test_integrations.rb.
+# Optional libraries exercised by test/test_integrations.rb, test/test_admin.rb and
+# test/integration/avo_app.rb.
 #   BUNDLE_WITH=integrations bundle install
 group :integrations, optional: true do
   gem "numo-narray", "~> 0.9"
@@ -18,4 +19,8 @@ group :integrations, optional: true do
   gem "railties", ">= 7.1"
   gem "activerecord", ">= 7.1"
   gem "sqlite3", ">= 1.6"
+  gem "arbre", ">= 1.6"
+  gem "administrate", ">= 0.20"
+  gem "blazer", ">= 3.0"
+  gem "avo", ">= 3.0"
 end

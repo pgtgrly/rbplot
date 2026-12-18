@@ -326,6 +326,17 @@ module Rbplot
       html.respond_to?(:html_safe) ? html.html_safe : html
     end
 
+    # Interactive widget that draws point and line series with WebGL2 (Canvas 2D where WebGL2
+    # is missing): pan and zoom through millions of points with live axes. Same embedding as
+    # to_interactive_html; save it with fig.save("chart.html", backend: :webgl).
+    def to_webgl_html(nonce: nil)
+      backend_instance = Backends.build(:webgl, self)
+      backend_instance.nonce = nonce
+      render_to(backend_instance)
+      html = backend_instance.to_html
+      html.respond_to?(:html_safe) ? html.html_safe : html
+    end
+
     # Zero-dependency pure-Ruby vector PDF 1.4 binary string.
     def to_pdf
       backend_instance = Backends.build(:pdf, self)
@@ -645,6 +656,7 @@ module Rbplot
       when "pdf" then :pdf
       when "png" then :png
       when "html", "interactive" then :html
+      when "webgl", "gpu" then :webgl
       when "terminal", "unicode", "ascii", "ansi" then :terminal
       else b.to_sym
       end

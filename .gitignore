@@ -21,3 +21,11 @@ doc/
 .vscode/
 *.swp
 Gemfile.lock
+
+# rbplot-native build output
+native/tmp/
+native/lib/rbplot_native/*.so
+native/lib/rbplot_native/*.bundle
+
+# Benchmark scratch output
+/big_*

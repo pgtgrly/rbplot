@@ -2,6 +2,38 @@
 
 All notable changes to `rbplot` are documented in this file.
 
+## [0.6.0] - Unreleased
+
+Builds the roadmap items 0.5 left open: a native accelerator, a WebGL renderer, admin-panel
+adapters and official-boundary maps.
+
+### Added
+- **rbplot-native** (`native/`, optional gem): C versions of datashade binning, spreading and
+  shading, the dense-scatter rasterizer, LTTB and M4 downsampling, KDE, the network force
+  layout, `Data.finite_minmax` and the statistics behind chart descriptions. 2-20x faster
+  with bit-for-bit identical output; `Rbplot.native?`, `RBPLOT_NATIVE=0`,
+  `Rbplot::Native.disable { }`, `rake test:native`, `benchmarks/native.rb`.
+- **WebGL widget:** `fig.to_webgl_html` and `fig.save(path, backend: :webgl)` draw point and
+  line series with WebGL2 at full resolution (Canvas 2D fallback). Wheel, drag and box zoom
+  with re-ticking x, y and grid; nearest-point tooltips; keyboard control; SVG series follow
+  the zoom and keep their z-order. Rails helpers accept `interactive: :webgl`.
+- **Admin panels:** `Rbplot::Admin.chart` / `.figure` for any SQL-shaped data with Blazer's
+  chart rules plus maps; an Arbre `rbplot` component for ActiveAdmin, an Avo `rbplot_chart`
+  field, `Administrate::Field::RbplotChart` with partials, and `Rbplot::Admin::Blazer` for
+  saved queries. Large results switch to WebGL automatically.
+- **Maps:** 33 national worldviews (`worldview: :ind`, `Rbplot.configure { |c| c.worldview }`),
+  India's official boundaries, an optional medium-detail pack (`rbplot maps install medium`,
+  SHA-256 checked, `detail: :medium`), ESRI shapefiles as `map:`, `Geo.register` for named
+  maps, `rbplot maps list | install | geojson`, `script/build_map_packs.rb`.
+
+### Changed
+- Bundled boundaries are rebuilt from Natural Earth 10m with shared borders simplified once,
+  so neighbouring regions stay flush. The India golden image changed accordingly.
+- Chart descriptions compute their statistics in one pass (about 30% faster on large series)
+  with unchanged results.
+- The SVG marks y ticks, gridlines and the axes background with `rp-yaxis`, `rp-grid` and
+  `rp-axes-bg` groups.
+
 ## [0.5.0] - Unreleased
 
 Implements most of the roadmap (see ROADMAP.md for what remains).

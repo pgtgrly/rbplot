@@ -135,6 +135,29 @@ perf << ["Scatter, 100,000 points, to SVG", Benchmark.realtime { f, a = Rbplot.s
 perf << ["Bar chart to PNG at 2x", Benchmark.realtime { quick_fig.to_png(scale: 2) }]
 perf << ["Bar chart to PDF", Benchmark.realtime { quick_fig.to_pdf }]
 fmt_time = ->(t) { t < 0.1 ? "#{(t * 1000).round} ms" : format("%.2f s", t) }
+# WebGL: a day of request latencies (log axis, time axis), every point kept.
+latency_fig = lambda do |n, figsize|
+  r = Random.new(11)
+  t0 = Time.utc(2026, 3, 2)
+  ts = Array.new(n) { t0 + r.rand * 86_400 }.sort
+  ms = ts.map do |t|
+    h = (t - t0) / 3600.0
+    base = 38 + 22 * Math.exp(-((h - 13)**2) / 8.0) + 30 * Math.exp(-((h - 20)**2) / 3.0)
+    v = base * Math.exp(0.35 * Math.sqrt(-2 * Math.log(1 - r.rand)) * Math.cos(2 * Math::PI * r.rand))
+    v *= 6 + r.rand * 20 if r.rand < 0.004
+    v
+  end
+  fig, ax = Rbplot.subplots(figsize: figsize)
+  ax.title = "#{n.to_s.reverse.scan(/\d{1,3}/).join(',').reverse} requests in a day"
+  ax.subtitle = "Response time (ms), log scale"
+  ax.scatter(ts, ms, alpha: n > 100_000 ? 0.12 : 0.22, size: 1.6, label: "request")
+  ax.set_yscale(:log)
+  ax.legend(false) if ax.respond_to?(:legend)
+  fig
+end
+webgl_home = latency_fig.call(50_000, [11.6, 4.4]).to_webgl_html
+webgl_demo = latency_fig.call(400_000, [12, 6.2]).to_webgl_html
+
 perf_rows = perf.map { |label, t| %(<tr><td>#{h(label)}</td><td class="num">#{fmt_time.call(t)}</td></tr>) }.join
 ruby_desc = "Ruby #{RUBY_VERSION}#{defined?(RubyVM::YJIT) && RubyVM::YJIT.enabled? ? ' with YJIT' : ''}"
 
@@ -194,6 +217,12 @@ home = <<~HTML
         <div class="point"><h3>Charts from your models</h3><p>Helpers take hashes from ActiveRecord or groupdate. Grammar charts on a relation run their <code>GROUP BY</code> in the database.</p>#{code_block(%(<%= rbplot_line_chart(Order.group_by_day(:created_at).sum(:total),\n                      title: "Revenue per day", yformatter: :currency) %>), 'erb')}</div>
         <div class="point"><h3>Zoom that drives Turbo</h3><p>Drag-to-zoom emits the selected range; the generated Stimulus controller reloads a Turbo Frame with it.</p>#{code_block(%(<div data-controller="rbplot-brush" data-rbplot-brush-frame-value="orders">\n  <%= rbplot_interactive_chart { |fig, ax| ax.plot(@days, @totals) } %>\n</div>), 'erb')}</div>
         <div class="point"><h3>Emails that respect dark mode</h3><p>Inline-attached retina PNGs, with a dark variant for clients that support it.</p>#{code_block(%(attach_rbplot(fig, name: "signups", dark: true)\n# in the view:\nrbplot_mail_picture("signups", alt: "Signups by weekday")))}</div>
+        <div class="point"><h3>Inside the admin you already run</h3><p>A component for ActiveAdmin, a field for Avo and Administrate, and charts for Blazer's saved queries.</p>#{code_block(%(# ActiveAdmin
+panel("Orders") { rbplot Order.group_by_day(:created_at).count }
+# Avo
+field :sales, as: :rbplot_chart do record.sales_by_month end))}</div>
+        <div class="point"><h3>Big data, still one gem</h3><p>Large results switch to a WebGL widget that pans and zooms through every point, with live axes.</p>#{code_block(%(<%= rbplot_chart(interactive: :webgl) { |fig, ax|
+      ax.scatter(@times, @latency_ms, alpha: 0.2) } %>), 'erb')}</div>
         <div class="point"><h3>PDF reports in pure Ruby</h3><p>Headings, paragraphs, vector charts and tables, with page numbers. No headless browser.</p>#{code_block(%(Rbplot.report(title: "Q4 review") do |r|\n  r.text("Revenue grew 18% quarter over quarter.")\n  r.figure(fig)\n  r.table(rows)\nend.save("q4.pdf")))}</div>
       </div>
       <figure class="figure" style="margin-top:clamp(48px,6vw,80px)">
@@ -250,9 +279,15 @@ home = <<~HTML
     <div class="wrap split">
       <div>
         <h2>Quick enough to <em>render per request.</em></h2>
-        <p class="muted prose">Long lines are downsampled without losing peaks, dense scatters become one embedded image, and a million points can be datashaded in about a second. Timings below were measured when this page was built (#{h(ruby_desc)}, one CPU core).</p>
+        <p class="muted prose">Long lines are downsampled without losing peaks, dense scatters become one embedded image, and a million points can be datashaded in about a second. Add the optional <code>rbplot-native</code> gem and the heavy paths run 2 to 20 times faster with identical output. Timings below were measured when this page was built (#{h(ruby_desc)}, one CPU core, pure Ruby).</p>
       </div>
       <div class="table"><table><thead><tr><th>Task</th><th class="num">Time</th></tr></thead><tbody>#{perf_rows}</tbody></table></div>
+    </div>
+    <div class="wrap">
+      <figure class="figure" style="margin-top:clamp(48px,6vw,80px)">
+        <div class="chart">#{webgl_home}</div>
+        <figcaption><strong>Every point, on the GPU.</strong><code>fig.to_webgl_html</code> keeps all 50,000 points: scroll to zoom, drag to pan, Shift-drag to zoom to a box, and the axes re-tick as you go. <a href="demos/webgl.html">Try 400,000 points &rarr;</a></figcaption>
+      </figure>
     </div>
   </section>
 
@@ -475,12 +510,29 @@ pages["playground.html"] = page(
   path: "playground.html", active: :playground, body: playground
 )
 
+demo_body = <<~HTML
+  <div class="wrap">
+    <section class="hero" style="padding-bottom:12px">
+      <h1 style="font-size:clamp(2.3rem,4.6vw,3.6rem)">400,000 points, <em>all of them.</em></h1>
+      <p class="lede">Rendered by <code>fig.to_webgl_html</code>. Scroll to zoom (Shift for time only, Alt for latency only), drag to pan, Shift-drag to zoom to a box, double-click to reset. Hover a point to read it.</p>
+    </section>
+    <figure class="figure"><div class="chart">#{webgl_demo}</div></figure>
+    <div style="margin-top:28px">#{code_block(%(fig, ax = Rbplot.subplots(figsize: [12, 6.2])\nax.scatter(timestamps, latency_ms, alpha: 0.12, size: 1.6)\nax.set_yscale(:log)\nFile.write("latency.html", fig.to_webgl_html)))}</div>
+    <p class="muted prose" style="margin:24px 0 64px">The page carries the data as Float32, about 8 bytes a point. Axes, labels and gridlines are SVG and re-tick at every zoom level. Browsers without WebGL2 draw the same picture with Canvas 2D. More in the <a href="../guides/big-data.html">big data guide</a>.</p>
+  </div>
+HTML
+pages["demos/webgl.html"] = page(
+  title: "400,000 points with WebGL · rbplot", description: "rbplot's WebGL widget: pan and zoom through 400,000 points with live axes.",
+  path: "demos/webgl.html", depth: 1, body: demo_body
+)
+
 # ---------------------------------------------------------------------------
 # Write everything
 # ---------------------------------------------------------------------------
 
 FileUtils.mkdir_p(File.join(DOCS, "assets"))
 FileUtils.mkdir_p(File.join(DOCS, "guides"))
+FileUtils.mkdir_p(File.join(DOCS, "demos"))
 FileUtils.mkdir_p(File.join(DOCS, "schemas"))
 File.write(File.join(DOCS, "assets/site.css"), Site::CSS)
 File.write(File.join(DOCS, "assets/site.js"), Site::JS)
@@ -503,7 +555,7 @@ File.write(File.join(DOCS, "favicon.svg"), <<~SVG)
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect x="1" y="1" width="22" height="22" rx="6" fill="#18181b"/><path d="M5.5 16.5 9.5 12l3.2 2.4L18.5 7" fill="none" stroke="#faf9f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18.5" cy="7" r="1.9" fill="#2dd4bf"/></svg>
 SVG
 
-urls = ["", "reference.html", "playground.html"] + guides.map { |slug, _, _| "guides/#{slug}.html" } + %w[llms.txt llms-full.txt schemas/spec.v1.json]
+urls = ["", "reference.html", "playground.html", "demos/webgl.html"] + guides.map { |slug, _, _| "guides/#{slug}.html" } + %w[llms.txt llms-full.txt schemas/spec.v1.json]
 File.write(File.join(DOCS, "sitemap.xml"), <<~XML)
   <?xml version="1.0" encoding="UTF-8"?>
   <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

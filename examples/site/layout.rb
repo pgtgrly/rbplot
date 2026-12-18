@@ -306,7 +306,7 @@ module Site
             <a class="brand" href="#{up}index.html" style="margin-bottom:12px">#{LOGO}<span>rbplot</span></a>
             <p style="max-width:34ch;margin-top:12px">Charts for Ruby, in pure Ruby. MIT licensed. Built by <a href="https://pranavgarg.in/" style="display:inline">Pranav Garg</a>.</p>
           </div>
-          <div><h4>Learn</h4><a href="#{up}guides/rails-dashboards.html">Rails dashboards</a><a href="#{up}guides/rails-emails.html">Charts in emails</a><a href="#{up}guides/pdf-reports.html">PDF reports</a><a href="#{up}guides/maps-and-networks.html">Maps and networks</a></div>
+          <div><h4>Learn</h4><a href="#{up}guides/rails-dashboards.html">Rails dashboards</a><a href="#{up}guides/rails-emails.html">Charts in emails</a><a href="#{up}guides/pdf-reports.html">PDF reports</a><a href="#{up}guides/maps-and-networks.html">Maps and networks</a><a href="#{up}guides/admin-panels.html">Admin panels</a><a href="#{up}guides/big-data.html">Big data</a></div>
           <div><h4>Reference</h4><a href="#{up}reference.html">API reference</a><a href="#{up}schemas/spec.v1.json">Chart Spec schema</a><a href="#{up}llms.txt">llms.txt</a><a href="#{up}playground.html">Playground</a></div>
           <div><h4>Project</h4><a href="#{REPO}">GitHub</a><a href="#{REPO}/blob/main/CHANGELOG.md">Changelog</a><a href="#{REPO}/blob/main/ROADMAP.md">Roadmap</a><a href="#{REPO}/blob/main/SECURITY.md">Security</a></div>
         </div>

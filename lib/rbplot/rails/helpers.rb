@@ -28,7 +28,8 @@ module Rbplot
     #   <%# In ActionMailer HTML emails (works in Gmail, Outlook, Apple Mail): %>
     #   <%= rbplot_email_image_tag(@report_figure, alt: "Weekly KPI Summary") %>
     module Helpers
-      # Renders a custom Rbplot Figure block as inline `html_safe` SVG (or interactive widget if `interactive: true`).
+      # Renders a custom Rbplot Figure block as inline `html_safe` SVG, or an interactive widget with
+      # `interactive: true` (SVG) or `interactive: :webgl` (GPU, for very large series).
       def rbplot_chart(width: 720, height: 400, theme: Rbplot::Rails.default_theme, css_class: "rbplot-chart",
                          interactive: false, link: nil, **fig_opts, &block)
         fig, ax = Rbplot::Figure.subplots(1, 1, width: width, height: height, theme: theme, **fig_opts)
@@ -40,8 +41,7 @@ module Rbplot
           end
         end
         if interactive
-          nonce = respond_to?(:content_security_policy_nonce) ? content_security_policy_nonce : nil
-          fig.to_interactive_html(nonce: nonce, link: link)
+          rbplot_widget(fig, interactive, link: link)
         else
           fig.to_html(css_class: css_class)
         end
@@ -73,7 +73,7 @@ module Rbplot
           ax.plot(data, marker: marker, **plot_opts)
         end
 
-        interactive ? fig.to_interactive_html : fig.to_html(css_class: css_class)
+        interactive ? rbplot_widget(fig, interactive) : fig.to_html(css_class: css_class)
       end
 
       def rbplot_area_chart(data, title: nil, subtitle: nil, caption: nil, xlabel: nil, ylabel: nil,
@@ -94,7 +94,7 @@ module Rbplot
           ax.area(data, **plot_opts)
         end
 
-        interactive ? fig.to_interactive_html : fig.to_html(css_class: css_class)
+        interactive ? rbplot_widget(fig, interactive) : fig.to_html(css_class: css_class)
       end
 
       def rbplot_bar_chart(data, title: nil, subtitle: nil, caption: nil, xlabel: nil, ylabel: nil,
@@ -114,7 +114,7 @@ module Rbplot
           ax.bar(data, **plot_opts)
         end
 
-        interactive ? fig.to_interactive_html : fig.to_html(css_class: css_class)
+        interactive ? rbplot_widget(fig, interactive) : fig.to_html(css_class: css_class)
       end
 
       def rbplot_grouped_bar_chart(data, categories: nil, title: nil, subtitle: nil, caption: nil,
@@ -128,7 +128,7 @@ module Rbplot
         ax.ylabel = ylabel if ylabel
         ax.yformatter = yformatter
         ax.grouped_bar(data, categories: categories, **plot_opts)
-        interactive ? fig.to_interactive_html : fig.to_html(css_class: css_class)
+        interactive ? rbplot_widget(fig, interactive) : fig.to_html(css_class: css_class)
       end
 
       def rbplot_scatter_chart(x_or_data, y = nil, title: nil, subtitle: nil, caption: nil,
@@ -140,7 +140,7 @@ module Rbplot
         ax.xlabel = xlabel if xlabel
         ax.ylabel = ylabel if ylabel
         ax.scatter(x_or_data, y, **plot_opts)
-        interactive ? fig.to_interactive_html : fig.to_html(css_class: css_class)
+        interactive ? rbplot_widget(fig, interactive) : fig.to_html(css_class: css_class)
       end
 
       def rbplot_pie_chart(data, title: nil, subtitle: nil, caption: nil, donut: 0.52,
@@ -339,9 +339,15 @@ module Rbplot
         fig.to_html(css_class: css_class)
       end
 
+      # Interactive output for a figure: :webgl for the GPU widget, anything truthy for the SVG one.
+      def rbplot_widget(fig, mode, link: nil)
+        nonce = respond_to?(:content_security_policy_nonce) ? content_security_policy_nonce : nil
+        mode.to_s == "webgl" ? fig.to_webgl_html(nonce: nonce) : fig.to_interactive_html(nonce: nonce, link: link)
+      end
+
       def rbplot_auto_chart(data, interactive: false, css_class: "rbplot-chart", theme: Rbplot::Rails.default_theme, **opts)
         fig = Rbplot.auto(data, theme: theme, **opts)
-        interactive ? fig.to_interactive_html : fig.to_html(css_class: css_class)
+        interactive ? rbplot_widget(fig, interactive) : fig.to_html(css_class: css_class)
       end
 
       # Wraps any Rbplot chart inside a Hotwire `<turbo-frame>` for live Turbo Stream replacements.
@@ -357,7 +363,7 @@ module Rbplot
       def rbplot_stream_chart(dom_id, figure = nil, channel: nil, interactive: true, **fig_opts, &block)
         fig = figure || Rbplot::Figure.new(**fig_opts)
         yield(fig, fig.current_axes) if block
-        inner = interactive ? fig.to_interactive_html : fig.to_html
+        inner = interactive ? rbplot_widget(fig, interactive) : fig.to_html
         ch_attr = channel ? %( data-rbplot-channel="#{channel.to_s.gsub('"', '&quot;')}") : ""
         html = %(<div id="#{dom_id.to_s.gsub('"', '&quot;')}" class="rbplot-stream"#{ch_attr}>#{inner}</div>)
         html.respond_to?(:html_safe) ? html.html_safe : html

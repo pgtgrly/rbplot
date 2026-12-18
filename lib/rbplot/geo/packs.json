@@ -1,0 +1,12 @@
+{
+  "format": "rbplot-packs/1",
+  "base_url": "https://pranavgarg.in/rbplot/maps",
+  "packs": {
+    "medium": {
+      "file": "rbplot-maps-medium.json",
+      "bytes": 3761000,
+      "sha256": "b3aee0d7a43d70182a7a4432e49024faba1c2c090beffc0a7f7111e832866b7c",
+      "description": "World, India and US boundaries at medium detail, with every worldview"
+    }
+  }
+}

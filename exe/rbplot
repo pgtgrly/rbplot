@@ -25,6 +25,9 @@ module Rbplot
         rbplot schema                          Print Chart Spec v1 JSON Schema (Draft 2020-12)
         rbplot from-python <script.py> [-o out.rb]  Translate a Matplotlib script to Ruby
         rbplot vega-lite <spec.json|-> -o out.svg   Render a Vega-Lite spec
+        rbplot maps list                       Bundled maps, worldviews and optional packs
+        rbplot maps install [medium] [--url U] Download a map pack (checked against its SHA-256)
+        rbplot maps geojson <file.shp> [-o out.geojson]  Convert a shapefile to GeoJSON
         rbplot mcp                             Start built-in zero-dependency MCP JSON-RPC 2.0 stdio server
         rbplot help                            Show this help message
     TXT
@@ -60,6 +63,8 @@ module Rbplot
         run_from_python(argv)
       when "vega-lite"
         run_vega_lite(argv)
+      when "maps"
+        run_maps(argv)
       else
         warn "Unknown command: #{cmd.inspect}\n\n#{HELP}"
         1
@@ -203,6 +208,42 @@ module Rbplot
       out ? File.write(out, result.code) : puts(result.code)
       result.warnings.each { |w| warn "rbplot: could not translate #{w}" }
       result.warnings.empty? ? 0 : 2
+    end
+
+    def run_maps(argv)
+      sub = argv.shift
+      case sub
+      when nil, "list"
+        puts "Bundled maps: #{Rbplot::Geo::BUNDLED.join(', ')} (detail: low)"
+        puts "Worldviews (worldview: :code):"
+        Rbplot::Geo.worldviews.each_slice(3) do |row|
+          puts "  " + row.map { |code, name| format("%-4s %-26s", code.downcase, name) }.join
+        end
+        puts "Optional packs (#{Rbplot::Geo.pack_dir}):"
+        Rbplot::Geo.pack_manifest["packs"].each do |name, entry|
+          state = Rbplot::Geo.pack_installed?(name.to_sym) ? "installed" : "not installed"
+          puts format("  %-8s %5.1f MB  %-14s %s", name, entry["bytes"] / 1_048_576.0, state, entry["description"])
+        end
+        0
+      when "install"
+        url = nil
+        OptionParser.new { |o| o.on("--url URL") { |v| url = v } }.parse!(argv)
+        Rbplot::Geo.install_pack((argv.first || "medium").to_sym, url: url, io: $stdout)
+        0
+      when "geojson"
+        out = nil
+        key = nil
+        OptionParser.new do |o|
+          o.on("-o", "--output FILE") { |v| out = v }
+          o.on("--key FIELD") { |v| key = v }
+        end.parse!(argv)
+        src = argv.first or raise Rbplot::InvalidDataError, "Usage: rbplot maps geojson file.shp [-o out.geojson]"
+        json = JSON.generate(Rbplot::Geo.shapefile_to_geojson(src, key: key))
+        out ? (File.write(out, json) && puts("Saved #{out}")) : puts(json)
+        0
+      else
+        raise Rbplot::InvalidDataError, "Unknown maps command #{sub.inspect}: use list, install or geojson"
+      end
     end
 
     def run_vega_lite(argv)

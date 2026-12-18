@@ -16,6 +16,10 @@ and removals go through a deprecation first.
 - The CLI commands listed by `rbplot help`, and the MCP tool names and argument
   names.
 
+New in 0.6 and still settling (may change in a minor release without a deprecation
+cycle): the WebGL widget's browser-side API (`element.rbplot`), the admin adapters'
+option names, and the map pack file format.
+
 Not public: anything under `Rbplot::Backends`, `Rbplot::Artist`, `Rbplot::Agent`
 internals not listed in the signatures, private methods, and the exact pixels of
 the default themes (visual defaults improve between releases; golden-image tests

@@ -31,8 +31,10 @@ Gallery, live playground and cross-filter demo: **https://pranavgarg.in/rbplot/*
   real font metrics, so labels never collide; `fig.polish!` applies editorial fixes.
 - **Handles real data.** Lines are downsampled (LTTB or min/max envelopes), dense
   scatters are rasterized into one embedded image, and `ax.datashade` renders a million
-  points in about a second. Grammar charts on ActiveRecord run their `GROUP BY` in the
-  database. NaN, empty and extreme inputs never crash a backend.
+  points in about a second. `fig.to_webgl_html` pans and zooms through millions of points
+  on the GPU, and the optional `rbplot-native` gem makes the heavy paths 2-20x faster with
+  identical output. Grammar charts on ActiveRecord run their `GROUP BY` in the database.
+  NaN, empty and extreme inputs never crash a backend.
 - **One chart format for code and agents.** Every figure serializes to Chart Spec v1
   JSON and rebuilds pixel-identically with `Rbplot.from_spec`. Agents can edit charts with
   JSON Patch, write Vega-Lite instead, and get honesty checks from `fig.critique`. An MCP
@@ -106,9 +108,47 @@ JSON. The JSON Schema is at
 
 ```ruby
 ax.choropleth({ "Kerala" => 96, "Bihar" => 70, "IN-MH" => 84 }, map: :india, cmap: :blues)
+ax.choropleth(literacy, map: :india, worldview: :ind)   # India's official boundaries
+ax.choropleth(values, map: "districts.shp", key: "DISTRICT")  # shapefiles work directly
 ax.smooth(x, y)                                   # robust LOESS with a bootstrap band
 ax.network([["api", "db"], ["web", "api"]], directed: true)
 ```
+
+Disputed borders follow Natural Earth's de facto view unless you pick one of 33 national
+worldviews (`worldview: :ind`, or `Rbplot.configure { |c| c.worldview = :ind }`). More detail
+is a one-time download: `rbplot maps install medium`, then `detail: :medium`.
+
+### Millions of points in the browser
+
+```ruby
+fig, ax = Rbplot.subplots
+ax.scatter(xs, ys, alpha: 0.2, size: 1.5)    # 1,000,000 points, all of them
+html = fig.to_webgl_html                     # WebGL2; wheel to zoom, drag to pan, axes re-tick
+```
+
+Add `gem "rbplot-native"` (C, optional) and datashading, dense scatters, LTTB, KDE and
+network layouts run 2-20x faster. The output is bit-for-bit what the Ruby code produces;
+CI runs the whole suite, golden images included, against both.
+
+### Admin panels and BI
+
+```ruby
+# ActiveAdmin dashboard (Arbre)
+panel("Orders") { rbplot Order.group_by_day(:created_at).count, title: "Orders per day" }
+
+# Avo resource
+field :sales, as: :rbplot_chart, chart: :bar do record.sales_by_month end
+
+# Administrate dashboard
+sales: Field::RbplotChart.with_options(getter: ->(f) { f.resource.sales_by_month })
+
+# Blazer: chart a saved query for an email or PDF
+Rbplot::Admin::Blazer.figure(Blazer::Query.find(42)).to_png
+```
+
+`Rbplot::Admin.chart(anything_sql_shaped)` picks the chart the way Blazer does (time and
+numbers make a line, text and numbers make bars, latitude/longitude make a map) and
+switches to WebGL for large results.
 
 ### PDF reports and Vega-Lite
 
@@ -136,13 +176,14 @@ RubyLLM.chat.with_tools(*Rbplot.ruby_llm_tools).ask("Plot monthly MRR and highli
 
 | | |
 |---|---|
-| **Maps** | World, India and US boundaries (Natural Earth), choropleths, geographic scatter, your own GeoJSON |
+| **Maps** | World, India and US boundaries (Natural Earth), 33 national worldviews including India's official map, choropleths, geographic scatter, your own GeoJSON or shapefiles, optional medium-detail pack |
 | **Plot types (40+)** | line, step, area, scatter, bar/barh, grouped and stacked bars, histogram, box, violin, KDE, ECDF, errorbar, candlestick, heatmap, contour, hexbin, quiver, streamplot, ridgeline, pie/donut, waterfall, funnel, Sankey, treemap, cohort retention, bullet, fan chart, ROC/PR, confusion matrix, calendar heatmap, polar, 3D surface/wireframe/scatter, facets, joint and pair plots |
-| **Outputs** | SVG (with an adaptive light/dark mode), PDF 1.4, PNG (2× Retina), interactive HTML (tooltips, zoom, keyboard navigation, data table view), Braille terminal, scene-graph JSON |
+| **Outputs** | SVG (with an adaptive light/dark mode), PDF 1.4, PNG (2× Retina), interactive HTML (tooltips, zoom, keyboard navigation, data table view), WebGL HTML for millions of points, Braille terminal, scene-graph JSON |
 | **Data inputs** | Arrays, Hashes (`{ date => value }`), row Hashes, ActiveRecord relations and results, DuckDB results, Polars and Rover DataFrames, Numo::NArray |
 | **Themes** | `:impeccable` (default), `:rails`, `:adaptive`, `:dark`, `:publication`, `:minimal`, `:matplotlib` |
 | **Agent tooling** | MCP server, `ruby_llm` tools, OpenAI/Anthropic/Gemini tool schemas, JSON Patch edits, Vega-Lite in and out, visual and honesty critique, statistical descriptions and alt text, snapshot diffs, `rbplot from-python` |
-| **Rails** | View helpers, `rails g rbplot:install`, ViewComponent and Phlex components, Turbo-driven zoom, dark-mode email images, PDF reports, CSP nonces |
+| **Rails** | View helpers, `rails g rbplot:install`, ViewComponent and Phlex components, Turbo-driven zoom, dark-mode email images, PDF reports, CSP nonces, ActiveAdmin / Avo / Administrate / Blazer adapters |
+| **Speed** | Optional `rbplot-native` C extension: identical output, 2-20x faster heavy paths |
 
 ## Development
 
@@ -151,11 +192,14 @@ bundle install
 bundle exec rake test             # unit, golden-image, robustness and round-trip tests
 bundle exec rake coverage         # line coverage for lib/ (CI requires 85%)
 bundle exec rake golden:update    # re-record golden images after an intended visual change
-BUNDLE_WITH=integrations bundle install   # optional: Numo, Polars, Railties integration tests
+BUNDLE_WITH=integrations bundle install   # optional: Numo, Polars, Rails and admin-panel tests
+bundle exec rake test:native      # compile native/ and run everything against it
+ruby script/build_map_packs.rb    # rebuild map data from Natural Earth
 ```
 
 Guides: [dashboards](docs/guides/rails-dashboards.md), [emails](docs/guides/rails-emails.md),
-[PDF reports](docs/guides/pdf-reports.md), [maps and networks](docs/guides/maps-and-networks.md).
+[PDF reports](docs/guides/pdf-reports.md), [maps and networks](docs/guides/maps-and-networks.md),
+[admin panels](docs/guides/admin-panels.md), [big data](docs/guides/big-data.md).
 Policies: [STABILITY.md](STABILITY.md), [SECURITY.md](SECURITY.md). Typed signatures:
 [`sig/rbplot.rbs`](sig/rbplot.rbs).
 

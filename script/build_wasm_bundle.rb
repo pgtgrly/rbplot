@@ -26,15 +26,10 @@ out << <<~RUBY
   module Rbplot
     module Geo
       EMBEDDED = #{geo.inspect}.freeze
-      def self.load_bundled(name)
-        raise InvalidStyleError, "Unknown map \#{name.inspect}" unless EMBEDDED.key?(name.to_s)
-        data = JSON.parse(EMBEDDED[name.to_s])
-        data["features"].map do |f|
-          rings = f["rings"].map { |flat| flat.each_slice(2).map { |lon, lat| [lon / 100.0, lat / 100.0] } }
-          rings = inset_usa(f["code"], rings) if name.to_sym == :usa
-          keys = [f["name"], f["iso_a3"], f["iso_a2"], f["code"]].compact.map { |k| k.to_s.downcase }
-          Feature.new(name: f["name"], keys: keys, rings: rings)
-        end
+      def self.load_bundled_json(name)
+        raise InvalidStyleError, "Unknown map data \#{name.inspect}" unless EMBEDDED.key?(name.to_s)
+
+        JSON.parse(EMBEDDED[name.to_s])
       end
     end
   end

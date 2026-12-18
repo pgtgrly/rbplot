@@ -70,6 +70,7 @@ module Rbplot
       def draw(renderer, transform)
         return unless @visible
         return if @x.empty?
+        return if renderer.capture_gpu(self, transform)
 
         # Apply LTTB downsampling automatically for massive series (> 2,500 points) unless disabled
         draw_x, draw_y = apply_downsampling(@x, @y)
@@ -259,6 +260,7 @@ module Rbplot
 
       def draw(renderer, transform)
         return unless @visible
+        return if renderer.capture_gpu(self, transform)
         return draw_rasterized(renderer, transform) if rasterize?(renderer)
 
         span = (@vmax - @vmin).abs < 1e-12 ? 1.0 : (@vmax - @vmin) if @cvalues

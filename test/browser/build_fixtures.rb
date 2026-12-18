@@ -45,3 +45,18 @@ b2.heatmap([[1, 2], [3, 4]])
 exports["concat_heatmap"] = f5.to_vega_lite
 File.write(File.join(out, "vega_lite_exports.json"), JSON.generate(exports))
 puts out
+
+# WebGL widget (webgl.test.js): 300k points next to a line with SVG bars beneath it, a log
+# axis and a datetime axis.
+rng = Random.new(5)
+gx = Array.new(300_000) { rng.rand * 10 }
+gy = gx.map { |v| Math.sin(v) * 2 + (rng.rand - 0.5) }
+gl_fig, gl_axs = Rbplot.subplots(2, 2, figsize: [10, 7])
+gl_axs[0][0].scatter(gx, gy, alpha: 0.2, size: 1.5, label: "dense")
+lx = (0...50_000).map { |i| i * 0.004 }
+gl_axs[0][1].bar([40, 120], [1.0, 0.6], width: 30, color: "#d4d4d8", label: "bars")
+gl_axs[0][1].plot(lx, lx.map { |v| Math.sin(v) }, label: "wave", linewidth: 2)
+gl_axs[1][0].scatter((1..2000).map { |i| i * 1.7 }, (1..2000).map { |i| 10**(i / 500.0) }, c: (1..2000).to_a, size: 3)
+gl_axs[1][0].set_yscale(:log)
+gl_axs[1][1].plot((0...500).map { |d| Time.utc(2024, 1, 1) + d * 86_400 }, (0...500).map { |i| Math.cos(i / 40.0) }, label: "daily")
+File.write(File.join(out, "webgl.html"), page.call(gl_fig.to_webgl_html(nonce: "n0nce")))

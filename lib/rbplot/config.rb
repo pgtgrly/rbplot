@@ -7,9 +7,11 @@ module Rbplot
   #     c.locale = :de           # 57.500,5   (:en, :de, :fr, :es, :it, :pt, :in, :ja)
   #     c.currency = "EUR"       # used by the :currency formatter
   #     c.time_zone = "+05:30"   # or seconds, or an ActiveSupport::TimeZone / zone name in Rails
+  #     c.worldview = :ind       # disputed borders as a country's official map shows them
+  #     c.map_detail = :medium   # needs `rbplot maps install medium`
   #   end
   class Config
-    attr_accessor :locale, :currency, :time_zone
+    attr_accessor :locale, :currency, :time_zone, :worldview, :map_detail
 
     def initialize
       reset!
@@ -19,6 +21,8 @@ module Rbplot
       @locale = :en
       @currency = "USD"
       @time_zone = nil
+      @worldview = nil
+      @map_detail = nil
       self
     end
   end

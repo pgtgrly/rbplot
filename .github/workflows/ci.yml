@@ -66,8 +66,29 @@ jobs:
           GEM_HOME=/tmp/rbplot_ci_gem /tmp/rbplot_ci_gem/bin/rbplot version
           GEM_HOME=/tmp/rbplot_ci_gem /tmp/rbplot_ci_gem/bin/rbplot schema > /dev/null
 
+  native:
+    name: rbplot-native (C) matches pure Ruby
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+
+      - name: Compile and run the whole suite against the extension
+        run: bundle exec rake test:native
+
+      - name: Speed-up report
+        run: RUBYLIB=native/lib bundle exec ruby -Ilib benchmarks/native.rb
+
+      - name: Gem builds
+        run: cd native && gem build rbplot-native.gemspec
+
   integrations:
-    name: Numo, Polars & Rails generator
+    name: Numo, Polars, Rails generator & admin panels
     runs-on: ubuntu-latest
     env:
       BUNDLE_WITH: integrations
@@ -83,7 +104,10 @@ jobs:
           bundler-cache: true
 
       - name: Run integration tests
-        run: bundle exec ruby -Ilib -Itest test/test_integrations.rb
+        run: |
+          bundle exec ruby -Ilib -Itest test/test_integrations.rb
+          bundle exec ruby -Ilib -Itest test/test_admin.rb
+          bundle exec ruby -Ilib test/integration/avo_app.rb
 
   browser:
     name: Interactive widget in Chromium
@@ -111,6 +135,7 @@ jobs:
           ruby test/browser/build_fixtures.rb tmp/browser
           node test/browser/interactive.test.js tmp/browser
           node test/browser/vega_lite.test.mjs tmp/browser
+          node test/browser/webgl.test.js tmp/browser
 
       - name: Docs playground boots rbplot in ruby.wasm
         run: |

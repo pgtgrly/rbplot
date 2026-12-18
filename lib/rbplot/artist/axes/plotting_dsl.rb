@@ -620,14 +620,16 @@ module Rbplot
       # Choropleth map: regions coloured by value.
       #   ax.choropleth({ "India" => 3.2, "BRA" => 2.1, "us" => 1.4 })          # world, by name or ISO code
       #   ax.choropleth({ "Kerala" => 96, "Bihar" => 70 }, map: :india)
-      #   ax.choropleth(values, map: "districts.geojson", key: "district")
+      #   ax.choropleth(values, map: "districts.geojson", key: "district")   # or a .shp path
+      #   ax.choropleth(values, map: :india, worldview: :ind)    # India's official boundaries
+      #   ax.choropleth(values, detail: :medium)                 # after `rbplot maps install medium`
       def choropleth(values, map: :world, key: nil, projection: :auto, cmap: :viridis, vmin: nil, vmax: nil,
                      missing_color: nil, edgecolor: nil, edgewidth: 0.5, colorbar: true, colorbar_label: nil,
-                     format: :auto, label: nil, zorder: 2)
+                     format: :auto, label: nil, zorder: 2, worldview: nil, detail: nil)
         proj = projection == :auto ? Geo.default_projection(map) : projection.to_sym
         raise InvalidStyleError, "projection must be one of #{Geo::PROJECTIONS.join(', ')}" unless Geo::PROJECTIONS.include?(proj)
 
-        feats = Geo.features(map, key: key)
+        feats = Geo.features(map, key: key, worldview: worldview, detail: detail)
         artist = Artist::ChoroplethSeries.new(
           feats, values.is_a?(Hash) ? values : Data.to_rows(values).to_h { |r| [r.values[0], r.values[1]] },
           projection: proj, cmap: cmap, vmin: vmin, vmax: vmax, missing_color: missing_color,
@@ -642,10 +644,11 @@ module Rbplot
 
       # Points at longitude/latitude, projected to match a choropleth on the same axes
       # (or drawn on their own with a light world basemap when basemap: true).
-      def geo_scatter(lons, lats, projection: nil, basemap: false, **scatter_opts)
+      def geo_scatter(lons, lats, projection: nil, basemap: false, worldview: nil, detail: nil, **scatter_opts)
         proj = (projection || @geo_projection || :equal_earth).to_sym
         if basemap && @geo_projection.nil?
-          choropleth({}, map: :world, projection: proj, colorbar: false, missing_color: theme.grid_color)
+          choropleth({}, map: basemap == true ? :world : basemap, projection: proj, colorbar: false,
+                         missing_color: theme.grid_color, worldview: worldview, detail: detail)
         end
         pts = Data.to_array(lons).zip(Data.to_array(lats)).map { |lon, lat| Geo.project(lon.to_f, lat.to_f, proj) }
         @geo_projection ||= proj

@@ -34,6 +34,12 @@
 - A series is a plotting call: `type` names the Axes method (`line` = `plot`, `area`, `bar`, `scatter`, `hist`, `heatmap`, ...), positional arguments use stable names (`x`, `y`, `values`, `z`, `data` for tidy rows) and every other key is that method's keyword argument. Example: `{ "type": "scatter", "x": [1,2], "y": [3,4], "c": [0.1, 0.9], "cmap": "viridis", "rasterize": false }`.
 - `Rbplot.validate_spec(spec)` rejects unknown keys with did-you-mean suggestions.
 
+## New in 0.6 (quick reference)
+- `fig.to_webgl_html` (or `save(path, backend: :webgl)`, Rails `interactive: :webgl`): millions of points on the GPU, zoomable, live axes.
+- `gem "rbplot-native"`: optional C speed-ups with identical output; `Rbplot.native?`.
+- `ax.choropleth(values, map: :india, worldview: :ind)`; `Rbplot::Geo.worldviews`; `detail: :medium` after `rbplot maps install medium`; `map: "file.shp"`; `Rbplot::Geo.register(:name, source, key:)`.
+- `Rbplot::Admin.chart(groupdate_hash | relation | result)`; ActiveAdmin `rbplot data, title:`; Avo `field :x, as: :rbplot_chart`; `Administrate::Field::RbplotChart`; `Rbplot::Admin::Blazer.figure(query)`.
+
 ## New in 0.5 (quick reference)
 - Formatting: `Rbplot.configure { |c| c.locale = :in; c.currency = "INR"; c.time_zone = "+05:30" }`; `ax.yformatter = :inr | :eur | :si | :bytes | :grouped | :percent | :compact`.
 - `fig.polish!` returns a list of editorial fixes applied. `Rbplot::Theme.from_brand("#c2410c", name: :acme)` then `theme: :acme`.

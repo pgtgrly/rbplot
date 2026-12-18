@@ -53,6 +53,10 @@ module Rbplot
         inv_norm = 1.0 / (n * h * Math.sqrt(2.0 * Math::PI))
 
         xs = Array.new(steps) { |i| lo + i * dx }
+        if Native.enabled?
+          return { x: xs, y: Native.kde_sums(arr, xs, h).map { |sum| sum * inv_norm }, bandwidth: h }
+        end
+
         ys = xs.map do |xg|
           sum = 0.0
           arr.each do |v|

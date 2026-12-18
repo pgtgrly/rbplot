@@ -47,3 +47,18 @@ namespace :rbs do
     sh "rbs -I sig validate"
   end
 end
+
+namespace :native do
+  desc "Compile the optional rbplot-native extension in place (native/)"
+  task :compile do
+    ruby "script/build_native.rb"
+  end
+end
+
+namespace :test do
+  desc "Run the whole suite with rbplot-native loaded (compiles it first)"
+  task native: "native:compile" do
+    sh({ "RUBYLIB" => File.expand_path("native/lib", __dir__) }, "#{FileUtils::RUBY} -S rake test")
+  end
+end
+

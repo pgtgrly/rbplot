@@ -15,6 +15,13 @@ if defined?(::Rails::Railtie)
 
         config.after_initialize do
           Rbplot::Rails::Components.define!
+          Rbplot::Admin.define!
+        end
+
+        # Partials for the Administrate field (fields/rbplot_chart/_show, _index, _form).
+        initializer "rbplot.admin_views" do
+          views = File.expand_path("views", __dir__)
+          ActiveSupport.on_load(:action_controller) { append_view_path(views) }
         end
 
         initializer "rbplot.controller_helpers" do

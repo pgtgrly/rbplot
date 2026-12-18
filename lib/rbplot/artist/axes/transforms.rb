@@ -34,6 +34,14 @@ module Rbplot
         false
       end
 
+      # [tx_min, tx_span, ty_min, ty_span] when both axes are plain linear: lets native
+      # code apply data_to_px itself with the same arithmetic.
+      def linear_params
+        return nil unless @xscale.instance_of?(Scale::Linear) && @yscale.instance_of?(Scale::Linear)
+
+        [@tx_min.to_f, @tx_span.to_f, @ty_min.to_f, @ty_span.to_f]
+      end
+
       def three_d?
         false
       end

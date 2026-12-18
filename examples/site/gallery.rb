@@ -47,7 +47,8 @@ module Site
     },
     {
       id: "india", title: "Maps that ship with the gem",
-      caption: "World, Indian-state and US boundaries are bundled. Match regions by name, ISO code or state code, or bring your own GeoJSON.",
+      caption: "India's official boundaries are one keyword away (worldview: :ind), as are 32 other national views. " \
+               "Match regions by name, ISO or state code, or bring GeoJSON and shapefiles.",
       code: <<~RUBY
         fig, ax = Rbplot.subplots(figsize: [5.6, 5.8])
         ax.title = "Literacy rate, selected states (%)"
@@ -55,7 +56,7 @@ module Site
                         "Tamil Nadu" => 82, "Gujarat" => 79, "Karnataka" => 77, "West Bengal" => 77,
                         "Punjab" => 76, "Uttar Pradesh" => 73, "Assam" => 73, "Odisha" => 73,
                         "Telangana" => 72, "Madhya Pradesh" => 70, "Bihar" => 70, "Rajasthan" => 67 },
-                      map: :india, cmap: :blues)
+                      map: :india, worldview: :ind, cmap: :blues)
         fig
       RUBY
     },

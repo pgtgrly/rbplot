@@ -17,6 +17,10 @@ module Rbplot
     # [min, max] over the finite numeric values of `values` (NaN, Infinity, nil skipped),
     # or [nil, nil] when there are none. Safe replacement for Array#minmax on user data.
     def finite_minmax(values)
+      if Native.enabled? && (fast = Native.finite_minmax(values))
+        return fast
+      end
+
       lo = nil
       hi = nil
       values.each do |v|
@@ -217,6 +221,9 @@ module Rbplot
     def downsample_minmax(xs, ys, buckets: 1000)
       n = xs.length
       return [xs, ys] if n <= buckets * 4
+      if Native.enabled? && (fast = Native.minmax(xs, ys, buckets.to_i))
+        return fast
+      end
 
       size = n.to_f / buckets
       out_x = []
@@ -250,6 +257,9 @@ module Rbplot
       n = xs.length
       limit = [threshold.to_i, 3].max
       return [xs, ys] if n <= limit
+      if Native.enabled? && (fast = Native.lttb(xs, ys, limit))
+        return fast
+      end
 
       out_x = Array.new(limit)
       out_y = Array.new(limit)

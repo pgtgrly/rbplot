@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require_relative "rbplot/native"
 require_relative "rbplot/version"
 require_relative "rbplot/errors"
 require_relative "rbplot/deprecation"
@@ -40,6 +41,7 @@ require_relative "rbplot/backends/svg_backend"
 require_relative "rbplot/backends/pdf_backend"
 require_relative "rbplot/backends/png_backend"
 require_relative "rbplot/backends/html_backend"
+require_relative "rbplot/backends/webgl_backend"
 require_relative "rbplot/backends/terminal_backend"
 require_relative "rbplot/backends/scene_graph_backend"
 require_relative "rbplot/agent/critique"
@@ -55,6 +57,7 @@ require_relative "rbplot/agent/snapshot"
 require_relative "rbplot/agent/tools"
 require_relative "rbplot/integrations/ruby_llm"
 require_relative "rbplot/mcp/server"
+require_relative "rbplot/admin"
 require_relative "rbplot/rails/helpers"
 require_relative "rbplot/rails/controller_helpers"
 require_relative "rbplot/rails/components"
@@ -166,3 +169,5 @@ module Rbplot
     MCP::Server.new(**opts)
   end
 end
+
+Rbplot::Native.load!

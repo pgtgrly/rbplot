@@ -170,6 +170,11 @@ module Rbplot
         k = Math.sqrt(1.0 / n)
         temp = 0.1
         edge_idx = @edges.map { |a, b, _| [@index[a], @index[b]] }
+        if Native.enabled?
+          pos = Native.force_layout(pos, edge_idx, k, iterations.to_i.clamp(10, 2000))
+          return normalize_layout(pos)
+        end
+
         iterations.to_i.clamp(10, 2000).times do
           disp = Array.new(n) { [0.0, 0.0] }
           n.times do |i|
@@ -206,6 +211,10 @@ module Rbplot
           end
           temp *= 0.985
         end
+        normalize_layout(pos)
+      end
+
+      def normalize_layout(pos)
         xs = pos.map(&:first)
         ys = pos.map(&:last)
         sx = [xs.max - xs.min, 1e-9].max

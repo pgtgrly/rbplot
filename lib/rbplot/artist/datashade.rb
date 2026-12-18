@@ -30,6 +30,10 @@ module Rbplot
       end
 
       def data_bounds
+        @data_bounds ||= compute_bounds
+      end
+
+      def compute_bounds
         xmin, xmax = Data.finite_minmax(@x)
         ymin, ymax = Data.finite_minmax(@y)
         return nil if xmin.nil? || ymin.nil?
@@ -48,6 +52,8 @@ module Rbplot
         s = renderer.supports_images? ? renderer.raster_scale.to_f : 1.0
         w = (box[:width] * s).ceil
         h = (box[:height] * s).ceil
+        return if draw_native(renderer, transform, box, s, w, h)
+
         counts = Array.new(w * h, 0)
         aggregate(counts, w, h, s, box, transform)
         spread!(counts, w, h) if @spread.positive?
@@ -61,6 +67,33 @@ module Rbplot
       end
 
       private
+
+      # rbplot-native: binning, spreading and shading in C (same results as below).
+      def draw_native(renderer, transform, box, s, w, h)
+        return false unless Native.enabled? && renderer.supports_images?
+
+        lp = transform.linear_params or return false
+        packed = Native.datashade_counts(@x, @y, @kind == :line, w, h, s,
+                                         [box[:x].to_f, box[:y].to_f, box[:width].to_f, box[:height].to_f], lp)
+        return false unless packed
+
+        packed = Native.datashade_spread(packed, w, h, @spread) if @spread.positive?
+        @counts_max = Native.datashade_max(packed)
+        rgba = if @counts_max.zero?
+                 [0, 0, 0, 0].pack("C4") * (w * h)
+               else
+                 Native.datashade_shade(packed, @how.to_s, shade_lut)
+               end
+        renderer.draw_image(box[:x], box[:y], w / s, h / s, Raster::Image.new(w, h, rgba))
+        true
+      end
+
+      def shade_lut
+        Array.new(256) do |i|
+          r, g, b = Color.hex_to_rgb(Color.colormap(@cmap, 0.12 + 0.88 * i / 255.0))
+          [r, g, b, (255 * @alpha).round].pack("C4")
+        end.join
+      end
 
       def aggregate(counts, w, h, s, box, transform)
         px_points = @x.each_index.map do |i|
@@ -141,12 +174,9 @@ module Rbplot
         return Raster::Image.new(w, h, clear * (w * h)) if @counts_max.zero?
 
         norm = normalizer(counts)
-        lut = Array.new(256) do |i|
-          r, g, b = Color.hex_to_rgb(Color.colormap(@cmap, 0.12 + 0.88 * i / 255.0))
-          [r, g, b, (255 * @alpha).round].pack("C4")
-        end
+        lut = shade_lut
         counts.each do |c|
-          rgba << (c.zero? ? clear : lut[(norm.call(c) * 255).round.clamp(0, 255)])
+          rgba << (c.zero? ? clear : lut.byteslice(4 * (norm.call(c) * 255).round.clamp(0, 255), 4))
         end
         Raster::Image.new(w, h, rgba)
       end

@@ -63,6 +63,12 @@ module Rbplot
         yield
       end
 
+      # A GPU backend takes over drawing of large point and line series (see WebglBackend).
+      # Returns true when the series was captured and must not draw itself.
+      def capture_gpu(_series, _transform)
+        false
+      end
+
       def with_legend_item(series_id:, label: nil)
         _ = series_id
         _ = label
