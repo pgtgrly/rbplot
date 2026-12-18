@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="rp9cfa03a0" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
+<svg xmlns="http://www.w3.org/2000/svg" id="rpe8a71e6e" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
   <title>Drivers of renewal (log odds)</title>
   <desc>Drivers of renewal (log odds). Contains 1 panel(s) and 2 plotted series.</desc>
   <defs>
-    <clipPath id="rp9cfa03a0-clip-1"><rect x="95.45" y="41.5" width="472.55" height="252.5" /></clipPath>
+    <clipPath id="rpe8a71e6e-clip-1"><rect x="95.45" y="41.5" width="472.55" height="252.5" /></clipPath>
   </defs>
   <rect x="0" y="0" width="600" height="350" fill="#ffffff" />
   <text x="22" y="31.18" fill="#142033" font-size="15.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="700" letter-spacing="-0.02em">Drivers of renewal (log odds)</text>
@@ -15,7 +15,7 @@
   <line x1="95.45" y1="201.69" x2="568" y2="201.69" stroke="#e3e8ee" stroke-width="0.75" />
   <line x1="95.45" y1="269.56" x2="568" y2="269.56" stroke="#e3e8ee" stroke-width="0.75" />
   </g>
-  <g clip-path="url(#rp9cfa03a0-clip-1)">
+  <g clip-path="url(#rpe8a71e6e-clip-1)">
   <g class="rp-series" data-series-id="s-0-s0" data-area="0">
   <line x1="299.52" y1="41.5" x2="299.52" y2="294" stroke="#4a545c" stroke-width="1.3" stroke-dasharray="6,4" stroke-opacity="0.85" />
   </g>

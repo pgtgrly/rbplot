@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="rp23643df1" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
+<svg xmlns="http://www.w3.org/2000/svg" id="rpff0c2a93" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
   <title>ARR bridge (₹ lakh)</title>
   <desc>ARR bridge (₹ lakh). Waterfall nets to 153 across 6 components.</desc>
   <defs>
-    <clipPath id="rp23643df1-clip-1"><rect x="56" y="65.5" width="512" height="244.5" /></clipPath>
+    <clipPath id="rpff0c2a93-clip-1"><rect x="56" y="65.5" width="512" height="244.5" /></clipPath>
   </defs>
   <rect x="0" y="0" width="600" height="350" fill="#ffffff" />
   <text x="22" y="31.18" fill="#142033" font-size="15.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="700" letter-spacing="-0.02em">ARR bridge (₹ lakh)</text>
@@ -28,7 +28,7 @@
   <line x1="56" y1="134.2" x2="568" y2="134.2" stroke="#e3e8ee" stroke-width="0.75" />
   <line x1="56" y1="75.6" x2="568" y2="75.6" stroke="#e3e8ee" stroke-width="0.75" />
   </g>
-  <g clip-path="url(#rp23643df1-clip-1)">
+  <g clip-path="url(#rpff0c2a93-clip-1)">
   <g class="rp-series" data-series-id="s-0-s0" data-area="0">
   <line x1="142.11" y1="169.36" x2="171.59" y2="169.36" stroke="#e3e8ee" stroke-width="0.85" stroke-dasharray="3,2" stroke-opacity="0.85" />
   <rect x="94.01" y="169.36" width="48.1" height="140.64" fill="#334155" rx="2.5" fill-opacity="0.94"><title>Opening: 120 (Cumulative: 120)</title></rect>

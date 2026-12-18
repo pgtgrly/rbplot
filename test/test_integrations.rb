@@ -141,16 +141,26 @@ class TestIntegrations < Minitest::Test
     assert_includes df.rbplot.hist(x: "mrr").to_svg, "<svg"
   end
 
+  # ruby-units and ActiveSupport both patch Date#+ and recurse forever when loaded together,
+  # so the units checks run in their own Ruby process.
   def test_ruby_units_and_unitwise_axes
-    require_gem "ruby-units"
-    require_gem "unitwise"
-    fig, ax = Rbplot.subplots
-    ax.plot([1, 2], [Unit.new("10 km/h"), Unit.new("20 km/h")], label: "car")
-    bike = ax.plot([1, 2], [Unit.new("5 mph"), Unit.new("10 mph")], label: "bike")
-    assert_in_delta 8.04672, bike.y[0], 1e-6
-    assert_includes fig.to_svg, ">km/h<"
-    _, ax2 = Rbplot.subplots
-    line = ax2.plot([1, 2], [Unitwise(3, "kilometer"), Unitwise(2500, "meter")])
-    assert_equal [3.0, 2.5], line.y
+    script = <<~RUBY
+      begin
+        require "ruby-units"; require "unitwise"
+      rescue LoadError
+        puts "SKIP"; exit
+      end
+      require "rbplot"
+      fig, ax = Rbplot.subplots
+      ax.plot([1, 2], [Unit.new("10 km/h"), Unit.new("20 km/h")], label: "car")
+      bike = ax.plot([1, 2], [Unit.new("5 mph"), Unit.new("10 mph")], label: "bike")
+      _, ax2 = Rbplot.subplots
+      line = ax2.plot([1, 2], [Unitwise(3, "kilometer"), Unitwise(2500, "meter")])
+      puts [bike.y[0].round(5), fig.to_svg.include?(">km/h<"), line.y].inspect
+    RUBY
+    lib = File.expand_path("../lib", __dir__)
+    out = IO.popen([RbConfig.ruby, "-I", lib, "-e", script], err: %i[child out], &:read)
+    skip "ruby-units or unitwise not installed (BUNDLE_WITH=integrations bundle install)" if out.include?("SKIP")
+    assert_equal "[8.04672, true, [3.0, 2.5]]", out.lines.last.to_s.strip, out
   end
 end

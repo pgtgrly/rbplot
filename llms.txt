@@ -1,6 +1,6 @@
 # rbplot
 
-> Zero-dependency, agent-native plotting library for Ruby & Rails (v0.5.0). Pure Ruby, no C extensions, no runtime gem dependencies (Ruby 3.1+). 40+ plot types (2D, 3D, Sankey, treemap, cohort retention, bullet, fan chart, ROC/PR, confusion matrix, facets); 6 backends (SVG with an adaptive light/dark mode, PDF 1.4, 2x PNG, keyboard-navigable interactive HTML, Braille terminal, scene-graph JSON); a channel grammar with calendar-aware sorting; automatic LTTB downsampling and dense-scatter rasterization; lossless Chart Spec v1 JSON round-trip; IRuby display; Rails helpers and generator; an MCP server and `ruby_llm` tools.
+> Zero-dependency, agent-native plotting library for Ruby & Rails (v0.7.0). Pure Ruby with an optional C accelerator, no runtime gem dependencies (Ruby 3.1+). 60+ plot types (2D, 3D, Sankey, treemap, cohort retention, bullet, fan chart, ROC/PR, confusion matrix, model plots, maps, cartograms, facets); backends: SVG with an adaptive light/dark mode, PDF (PDF/A-2b, PDF/UA-1, CMYK, embedded TrueType for Indic/Arabic/CJK), 2x PNG, keyboard-navigable interactive HTML, WebGL, Braille terminal, scene-graph JSON; a channel grammar with calendar-aware sorting; automatic LTTB downsampling and dense-scatter rasterization; lossless Chart Spec v1 JSON round-trip; IRuby display; Rails helpers and generator; an MCP server and `ruby_llm` tools.
 
 ## Links
 - [Live Interactive Gallery, Playground & Docs](https://pranavgarg.in/rbplot/)
@@ -17,7 +17,7 @@
 - Command: `rbplot mcp`
 - Protocol: `2026-07-28` (`server/discover`), `2025-03-26`, `2024-11-05`
 - Extension: `io.modelcontextprotocol/ui` (`2026-01-26`) serving `ui://rbplot/viewer` (`mimeType: "text/html;profile=mcp-app"`) with bidirectional `rbplot_refine` controls (theme toggle, auto-insights, auto-fix, SVG download) inside Claude, ChatGPT, VS Code Copilot, Cursor, and Goose.
-- 8 Stateful Tools (with `_meta.ui.resourceUri` on visual tools + `structuredContent` + `resolved_spec`):
+- 11 Stateful Tools (adds `rbplot_ask`, `rbplot_app_charts`, `rbplot_app_chart`; `rbplot mcp --rails` exposes an app's registered charts as `rbplot://charts/<name>` resources) (with `_meta.ui.resourceUri` on visual tools + `structuredContent` + `resolved_spec`):
   - `rbplot_render`: Compile classic or Channel Grammar (`data` + `mark` + `encode`) Chart Spec v1 -> returns `figure_id`, SVG/PNG/PDF/HTML/Terminal, `resolved_spec`, 15-check `audit`, and statistical `description`.
   - `rbplot_refine`: Surgical ~50-token edits on `figure_id` (`set_theme`, `set_title`, `highlight_series`, `annotate_insights`, `add_hline`, `auto_fix`, etc.) -> returns updated visual + structural diff.
   - `rbplot_auto_plot`: Profile raw JSON data -> choose optimal chart type & formatting -> returns `figure_id` + rationale.
@@ -33,6 +33,21 @@
 - `fig.to_spec` returns a JSON-safe Hash; `Rbplot.from_spec(spec)` rebuilds a pixel-identical figure. This holds for the object API, pyplot, `Rbplot.grammar`, `Rbplot.facet`, tidy rows with `hue:`, twin axes and shared axes.
 - A series is a plotting call: `type` names the Axes method (`line` = `plot`, `area`, `bar`, `scatter`, `hist`, `heatmap`, ...), positional arguments use stable names (`x`, `y`, `values`, `z`, `data` for tidy rows) and every other key is that method's keyword argument. Example: `{ "type": "scatter", "x": [1,2], "y": [3,4], "c": [0.1, 0.9], "cmap": "viridis", "rasterize": false }`.
 - `Rbplot.validate_spec(spec)` rejects unknown keys with did-you-mean suggestions.
+
+## New in 0.7 (quick reference)
+- Live charts: `fig.to_webgl_html(live: "stream")`, Rails `rbplot_live_chart(stream:)`, `Rbplot::Live.broadcast(stream, x:, y:)`.
+- SQL pushdown: `ax.hist(relation, column: :amount)`, `ax.boxplot(relation, column:, by:)`, `ax.datashade(relation, x:, y:)`.
+- Fiscal and Indian: `ax.fiscal_year_start = 4` ("Q1 FY26"), `calendar_heatmap(holidays: :india)`, `yformatter = :inr`; bars accept dates.
+- Scripts: `Rbplot.register_font(name, path)`; HarfBuzz shaping when libharfbuzz is installed; PDF embeds fonts.
+- PDF: `fig.to_pdf(tagged:, pdfa:, pdfua:, color: :cmyk, icc_profile:, lang:, alt:)`; `Rbplot.report(..., pdfa:, parallel: 4)`.
+- Model plots: `coefplot`, `forestplot`, `kaplan_meier`, `qqplot`, `bland_altman`, `forecast` (Holt-Winters), `anomalies`, `partial_dependence`.
+- Maps: `geo_hexbin`, `dot_density`, `cartogram(kind: :dorling | :noncontiguous)`, `tiles(:osm | :carto_light | url)`.
+- Agents: `fig.ask("which month peaked?")`, `fig.to_svg(embed_spec: true)`, `Rbplot.from_image(path)` (spec from an image; vision via the `anthropic` gem), `Rbplot.register_chart(name) { }`, `rbplot audit --format github`.
+- Output: `fig.simulate(:deuteranopia)`, `fig.contrast_report`, `Theme.from_tokens / from_css / from_tailwind`, `fig.stream_svg(io)`, `Rbplot.story { |s| s.step(text, fig) }`, WebGL linked brushing (`link: "rows"`).
+- Rails: `rails g rbplot:dashboard Order created_at total`, `rails g rbplot:digest`, `rbplot_chart(cache: true)`, `fig.attach_to(record, :chart)`, `Rbplot::Share.slack / teams`, `rake rbplot:perf`.
+- Data frames and units: `df.rbplot.line(x: :date, y: :mrr)`; ruby-units and Unitwise quantities label axes.
+- Security: `Rbplot.from_spec` does not read files (maps must be bundled, registered or inline GeoJSON; `allow_files: true` for trusted specs); MCP `output_path` stays in the working directory.
+- npm: `@rbplot/wasm` renders Chart Spec JSON in Node and the browser.
 
 ## New in 0.6 (quick reference)
 - `fig.to_webgl_html` (or `save(path, backend: :webgl)`, Rails `interactive: :webgl`): millions of points on the GPU, zoomable, live axes.

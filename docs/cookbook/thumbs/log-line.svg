@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="rpe2011e7b" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
+<svg xmlns="http://www.w3.org/2000/svg" id="rp730ee23b" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
   <title>Downloads (log scale)</title>
   <desc>Downloads (log scale). Series increased by 14237.1% (from 100 to 14.3k), peaking at 14.3k. Series contains 1 statistical outlier(s) (|z| &gt; 2.5).</desc>
   <defs>
-    <clipPath id="rpe2011e7b-clip-1"><rect x="58.11" y="41.5" width="509.89" height="268.5" /></clipPath>
+    <clipPath id="rp730ee23b-clip-1"><rect x="58.11" y="41.5" width="509.89" height="268.5" /></clipPath>
   </defs>
   <rect x="0" y="0" width="600" height="350" fill="#ffffff" />
   <text x="22" y="31.18" fill="#142033" font-size="15.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="700" letter-spacing="-0.02em">Downloads (log scale)</text>
@@ -14,7 +14,7 @@
   <line x1="58.11" y1="184.29" x2="568" y2="184.29" stroke="#e3e8ee" stroke-width="0.75" />
   <line x1="58.11" y1="75.08" x2="568" y2="75.08" stroke="#e3e8ee" stroke-width="0.75" />
   </g>
-  <g clip-path="url(#rpe2011e7b-clip-1)">
+  <g clip-path="url(#rp730ee23b-clip-1)">
   <g class="rp-series" data-series-id="s-0-s0" data-area="0" data-series-color="#0078b0">
   <path d="M81.29,293.51 L96.74,285.66 L112.19,277.81 L127.64,269.96 L143.09,262.11 L158.54,254.26 L173.99,246.41 L189.44,238.56 L204.9,230.71 L220.35,222.86 L235.8,215 L251.25,207.15 L266.7,199.3 L282.15,191.45 L297.6,183.6 L313.05,175.75 L328.51,167.9 L343.96,160.05 L359.41,152.2 L374.86,144.35 L390.31,136.5 L405.76,128.64 L421.21,120.79 L436.66,112.94 L452.12,105.09 L467.57,97.24 L483.02,89.39 L498.47,81.54 L513.92,73.69 L529.37,65.84 L544.82,57.99" fill="none" stroke="#0078b0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
   </g>

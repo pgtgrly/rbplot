@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="rp3991a364" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
+<svg xmlns="http://www.w3.org/2000/svg" id="rpeea0287b" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
   <desc>Data visualization. Scatter shows a weak positive correlation (r = 0.11, n = 60).</desc>
   <defs>
-    <clipPath id="rp3991a364-clip-1"><rect x="74" y="26" width="494" height="268" /></clipPath>
+    <clipPath id="rpeea0287b-clip-1"><rect x="74" y="26" width="494" height="268" /></clipPath>
   </defs>
   <rect x="0" y="0" width="600" height="350" fill="#ffffff" />
   <g class="rp-axes-bg" data-area="0">
@@ -17,7 +17,7 @@
   <line x1="74" y1="41.15" x2="568" y2="41.15" stroke="#e3e8ee" stroke-width="0.75" />
   <line x1="74" y1="120" x2="568" y2="120" stroke="#4a545c" stroke-width="1" stroke-opacity="0.9" />
   </g>
-  <g clip-path="url(#rp3991a364-clip-1)">
+  <g clip-path="url(#rpeea0287b-clip-1)">
   <g class="rp-series" data-series-id="s-1-s1" data-area="0">
   <line x1="74" y1="166.19" x2="568" y2="166.19" stroke="#142033" stroke-width="1.2" stroke-opacity="0.85" />
   </g>

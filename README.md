@@ -5,9 +5,9 @@
 [![Ruby](https://img.shields.io/badge/ruby-%3E%3D%203.1-cc342d)](https://www.ruby-lang.org/)
 [![Runtime dependencies](https://img.shields.io/badge/runtime%20deps-0-15803d)](#install)
 
-**Charts for Ruby and Rails, in pure Ruby.** One gem with no runtime dependencies renders
-publication-quality SVG, PDF, PNG, interactive HTML and terminal charts. It needs no
-Python, Node.js, headless browser or ImageMagick.
+**Charts in Ruby, drawn by Ruby.** One gem with no runtime dependencies renders
+publication-quality SVG, PNG, PDF (including PDF/A and accessible tagged PDF), interactive
+HTML, WebGL and terminal charts. It needs no Python, Node.js, headless browser or ImageMagick.
 
 ```ruby
 require "rbplot"
@@ -18,7 +18,7 @@ ax.bar(%w[Mon Tue Wed Thu Fri], [120, 165, 218, 190, 284], show_values: true)
 fig.save("signups.svg")   # or .pdf / .png / .html / .txt
 ```
 
-Gallery, live playground and cross-filter demo: **https://pranavgarg.in/rbplot/**
+Docs, a 100-recipe cookbook and a live playground: **https://pranavgarg.in/rbplot/**
 
 ## Why rbplot
 
@@ -35,6 +35,9 @@ Gallery, live playground and cross-filter demo: **https://pranavgarg.in/rbplot/*
   on the GPU, and the optional `rbplot-native` gem makes the heavy paths 2-20x faster with
   identical output. Grammar charts on ActiveRecord run their `GROUP BY` in the database.
   NaN, empty and extreme inputs never crash a backend.
+- **Every script, every notation.** Hindi, Tamil, Bengali, Arabic and CJK labels are shaped
+  with HarfBuzz (through Fiddle, nothing to compile) and embedded as fonts in PDF. Lakh and
+  crore, fiscal years that start in April ("Q1 FY26") and Indian holidays are built in.
 - **One chart format for code and agents.** Every figure serializes to Chart Spec v1
   JSON and rebuilds pixel-identically with `Rbplot.from_spec`. Agents can edit charts with
   JSON Patch, write Vega-Lite instead, and get honesty checks from `fig.critique`. An MCP
@@ -176,14 +179,14 @@ RubyLLM.chat.with_tools(*Rbplot.ruby_llm_tools).ask("Plot monthly MRR and highli
 
 | | |
 |---|---|
-| **Maps** | World, India and US boundaries (Natural Earth), 33 national worldviews including India's official map, choropleths, geographic scatter, your own GeoJSON or shapefiles, optional medium-detail pack |
-| **Plot types (40+)** | line, step, area, scatter, bar/barh, grouped and stacked bars, histogram, box, violin, KDE, ECDF, errorbar, candlestick, heatmap, contour, hexbin, quiver, streamplot, ridgeline, pie/donut, waterfall, funnel, Sankey, treemap, cohort retention, bullet, fan chart, ROC/PR, confusion matrix, calendar heatmap, polar, 3D surface/wireframe/scatter, facets, joint and pair plots |
-| **Outputs** | SVG (with an adaptive light/dark mode), PDF 1.4, PNG (2× Retina), interactive HTML (tooltips, zoom, keyboard navigation, data table view), WebGL HTML for millions of points, Braille terminal, scene-graph JSON |
-| **Data inputs** | Arrays, Hashes (`{ date => value }`), row Hashes, ActiveRecord relations and results, DuckDB results, Polars and Rover DataFrames, Numo::NArray |
-| **Themes** | `:impeccable` (default), `:rails`, `:adaptive`, `:dark`, `:publication`, `:minimal`, `:matplotlib` |
-| **Agent tooling** | MCP server, `ruby_llm` tools, OpenAI/Anthropic/Gemini tool schemas, JSON Patch edits, Vega-Lite in and out, visual and honesty critique, statistical descriptions and alt text, snapshot diffs, `rbplot from-python` |
-| **Rails** | View helpers, `rails g rbplot:install`, ViewComponent and Phlex components, Turbo-driven zoom, dark-mode email images, PDF reports, CSP nonces, ActiveAdmin / Avo / Administrate / Blazer adapters |
-| **Speed** | Optional `rbplot-native` C extension: identical output, 2-20x faster heavy paths |
+| **Maps** | World, India and US boundaries (Natural Earth), 33 national worldviews including India's official map, choropleths, hexbin and dot-density maps, Dorling and non-contiguous cartograms, slippy-map tiles in the widgets, your own GeoJSON or shapefiles, optional medium-detail pack |
+| **Plot types (40+)** | line, step, area, scatter, bar/barh, grouped and stacked bars, histogram, box, violin, KDE, ECDF, errorbar, candlestick, heatmap, contour, hexbin, quiver, streamplot, ridgeline, pie/donut, waterfall, funnel, Sankey, treemap, cohort retention, bullet, fan chart, ROC/PR, confusion matrix, calendar heatmap, polar, 3D surface/wireframe/scatter, facets, joint and pair plots, and model plots (coefficients, forest, Kaplan-Meier, Q-Q, Bland-Altman, Holt-Winters forecasts, anomalies) |
+| **Outputs** | SVG (with an adaptive light/dark mode and a streaming writer), PDF with PDF/A-2b, PDF/UA-1 and CMYK, PNG (2× Retina), interactive HTML (tooltips, zoom, keyboard navigation, data table view), WebGL HTML for millions of points with live appends and linked brushing, Braille terminal, scene-graph JSON, scrollytelling stories; `@rbplot/wasm` renders specs in Node and the browser |
+| **Data inputs** | Arrays, Hashes (`{ date => value }`), row Hashes, ActiveRecord relations and results (histograms, box plots and datashading run in SQL), DuckDB results, Polars and Rover DataFrames (`df.rbplot.line(...)`), Numo::NArray, ruby-units and Unitwise quantities |
+| **Themes** | `:impeccable` (default), `:rails`, `:adaptive`, `:dark`, `:publication`, `:minimal`, `:matplotlib`, or your own from design tokens, CSS variables or Tailwind (`Theme.from_tokens`); colour-vision simulation and a contrast report |
+| **Agent tooling** | MCP server (with your app's named charts as resources), `ruby_llm` tools, OpenAI/Anthropic/Gemini tool schemas, JSON Patch edits, Vega-Lite in and out, `fig.ask` questions answered from the data, specs embedded in SVG and PNG, chart-from-screenshot with Claude, visual and honesty critique, `rbplot audit` GitHub Action, `rbplot from-python` |
+| **Rails** | View helpers with data-keyed caching, `rails g rbplot:install`, `rbplot:dashboard` and `rbplot:digest` generators, live charts over Turbo Streams, ViewComponent and Phlex components, dark-mode email images, PDF reports (in parallel), ActiveStorage attachments, Slack and Teams sharing, `rake rbplot:perf`, CSP nonces, ActiveAdmin / Avo / Administrate / Blazer adapters |
+| **Speed** | Optional `rbplot-native` C extension (precompiled for Linux, macOS and Windows): identical output, 2-20x faster heavy paths |
 
 ## Development
 
@@ -197,6 +200,7 @@ bundle exec rake test:native      # compile native/ and run everything against i
 ruby script/build_map_packs.rb    # rebuild map data from Natural Earth
 ```
 
+Recipes: [the cookbook](https://pranavgarg.in/rbplot/cookbook/) (100 charts, each with Ruby and JSON).
 Guides: [dashboards](docs/guides/rails-dashboards.md), [emails](docs/guides/rails-emails.md),
 [PDF reports](docs/guides/pdf-reports.md), [maps and networks](docs/guides/maps-and-networks.md),
 [admin panels](docs/guides/admin-panels.md), [big data](docs/guides/big-data.md).

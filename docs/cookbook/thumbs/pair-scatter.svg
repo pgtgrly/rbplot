@@ -1,16 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="rp9eecebcf" viewBox="0 0 700 700" role="img" style="width:100%;height:auto;max-width:700px;display:block;">
+<svg xmlns="http://www.w3.org/2000/svg" id="rp0aba4586" viewBox="0 0 700 700" role="img" style="width:100%;height:auto;max-width:700px;display:block;">
   <title>height</title>
   <desc>height. Histogram ranges from 6 to 14 (mean 8). Scatter shows a strong positive correlation (r = 0.81, n = 80).</desc>
   <defs>
-    <clipPath id="rp9eecebcf-clip-1"><rect x="56" y="41.5" width="140.53" height="135.14" /></clipPath>
-    <clipPath id="rp9eecebcf-clip-2"><rect x="291.73" y="41.5" width="140.53" height="135.14" /></clipPath>
-    <clipPath id="rp9eecebcf-clip-3"><rect x="527.47" y="41.5" width="140.53" height="135.14" /></clipPath>
-    <clipPath id="rp9eecebcf-clip-4"><rect x="56" y="283.18" width="140.53" height="135.14" /></clipPath>
-    <clipPath id="rp9eecebcf-clip-5"><rect x="291.73" y="283.18" width="140.53" height="135.14" /></clipPath>
-    <clipPath id="rp9eecebcf-clip-6"><rect x="527.47" y="283.18" width="140.53" height="135.14" /></clipPath>
-    <clipPath id="rp9eecebcf-clip-7"><rect x="56" y="524.86" width="140.53" height="135.14" /></clipPath>
-    <clipPath id="rp9eecebcf-clip-8"><rect x="291.73" y="524.86" width="140.53" height="135.14" /></clipPath>
-    <clipPath id="rp9eecebcf-clip-9"><rect x="527.47" y="524.86" width="140.53" height="135.14" /></clipPath>
+    <clipPath id="rp0aba4586-clip-1"><rect x="56" y="41.5" width="140.53" height="135.14" /></clipPath>
+    <clipPath id="rp0aba4586-clip-2"><rect x="291.73" y="41.5" width="140.53" height="135.14" /></clipPath>
+    <clipPath id="rp0aba4586-clip-3"><rect x="527.47" y="41.5" width="140.53" height="135.14" /></clipPath>
+    <clipPath id="rp0aba4586-clip-4"><rect x="56" y="283.18" width="140.53" height="135.14" /></clipPath>
+    <clipPath id="rp0aba4586-clip-5"><rect x="291.73" y="283.18" width="140.53" height="135.14" /></clipPath>
+    <clipPath id="rp0aba4586-clip-6"><rect x="527.47" y="283.18" width="140.53" height="135.14" /></clipPath>
+    <clipPath id="rp0aba4586-clip-7"><rect x="56" y="524.86" width="140.53" height="135.14" /></clipPath>
+    <clipPath id="rp0aba4586-clip-8"><rect x="291.73" y="524.86" width="140.53" height="135.14" /></clipPath>
+    <clipPath id="rp0aba4586-clip-9"><rect x="527.47" y="524.86" width="140.53" height="135.14" /></clipPath>
   </defs>
   <rect x="0" y="0" width="700" height="700" fill="#ffffff" />
   <text x="22" y="31.18" fill="#142033" font-size="15.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="700" letter-spacing="-0.02em">height</text>
@@ -27,7 +27,7 @@
   <line x1="56" y1="68.38" x2="196.53" y2="68.38" stroke="#e3e8ee" stroke-width="0.75" />
   <line x1="56" y1="50.34" x2="196.53" y2="50.34" stroke="#e3e8ee" stroke-width="0.75" />
   </g>
-  <g clip-path="url(#rp9eecebcf-clip-1)">
+  <g clip-path="url(#rp0aba4586-clip-1)">
   <g class="rp-series" data-series-id="s-0-s0" data-area="0" data-series-color="#0078b0">
   <rect x="62.39" y="113.49" width="12.78" height="63.15" fill="#0078b0" fill-opacity="0.85" stroke="#ffffff" stroke-width="1"><title>[150.41, 154.31]: 7</title></rect>
   <rect x="75.16" y="86.43" width="12.78" height="90.21" fill="#0078b0" fill-opacity="0.85" stroke="#ffffff" stroke-width="1"><title>[154.31, 158.2]: 10</title></rect>
@@ -74,7 +74,7 @@
   <line x1="291.73" y1="78.23" x2="432.27" y2="78.23" stroke="#e3e8ee" stroke-width="0.75" />
   <line x1="291.73" y1="47.77" x2="432.27" y2="47.77" stroke="#e3e8ee" stroke-width="0.75" />
   </g>
-  <g clip-path="url(#rp9eecebcf-clip-2)">
+  <g clip-path="url(#rp0aba4586-clip-2)">
   <g class="rp-series" data-series-id="s-0-s0" data-area="1" data-series-color="#0078b0">
   <circle cx="326.19" cy="168.34" r="3" fill="#0078b0" opacity="0.88"><title>(66.5039, 150.415)</title></circle>
   <circle cx="361.75" cy="108.46" r="3" fill="#0078b0" opacity="0.88"><title>(73.2083, 170.075)</title></circle>
@@ -188,7 +188,7 @@
   <line x1="527.47" y1="78.23" x2="668" y2="78.23" stroke="#e3e8ee" stroke-width="0.75" />
   <line x1="527.47" y1="47.77" x2="668" y2="47.77" stroke="#e3e8ee" stroke-width="0.75" />
   </g>
-  <g clip-path="url(#rp9eecebcf-clip-3)">
+  <g clip-path="url(#rp0aba4586-clip-3)">
   <g class="rp-series" data-series-id="s-0-s0" data-area="2" data-series-color="#0078b0">
   <circle cx="661.61" cy="168.34" r="3" fill="#0078b0" opacity="0.88"><title>(58.1004, 150.415)</title></circle>
   <circle cx="648.23" cy="108.46" r="3" fill="#0078b0" opacity="0.88"><title>(54.1303, 170.075)</title></circle>
@@ -305,7 +305,7 @@
   <line x1="56" y1="317.56" x2="196.53" y2="317.56" stroke="#e3e8ee" stroke-width="0.75" />
   <line x1="56" y1="292.96" x2="196.53" y2="292.96" stroke="#e3e8ee" stroke-width="0.75" />
   </g>
-  <g clip-path="url(#rp9eecebcf-clip-4)">
+  <g clip-path="url(#rp0aba4586-clip-4)">
   <g class="rp-series" data-series-id="s-0-s0" data-area="3" data-series-color="#0078b0">
   <circle cx="62.39" cy="383.97" r="3" fill="#0078b0" opacity="0.88"><title>(150.415, 66.5039)</title></circle>
   <circle cx="126.92" cy="350.98" r="3" fill="#0078b0" opacity="0.88"><title>(170.075, 73.2083)</title></circle>
@@ -420,7 +420,7 @@
   <line x1="291.73" y1="339.38" x2="432.27" y2="339.38" stroke="#e3e8ee" stroke-width="0.75" />
   <line x1="291.73" y1="299.91" x2="432.27" y2="299.91" stroke="#e3e8ee" stroke-width="0.75" />
   </g>
-  <g clip-path="url(#rp9eecebcf-clip-5)">
+  <g clip-path="url(#rp0aba4586-clip-5)">
   <g class="rp-series" data-series-id="s-0-s0" data-area="4" data-series-color="#0078b0">
   <rect x="298.12" y="386.75" width="12.78" height="31.57" fill="#0078b0" fill-opacity="0.85" stroke="#ffffff" stroke-width="1"><title>[61.21, 63.62]: 4</title></rect>
   <rect x="310.9" y="386.75" width="12.78" height="31.57" fill="#0078b0" fill-opacity="0.85" stroke="#ffffff" stroke-width="1"><title>[63.62, 66.03]: 4</title></rect>
@@ -464,7 +464,7 @@
   <line x1="527.47" y1="317.56" x2="668" y2="317.56" stroke="#e3e8ee" stroke-width="0.75" />
   <line x1="527.47" y1="292.96" x2="668" y2="292.96" stroke="#e3e8ee" stroke-width="0.75" />
   </g>
-  <g clip-path="url(#rp9eecebcf-clip-6)">
+  <g clip-path="url(#rp0aba4586-clip-6)">
   <g class="rp-series" data-series-id="s-0-s0" data-area="5" data-series-color="#0078b0">
   <circle cx="661.61" cy="383.97" r="3" fill="#0078b0" opacity="0.88"><title>(58.1004, 66.5039)</title></circle>
   <circle cx="648.23" cy="350.98" r="3" fill="#0078b0" opacity="0.88"><title>(54.1303, 73.2083)</title></circle>
@@ -581,7 +581,7 @@
   <line x1="56" y1="558.49" x2="196.53" y2="558.49" stroke="#e3e8ee" stroke-width="0.75" />
   <line x1="56" y1="527.22" x2="196.53" y2="527.22" stroke="#e3e8ee" stroke-width="0.75" />
   </g>
-  <g clip-path="url(#rp9eecebcf-clip-7)">
+  <g clip-path="url(#rp0aba4586-clip-7)">
   <g class="rp-series" data-series-id="s-0-s0" data-area="6" data-series-color="#0078b0">
   <circle cx="62.39" cy="533.16" r="3" fill="#0078b0" opacity="0.88"><title>(150.415, 58.1004)</title></circle>
   <circle cx="126.92" cy="545.58" r="3" fill="#0078b0" opacity="0.88"><title>(170.075, 54.1303)</title></circle>
@@ -695,7 +695,7 @@
   <line x1="291.73" y1="558.49" x2="432.27" y2="558.49" stroke="#e3e8ee" stroke-width="0.75" />
   <line x1="291.73" y1="527.22" x2="432.27" y2="527.22" stroke="#e3e8ee" stroke-width="0.75" />
   </g>
-  <g clip-path="url(#rp9eecebcf-clip-8)">
+  <g clip-path="url(#rp0aba4586-clip-8)">
   <g class="rp-series" data-series-id="s-0-s0" data-area="7" data-series-color="#0078b0">
   <circle cx="326.19" cy="533.16" r="3" fill="#0078b0" opacity="0.88"><title>(66.5039, 58.1004)</title></circle>
   <circle cx="361.75" cy="545.58" r="3" fill="#0078b0" opacity="0.88"><title>(73.2083, 54.1303)</title></circle>
@@ -810,7 +810,7 @@
   <line x1="527.47" y1="573.89" x2="668" y2="573.89" stroke="#e3e8ee" stroke-width="0.75" />
   <line x1="527.47" y1="545.18" x2="668" y2="545.18" stroke="#e3e8ee" stroke-width="0.75" />
   </g>
-  <g clip-path="url(#rp9eecebcf-clip-9)">
+  <g clip-path="url(#rp0aba4586-clip-9)">
   <g class="rp-series" data-series-id="s-0-s0" data-area="8" data-series-color="#0078b0">
   <rect x="533.85" y="556.66" width="12.78" height="103.34" fill="#0078b0" fill-opacity="0.85" stroke="#ffffff" stroke-width="1"><title>[20.2, 23.99]: 9</title></rect>
   <rect x="546.63" y="533.7" width="12.78" height="126.3" fill="#0078b0" fill-opacity="0.85" stroke="#ffffff" stroke-width="1"><title>[23.99, 27.78]: 11</title></rect>

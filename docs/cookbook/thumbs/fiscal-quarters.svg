@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="rp53e50b7a" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
+<svg xmlns="http://www.w3.org/2000/svg" id="rpde98c161" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
   <title>Monthly revenue (₹ lakh)</title>
   <desc>Monthly revenue (₹ lakh). Series increased by 135.0% (from 40 to 94), peaking at 94.</desc>
   <defs>
-    <clipPath id="rp53e50b7a-clip-1"><rect x="56" y="41.5" width="512" height="268.5" /></clipPath>
+    <clipPath id="rpde98c161-clip-1"><rect x="56" y="41.5" width="512" height="268.5" /></clipPath>
   </defs>
   <rect x="0" y="0" width="600" height="350" fill="#ffffff" />
   <text x="22" y="31.18" fill="#142033" font-size="15.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="700" letter-spacing="-0.02em">Monthly revenue (₹ lakh)</text>
@@ -17,7 +17,7 @@
   <line x1="56" y1="119.05" x2="568" y2="119.05" stroke="#e3e8ee" stroke-width="0.75" />
   <line x1="56" y1="75.43" x2="568" y2="75.43" stroke="#e3e8ee" stroke-width="0.75" />
   </g>
-  <g clip-path="url(#rp53e50b7a-clip-1)">
+  <g clip-path="url(#rpde98c161-clip-1)">
   <g class="rp-series" data-series-id="s-0-s0" data-area="0" data-series-color="#0078b0">
   <path d="M79.27,293.51 L99.25,267.34 L119.89,241.17 L139.87,267.34 L160.51,241.17 L181.15,215 L201.13,241.17 L221.77,215 L241.75,188.83 L262.39,215 L283.03,188.83 L301.68,162.67 L322.32,188.83 L342.3,162.67 L362.94,136.5 L382.92,162.67 L403.56,136.5 L424.2,110.33 L444.18,136.5 L464.82,110.33 L484.8,84.16 L505.44,110.33 L526.08,84.16 L544.73,57.99" fill="none" stroke="#0078b0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
   </g>

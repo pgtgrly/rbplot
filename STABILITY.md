@@ -20,6 +20,16 @@ New in 0.6 and still settling (may change in a minor release without a deprecati
 cycle): the WebGL widget's browser-side API (`element.rbplot`), the admin adapters'
 option names, and the map pack file format.
 
+New in 0.7 and still settling in the same way: the live-chart payload and Turbo Stream
+action, `fig.ask` answer fields, the vision prompt and `Rbplot.from_image` options, the
+story-mode markup, the `@rbplot/wasm` JavaScript API, `Rbplot::Share`, and the generated
+dashboard and digest templates. The PDF/A, PDF/UA and font options of `to_pdf` and
+`Rbplot.report` are public API.
+
+Behaviour change in 0.7: `Rbplot.from_spec` no longer reads local files named as a
+choropleth `map:` (a security fix). Register such files with `Rbplot::Geo.register`, or
+pass `allow_files: true` for specs you wrote yourself.
+
 Not public: anything under `Rbplot::Backends`, `Rbplot::Artist`, `Rbplot::Agent`
 internals not listed in the signatures, private methods, and the exact pixels of
 the default themes (visual defaults improve between releases; golden-image tests

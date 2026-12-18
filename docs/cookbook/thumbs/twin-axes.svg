@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="rpdaf8e537" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
+<svg xmlns="http://www.w3.org/2000/svg" id="rpa92c4058" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
   <desc>Data visualization. Bar chart leads with 7.0 (33) vs lowest 1.0 (12).</desc>
   <defs>
-    <clipPath id="rpdaf8e537-clip-1"><rect x="74" y="26" width="452" height="284" /></clipPath>
-    <clipPath id="rpdaf8e537-clip-2"><rect x="74" y="26" width="452" height="284" /></clipPath>
+    <clipPath id="rpa92c4058-clip-1"><rect x="74" y="26" width="452" height="284" /></clipPath>
+    <clipPath id="rpa92c4058-clip-2"><rect x="74" y="26" width="452" height="284" /></clipPath>
   </defs>
   <rect x="0" y="0" width="600" height="350" fill="#ffffff" />
   <g class="rp-axes-bg" data-area="0">
@@ -18,7 +18,7 @@
   <line x1="74" y1="68.71" x2="526" y2="68.71" stroke="#e3e8ee" stroke-width="0.75" />
   <line x1="74" y1="28.49" x2="526" y2="28.49" stroke="#e3e8ee" stroke-width="0.75" />
   </g>
-  <g clip-path="url(#rpdaf8e537-clip-1)">
+  <g clip-path="url(#rpa92c4058-clip-1)">
   <g class="rp-series" data-series-id="s-0-s0" data-area="0" data-series-color="#0078b0">
   <rect x="94.55" y="213.48" width="23.92" height="96.52" fill="#0078b0" rx="2" fill-opacity="0.6"><title>12</title></rect>
   <rect x="129.73" y="197.4" width="23.92" height="112.6" fill="#0078b0" rx="2" fill-opacity="0.6"><title>14</title></rect>
@@ -34,7 +34,7 @@
   <rect x="481.53" y="205.44" width="23.92" height="104.56" fill="#0078b0" rx="2" fill-opacity="0.6"><title>13</title></rect>
   </g>
   </g>
-  <g clip-path="url(#rpdaf8e537-clip-2)">
+  <g clip-path="url(#rpa92c4058-clip-2)">
   <g class="rp-series" data-series-id="twin-y-0" data-area="0">
   <path d="M106.51,281.57 L141.69,283.4 L176.87,286.15 L212.05,292.56 L247.23,272.41 L282.41,153.35 L317.59,43.44 L352.77,70.92 L387.95,144.19 L423.13,244.93 L458.31,286.15 L493.49,290.73" fill="none" stroke="#1d4ed8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
   </g>

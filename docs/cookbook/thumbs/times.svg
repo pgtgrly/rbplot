@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="rpd3942e64" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
+<svg xmlns="http://www.w3.org/2000/svg" id="rp842105aa" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
   <title>Requests per minute</title>
   <desc>Requests per minute. Series increased by 0.0% (from 17 to 17), peaking at 35.</desc>
   <defs>
-    <clipPath id="rpd3942e64-clip-1"><rect x="56" y="41.5" width="512" height="268.5" /></clipPath>
+    <clipPath id="rp842105aa-clip-1"><rect x="56" y="41.5" width="512" height="268.5" /></clipPath>
   </defs>
   <rect x="0" y="0" width="600" height="350" fill="#ffffff" />
   <text x="22" y="31.18" fill="#142033" font-size="15.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="700" letter-spacing="-0.02em">Requests per minute</text>
@@ -19,7 +19,7 @@
   <line x1="56" y1="90.7" x2="568" y2="90.7" stroke="#e3e8ee" stroke-width="0.75" />
   <line x1="56" y1="57.99" x2="568" y2="57.99" stroke="#e3e8ee" stroke-width="0.75" />
   </g>
-  <g clip-path="url(#rpd3942e64-clip-1)">
+  <g clip-path="url(#rp842105aa-clip-1)">
   <g class="rp-series" data-series-id="s-0-s0" data-area="0" data-series-color="#0078b0">
   <path d="M79.27,293.51 L84.17,293.51 L89.07,293.51 L93.97,293.51 L98.87,293.51 L103.77,293.51 L108.67,293.51 L113.57,293.51 L118.47,293.51 L123.37,293.51 L128.27,293.51 L133.17,293.51 L138.07,293.51 L142.97,293.51 L147.87,293.51 L152.77,293.51 L157.67,293.51 L162.56,293.51 L167.46,293.51 L172.36,293.51 L177.26,293.51 L182.16,293.51 L187.06,293.51 L191.96,293.51 L196.86,293.51 L201.76,293.51 L206.66,293.51 L211.56,292.55 L216.46,279.88 L221.36,267.1 L226.26,254.26 L231.16,241.42 L236.06,228.64 L240.96,215.97 L245.86,203.46 L250.76,191.17 L255.66,179.15 L260.56,167.45 L265.45,156.12 L270.35,145.22 L275.25,134.78 L280.15,124.85 L285.05,115.47 L289.95,106.69 L294.85,98.55 L299.75,91.06 L304.65,84.28 L309.55,78.23 L314.45,72.93 L319.35,68.4 L324.25,64.67 L329.15,61.76 L334.05,59.67 L338.95,58.41 L343.85,57.99 L348.75,58.41 L353.65,59.67 L358.55,61.76 L363.44,64.67 L368.34,68.4 L373.24,72.93 L378.14,78.23 L383.04,84.28 L387.94,91.06 L392.84,98.55 L397.74,106.69 L402.64,115.47 L407.54,124.85 L412.44,134.78 L417.34,145.22 L422.24,156.12 L427.14,167.45 L432.04,179.15 L436.94,191.17 L441.84,203.46 L446.74,215.97 L451.64,228.64 L456.54,241.42 L461.44,254.26 L466.33,267.1 L471.23,279.88 L476.13,292.55 L481.03,293.51 L485.93,293.51 L490.83,293.51 L495.73,293.51 L500.63,293.51 L505.53,293.51 L510.43,293.51 L515.33,293.51 L520.23,293.51 L525.13,293.51 L530.03,293.51 L534.93,293.51 L539.83,293.51 L544.73,293.51" fill="none" stroke="#0078b0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
   </g>

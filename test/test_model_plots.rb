@@ -37,7 +37,7 @@ class TestModelPlots < Minitest::Test
   end
 
   def test_qq_bland_altman_and_partial_dependence
-    fig, (a, b, c) = Rbplot.subplots(1, 3)
+    _fig, (a, b, c) = Rbplot.subplots(1, 3)
     q = a.qqplot((1..99).map { |i| Rbplot::Stats.norm_ppf(i / 100.0) })
     assert_in_delta q[:theoretical][49], q[:sample][49], 0.02
     ba = b.bland_altman([10, 12, 14, 16], [9, 12, 13, 15])

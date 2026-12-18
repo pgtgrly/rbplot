@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="rpd3b7d9e7" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
+<svg xmlns="http://www.w3.org/2000/svg" id="rp2de4383a" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
   <desc>Data visualization. This year increased by 433.3% (from 3 to 16), peaking at 16. Last year increased by 450.0% (from 2 to 11), peaking at 11.</desc>
   <defs>
-    <clipPath id="rpd3b7d9e7-clip-1"><rect x="56" y="42" width="512" height="268" /></clipPath>
+    <clipPath id="rp2de4383a-clip-1"><rect x="56" y="42" width="512" height="268" /></clipPath>
   </defs>
   <rect x="0" y="0" width="600" height="350" fill="#111318" />
   <g class="rp-legend-item" data-series-id="s-0-this-year" data-legend-label="This year">
@@ -25,7 +25,7 @@
   <line x1="56" y1="92.04" x2="568" y2="92.04" stroke="#262b36" stroke-width="0.75" />
   <line x1="56" y1="58.46" x2="568" y2="58.46" stroke="#262b36" stroke-width="0.75" />
   </g>
-  <g clip-path="url(#rpd3b7d9e7-clip-1)">
+  <g clip-path="url(#rp2de4383a-clip-1)">
   <g class="rp-series" data-series-id="s-0-this-year" data-area="0" data-series-label="This year" data-series-color="#2dd4bf">
   <path d="M79.27,276.75 L121.59,259.96 L163.9,226.38 L206.21,243.17 L248.53,209.58 L290.84,176 L333.16,192.79 L375.47,142.42 L417.79,125.62 L460.1,92.04 L502.41,108.83 L544.73,58.46" fill="none" stroke="#2dd4bf" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
   </g>

@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="rp409c8194" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
+<svg xmlns="http://www.w3.org/2000/svg" id="rp5230a585" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
   <title>Response time (ms)</title>
   <desc>Response time (ms). Histogram ranges from 1 to 77 (mean 33.33).</desc>
   <defs>
-    <clipPath id="rp409c8194-clip-1"><rect x="56" y="41.5" width="512" height="268.5" /></clipPath>
+    <clipPath id="rp5230a585-clip-1"><rect x="56" y="41.5" width="512" height="268.5" /></clipPath>
   </defs>
   <rect x="0" y="0" width="600" height="350" fill="#ffffff" />
   <text x="22" y="31.18" fill="#142033" font-size="15.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="700" letter-spacing="-0.02em">Response time (ms)</text>
@@ -16,7 +16,7 @@
   <line x1="56" y1="114.47" x2="568" y2="114.47" stroke="#e3e8ee" stroke-width="0.75" />
   <line x1="56" y1="49.29" x2="568" y2="49.29" stroke="#e3e8ee" stroke-width="0.75" />
   </g>
-  <g clip-path="url(#rp409c8194-clip-1)">
+  <g clip-path="url(#rp5230a585-clip-1)">
   <g class="rp-series" data-series-id="s-0-s0" data-area="0" data-series-color="#0078b0">
   <rect x="79.27" y="303.48" width="19.39" height="6.52" fill="#0078b0" fill-opacity="0.85" stroke="#ffffff" stroke-width="1"><title>[23.12, 25.23]: 2</title></rect>
   <rect x="98.67" y="300.22" width="19.39" height="9.78" fill="#0078b0" fill-opacity="0.85" stroke="#ffffff" stroke-width="1"><title>[25.23, 27.33]: 3</title></rect>

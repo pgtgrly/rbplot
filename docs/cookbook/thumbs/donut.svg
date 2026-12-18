@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="rpfde1cf41" viewBox="0 0 500 400" role="img" style="width:100%;height:auto;max-width:500px;display:block;">
+<svg xmlns="http://www.w3.org/2000/svg" id="rpec62a2fa" viewBox="0 0 500 400" role="img" style="width:100%;height:auto;max-width:500px;display:block;">
   <title>Payments by method</title>
   <desc>Payments by method. UPI accounts for the largest share at 62.0% (62 of 100).</desc>
   <defs>
-    <clipPath id="rpfde1cf41-clip-1"><rect x="24" y="65.5" width="452" height="312.5" /></clipPath>
+    <clipPath id="rpec62a2fa-clip-1"><rect x="24" y="65.5" width="452" height="312.5" /></clipPath>
   </defs>
   <rect x="0" y="0" width="500" height="400" fill="#ffffff" />
   <text x="22" y="31.18" fill="#142033" font-size="15.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="700" letter-spacing="-0.02em">Payments by method</text>
@@ -22,7 +22,7 @@
   <rect x="239.54" y="44" width="12" height="9" fill="#cf2f29" rx="2" stroke="#ffffff" stroke-width="0.6" />
   <text x="259.54" y="48.5" fill="#142033" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="500" dominant-baseline="central">Wallets</text>
   </g>
-  <g clip-path="url(#rpfde1cf41-clip-1)">
+  <g clip-path="url(#rpec62a2fa-clip-1)">
   <g class="rp-series" data-series-id="s-0-s0" data-area="-1">
   <path d="M250,90.5 A131.25,131.25 0 1,1 160.15,317.43 L200.58,274.37 A72.19,72.19 0 1,0 250,149.56 Z" fill="#0078b0" fill-opacity="0.95" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"><title>UPI: 62 (62.0%)</title></path>
   <text x="344.58" y="259.2" fill="#fdfdfb" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="600" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">62%</text>

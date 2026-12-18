@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="rp423f9f00" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
+<svg xmlns="http://www.w3.org/2000/svg" id="rpc413680a" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
   <title>Units sold</title>
   <desc>Units sold. Contains 1 panel(s) and 1 plotted series.</desc>
   <defs>
-    <clipPath id="rp423f9f00-clip-1"><rect x="56" y="65.5" width="512" height="244.5" /></clipPath>
+    <clipPath id="rpc413680a-clip-1"><rect x="56" y="65.5" width="512" height="244.5" /></clipPath>
   </defs>
   <rect x="0" y="0" width="600" height="350" fill="#ffffff" />
   <text x="22" y="31.18" fill="#142033" font-size="15.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="700" letter-spacing="-0.02em">Units sold</text>
@@ -26,7 +26,7 @@
   <line x1="56" y1="115.02" x2="568" y2="115.02" stroke="#e3e8ee" stroke-width="0.75" />
   <line x1="56" y1="76.03" x2="568" y2="76.03" stroke="#e3e8ee" stroke-width="0.75" />
   </g>
-  <g clip-path="url(#rp423f9f00-clip-1)">
+  <g clip-path="url(#rpc413680a-clip-1)">
   <g class="rp-series" data-series-id="s-0-s0" data-area="0">
   <rect x="96.72" y="154.02" width="57.26" height="155.98" fill="#0078b0" rx="2" fill-opacity="0.92"><title>Plan: 40</title></rect>
   <text x="125.35" y="149.52" fill="#142033" font-size="8.92" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="600" style="font-variant-numeric:tabular-nums;">40</text>

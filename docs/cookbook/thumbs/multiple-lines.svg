@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="rp34c9d76a" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
+<svg xmlns="http://www.w3.org/2000/svg" id="rpb4f474c3" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
   <title>Signups by platform (thousands)</title>
   <desc>Signups by platform (thousands). Web increased by 100.0% (from 12 to 24), peaking at 24. iOS increased by 112.5% (from 8 to 17), peaking at 17.</desc>
   <defs>
-    <clipPath id="rp34c9d76a-clip-1"><rect x="56" y="65.5" width="512" height="244.5" /></clipPath>
+    <clipPath id="rpb4f474c3-clip-1"><rect x="56" y="65.5" width="512" height="244.5" /></clipPath>
   </defs>
   <rect x="0" y="0" width="600" height="350" fill="#ffffff" />
   <text x="22" y="31.18" fill="#142033" font-size="15.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="700" letter-spacing="-0.02em">Signups by platform (thousands)</text>
@@ -28,7 +28,7 @@
   <line x1="56" y1="125.67" x2="568" y2="125.67" stroke="#e3e8ee" stroke-width="0.75" />
   <line x1="56" y1="69.23" x2="568" y2="69.23" stroke="#e3e8ee" stroke-width="0.75" />
   </g>
-  <g clip-path="url(#rp34c9d76a-clip-1)">
+  <g clip-path="url(#rpb4f474c3-clip-1)">
   <g class="rp-series" data-series-id="s-0-web" data-area="0" data-series-label="Web" data-series-color="#0078b0">
   <path d="M79.27,215.97 L172.36,182.11 L265.45,193.39 L358.55,148.24 L451.64,114.38 L544.73,80.51" fill="none" stroke="#0078b0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
   </g>

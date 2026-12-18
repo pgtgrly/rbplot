@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="rp546a94a2" viewBox="0 0 600 400" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
+<svg xmlns="http://www.w3.org/2000/svg" id="rp913d6c19" viewBox="0 0 600 400" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
   <desc>Data visualization. Scatter shows a strong positive correlation (r = 0.95, n = 120).</desc>
   <defs>
-    <clipPath id="rp546a94a2-clip-1"><rect x="74" y="26" width="494" height="318" /></clipPath>
+    <clipPath id="rp913d6c19-clip-1"><rect x="74" y="26" width="494" height="318" /></clipPath>
   </defs>
   <rect x="0" y="0" width="600" height="400" fill="#ffffff" />
   <g class="rp-axes-bg" data-area="0">
@@ -16,7 +16,7 @@
   <line x1="74" y1="49.72" x2="568" y2="49.72" stroke="#e3e8ee" stroke-width="0.75" />
   <line x1="74" y1="326.38" x2="568" y2="326.38" stroke="#4a545c" stroke-width="1" stroke-opacity="0.9" />
   </g>
-  <g clip-path="url(#rp546a94a2-clip-1)">
+  <g clip-path="url(#rp913d6c19-clip-1)">
   <g class="rp-series" data-series-id="s-0-s0" data-area="0" data-series-color="#0078b0">
   <circle cx="284.21" cy="232.76" r="4.2" fill="#0078b0" opacity="0.88"><title>(4.1702, 8.4597)</title></circle>
   <circle cx="420.8" cy="165.21" r="4.2" fill="#0078b0" opacity="0.88"><title>(7.2032, 14.5638)</title></circle>

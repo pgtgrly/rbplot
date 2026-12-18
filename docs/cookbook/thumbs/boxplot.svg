@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="rp983cd80a" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
+<svg xmlns="http://www.w3.org/2000/svg" id="rp0bd9f4fa" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
   <title>Daily delivery time (hours)</title>
   <desc>Daily delivery time (hours). Contains 1 panel(s) and 1 plotted series.</desc>
   <defs>
-    <clipPath id="rp983cd80a-clip-1"><rect x="56" y="41.5" width="512" height="268.5" /></clipPath>
+    <clipPath id="rp0bd9f4fa-clip-1"><rect x="56" y="41.5" width="512" height="268.5" /></clipPath>
   </defs>
   <rect x="0" y="0" width="600" height="350" fill="#ffffff" />
   <text x="22" y="31.18" fill="#142033" font-size="15.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="700" letter-spacing="-0.02em">Daily delivery time (hours)</text>
@@ -17,7 +17,7 @@
   <line x1="56" y1="106.22" x2="568" y2="106.22" stroke="#e3e8ee" stroke-width="0.75" />
   <line x1="56" y1="57.99" x2="568" y2="57.99" stroke="#e3e8ee" stroke-width="0.75" />
   </g>
-  <g clip-path="url(#rp983cd80a-clip-1)">
+  <g clip-path="url(#rp0bd9f4fa-clip-1)">
   <g class="rp-series" data-series-id="s-0-s0" data-area="0">
   <line x1="139.61" y1="293.51" x2="139.61" y2="270.79" stroke="#46556b" stroke-width="1.3" />
   <line x1="139.61" y1="236.9" x2="139.61" y2="197.09" stroke="#46556b" stroke-width="1.3" />

@@ -2,6 +2,78 @@
 
 All notable changes to `rbplot` are documented in this file.
 
+## [0.7.0] - Unreleased
+
+Everything 0.6's roadmap left open: live charts, SQL pushdown, fiscal calendars, complex
+scripts, archival and accessible PDF, model plots, more geography, agent features, Rails
+product features, precompiled native gems, a browser package, a cookbook, fuzzing and a new
+site.
+
+### Security
+- `Rbplot.from_spec` no longer reads local files named as a choropleth `map:`; a spec from a
+  model or an MCP client could read any file and see it echoed in the parse error. Maps in
+  specs must be bundled, registered with `Rbplot::Geo.register`, or inline GeoJSON
+  (`allow_files: true` restores the old behaviour for trusted specs). GeoJSON parse errors
+  never include the input. MCP tool `output_path` must stay inside the working directory
+  (or `RBPLOT_MCP_OUTPUT_DIR`).
+- Parsers hardened against hostile input (found by fuzzing): malformed specs, Vega-Lite,
+  GeoJSON, shapefiles, dBASE files and fonts raise rbplot errors instead of crashing; specs
+  bound counts and layout numbers (a `horizon: 1e308` forecast no longer hangs); the font
+  parser caps character maps and composite-glyph work (a crafted font took 8.5 s a glyph).
+
+### Added
+- **Live charts:** `fig.to_webgl_html(live:)`, the `rbplot_live_chart` Rails helper and
+  `Rbplot::Live.broadcast` append points to the WebGL buffers over Turbo Streams, with a
+  follow mode that slides the window.
+- **SQL pushdown:** `ax.hist(relation, column:)`, `ax.boxplot(relation, column:, by:)` and
+  `ax.datashade(relation, x:, y:)` aggregate in the database (`percentile_cont` on
+  PostgreSQL, portable SQL elsewhere).
+- **Fiscal calendars and Indian formats:** `fiscal_year_start` / `fiscal_year_label` (axis or
+  config) give "Q1 FY26" ticks; `calendar_heatmap(holidays: :india)`; locale-aware tick
+  labels in the widgets.
+- **Complex scripts:** a pure-Ruby TrueType reader, HarfBuzz shaping through Fiddle when
+  libharfbuzz is installed, font fallback across registered and system fonts
+  (`Rbplot.register_font`), glyph outlines in PNG, embedded Type0 fonts with ToUnicode in PDF,
+  shaped text measurement for layout.
+- **PDF:** `to_pdf(tagged:, pdfa:, pdfua:, color: :cmyk, icc_profile:, embed_fonts:, lang:, alt:)`
+  and the same options on `Rbplot.report`: a structure tree (Figure with alt text, headings,
+  paragraphs, tables), PDF/A-2b and PDF/UA-1 (validated with veraPDF in CI), DeviceCMYK.
+  `--pdfa`, `--pdfua`, `--tagged`, `--cmyk` and `--font` on the CLI.
+- **Model plots:** `coefplot`, `forestplot` (inverse-variance pooling), `partial_dependence`,
+  `kaplan_meier` (Greenwood bands), `qqplot`, `bland_altman`, `forecast` (Holt-Winters),
+  `anomalies` (detrended robust scores).
+- **Units and data frames:** ruby-units and Unitwise quantities label and convert axes;
+  `df.rbplot.line(x:, y:)` on Polars, Daru and Rover frames.
+- **Geography:** `geo_hexbin`, `dot_density`, `cartogram(kind: :dorling | :noncontiguous)`,
+  and `tiles(:osm | :carto_light | :carto_dark | url)` with re-tiling in the WebGL widget.
+- **Agents:** `fig.ask(question)` answers from the data; specs embedded in SVG and PNG
+  (`embed_spec: true`) and `Rbplot.from_image`; chart-from-screenshot through Claude
+  (`Rbplot::Agent::Vision`, optional `anthropic` gem); `Rbplot.register_chart` with MCP
+  resources and `rbplot mcp --rails`; `rbplot audit` with GitHub annotations and a composite
+  GitHub Action.
+- **Rails:** `rails g rbplot:dashboard` and `rails g rbplot:digest`; `rbplot_chart(cache:)`;
+  `fig.attach_to(record, :chart)` for ActiveStorage; `Rbplot::Share.slack` and `.teams`;
+  request-performance charts (`rake rbplot:perf`); `Rbplot.report(parallel:)` renders figures
+  in forked workers.
+- **Output:** `fig.simulate(:deuteranopia | ...)`, `fig.contrast_report`,
+  `Theme.from_tokens` / `from_css` / `from_tailwind`, `fig.stream_svg(io)`, `Rbplot.story`
+  scrollytelling, WebGL linked brushing across charts.
+- **Packaging:** precompiled `rbplot-native` gems for Linux, macOS and Windows (workflow
+  `native-gems.yml`); `@rbplot/wasm` on npm renders Chart Spec JSON in Node and the browser
+  (workflow `npm.yml`); a CycloneDX SBOM on each release.
+- **Cookbook:** 100 recipes (`examples/cookbook/recipes.rb`), each tested for rendering,
+  critique and spec round trips.
+- **Fuzzing:** `fuzz/` targets for every parser, a pure-Ruby mutation fuzzer in CI and ruzzy
+  harnesses for coverage-guided runs.
+
+### Changed
+- Chart Spec v1 keeps explicit ticks, aspect, fiscal settings, inset axes and figure-level
+  titles; accepts colour lists; validates text fields, `where:` and nested axes.
+- Bars accept dates and sit on a date axis. Dense y-tick labels are thinned. Heatmap
+  annotations show whole numbers without decimals (`fmt: :auto`). Bullet metrics accept
+  `value:`. `Theme.from_tokens` accepts plain hashes.
+- The documentation site was rebuilt from scratch.
+
 ## [0.6.0] - Unreleased
 
 Builds the roadmap items 0.5 left open: a native accelerator, a WebGL renderer, admin-panel
