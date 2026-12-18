@@ -5,7 +5,7 @@ require_relative "../errors"
 
 module Rbplot
   module Artist
-    # Supported line styles (mapped to SVG stroke-dasharray + GR line types)
+    # Supported line styles (mapped to SVG / PDF / PNG stroke dash arrays)
     LINE_STYLES = {
       solid: nil,
       "-" => nil,

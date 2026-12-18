@@ -168,7 +168,7 @@ module Rbplot
         case uri
         when "rbplot://llms.txt"
           path = File.expand_path("../../../llms.txt", __dir__)
-          text = File.exist?(path) ? File.read(path) : "# Rbplot v#{Rbplot::VERSION}\n"
+          text = File.exist?(path) ? File.read(path, encoding: "UTF-8") : "# Rbplot v#{Rbplot::VERSION}\n"
           ok_response(id, {
             "contents" => [{ "uri" => uri, "mimeType" => "text/markdown", "text" => text }]
           })
@@ -194,6 +194,10 @@ module Rbplot
         { "jsonrpc" => "2.0", "id" => id, "result" => result }
       end
 
+      def utf8(str)
+        str.encoding == Encoding::UTF_8 ? str : str.dup.force_encoding(Encoding::UTF_8)
+      end
+
       def error_response(id, code, message)
         { "jsonrpc" => "2.0", "id" => id, "error" => { "code" => code, "message" => message } }
       end
@@ -203,7 +207,8 @@ module Rbplot
           line = @input.gets
           return nil if line.nil?
 
-          stripped = line.strip
+          # MCP clients often spawn servers without a UTF-8 locale; JSON-RPC is always UTF-8.
+          stripped = utf8(line).strip
           next if stripped.empty?
 
           if stripped.start_with?("Content-Length:")
@@ -216,7 +221,7 @@ module Rbplot
             body = @input.read(len)
             return nil if body.nil? || body.empty?
 
-            return JSON.parse(body)
+            return JSON.parse(utf8(body))
           else
             @framing = :jsonl
             return JSON.parse(stripped)

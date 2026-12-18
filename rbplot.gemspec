@@ -10,9 +10,9 @@ Gem::Specification.new do |spec|
 
   spec.summary       = "SOTA agent-native, Matplotlib-grade, zero-dependency plotting library for Ruby & Rails."
   spec.description   = <<~DESC.tr("\n", " ").strip
-    rbplot is an agent-native, Matplotlib-grade plotting library for Ruby and Rails with zero runtime
-    dependencies and zero C extensions. Features 35+ 2D/3D/statistical/SaaS plot types, 6 pure-Ruby
-    backends (SVG, PDF 1.4, RGBA PNG, interactive HTML, Unicode Braille terminal, optional GR),
+    rbplot is an agent-native plotting library for Ruby and Rails with zero runtime
+    dependencies and zero C extensions. Features 40+ 2D/3D/statistical/SaaS plot types, 6 pure-Ruby
+    backends (SVG, PDF 1.4, RGBA PNG, interactive HTML, Unicode Braille terminal, SceneGraph JSON),
     WCAG AA Impeccable themes, declarative JSON Chart Spec + JSON Schema, zero-vision-token visual
     critique & auto-fix, statistical insight extraction, intent-driven auto-charting, deterministic
     snapshot diffing, Rails Railtie helpers, and a built-in zero-dependency MCP server (`rbplot mcp`).
@@ -26,7 +26,7 @@ Gem::Specification.new do |spec|
     "homepage_uri" => spec.homepage,
     "source_code_uri" => "https://github.com/pgtgrly/rbplot",
     "bug_tracker_uri" => "https://github.com/pgtgrly/rbplot/issues",
-    "documentation_uri" => "https://pgtgrly.github.io/rbplot/",
+    "documentation_uri" => "https://pranavgarg.in/rbplot/",
     "changelog_uri" => "https://github.com/pgtgrly/rbplot/blob/main/CHANGELOG.md",
     "rubygems_mfa_required" => "true"
   }

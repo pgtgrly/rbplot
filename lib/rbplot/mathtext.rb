@@ -12,7 +12,7 @@ module Rbplot
   # - Safe for Ruby/Rails snake_case identifiers outside `$...$` (`active_users` stays literal)
   #
   # Produces structured runs for SVG `<tspan>` rendering AND a crisp Unicode fallback
-  # for PDF, PNG, Terminal, and GR backends.
+  # for PDF, PNG, and Terminal backends.
   module MathText
     Run = Struct.new(:text, :script, keyword_init: true)
 
@@ -156,7 +156,7 @@ module Rbplot
       merge_adjacent_runs(runs)
     end
 
-    # Converts math markup to a single clean Unicode string (used by PDF/PNG/Terminal/GR backends).
+    # Converts math markup to a single clean Unicode string (used by PDF/PNG/Terminal backends).
     def to_unicode(str)
       s = str.to_s
       return s unless has_math?(s)

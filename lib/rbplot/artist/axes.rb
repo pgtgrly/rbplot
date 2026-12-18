@@ -15,7 +15,7 @@ require_relative "../theme"
 module Rbplot
   # Axes represents a single coordinate system / subplot within a Figure.
   # Composed idiomatically from cohesive mixins:
-  # - `Axes::PlottingDSL`  (35+ 2D, statistical, SaaS, polar, and 3D plot methods)
+  # - `Axes::PlottingDSL`  (40+ 2D, statistical, SaaS, polar, and 3D plot methods)
   # - `Axes::LayoutEngine` (dynamic tight-layout, x-tick thinning, direct label collision solver)
   # - `Axes::Renderers`    (Cartesian, Polar, and 3D painter's-algorithm rendering)
   class Axes

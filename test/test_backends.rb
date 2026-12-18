@@ -19,9 +19,9 @@ class TestBackends < Minitest::Test
     fig
   end
 
-  def test_all_six_backends_are_registered
+  def test_all_backends_are_registered
     avail = Rbplot::Backends.available
-    %i[svg pdf png html terminal gr].each do |b|
+    %i[svg pdf png html terminal scene_graph].each do |b|
       assert_includes avail, b
     end
   end
@@ -146,7 +146,7 @@ class TestBackends < Minitest::Test
     Dir.mktmpdir do |dir|
       path = File.join(dir, "preview.txt")
       fig.save(path)
-      assert_match(/[\u2800-\u28ff]/, File.read(path))
+      assert_match(/[\u2800-\u28ff]/, File.read(path, encoding: "UTF-8"))
     end
   end
 

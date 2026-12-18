@@ -21,7 +21,7 @@ module Rbplot
     # @param figsize [Array<Numeric>, nil] Matplotlib-style [width_inches, height_inches] (or pixel pair if >= 50)
     # @param dpi [Numeric] Dots per inch when converting inch-based figsize (default: 100)
     # @param theme [Symbol, Theme, nil] Built-in theme (:impeccable, :rails, :dark, :matplotlib, :publication, :minimal)
-    # @param backend [Symbol] Rendering backend (:svg, :pdf, :png, :html, :terminal, :gr)
+    # @param backend [Symbol] Rendering backend (:svg, :pdf, :png, :html, :terminal)
     # @param title [String, nil] Optional figure-level suptitle
     # @param subtitle [String, nil] Optional figure-level subtitle
     # @param caption [String, nil] Optional figure-level source / caption footer
@@ -449,7 +449,7 @@ module Rbplot
     end
     alias savefig save
 
-    # Interactive display (GR window on `:gr`, prints Braille preview on `:terminal`, returns SVG on `:svg`).
+    # Renders with the figure's default backend and returns the result (SVG string, PDF/PNG bytes, HTML, Braille text).
     def view
       backend_instance = Backends.build(@backend, self)
       backend_instance.view { render_to(backend_instance) }
@@ -557,7 +557,6 @@ module Rbplot
     def normalize_backend(b)
       case b.to_s.downcase
       when "default", "svg", "" then :svg
-      when "gr" then :gr
       when "pdf" then :pdf
       when "png" then :png
       when "html", "interactive" then :html

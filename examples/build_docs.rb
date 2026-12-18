@@ -556,7 +556,7 @@ json_ld = {
       "featureList" => [
         "Zero runtime gem dependencies and zero C extensions (Ruby 3.1-3.4+)",
         "43+ plot types: 2D, 3D surfaces, Sankey, Squarified Treemap, Cohort Retention, Bullet, Fan Chart, ML ROC/PR/Confusion Matrix, FacetGrid",
-        "6+1 native backends: SVG with adaptive dark/light CSS variables, vector PDF 1.4, 2x Retina PNG, interactive Chartability HTML, ANSI Braille Terminal, Vector SceneGraph JSON",
+        "6 native backends: SVG with adaptive dark/light CSS variables, vector PDF 1.4, 2x Retina PNG, interactive Chartability HTML, ANSI Braille Terminal, Vector SceneGraph JSON",
         "Explicit Channel-Based Grammar of Graphics with automatic calendar/natural sorting",
         "Pure-Ruby ggrepel 2D force-directed label placement with hairline leader lines",
         "Mosaic-style zero-CDN client-side cross-filtering dashboards (Rbplot.dashboard)",
@@ -1274,7 +1274,7 @@ html = <<~HTML
           <div class="metric-sub">2D, 3D, Sankey, Treemap, Cohort, Bullet, ROC</div>
         </div>
         <div class="metric-cell">
-          <div class="metric-val">6+1</div>
+          <div class="metric-val">6</div>
           <div class="metric-lbl">Built-in Backends</div>
           <div class="metric-sub">SVG, PDF 1.4, 2&times; PNG, HTML, Braille, SceneGraph</div>
         </div>

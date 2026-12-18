@@ -31,7 +31,7 @@ module Rbplot
     end
 
     # Abstract renderer contract implemented by every backend
-    # (SVG, PDF, PNG, interactive HTML, Unicode Braille Terminal, GR).
+    # (SVG, PDF, PNG, interactive HTML, Unicode Braille Terminal, SceneGraph JSON).
     class Base
       attr_reader :figure
 
