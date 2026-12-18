@@ -482,23 +482,35 @@ module Rbplot
       hx = left_align ? (pad_x + 12.0) : (@width / 2.0)
       anchor = left_align ? :start : :middle
 
+      text_w = @width - 2 * (pad_x + 12.0)
       if @suptitle && !@suptitle.empty?
-        renderer.draw_text(
-          hx, top_offset + @theme.suptitle_size * 0.9, @suptitle,
-          color: @theme.title_color, size: @theme.suptitle_size,
-          weight: 700, anchor: anchor, family: @theme.font_family,
-          letter_spacing: @theme.title_tracking
-        )
-        top_offset += @theme.suptitle_size + 10.0
+        lines = TextMetrics.wrap(@suptitle, size: @theme.suptitle_size, bold: true, max_width: text_w)
+        lines.each_with_index do |line, i|
+          renderer.draw_text(
+            hx, top_offset + @theme.suptitle_size * (0.9 + 1.18 * i), line,
+            color: @theme.title_color, size: @theme.suptitle_size,
+            weight: 700, anchor: anchor, family: @theme.font_family,
+            letter_spacing: @theme.title_tracking
+          )
+        end
+        top_offset += @theme.suptitle_size * (1 + 1.18 * (lines.length - 1)) + 10.0
       end
 
       if @subtitle && !@subtitle.empty?
+        sub_lines = TextMetrics.wrap(@subtitle, size: @theme.subtitle_size, max_width: text_w)
+        sub_lines[1..].to_a.each_with_index do |line, i|
+          renderer.draw_text(
+            hx, top_offset + @theme.subtitle_size * (0.8 + 1.25 * (i + 1)), line,
+            color: @theme.subtitle_color, size: @theme.subtitle_size,
+            weight: 400, anchor: anchor, family: @theme.font_family
+          )
+        end
         renderer.draw_text(
-          hx, top_offset + @theme.subtitle_size * 0.8, @subtitle,
+          hx, top_offset + @theme.subtitle_size * 0.8, sub_lines.first,
           color: @theme.subtitle_color, size: @theme.subtitle_size,
           weight: 400, anchor: anchor, family: @theme.font_family
         )
-        top_offset += @theme.subtitle_size + 10.0
+        top_offset += @theme.subtitle_size * (1 + 1.25 * (sub_lines.length - 1)) + 10.0
       end
 
       pad_bottom = (@caption && !@caption.empty?) ? 24.0 : 8.0
@@ -537,29 +549,40 @@ module Rbplot
 
     private
 
-    # Panels sharing y get the same plot-box top and bottom; panels sharing x get the
-    # same left and right edges. Otherwise a legend or a wider tick label in one panel
-    # would shift its gridlines away from its neighbour's.
+    # Constrained layout: panels in the same grid row (or sharing y) get the same
+    # plot-box top and bottom; panels in the same grid column (or sharing x) get the
+    # same left and right edges. A legend or a wider tick label in one panel no
+    # longer shifts its gridlines away from its neighbours'. Pies, polar and 3D
+    # panels keep their own boxes.
     def shared_alignment(cells, shared_y_map)
-      return {} if @sharex_groups.empty? && @sharey_groups.empty?
+      return {} if cells.length < 2
 
-      boxes = cells.to_h { |ax, cell| [ax, ax.plan_layout(cell, shared_ylim: shared_y_map[ax])[:layout][:plot_box]] }
+      plans = cells.to_h { |ax, cell| [ax, ax.plan_layout(cell, shared_ylim: shared_y_map[ax])] }
+      boxes = plans.each_with_object({}) do |(ax, plan), h|
+        next if plan[:pie_mode] || ax.polar? || ax.three_d? || ax.inset?
+
+        h[ax] = plan[:layout][:plot_box]
+      end
+
+      rows = boxes.keys.group_by { |ax| [ax.subplot_spec.gridspec.object_id, ax.subplot_spec.row_range] }.values
+      cols = boxes.keys.group_by { |ax| [ax.subplot_spec.gridspec.object_id, ax.subplot_spec.col_range] }.values
       align = Hash.new { |h, k| h[k] = {} }
-      @sharey_groups.each do |grp|
+
+      (rows + @sharey_groups).each do |grp|
         members = grp.select { |ax| boxes[ax] }
         next if members.length < 2
 
         top = members.map { |ax| boxes[ax][:y] }.max
         bottom = members.map { |ax| boxes[ax][:y] + boxes[ax][:height] }.min
-        members.each { |ax| align[ax].merge!(top: top, bottom: bottom) }
+        members.each { |ax| align[ax].merge!(top: [align[ax][:top] || top, top].max, bottom: [align[ax][:bottom] || bottom, bottom].min) }
       end
-      @sharex_groups.each do |grp|
+      (cols + @sharex_groups).each do |grp|
         members = grp.select { |ax| boxes[ax] }
         next if members.length < 2
 
         left = members.map { |ax| boxes[ax][:x] }.max
         right = members.map { |ax| boxes[ax][:x] + boxes[ax][:width] }.min
-        members.each { |ax| align[ax].merge!(left: left, right: right) }
+        members.each { |ax| align[ax].merge!(left: [align[ax][:left] || left, left].max, right: [align[ax][:right] || right, right].min) }
       end
       align
     end

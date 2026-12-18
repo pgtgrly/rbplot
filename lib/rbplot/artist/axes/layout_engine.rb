@@ -19,15 +19,20 @@ module Rbplot
         subtitle_y = nil
         inline_legend_y = nil
 
+        text_w = cell_box[:width] - (inset? ? 16.0 : 24.0)
+        title_lines = nil
+        subtitle_lines = nil
         if @title && !@title.empty?
           tsize = inset? ? [t.title_size * 0.78, 11.0].max : t.title_size
+          title_lines = TextMetrics.wrap(@title, size: tsize, bold: true, max_width: text_w)
           title_y = cursor_y + tsize * 0.85
-          cursor_y += tsize + ((@subtitle && !@subtitle.empty?) ? 5.0 : 8.0)
+          cursor_y += tsize * (1 + 1.18 * (title_lines.length - 1)) + ((@subtitle && !@subtitle.empty?) ? 6.0 : 8.0) + (title_lines.length > 1 ? 2.0 : 0.0)
         end
 
         if @subtitle && !@subtitle.empty?
+          subtitle_lines = TextMetrics.wrap(@subtitle, size: t.subtitle_size, max_width: text_w)
           subtitle_y = cursor_y + t.subtitle_size * 0.82
-          cursor_y += t.subtitle_size + 9.0
+          cursor_y += t.subtitle_size * (1 + 1.25 * (subtitle_lines.length - 1)) + 9.0
         end
 
         if inline_legend_rows > 0
@@ -48,6 +53,8 @@ module Rbplot
             title_y: title_y,
             subtitle_y: subtitle_y,
             inline_legend_y: inline_legend_y,
+            title_lines: title_lines,
+            subtitle_lines: subtitle_lines,
             plot_box: {
               x: cell_box[:x] + side,
               y: cell_box[:y] + top_pad,
@@ -72,8 +79,8 @@ module Rbplot
 
         right_pad = inset? ? 10.0 : 22.0
         unless direct_label_texts.empty?
-          max_dl = direct_label_texts.map { |s| MathText.display_length(s) }.max || 4
-          right_pad = [right_pad, max_dl * (t.legend_size * 0.6) + 22.0].max.clamp(68.0, 170.0)
+          dl_w = TextMetrics.max_width(direct_label_texts, size: t.legend_size, bold: true)
+          right_pad = [right_pad, dl_w + 22.0].max.clamp(68.0, 170.0)
         end
         right_pad = [right_pad, 64.0].max if has_twin_y
         right_pad += 58.0 if has_colorbar
@@ -83,6 +90,8 @@ module Rbplot
           title_y: title_y,
           subtitle_y: subtitle_y,
           inline_legend_y: inline_legend_y,
+          title_lines: title_lines,
+          subtitle_lines: subtitle_lines,
           left_pad: left_pad,
           plot_box: {
             x: cell_box[:x] + left_pad,
@@ -98,19 +107,18 @@ module Rbplot
         return 30.0 if inset?
 
         t = theme
-        max_chars = if @custom_yticklabels
-                      @custom_yticklabels.map { |s| MathText.display_length(s) }.max || 3
-                    elsif preview_ylim
-                      ticks = compute_ticks(:y, preview_ylim)
-                      ticks.map do |yv|
-                        lbl = @yscale.is_a?(Scale::Log) ? Ticker.format_log(yv, base: @yscale.base) : Ticker.format_number(yv, style: @yformatter)
-                        MathText.display_length(lbl)
-                      end.max || 3
-                    else
-                      4
-                    end
+        labels = if @custom_yticklabels
+                   @custom_yticklabels
+                 elsif preview_ylim
+                   compute_ticks(:y, preview_ylim).map do |yv|
+                     @yscale.is_a?(Scale::Log) ? Ticker.format_log(yv, base: @yscale.base) : Ticker.format_number(yv, style: @yformatter)
+                   end
+                 else
+                   ["0000"]
+                 end
+        labels = ["000"] if labels.empty?
 
-        tick_px = max_chars * (t.tick_size * 0.60) + t.tick_length + 12.0
+        tick_px = TextMetrics.max_width(labels, size: t.tick_size) + t.tick_length + 12.0
         label_extra = (@ylabel && !@ylabel.empty?) ? (t.label_size + 14.0) : 0.0
         max_allowed = [cell_width * 0.36, 150.0].min
         [tick_px + label_extra, (@ylabel && !@ylabel.empty?) ? 64.0 : 46.0].max.clamp(42.0, [max_allowed, 46.0].max)
@@ -125,7 +133,7 @@ module Rbplot
         sample_labels = x_ticks.each_with_index.map do |xv, i|
           (@custom_xticklabels && @custom_xticklabels[i]) || transform.format_x(xv)
         end
-        avg_w = (sample_labels.map { |s| MathText.display_length(s) }.max || 3) * (tick_sz * 0.62) + 10.0
+        avg_w = TextMetrics.max_width(sample_labels, size: tick_sz) + 10.0
         max_visible = [(plot_width / avg_w).floor, 2].max
         return 1 if x_ticks.length <= max_visible
 
@@ -161,7 +169,7 @@ module Rbplot
         curr_w = 0.0
 
         entries.each do |entry|
-          w = swatch_w + gap + MathText.display_length(entry[:label]) * (t.legend_size * 0.57)
+          w = swatch_w + gap + TextMetrics.width(entry[:label], size: t.legend_size)
           if !current_row.empty? && (curr_w + item_gap + w) > max_width
             rows << current_row
             current_row = []

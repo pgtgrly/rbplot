@@ -83,7 +83,7 @@ module Rbplot
           plot_box: plot_box, xlim: eff_xlim, ylim: eff_ylim,
           xscale: @xscale, yscale: @yscale, theme: t,
           xformatter: @xformatter, yformatter: @yformatter,
-          x_label_map: x_label_map
+          x_label_map: x_label_map, time_zone: @time_zone
         )
 
         unless pie_mode || inset?
@@ -294,19 +294,23 @@ module Rbplot
 
         if layout[:title_y]
           tsize = inset? ? [t.title_size * 0.78, 11.0].max : t.title_size
-          renderer.draw_text(
-            hx, layout[:title_y], @title,
-            color: t.title_color, size: tsize, weight: 700,
-            anchor: anchor, family: active_font_family, letter_spacing: t.title_tracking
-          )
+          (layout[:title_lines] || [@title]).each_with_index do |line, i|
+            renderer.draw_text(
+              hx, layout[:title_y] + i * tsize * 1.18, line,
+              color: t.title_color, size: tsize, weight: 700,
+              anchor: anchor, family: active_font_family, letter_spacing: t.title_tracking
+            )
+          end
         end
 
         if layout[:subtitle_y]
-          renderer.draw_text(
-            hx, layout[:subtitle_y], @subtitle,
-            color: t.subtitle_color, size: t.subtitle_size, weight: 400,
-            anchor: anchor, family: active_font_family
-          )
+          (layout[:subtitle_lines] || [@subtitle]).each_with_index do |line, i|
+            renderer.draw_text(
+              hx, layout[:subtitle_y] + i * t.subtitle_size * 1.25, line,
+              color: t.subtitle_color, size: t.subtitle_size, weight: 400,
+              anchor: anchor, family: active_font_family
+            )
+          end
         end
 
         return unless inline_rows && !inline_rows.empty? && layout[:inline_legend_y]
@@ -458,6 +462,7 @@ module Rbplot
         end
 
         x_stride = compute_xtick_label_stride(x_ticks, transform, box[:width])
+        date_labels = transform.xscale.is_a?(Scale::DateTime) ? Ticker.datetime_labels(x_ticks, tz: @time_zone) : nil
         x_ticks.each_with_index do |xv, i|
           next unless transform.xscale.valid_value?(xv)
 
@@ -467,7 +472,7 @@ module Rbplot
           renderer.draw_line(px, y1, px, y1 + t.tick_length, stroke: t.spine_color, stroke_width: 0.9)
           next if @hide_xticklabels || (x_stride > 1 && (i % x_stride) != 0)
 
-          lbl = (@custom_xticklabels && @custom_xticklabels[i]) || transform.format_x(xv)
+          lbl = (@custom_xticklabels && @custom_xticklabels[i]) || date_labels&.at(i) || transform.format_x(xv)
           if @xtick_rotation.abs > 1.0
             renderer.draw_text(px, y1 + t.tick_length + 11.0, lbl, color: t.axis_color, size: tick_sz,
                                anchor: :end, rotate: -@xtick_rotation, family: active_font_family, tabular_nums: true)
@@ -646,11 +651,11 @@ module Rbplot
         pad_y = 8.0
         swatch_w = 18.0
         gap = 7.0
-        max_chars = entries.map { |e| MathText.display_length(e[:label]) }.max || 4
         title_extra = (cfg[:title] && !cfg[:title].to_s.empty?) ? 18.0 : 0.0
-        max_chars = [max_chars, MathText.display_length(cfg[:title].to_s)].max if title_extra > 0
+        text_w = TextMetrics.max_width(entries.map { |e| e[:label] }, size: t.legend_size)
+        text_w = [text_w, TextMetrics.width(cfg[:title].to_s, size: t.legend_size, bold: true) - swatch_w - gap].max if title_extra > 0
 
-        leg_w = pad_x * 2 + swatch_w + gap + max_chars * (t.legend_size * 0.6)
+        leg_w = pad_x * 2 + swatch_w + gap + text_w + 2.0
         leg_h = pad_y * 2 + title_extra + entries.length * row_h
 
         margin = 10.0

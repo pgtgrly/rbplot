@@ -309,6 +309,11 @@ module Rbplot
         bold = weight.to_i >= 600
         stroke_w = [sz * (bold ? 0.13 : 0.088), (bold ? 1.25 : 0.92) * @scale].max
         total_w = VectorFont.measure_width(str, sz)
+        # Layout measures text with Helvetica metrics (TextMetrics); condense the stroke
+        # font where it runs wider so labels never outgrow the space reserved for them.
+        target_w = TextMetrics.width(str, size: size.to_f, bold: bold) * @scale
+        hscale = total_w > target_w * 1.02 && total_w.positive? ? target_w / total_w : 1.0
+        total_w *= hscale
 
         dx = case anchor.to_sym
              when :middle then -total_w * 0.5
@@ -325,7 +330,7 @@ module Rbplot
           adv, strokes = VectorFont.glyph(ch)
           strokes.each do |poly|
             if poly.length == 1
-              lx = cursor_x + poly[0][0] * scale
+              lx = cursor_x + poly[0][0] * scale * hscale
               ly = dy + poly[0][1] * scale
               px = sx + lx * cos_r - ly * sin_r
               py = sy + lx * sin_r + ly * cos_r
@@ -333,9 +338,9 @@ module Rbplot
               next
             end
             poly.each_cons(2) do |p0, p1|
-              lx0 = cursor_x + p0[0] * scale
+              lx0 = cursor_x + p0[0] * scale * hscale
               ly0 = dy + p0[1] * scale
-              lx1 = cursor_x + p1[0] * scale
+              lx1 = cursor_x + p1[0] * scale * hscale
               ly1 = dy + p1[1] * scale
               px0 = sx + lx0 * cos_r - ly0 * sin_r
               py0 = sy + lx0 * sin_r + ly0 * cos_r
@@ -344,7 +349,7 @@ module Rbplot
               draw_aa_segment(px0, py0, px1, py1, rgb, stroke_w, alpha.to_f)
             end
           end
-          cursor_x += adv * scale
+          cursor_x += adv * scale * hscale
         end
       end
 

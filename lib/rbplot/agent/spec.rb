@@ -30,7 +30,7 @@ module Rbplot
 
       VALID_THEMES = %w[impeccable rails dark matplotlib publication minimal adaptive].freeze
       VALID_SCALES = %w[linear log symlog datetime].freeze
-      VALID_FORMATTERS = %w[auto compact currency percent scientific integer].freeze
+      VALID_FORMATTERS = NumberFormat::STYLES.map(&:to_s).freeze
       VALID_PROJECTIONS = %w[rectilinear polar 3d].freeze
       VALID_COLORMAPS = Color::COLORMAPS.keys.map(&:to_s).freeze
       VALID_MARKS = Grammar::SUPPORTED_MARKS.map(&:to_s).freeze

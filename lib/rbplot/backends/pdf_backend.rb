@@ -430,18 +430,7 @@ module Rbplot
       end
 
       def estimate_text_width(str, size, bold)
-        scale = bold ? 1.04 : 1.0
-        w = 0.0
-        str.each_char do |ch|
-          w += case ch
-               when "i", "l", "I", ".", ",", ":", ";", "!", "|", "'" then 0.28
-               when "f", "j", "r", "t", "(", ")", "[", "]", "-", " " then 0.36
-               when "m", "w", "M", "W", "%", "@" then 0.84
-               when "A".."Z" then 0.68
-               else 0.54
-               end
-        end
-        w * size * scale
+        TextMetrics.width(str, size: size, bold: bold)
       end
 
       def sanitize_pdf_text(str)

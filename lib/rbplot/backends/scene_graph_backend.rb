@@ -279,8 +279,7 @@ module Rbplot
 
       # Estimates realistic axis-aligned pixel bounding box for SVG/PDF/PNG text.
       def estimate_text_bbox(x, y, text, size, anchor, baseline, rotate_deg)
-        chars = [MathText.display_length(text), 1].max
-        w = chars * size * 0.56
+        w = [TextMetrics.width(text, size: size), size * 0.3].max
         h = size * 1.12
 
         left = case anchor.to_sym

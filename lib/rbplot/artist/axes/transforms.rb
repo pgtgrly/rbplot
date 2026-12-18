@@ -7,10 +7,10 @@ module Rbplot
   class Axes
     # Immutable Cartesian coordinate transform snapshot created fresh on every render.
     class Transform
-      attr_reader :plot_box, :xlim, :ylim, :xscale, :yscale, :theme, :xformatter, :yformatter
+      attr_reader :plot_box, :xlim, :ylim, :xscale, :yscale, :theme, :xformatter, :yformatter, :time_zone
 
       def initialize(plot_box:, xlim:, ylim:, xscale:, yscale:, theme:,
-                     xformatter: :auto, yformatter: :auto, x_label_map: nil)
+                     xformatter: :auto, yformatter: :auto, x_label_map: nil, time_zone: nil)
         @plot_box = plot_box
         @xlim = xlim
         @ylim = ylim
@@ -20,6 +20,7 @@ module Rbplot
         @xformatter = xformatter
         @yformatter = yformatter
         @x_label_map = x_label_map
+        @time_zone = time_zone
 
         @tx_min = @xscale.transform(@xlim[0])
         @tx_max = @xscale.transform(@xlim[1])
@@ -54,7 +55,7 @@ module Rbplot
         return @x_label_map[val.to_f] if @x_label_map&.key?(val.to_f)
 
         if @xscale.is_a?(Scale::DateTime)
-          Ticker.format_datetime(val, (@xlim[1] - @xlim[0]).abs)
+          Ticker.format_datetime(val, (@xlim[1] - @xlim[0]).abs, tz: @time_zone)
         elsif @xscale.is_a?(Scale::Log)
           Ticker.format_log(val, base: @xscale.base)
         else

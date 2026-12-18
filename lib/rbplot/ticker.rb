@@ -1,6 +1,9 @@
 # frozen_string_literal: true
 
 require "time"
+require_relative "config"
+require_relative "number_format"
+require_relative "time_zones"
 
 module Rbplot
   # Nice-number tick placement (Heckbert / Wilkinson) and clean label formatting.
@@ -297,56 +300,59 @@ module Rbplot
       [:year, 25, 788_923_800], [:year, 50, 1_577_847_600], [:year, 100, 3_155_695_200]
     ].freeze
 
-    # Computes calendar-aligned ticks (midnights, Mondays, month and year starts, in UTC)
-    # for Unix epoch ranges.
-    def datetime_ticks(tmin, tmax, target_count: 6)
+    # Computes calendar-aligned ticks (midnights, Mondays, month and year starts) in the
+    # given time zone (see TimeZones.resolve) for Unix epoch ranges.
+    def datetime_ticks(tmin, tmax, target_count: 6, tz: nil)
       tmin, tmax = [tmin.to_f, tmax.to_f].minmax
       span = tmax - tmin
       return [tmin] if span < 1.0
 
+      zone = TimeZones.resolve(tz)
       count = [target_count.to_i, 2].max
       ticks = nil
       DATETIME_STEPS.each do |(unit, mult, secs)|
         next if span / secs > count * 2 + 2
 
-        candidate = calendar_sequence(tmin, tmax, unit, mult)
+        candidate = calendar_sequence(tmin, tmax, unit, mult, zone)
         next if candidate.size > count + 1
 
         ticks = candidate
         break
       end
-      ticks ||= calendar_sequence(tmin, tmax, :year, (span / 31_556_952 / count).ceil.clamp(1, 10_000))
+      ticks ||= calendar_sequence(tmin, tmax, :year, (span / 31_556_952 / count).ceil.clamp(1, 10_000), zone)
       ticks = [tmin, tmax] if ticks.size < 2
       ticks
     end
 
-    def calendar_sequence(tmin, tmax, unit, mult)
-      t0 = Time.at(tmin).utc
+    def calendar_sequence(tmin, tmax, unit, mult, zone = TimeZones::UTC)
+      t0 = zone.at(tmin)
       ticks = []
       case unit
-      when :second, :minute, :hour, :day
-        secs = { second: 1, minute: 60, hour: 3600, day: 86_400 }[unit] * mult
-        v = (tmin / secs).ceil * secs
+      when :second, :minute, :hour
+        secs = { second: 1, minute: 60, hour: 3600 }[unit] * mult
+        off = zone.offset_at(tmin)
+        v = ((tmin + off) / secs).ceil * secs - off
         while v <= tmax + 1e-6 && ticks.size < 500
           ticks << v.to_f
           v += secs
         end
-      when :week
-        # Align to Mondays at 00:00 UTC.
-        midnight = Time.utc(t0.year, t0.month, t0.day).to_f
-        midnight += 86_400 if midnight < tmin
-        offset = (Time.at(midnight).utc.wday - 1) % 7
-        v = midnight + ((7 - offset) % 7) * 86_400
-        while v <= tmax + 1e-6 && ticks.size < 500
+      when :day, :week
+        date = Date.new(t0.year, t0.month, t0.day)
+        date += 1 if zone.local(date.year, date.month, date.day) < tmin - 1e-6
+        date += (8 - date.cwday) % 7 if unit == :week
+        step = unit == :week ? 7 * mult : mult
+        loop do
+          v = zone.local(date.year, date.month, date.day)
+          break if v > tmax + 1e-6 || ticks.size >= 500
+
           ticks << v
-          v += 7 * 86_400 * mult
+          date += step
         end
       when :month
         y = t0.year
-        mo = t0.month
-        mo = ((mo - 1) / mult) * mult + 1
+        mo = ((t0.month - 1) / mult) * mult + 1
         loop do
-          v = Time.utc(y, mo, 1).to_f
+          v = zone.local(y, mo, 1)
           break if v > tmax + 1e-6 || ticks.size >= 500
 
           ticks << v if v >= tmin - 1e-6
@@ -359,7 +365,7 @@ module Rbplot
       when :year
         y = (t0.year / mult) * mult
         loop do
-          v = Time.utc(y, 1, 1).to_f
+          v = zone.local(y, 1, 1)
           break if v > tmax + 1e-6 || ticks.size >= 500
 
           ticks << v if v >= tmin - 1e-6
@@ -369,30 +375,62 @@ module Rbplot
       ticks
     end
 
+    # Concise labels for a run of date ticks: only what changes is printed, and
+    # context (year, month, day) appears once where it changes.
+    #   months: "Nov 2024", "Dec", "2025", "Feb"      days: "Jan 6", "13", "20", "Feb 3"
+    #   hours:  "Jan 6", "06:00", "12:00", "Jan 7"
+    def datetime_labels(ticks, tz: nil)
+      zone = TimeZones.resolve(tz)
+      times = ticks.map { |t| zone.at(t) }
+      return [] if times.empty?
+
+      midnight = times.all? { |t| t.hour.zero? && t.min.zero? && t.sec.zero? }
+      if midnight && times.all? { |t| t.month == 1 && t.day == 1 }
+        times.map { |t| t.year.to_s }
+      elsif midnight && times.all? { |t| t.day == 1 }
+        times.each_with_index.map do |t, i|
+          if t.month == 1 then t.year.to_s
+          elsif i.zero? then t.strftime("%b %Y")
+          else t.strftime("%b")
+          end
+        end
+      elsif midnight
+        multi_year = times.map(&:year).uniq.size > 1
+        times.each_with_index.map do |t, i|
+          prev = i.zero? ? nil : times[i - 1]
+          if prev.nil? then t.strftime(multi_year ? "%b %-d, %Y" : "%b %-d")
+          elsif prev.year != t.year then t.strftime("%b %-d, %Y")
+          elsif prev.month != t.month then t.strftime("%b %-d")
+          else t.strftime("%-d")
+          end
+        end
+      else
+        fmt = times.all? { |t| t.sec.zero? } ? "%H:%M" : "%H:%M:%S"
+        times.each_with_index.map do |t, i|
+          prev = i.zero? ? nil : times[i - 1]
+          new_day = prev.nil? || prev.to_date != t.to_date
+          if new_day && t.hour.zero? && t.min.zero? && t.sec.zero? then t.strftime("%b %-d")
+          elsif i.zero? then t.strftime("%b %-d #{fmt}")
+          else t.strftime(fmt)
+          end
+        end
+      end
+    end
+
     # Formats a numeric tick value cleanly (supports :auto, :compact, :currency, :percent, or Proc).
-    def format_number(val, style: :auto, prefix: "", suffix: "")
+    # Formats a tick value. Styles: :auto (groups digits from 10,000), :compact (12.5K),
+    # :grouped, :integer, :si (4.7k, 12µ), :bytes (1.5 MiB), :percent, :scientific,
+    # :currency (Rbplot.config.currency) or an ISO code style such as :inr, :eur, :gbp.
+    # Respects Rbplot.config.locale (decimal mark, grouping, Indian lakh/crore).
+    def format_number(val, style: :auto, prefix: "", suffix: "", locale: nil)
       return style.call(val).to_s if style.respond_to?(:call)
 
       v = val.to_f
-      v = 0.0 if v.abs < 1e-12
+      return trim_float(v) unless v.finite?
 
-      formatted = case style
-                  when :percent
-                    "#{trim_float(v * 100.0, 2)}%"
-                  when :currency
-                    "#{v < 0 ? '-' : ''}$#{format_compact(v.abs)}"
-                  when :compact
-                    format_compact(v)
-                  when :scientific
-                    format("%.2e", v)
-                  else
-                    if v != 0.0 && (v.abs >= 1e6 || v.abs < 1e-3)
-                      format_compact(v)
-                    else
-                      trim_float(v, 4)
-                    end
-                  end
-      "#{prefix}#{formatted}#{suffix}"
+      v = 0.0 if v.abs < 1e-12
+      style = style.to_sym if style.is_a?(String)
+      "#{prefix}#{NumberFormat.apply(v, style, locale: locale)}#{suffix}"
     end
 
     def format_log(val, base: 10.0)
@@ -402,8 +440,8 @@ module Rbplot
       exp = Math.log(v) / Math.log(base)
       if (exp - exp.round).abs < 1e-6
         e = exp.round
-        if base == 10.0 && e.between?(-2, 4)
-          trim_float(v, 4)
+        if base == 10.0 && e.between?(-2, 5)
+          NumberFormat.plain(v, group: v >= 10_000)
         else
           "#{base.to_i}^{#{e}}"
         end
@@ -412,16 +450,15 @@ module Rbplot
       end
     end
 
-    def format_datetime(epoch, span_seconds)
-      t = Time.at(epoch.to_f).utc
+    # A single date value at a precision suited to the visible span (tooltips, readouts).
+    def format_datetime(epoch, span_seconds, tz: nil)
+      t = TimeZones.resolve(tz).at(epoch.to_f)
       if span_seconds < 86_400 * 2
-        t.strftime("%H:%M")
-      elsif span_seconds < 86_400 * 90
-        t.strftime("%b %d")
+        t.strftime(t.sec.zero? ? "%b %-d %H:%M" : "%b %-d %H:%M:%S")
       elsif span_seconds < 86_400 * 550
-        t.strftime("%b %Y")
+        t.strftime("%b %-d, %Y")
       else
-        t.strftime("%Y")
+        t.strftime("%b %Y")
       end
     end
 

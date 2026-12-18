@@ -85,9 +85,9 @@ class TestCore < Minitest::Test
     t1 = Time.utc(2026, 1, 31).to_f
     d_ticks = Rbplot::Ticker.datetime_ticks(t0, t1)
     assert d_ticks.length >= 2
-    assert_match(/[A-Z][a-z]{2} \d{2}/, Rbplot::Ticker.format_datetime(d_ticks.first, t1 - t0))
+    assert_match(/\A[A-Z][a-z]{2} \d{1,2}, 2026\z/, Rbplot::Ticker.format_datetime(d_ticks.first, t1 - t0))
 
-    assert_equal "$1.5K", Rbplot::Ticker.format_number(1500, style: :currency)
+    assert_equal "$1,500", Rbplot::Ticker.format_number(1500, style: :currency)
     assert_equal "25%", Rbplot::Ticker.format_number(0.25, style: :percent)
     assert_equal "2.5M", Rbplot::Ticker.format_number(2_500_000, style: :compact)
   end

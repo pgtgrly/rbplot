@@ -29,7 +29,9 @@ module Rbplot
                   :xlim, :ylim, :zlim, :xformatter, :yformatter, :zformatter,
                   :xtick_rotation, :facecolor, :x_tick_count, :y_tick_count,
                   :x_margin, :y_margin, :font_family, :direct_labels,
-                  :hide_xticklabels, :hide_yticklabels, :inset_bounds
+                  :hide_xticklabels, :hide_yticklabels, :inset_bounds,
+                  # Time zone for date axes (nil = Rbplot.config.time_zone, else UTC).
+                  :time_zone
 
     # Backward-compatible attribute aliases
     alias x_title xlabel
@@ -382,7 +384,7 @@ module Rbplot
       elsif scale.is_a?(Scale::Symlog)
         Ticker.symlog_ticks(lo, hi, scale, target_count: target)
       elsif scale.is_a?(Scale::DateTime)
-        Ticker.datetime_ticks(lo, hi, target_count: target)
+        Ticker.datetime_ticks(lo, hi, target_count: target, tz: @time_zone)
       else
         Ticker.linear_ticks(lo, hi, target_count: target)
       end
