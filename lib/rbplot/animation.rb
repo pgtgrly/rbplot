@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-require "base64"
 require_relative "artist/figure"
 require_relative "backends/svg_backend"
 require_relative "backends/png_backend"
@@ -127,7 +126,7 @@ module Rbplot
     end
 
     def to_gif_data_uri
-      "data:image/gif;base64,#{Base64.strict_encode64(to_gif)}"
+      "data:image/gif;base64,#{[to_gif].pack('m0')}"
     end
 
     def save(path)

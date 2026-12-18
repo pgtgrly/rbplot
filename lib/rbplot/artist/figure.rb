@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-require "base64"
 require_relative "axes"
 require_relative "../color"
 require_relative "../errors"
@@ -335,12 +334,12 @@ module Rbplot
 
     # Base64 PNG data URI — works universally in Gmail, Outlook, Apple Mail, Slack, and `<img src>`.
     def to_png_data_uri(native: :auto)
-      "data:image/png;base64,#{Base64.strict_encode64(to_png(native: native))}"
+      "data:image/png;base64,#{[to_png(native: native)].pack('m0')}"
     end
 
     # Base64 SVG data URI suitable for `<img src="...">` in modern browsers.
     def to_data_uri
-      "data:image/svg+xml;base64,#{Base64.strict_encode64(to_svg)}"
+      "data:image/svg+xml;base64,#{[to_svg].pack('m0')}"
     end
 
     # Pure-Ruby Unicode Braille + ANSI 24-bit Truecolor chart for `rails console`, `irb`, and CLI logs.

@@ -344,7 +344,7 @@ class TestAgenticSota < Minitest::Test
     img_block = render_content.find { |c| c["type"] == "image" }
     assert img_block, "Expected MCP image block for PNG render"
     assert_equal "image/png", img_block["mimeType"]
-    decoded_png = Base64.strict_decode64(img_block["data"])
+    decoded_png = img_block["data"].unpack1("m0")
     assert_equal "\x89PNG\r\n\x1A\n".b, decoded_png.byteslice(0, 8)
 
     # Tool 4 auto-fixed truncated bar baseline

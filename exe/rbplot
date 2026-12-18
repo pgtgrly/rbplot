@@ -1,7 +1,11 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-require "csv"
+begin
+  require "csv"
+rescue LoadError
+  # Ruby 3.4+ fallback uses built-in RFC-4180 parser below
+end
 require "fileutils"
 require "json"
 require "optparse"
@@ -186,15 +190,54 @@ module Rbplot
     end
 
     def load_data_file(path)
-      if File.extname(path).downcase == ".json"
-        JSON.parse(File.read(path))
-      else
+      return JSON.parse(File.read(path)) if File.extname(path).downcase == ".json"
+
+      if defined?(CSV)
         rows = []
         CSV.foreach(path, headers: true) do |row|
           rows << row.to_h.transform_values { |v| coerce_csv_value(v) }
         end
         rows
+      else
+        lines = File.readlines(path, chomp: true).reject(&:empty?)
+        return [] if lines.length < 2
+
+        headers = split_csv_line(lines.shift)
+        lines.map do |line|
+          vals = split_csv_line(line)
+          headers.each_with_index.each_with_object({}) { |(h, i), acc| acc[h] = coerce_csv_value(vals[i]) }
+        end
       end
+    end
+
+    def split_csv_line(line)
+      fields = []
+      buf = +""
+      in_quotes = false
+      i = 0
+      while i < line.length
+        ch = line[i]
+        if in_quotes
+          if ch == '"' && line[i + 1] == '"'
+            buf << '"'
+            i += 1
+          elsif ch == '"'
+            in_quotes = false
+          else
+            buf << ch
+          end
+        elsif ch == '"'
+          in_quotes = true
+        elsif ch == ","
+          fields << buf
+          buf = +""
+        else
+          buf << ch
+        end
+        i += 1
+      end
+      fields << buf
+      fields
     end
 
     def coerce_csv_value(val)

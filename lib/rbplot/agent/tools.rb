@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-require "base64"
 require "json"
 require_relative "../color"
 require_relative "../theme"
@@ -248,13 +247,13 @@ module Rbplot
         when "png"
           png = fig.to_png
           File.binwrite(output_path, png) if output_path
-          image_base64 = Base64.strict_encode64(png)
+          image_base64 = [png].pack("m0")
           payload[:png_bytes] = png.bytesize
           payload[:mime_type] = "image/png"
         when "pdf"
           pdf = fig.to_pdf
           File.binwrite(output_path, pdf) if output_path
-          payload[:pdf_base64] = output_path ? nil : Base64.strict_encode64(pdf)
+          payload[:pdf_base64] = output_path ? nil : [pdf].pack("m0")
           payload[:bytes] = pdf.bytesize
         when "html"
           html = fig.to_interactive_html.to_s
