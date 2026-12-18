@@ -65,7 +65,7 @@ module Rbplot
           x2, y2 = transform.data_to_px(*@positions[b])
           width = 0.6 + 1.8 * (w / max_w)
           if @directed
-            len = Math.hypot(x2 - x1, y2 - y1)
+            len = Math.sqrt((x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1))
             next if len < 1
 
             shrink = (radius(b) + 2) / len
@@ -159,6 +159,8 @@ module Rbplot
         end
       end
 
+      # Uses only IEEE-exact operations (+ - * / sqrt) so the layout, which amplifies
+      # last-bit differences over its iterations, is identical on every libm.
       def force_layout(iterations, seed)
         n = @nodes.length
         return { @nodes.first => [0.5, 0.5] } if n == 1
@@ -197,7 +199,7 @@ module Rbplot
             # gentle pull to the centre keeps disconnected parts on canvas
             disp[i][0] += (0.5 - pos[i][0]) * 0.05
             disp[i][1] += (0.5 - pos[i][1]) * 0.05
-            d = Math.hypot(*disp[i]) + 1e-9
+            d = Math.sqrt(disp[i][0] * disp[i][0] + disp[i][1] * disp[i][1]) + 1e-9
             step = [d, temp].min / d
             pos[i][0] += disp[i][0] * step
             pos[i][1] += disp[i][1] * step

@@ -38,8 +38,9 @@ module Rbplot
           r = (it[:r] || 4.5).to_f
           ang = idx * GOLDEN_ANGLE - Math::PI / 2.0
           init_dist = r + (h * 0.5) + 6.5
-          lx = clamp(ax + Math.cos(ang) * (init_dist + w * 0.28), bx0 + w * 0.5, bx1 - w * 0.5)
-          ly = clamp(ay + Math.sin(ang) * init_dist, by0 + h * 0.5, by1 - h * 0.5)
+          ux, uy = unit(ang)
+          lx = clamp(ax + ux * (init_dist + w * 0.28), bx0 + w * 0.5, bx1 - w * 0.5)
+          ly = clamp(ay + uy * init_dist, by0 + h * 0.5, by1 - h * 0.5)
           {
             label: it[:label].to_s,
             color: it[:color],
@@ -78,8 +79,7 @@ module Rbplot
 
               if dx.abs < 1e-4 && dy.abs < 1e-4
                 ang = (i + j) * GOLDEN_ANGLE
-                dx = Math.cos(ang)
-                dy = Math.sin(ang)
+                dx, dy = unit(ang)
               end
 
               if oy < ox * 1.35
@@ -117,11 +117,10 @@ module Rbplot
                 pen_y = (hh + orad) - dy.abs
                 next unless pen_x > 0.0 && pen_y > 0.0
 
-                dist = Math.hypot(dx, dy)
+                dist = Math.sqrt(dx * dx + dy * dy)
                 if dist < 1e-4
                   ang = i * GOLDEN_ANGLE
-                  dx = Math.cos(ang)
-                  dy = Math.sin(ang)
+                  dx, dy = unit(ang)
                   dist = 1.0
                 end
                 push = ([pen_x, pen_y].min * 0.65 + 1.0) * cool
@@ -135,7 +134,7 @@ module Rbplot
           nodes.each_with_index do |ni, i|
             dx = ni[:ax] - ni[:lx]
             dy = ni[:ay] - ni[:ly]
-            dist = Math.hypot(dx, dy)
+            dist = Math.sqrt(dx * dx + dy * dy)
             ideal = ni[:r] + ni[:h] * 0.5 + 8.0
             if dist > ideal
               pull = [0.07 * (dist - ideal), 3.0].min * cool
@@ -195,7 +194,7 @@ module Rbplot
           ey = clamp(ni[:ay], y0, y1)
           dx = ex - ni[:ax]
           dy = ey - ni[:ay]
-          edge_dist = Math.hypot(dx, dy)
+          edge_dist = Math.sqrt(dx * dx + dy * dy)
           displaced = edge_dist >= 6.5
 
           leader_from = nil
@@ -217,6 +216,12 @@ module Rbplot
             leader_to: leader_to
           )
         end
+      end
+
+      # Unit vector for an angle, rounded so libm differences in the last bit
+      # (cos/sin vary between glibc releases) cannot steer the iteration.
+      def unit(ang)
+        [Math.cos(ang).round(12), Math.sin(ang).round(12)]
       end
 
       def clamp(val, lo, hi)
