@@ -127,6 +127,8 @@ module Rbplot
       def apply_downsampling(xs, ys)
         return [xs, ys] if @downsample == false || @downsample.nil?
 
+        return Data.downsample_minmax(xs, ys, buckets: 1000) if @downsample == :minmax && xs.length > 4000
+
         limit = case @downsample
                 when Integer then @downsample
                 when :lttb then 1200
@@ -302,7 +304,7 @@ module Rbplot
         mean_r = @sizes.empty? ? 5.0 : @sizes.sum / @sizes.size
         s = 1.0 if s > 1.0 && @x.length * (2 * mean_r * s + 2)**2 > 6_000_000
         mono = @cvalues.nil? && @point_colors.nil? ? Color.hex_to_rgb(@color) : nil
-        canvas = Raster::Canvas.new((box[:width] * s).ceil, (box[:height] * s).ceil, mono: mono)
+        canvas = Raster.canvas_class.new((box[:width] * s).ceil, (box[:height] * s).ceil, mono: mono)
         shape = %i[solid_square square].include?(@marker) ? :square : :disc
         rgb_cache = {}
         span = (@vmax - @vmin).abs < 1e-12 ? 1.0 : (@vmax - @vmin) if @cvalues

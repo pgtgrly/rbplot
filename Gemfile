@@ -16,4 +16,6 @@ group :integrations, optional: true do
   gem "numo-narray", "~> 0.9"
   gem "polars-df", ">= 0.10"
   gem "railties", ">= 7.1"
+  gem "activerecord", ">= 7.1"
+  gem "sqlite3", ">= 1.6"
 end

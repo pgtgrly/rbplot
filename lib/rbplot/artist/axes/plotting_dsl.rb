@@ -5,6 +5,7 @@ require_relative "../advanced_primitives"
 require_relative "../saas_primitives"
 require_relative "../statistical_extras"
 require_relative "../projection_3d"
+require_relative "../datashade"
 require_relative "../../color"
 require_relative "../../data"
 require_relative "../../scale"
@@ -504,6 +505,19 @@ module Rbplot
           values, color: resolved_color, height: height, linewidth: linewidth,
           alpha: alpha, label: label, zorder: zorder
         )
+        @series << artist
+        artist
+      end
+
+      # Datashader-style density image for very large data (see Artist::DatashadeSeries).
+      #   ax.datashade(xs, ys)                         # millions of points
+      #   ax.datashade(ts, values, kind: :line)        # many overlapping series (NaN breaks lines)
+      #   how: :log (default) | :linear | :eq_hist
+      def datashade(x_vals, y_vals, kind: :points, how: :log, cmap: :viridis, spread: 0,
+                    colorbar: false, colorbar_label: "Count", label: nil, alpha: 1.0, zorder: 2)
+        artist = Artist::DatashadeSeries.new(x_vals, y_vals, kind: kind, how: how, cmap: cmap,
+                                                             spread: spread, label: label, alpha: alpha, zorder: zorder)
+        @colorbar_config = { visible: true, label: colorbar_label, cmap: artist.cmap, vmin: 0, vmax: 1 } if colorbar
         @series << artist
         artist
       end

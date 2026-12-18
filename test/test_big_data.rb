@@ -109,4 +109,54 @@ class TestBigData < Minitest::Test
     assert_operator svg.bytesize, :<, 200_000
     assert_operator elapsed, :<, 15.0
   end
+
+  def test_datashade_million_points_renders_constant_size_everywhere
+    r = Random.new(3)
+    xs = Array.new(200_000) { r.rand }
+    ys = xs.map { |x| x * x + r.rand * 0.1 }
+    fig, ax = Rbplot.subplots
+    shade = ax.datashade(xs, ys, how: :eq_hist)
+    svg = fig.to_svg
+    assert_includes svg, "<image"
+    assert_operator svg.bytesize, :<, 600_000
+    assert_operator shade.counts_max, :>, 1
+    assert fig.to_png.start_with?("\x89PNG".b)
+    assert_includes fig.to_pdf, "/SMask".b
+    refute_empty fig.to_terminal
+  end
+
+  def test_datashade_lines_break_on_nan
+    ts = [0, 1, 2, Float::NAN, 0, 1, 2]
+    vs = [0, 1, 0, Float::NAN, 1, 0, 1]
+    fig, ax = Rbplot.subplots
+    ax.datashade(ts, vs, kind: :line, spread: 1)
+    assert_includes fig.to_svg, "<image"
+  end
+
+  def test_minmax_downsampling_keeps_every_spike
+    n = 50_000
+    xs = (0...n).map(&:to_f)
+    ys = Array.new(n, 0.0)
+    spikes = [1_234, 20_001, 41_999]
+    spikes.each { |i| ys[i] = 100.0 }
+    ys[33_333] = -50.0
+    dx, dy = Rbplot::Data.downsample_minmax(xs, ys, buckets: 500)
+    assert_operator dx.length, :<=, 2000
+    spikes.each { |i| assert_includes dx, i.to_f }
+    assert_includes dy, -50.0
+    assert_equal dx.sort, dx
+  end
+
+  def test_raster_canvas_class_is_pluggable
+    custom = Class.new(Rbplot::Raster::Canvas)
+    Rbplot::Raster.canvas_class = custom
+    created = []
+    custom.define_method(:initialize) { |*a, **k| created << a; super(*a, **k) }
+    fig, ax = Rbplot.subplots
+    ax.scatter((1..5000).to_a, (1..5000).to_a)
+    fig.to_svg
+    refute_empty created
+  ensure
+    Rbplot::Raster.canvas_class = nil
+  end
 end

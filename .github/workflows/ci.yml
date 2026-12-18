@@ -45,8 +45,12 @@ jobs:
           path: tmp/golden_failures/
           if-no-files-found: ignore
 
-      - name: Run 100k-point LTTB benchmark
+      - name: Benchmarks with regression thresholds
         run: ruby examples/benchmark_100k.rb
+
+      - name: Benchmarks under YJIT
+        if: matrix.ruby-version != '3.1'
+        run: ruby --yjit examples/benchmark_100k.rb
 
       - name: Build gem & verify one-command local install + CLI
         run: |

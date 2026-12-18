@@ -67,7 +67,7 @@ module Rbplot
 
     # Compiles the declarative Grammar specification into a full `Rbplot::Figure`.
     def to_figure
-      rows = Data.to_rows(@data)
+      rows = pushdown_rows || Data.to_rows(@data)
       raise InvalidDataError, "Grammar requires non-empty tabular data" if rows.empty?
 
       if @channels[:facet]
@@ -113,6 +113,54 @@ module Rbplot
       ) do |ax, subset, _key|
         render_into_axes(ax, subset)
       end
+    end
+
+    PUSHDOWN_MARKS = %i[bar barh line area pie].freeze
+    PUSHDOWN_AGGS = { sum: :sum, mean: :average, count: :count, min: :minimum, max: :maximum }.freeze
+
+    public
+
+    # True when the chart's aggregation will run in the database.
+    def pushdown?
+      !pushdown_plan.nil?
+    end
+
+    private
+
+    # For an ActiveRecord relation with an aggregate encoding, runs the GROUP BY in SQL
+    # and returns one row per group, so a billion-row table costs one query.
+    def pushdown_rows
+      plan = pushdown_plan
+      return nil unless plan
+
+      keys, agg, y_col = plan
+      grouped = @data.group(*keys)
+      result = agg == :count ? grouped.count : grouped.public_send(agg, y_col)
+      @channels = @channels.merge(aggregate: :sum)
+      result.map do |key, value|
+        row = {}
+        Array(key).each_with_index { |k, i| row[keys[i].to_sym] = k }
+        row[(y_col || :count).to_sym] = value.to_f
+        row
+      end.tap { |rows| @channels[:y] ||= :count if y_col.nil? }
+    end
+
+    def pushdown_plan
+      return nil if @channels[:facet] || !PUSHDOWN_MARKS.include?(@mark)
+      return nil unless @data.respond_to?(:group) && @data.respond_to?(:pluck) && !@data.is_a?(Array) && !@data.is_a?(Hash)
+
+      agg = @channels[:aggregate]&.to_sym
+      return nil unless PUSHDOWN_AGGS.key?(agg)
+
+      x_col = @channels[:x]
+      color_col = @channels[:color] || @channels[:hue]
+      return nil unless x_col
+
+      keys = [x_col, (color_col if color_col && color_col.to_s != x_col.to_s)].compact.map(&:to_s)
+      y_col = @channels[:y]&.to_s
+      return nil if y_col.nil? && agg != :count
+
+      [keys, PUSHDOWN_AGGS[agg], y_col]
     end
 
     def render_into_axes(ax, rows)

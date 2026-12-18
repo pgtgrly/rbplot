@@ -67,6 +67,33 @@ class TestIntegrations < Minitest::Test
     end
   end
 
+  def test_grammar_pushes_aggregation_into_sql
+    require_gem "active_record"
+    require_gem "sqlite3"
+    ActiveRecord::Base.establish_connection(adapter: "sqlite3", database: ":memory:")
+    ActiveRecord::Schema.verbose = false
+    ActiveRecord::Schema.define { create_table(:rbplot_orders) { |t| t.string :day; t.string :tier; t.float :total } }
+    model = Class.new(ActiveRecord::Base) { self.table_name = "rbplot_orders" }
+    rows = Array.new(500) { |i| { day: %w[Mon Tue Wed][i % 3], tier: %w[Pro Ent][i % 2], total: (i % 7) * 2.0 } }
+    model.insert_all(rows)
+
+    sql = []
+    sub = ActiveSupport::Notifications.subscribe("sql.active_record") { |*, p| sql << p[:sql] }
+    grammar = Rbplot.grammar(model.all).mark(:bar).encode(x: :day, y: :total, color: :tier, aggregate: :sum)
+    assert grammar.pushdown?
+    fig = grammar.to_figure
+    ActiveSupport::Notifications.unsubscribe(sub)
+    assert(sql.any? { |q| q.include?("GROUP BY") && q.include?("SUM(") }, sql.inspect)
+    refute(sql.any? { |q| q.match?(/SELECT "rbplot_orders"\.\* FROM/) }, "rows must not be loaded")
+
+    expected = rows.group_by { |r| [r[:day], r[:tier]] }.transform_values { |rs| rs.sum { |r| r[:total] } }
+    drawn = fig.to_spec[:series].sum { |s| Array(s[:y] || s[:values]).flatten.grep(Numeric).sum }
+    assert_in_delta expected.values.sum, drawn, 1e-6
+
+    count_fig = Rbplot.grammar(model.where(tier: "Pro")).mark(:line).encode(x: :day, aggregate: :count).to_figure
+    assert_includes count_fig.to_svg, "<svg"
+  end
+
   def test_polars_dataframes_everywhere
     require_gem "polars"
     df = Polars::DataFrame.new(

@@ -25,7 +25,7 @@ module Rbplot
         quiver: "quiver", streamplot: "streamplot", ridgeline: "ridgeline", stem: "stem",
         regplot: "regplot", broken_barh: "broken_barh", waterfall: "waterfall",
         calendar_heatmap: "calendar_heatmap", funnel: "funnel", sankey: "sankey", treemap: "treemap",
-        cohort_heatmap: "cohort_heatmap", bullet: "bullet", fan_chart: "fan_chart",
+        cohort_heatmap: "cohort_heatmap", datashade: "datashade", bullet: "bullet", fan_chart: "fan_chart",
         confusion_matrix: "confusion_matrix", roc_curve: "roc_curve", pr_curve: "pr_curve",
         plot3d: "plot3d", scatter3d: "scatter3d", plot_surface: "surface3d",
         plot_wireframe: "wireframe3d", axhline: "axhline", axvline: "axvline",

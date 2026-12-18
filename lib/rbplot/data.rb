@@ -210,6 +210,39 @@ module Rbplot
       end
     end
 
+    # M4 aggregation (Jugel et al., 2014): per bucket keep the first, last, minimum and
+    # maximum points, in x order. Exact min/max envelope at pixel resolution, so spikes
+    # are never lost; best for noisy telemetry. Assumes xs is sorted.
+    def downsample_minmax(xs, ys, buckets: 1000)
+      n = xs.length
+      return [xs, ys] if n <= buckets * 4
+
+      size = n.to_f / buckets
+      out_x = []
+      out_y = []
+      buckets.times do |b|
+        lo = (b * size).floor
+        hi = [((b + 1) * size).floor, n].min - 1
+        next if hi < lo
+
+        idxs = [lo, hi]
+        min_i = lo
+        max_i = lo
+        (lo..hi).each do |i|
+          y = ys[i]
+          next unless y.is_a?(Numeric) && y.finite?
+
+          min_i = i if !ys[min_i].finite? || y < ys[min_i]
+          max_i = i if !ys[max_i].finite? || y > ys[max_i]
+        end
+        (idxs + [min_i, max_i]).uniq.sort.each do |i|
+          out_x << xs[i]
+          out_y << ys[i]
+        end
+      end
+      [out_x, out_y]
+    end
+
     # Steinarsson's Largest-Triangle-Three-Buckets (LTTB) downsampling algorithm.
     # Preserves visual peaks, valleys, and endpoints while reducing 100k+ points to `threshold`.
     def downsample_lttb(xs, ys, threshold: 1000)

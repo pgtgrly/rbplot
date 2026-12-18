@@ -28,6 +28,37 @@ module Rbplot
       [data.bytesize].pack("N") + body + [Zlib.crc32(body)].pack("N")
     end
 
+    # Class used to rasterize dense layers. An optional native extension can swap in a
+    # faster implementation with the same interface (new(w, h, mono:), #stamp, #to_rgba,
+    # #to_png, #width, #height).
+    class << self
+      attr_writer :canvas_class
+
+      def canvas_class
+        @canvas_class || Canvas
+      end
+    end
+
+    # A finished RGBA image (straight alpha) with the same interface backends expect
+    # from a Canvas: #width, #height, #to_rgba, #to_png.
+    class Image
+      attr_reader :width, :height
+
+      def initialize(width, height, rgba)
+        @width = width
+        @height = height
+        @rgba = rgba
+      end
+
+      def to_rgba
+        @rgba
+      end
+
+      def to_png
+        @to_png ||= Raster.encode_png(@width, @height, @rgba)
+      end
+    end
+
     # Accumulates anti-aliased round or square marks into a premultiplied RGBA
     # float buffer, compositing source-over. Coverage kernels are cached per
     # (radius, sub-pixel offset), so each mark costs only its pixel footprint.
