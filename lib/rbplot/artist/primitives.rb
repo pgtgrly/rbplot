@@ -631,9 +631,35 @@ module Rbplot
     class HistogramSeries < Base
       attr_reader :edges, :counts, :color, :edgecolor
 
+      def finish_counts(raw_counts, total, density, cumulative)
+        if cumulative
+          running = 0
+          raw_counts = raw_counts.map { |c| running += c }
+        end
+        @counts = if density
+                    raw_counts.each_with_index.map do |c, i|
+                      w = @edges[i + 1] - @edges[i]
+                      w > 0 ? c / (total * w) : 0.0
+                    end
+                  else
+                    raw_counts.map(&:to_f)
+                  end
+      end
+      private :finish_counts
+
       def initialize(values, color:, bins: :auto, range: nil, density: false, cumulative: false,
-                     edgecolor: "#ffffff", edgewidth: 1.0, alpha: 0.85, label: nil, zorder: 2, tooltips: true)
+                     edgecolor: "#ffffff", edgewidth: 1.0, alpha: 0.85, label: nil, zorder: 2, tooltips: true,
+                     binned: nil)
         super(zorder: zorder, alpha: alpha, label: label)
+        if binned # counts computed elsewhere (SQL.histogram)
+          @edges = binned[:edges].map(&:to_f)
+          finish_counts(binned[:counts].map(&:to_i), binned[:counts].sum.to_f, density, cumulative)
+          @color = Color.resolve(color)
+          @edgecolor = edgecolor ? Color.resolve(edgecolor) : nil
+          @edgewidth = edgewidth.to_f
+          @tooltips = tooltips
+          return
+        end
         arr = Data.to_array(values).compact.map(&:to_f).select(&:finite?)
         raise InvalidDataError, "Histogram requires at least one finite value" if arr.empty?
 
@@ -668,20 +694,7 @@ module Rbplot
           raw_counts[bin_i] += 1
         end
 
-        if cumulative
-          running = 0
-          raw_counts = raw_counts.map { |c| running += c }
-        end
-
-        total = arr.length.to_f
-        @counts = if density
-                    raw_counts.each_with_index.map do |c, i|
-                      w = @edges[i + 1] - @edges[i]
-                      w > 0 ? c / (total * w) : 0.0
-                    end
-                  else
-                    raw_counts.map(&:to_f)
-                  end
+        finish_counts(raw_counts, arr.length.to_f, density, cumulative)
 
         @color = Color.resolve(color)
         @edgecolor = edgecolor ? Color.resolve(edgecolor) : nil
@@ -851,10 +864,14 @@ module Rbplot
 
       def initialize(datasets, positions: nil, color:, median_color: "#f59e0b",
                      edgecolor: "#1e293b", width: 0.45, whis: 1.5, alpha: 0.85,
-                     showfliers: true, zorder: 3)
+                     showfliers: true, zorder: 3, stats: nil)
         super(zorder: zorder, alpha: alpha)
-        list = datasets.first.is_a?(Array) ? datasets : [datasets]
-        @stats = list.map { |ds| Data.boxplot_stats(ds, whis: whis) }
+        @stats = if stats # computed elsewhere (SQL.box_stats)
+                   stats
+                 else
+                   list = datasets.first.is_a?(Array) ? datasets : [datasets]
+                   list.map { |ds| Data.boxplot_stats(ds, whis: whis) }
+                 end
         @positions = positions ? positions.map(&:to_f) : (1..@stats.length).map(&:to_f)
         @color = color.is_a?(Array) ? color.map { |c| Color.resolve(c) } : Color.resolve(color)
         @median_color = Color.resolve(median_color)

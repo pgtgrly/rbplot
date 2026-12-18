@@ -15,10 +15,12 @@ module Rbplot
 
       HOWS = %i[log linear eq_hist].freeze
 
-      def initialize(x, y, kind: :points, how: :log, cmap: :viridis, spread: 0, label: nil, zorder: 2, alpha: 1.0)
+      def initialize(x, y, kind: :points, how: :log, cmap: :viridis, spread: 0, label: nil, zorder: 2, alpha: 1.0,
+                     sql: nil)
         super(zorder: zorder, alpha: alpha, label: label)
-        @x = Data.to_array(x).map { |v| v.nil? ? Float::NAN : v.to_f }
-        @y = Data.to_array(y).map { |v| v.nil? ? Float::NAN : v.to_f }
+        @sql = sql # { relation:, x:, y: }: counts come from a GROUP BY at draw time
+        @x = sql ? [] : Data.to_array(x).map { |v| v.nil? ? Float::NAN : v.to_f }
+        @y = sql ? [] : Data.to_array(y).map { |v| v.nil? ? Float::NAN : v.to_f }
         raise InvalidDataError, "datashade needs x and y of equal length" unless @x.length == @y.length
         raise InvalidStyleError, "how must be one of #{HOWS.join(', ')}" unless HOWS.include?(how.to_sym)
 
@@ -34,8 +36,8 @@ module Rbplot
       end
 
       def compute_bounds
-        xmin, xmax = Data.finite_minmax(@x)
-        ymin, ymax = Data.finite_minmax(@y)
+        xmin, xmax = @sql ? SQL.minmax(@sql[:relation], @sql[:x]) : Data.finite_minmax(@x)
+        ymin, ymax = @sql ? SQL.minmax(@sql[:relation], @sql[:y]) : Data.finite_minmax(@y)
         return nil if xmin.nil? || ymin.nil?
 
         { xmin: xmin, xmax: xmax, ymin: ymin, ymax: ymax }
@@ -52,10 +54,18 @@ module Rbplot
         s = renderer.supports_images? ? renderer.raster_scale.to_f : 1.0
         w = (box[:width] * s).ceil
         h = (box[:height] * s).ceil
-        return if draw_native(renderer, transform, box, s, w, h)
+        return if !@sql && draw_native(renderer, transform, box, s, w, h)
 
-        counts = Array.new(w * h, 0)
-        aggregate(counts, w, h, s, box, transform)
+        if @sql
+          raise InvalidStyleError, "datashade from SQL needs linear axes" unless transform.linear_params
+
+          xlim = transform.xlim.minmax
+          ylim = transform.ylim.minmax
+          counts = SQL.bin2d(@sql[:relation], @sql[:x], @sql[:y], xlim: xlim, ylim: ylim, width: w, height: h)
+        else
+          counts = Array.new(w * h, 0)
+          aggregate(counts, w, h, s, box, transform)
+        end
         spread!(counts, w, h) if @spread.positive?
         image = shade(counts, w, h)
 

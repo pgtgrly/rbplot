@@ -293,15 +293,19 @@ module Rbplot
       end
       alias stacked_bar_z! stacked_bar_z
 
+      #   ax.hist(values, bins: 30)
+      #   ax.hist(Order.all, column: :total)   # counted in the database (Rbplot::SQL)
       def hist(values, bins: :auto, range: nil, density: false, cumulative: false,
                color: :default, edgecolor: nil, edgewidth: 1.0,
-               alpha: 0.85, label: nil, zorder: 2, tooltips: true)
+               alpha: 0.85, label: nil, zorder: 2, tooltips: true, column: nil)
         resolved_color = (color == :default || color.nil?) ? next_color : color
         resolved_edge = edgecolor.nil? ? theme.axes_facecolor : edgecolor
+        binned = SQL.histogram(values, column, bins: bins, range: range) if column && SQL.relation?(values)
+        self.xlabel ||= column.to_s.tr("_", " ").capitalize if binned
         artist = Artist::HistogramSeries.new(
           values, color: resolved_color, bins: bins, range: range, density: density,
           cumulative: cumulative, edgecolor: resolved_edge, edgewidth: edgewidth,
-          alpha: alpha, label: label, zorder: zorder, tooltips: tooltips
+          alpha: alpha, label: label, zorder: zorder, tooltips: tooltips, binned: binned
         )
         @series << artist
         artist
@@ -324,10 +328,19 @@ module Rbplot
       end
       alias area fill_between
 
+      #   ax.boxplot({ "a" => [...], "b" => [...] })
+      #   ax.boxplot(Order.all, column: :total, by: :plan)   # quantiles in the database
       def boxplot(datasets, labels: nil, positions: nil, color: :default,
                   median_color: "#d97706", edgecolor: nil, width: 0.45,
-                  whis: 1.5, showfliers: true, alpha: 0.85, zorder: 3)
-        if datasets.is_a?(Hash)
+                  whis: 1.5, showfliers: true, alpha: 0.85, zorder: 3, column: nil, by: nil)
+        stats = nil
+        if column && SQL.relation?(datasets)
+          groups = SQL.box_stats(datasets, column, by: by, whis: whis)
+          stats = groups.map(&:last)
+          labels ||= by ? groups.map { |k, _| k.to_s } : nil
+          datasets = []
+          self.ylabel ||= column.to_s.tr("_", " ").capitalize
+        elsif datasets.is_a?(Hash)
           labels ||= datasets.keys.map(&:to_s)
           datasets = datasets.values
         end
@@ -336,7 +349,7 @@ module Rbplot
         artist = Artist::BoxPlotSeries.new(
           datasets, positions: positions, color: resolved_color, median_color: median_color,
           edgecolor: resolved_edge, width: width, whis: whis, showfliers: showfliers,
-          alpha: alpha, zorder: zorder
+          alpha: alpha, zorder: zorder, stats: stats
         )
         if labels
           @custom_xticks = artist.positions
@@ -514,10 +527,18 @@ module Rbplot
       #   ax.datashade(xs, ys)                         # millions of points
       #   ax.datashade(ts, values, kind: :line)        # many overlapping series (NaN breaks lines)
       #   how: :log (default) | :linear | :eq_hist
-      def datashade(x_vals, y_vals, kind: :points, how: :log, cmap: :viridis, spread: 0,
-                    colorbar: false, colorbar_label: "Count", label: nil, alpha: 1.0, zorder: 2)
-        artist = Artist::DatashadeSeries.new(x_vals, y_vals, kind: kind, how: how, cmap: cmap,
+      #   ax.datashade(Ride.all, x: :lng, y: :lat)    # binned in the database (Rbplot::SQL)
+      def datashade(x_vals, y_vals = nil, kind: :points, how: :log, cmap: :viridis, spread: 0,
+                    colorbar: false, colorbar_label: "Count", label: nil, alpha: 1.0, zorder: 2, x: nil, y: nil)
+        sql = SQL.relation?(x_vals) && x && y ? { relation: x_vals, x: x, y: y } : nil
+        raise InvalidDataError, "datashade needs x and y values (or a relation with x: and y: columns)" if sql.nil? && y_vals.nil?
+
+        artist = Artist::DatashadeSeries.new(x_vals, y_vals, kind: kind, how: how, cmap: cmap, sql: sql,
                                                              spread: spread, label: label, alpha: alpha, zorder: zorder)
+        if sql
+          self.xlabel ||= x.to_s.tr("_", " ").capitalize
+          self.ylabel ||= y.to_s.tr("_", " ").capitalize
+        end
         @colorbar_config = { visible: true, label: colorbar_label, cmap: artist.cmap, vmin: 0, vmax: 1 } if colorbar
         @series << artist
         artist

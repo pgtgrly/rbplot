@@ -107,6 +107,7 @@ jobs:
         run: |
           bundle exec ruby -Ilib -Itest test/test_integrations.rb
           bundle exec ruby -Ilib -Itest test/test_admin.rb
+          bundle exec ruby -Ilib -Itest test/test_sql_pushdown.rb
           bundle exec ruby -Ilib test/integration/avo_app.rb
 
   browser:

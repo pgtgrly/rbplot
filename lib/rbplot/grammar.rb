@@ -67,6 +67,8 @@ module Rbplot
 
     # Compiles the declarative Grammar specification into a full `Rbplot::Figure`.
     def to_figure
+      return sql_figure if sql_distribution?
+
       rows = pushdown_rows || Data.to_rows(@data)
       raise InvalidDataError, "Grammar requires non-empty tabular data" if rows.empty?
 
@@ -122,10 +124,27 @@ module Rbplot
 
     # True when the chart's aggregation will run in the database.
     def pushdown?
-      !pushdown_plan.nil?
+      !pushdown_plan.nil? || sql_distribution?
     end
 
     private
+
+    # Histograms and box plots of a relation are computed by Rbplot::SQL.
+    def sql_distribution?
+      %i[hist boxplot].include?(@mark) && !@channels[:facet] && SQL.relation?(@data)
+    end
+
+    def sql_figure
+      fig, ax = Figure.subplots(1, 1, width: @width, height: @height, theme: @theme, caption: @caption)
+      ax.title = @title if @title
+      ax.subtitle = @subtitle if @subtitle
+      if @mark == :hist
+        ax.hist(@data, column: @channels[:x] || @channels[:y], **@mark_opts)
+      else
+        ax.boxplot(@data, column: @channels[:y], by: @channels[:x], **@mark_opts)
+      end
+      fig
+    end
 
     # For an ActiveRecord relation with an aggregate encoding, runs the GROUP BY in SQL
     # and returns one row per group, so a billion-row table costs one query.
