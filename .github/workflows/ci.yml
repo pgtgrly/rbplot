@@ -110,6 +110,8 @@ jobs:
           bundle exec ruby -Ilib -Itest test/test_sql_pushdown.rb
           bundle exec ruby -Ilib -Itest test/test_vision.rb
           bundle exec ruby -Ilib test/integration/avo_app.rb
+          bundle exec ruby -Ilib -Itest test/test_rails_product.rb
+          bundle exec ruby -Ilib test/integration/dashboard_app.rb
 
   browser:
     name: Interactive widget in Chromium

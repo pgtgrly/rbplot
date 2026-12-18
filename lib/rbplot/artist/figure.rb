@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "stringio"
 require_relative "axes"
 require_relative "../color"
 require_relative "../errors"
@@ -416,6 +417,16 @@ module Rbplot
     # Deterministic statistical summary & WCAG screen-reader alt-text (`Rbplot::Agent::Describe::Summary`).
     def describe
       Agent::Describe.summarize(self)
+    end
+
+    # Attaches the chart to an ActiveStorage attachment, with its alt text in the blob
+    # metadata:  fig.attach_to(report, :chart)   (format: :png or :svg)
+    def attach_to(record, name, format: :png, filename: nil, scale: 2)
+      data, type = format.to_sym == :svg ? [to_svg, "image/svg+xml"] : [to_png(scale: scale), "image/png"]
+      filename ||= "#{name}.#{format}"
+      record.public_send(name).attach(io: StringIO.new(data), filename: filename, content_type: type,
+                                      metadata: { "alt" => describe.alt_text, "rbplot_cache_key" => cache_key })
+      record.public_send(name)
     end
 
     # Answers a question from the chart's data ("Which month peaked?"); see Agent::Ask.

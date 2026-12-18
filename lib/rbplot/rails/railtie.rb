@@ -2,6 +2,7 @@
 
 require_relative "helpers"
 require_relative "controller_helpers"
+require_relative "perf"
 
 if defined?(::Rails::Railtie)
   module Rbplot
@@ -23,6 +24,10 @@ if defined?(::Rails::Railtie)
         initializer "rbplot.admin_views" do
           views = File.expand_path("views", __dir__)
           ActiveSupport.on_load(:action_controller) { append_view_path(views) }
+        end
+
+        rake_tasks do
+          load File.expand_path("tasks/rbplot.rake", __dir__)
         end
 
         initializer "rbplot.controller_helpers" do

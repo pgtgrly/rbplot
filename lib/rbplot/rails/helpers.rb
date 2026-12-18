@@ -30,21 +30,35 @@ module Rbplot
     module Helpers
       # Renders a custom Rbplot Figure block as inline `html_safe` SVG, or an interactive widget with
       # `interactive: true` (SVG) or `interactive: :webgl` (GPU, for very large series).
+      #
+      # cache: true caches the rendered HTML under the figure's data (fig.cache_key), so a
+      # chart is drawn once per distinct data set. cache: [deps] (e.g. relation.cache_key_with_version)
+      # skips building the figure at all while the dependencies are unchanged.
       def rbplot_chart(width: 720, height: 400, theme: Rbplot::Rails.default_theme, css_class: "rbplot-chart",
-                         interactive: false, link: nil, **fig_opts, &block)
-        fig, ax = Rbplot::Figure.subplots(1, 1, width: width, height: height, theme: theme, **fig_opts)
-        if block
-          if block.arity == 1
-            block.call(fig)
-          else
-            block.call(fig, ax)
+                         interactive: false, link: nil, cache: nil, **fig_opts, &block)
+        render = lambda do |fig|
+          html = interactive ? rbplot_widget(fig, interactive, link: link) : fig.to_html(css_class: css_class)
+          html.to_s
+        end
+        build = lambda do
+          fig, ax = Rbplot::Figure.subplots(1, 1, width: width, height: height, theme: theme, **fig_opts)
+          if block
+            block.arity == 1 ? block.call(fig) : block.call(fig, ax)
           end
+          fig
         end
-        if interactive
-          rbplot_widget(fig, interactive, link: link)
-        else
-          fig.to_html(css_class: css_class)
-        end
+        store = defined?(::Rails) && ::Rails.respond_to?(:cache) ? ::Rails.cache : nil
+        store = nil unless store.respond_to?(:fetch)
+        html = if cache && store && !cache.equal?(true)
+                 key = ["rbplot", Rbplot::VERSION, cache, width, height, theme, interactive.to_s, link, css_class, fig_opts.to_a]
+                 store.fetch(key) { render.call(build.call) }
+               elsif cache && store
+                 fig = build.call
+                 store.fetch(["rbplot", fig.cache_key, interactive.to_s, link, css_class]) { render.call(fig) }
+               else
+                 render.call(build.call)
+               end
+        html.respond_to?(:html_safe) ? html.html_safe : html
       end
 
       # Renders a self-contained interactive HTML chart widget (crosshair readout, legend toggles, SVG export).
