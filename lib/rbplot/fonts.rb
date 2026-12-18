@@ -147,6 +147,11 @@ module Rbplot
         layout(text, size: size, bold: bold).width
       end
 
+      # The cached font for a file (loads it on first use).
+      def load_path(path, index: 0)
+        index.zero? ? load_font(path) : (@loaded[[path, index]] ||= TrueType.load(path, index: index))
+      end
+
       # A document-wide resource name for an embedded font ("TT1", "TT2"...).
       def resource_name(font)
         @mutex.synchronize do

@@ -23,9 +23,16 @@ module Rbplot
     # Output options match Figure#to_pdf: `tagged:` (headings, paragraphs, tables and figures
     # with alt text in a structure tree), `pdfa:` (PDF/A-2b), `pdfua:` (PDF/UA-1),
     # `color: :cmyk`, `icc_profile:`, `embed_fonts:` and `lang:`.
+    #
+    # `parallel: 4` (or `true` for one per CPU) renders the figures in forked worker processes
+    # when the PDF is written, so add figures in their final state. Processes rather than
+    # Ractors: figures, themes and caches are ordinary mutable Ruby objects, which Ractors
+    # cannot share without deep-freezing everything. Where fork is unavailable (Windows,
+    # JRuby) figures render one after another.
     def initialize(size: :a4, margin: 54, title: nil, subtitle: nil, author: nil, theme: :impeccable,
                    footer: true, tagged: false, pdfa: false, pdfua: false, color: :rgb, icc_profile: nil,
-                   embed_fonts: false, lang: nil)
+                   embed_fonts: false, lang: nil, parallel: nil)
+      @parallel = parallel == true ? Report.processor_count : parallel.to_i
       @output = { tagged: tagged || pdfa || pdfua, pdfa: pdfa, pdfua: pdfua, color: color, icc_profile: icc_profile,
                   embed_fonts: embed_fonts, lang: lang }
       @page_w, @page_h = size.is_a?(Array) ? size.map(&:to_f) : SIZES.fetch(size.to_sym)
@@ -92,7 +99,7 @@ module Rbplot
         h = usable_height
       end
       ensure_room(h + (caption ? 22 : 8))
-      parts = render_parts(fig)
+      parts = @parallel > 1 ? { deferred: fig } : render_parts(fig)
       embed(parts, @margin + (content_width - w) / 2.0, @cursor, scale, alt: Agent::Describe.summarize(fig).alt_text)
       @cursor += h + 6
       text(caption, size: 9, color: @theme.caption_color) if caption
@@ -207,6 +214,7 @@ module Rbplot
 
     def assemble
       finish_page if @backend
+      render_deferred
       pages = @pages.dup
       @pages.pop(pages.length)
       new_page # keep the report appendable after to_pdf
@@ -224,6 +232,81 @@ module Rbplot
         writer.add_page(width: @page_w, height: @page_h, pieces: pieces, artifacts: artifacts)
       end
       writer.to_pdf
+    end
+
+    def self.processor_count
+      require "etc"
+      Etc.nprocessors
+    rescue StandardError
+      2
+    end
+
+    # Renders figures added with `parallel:` - in forked workers when there are several.
+    def render_deferred
+      pending = @pages.flat_map { |page| page[:embeds] }.select { |e| e[:parts].key?(:deferred) }
+      return if pending.empty?
+
+      figures = pending.map { |e| e[:parts][:deferred] }
+      results = if figures.length > 1 && Process.respond_to?(:fork) && RUBY_ENGINE == "ruby"
+                  render_in_workers(figures)
+                else
+                  figures.map { |fig| render_parts(fig) }
+                end
+      pending.zip(results) { |e, parts| e[:parts] = parts }
+    end
+
+    def render_in_workers(figures)
+      slices = figures.each_with_index.group_by { |_, i| i % [@parallel, figures.length].min }.values
+      workers = slices.map do |slice|
+        reader, writer = IO.pipe
+        reader.binmode
+        writer.binmode
+        pid = fork do
+          reader.close
+          payload = begin
+            [:ok, slice.map { |fig, i| [i, portable_parts(render_parts(fig))] }]
+          rescue Exception => e # rubocop:disable Lint/RescueException
+            [:error, e.class.name, e.message, e.backtrace&.first(5)]
+          end
+          writer.write(Marshal.dump(payload))
+          writer.close
+          exit!(0)
+        end
+        writer.close
+        [pid, reader]
+      end
+      results = Array.new(figures.length)
+      workers.each do |pid, reader|
+        data = reader.read
+        reader.close
+        Process.wait(pid)
+        status, *rest = Marshal.load(data) # rubocop:disable Security/MarshalLoad -- our own child process
+        raise Error, "figure rendering failed in a worker: #{rest[0]}: #{rest[1]}\n#{Array(rest[2]).join("\n")}" unless status == :ok
+
+        rest[0].each { |i, parts| results[i] = adopt_parts(parts) }
+      end
+      results
+    end
+
+    # Fonts travel between processes by file path; the parent gives them its own resource names.
+    def portable_parts(parts)
+      parts.merge(fonts: parts[:fonts].transform_values { |font| [font.path, font.face_index] })
+    end
+
+    def adopt_parts(parts)
+      renames = {}
+      fonts = {}
+      parts[:fonts].each do |name, (path, index)|
+        font = Fonts.load_path(path, index: index)
+        new_name = Fonts.resource_name(font)
+        renames[name] = new_name
+        fonts[new_name] = font
+      end
+      return parts.merge(fonts: fonts) if renames.empty?
+
+      ops = parts[:ops].map { |op| op.gsub(%r{/(TT\d+) }) { "/#{renames.fetch(Regexp.last_match(1), Regexp.last_match(1))} " } }
+      glyphs = parts[:glyphs].to_h { |name, g| [renames.fetch(name, name), g] }
+      parts.merge(ops: ops, fonts: fonts, glyphs: glyphs)
     end
 
     def footer_parts(number, total)

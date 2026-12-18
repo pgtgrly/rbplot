@@ -5,7 +5,17 @@ and it is used automatically:
 
 ```ruby
 gem "rbplot"
-gem "rbplot-native"   # needs a C compiler at install time
+gem "rbplot-native"
+```
+
+Precompiled gems cover Linux (glibc, x86_64 and arm64), macOS (Apple silicon and Intel) and
+Windows for Ruby 3.1 to 3.4, so no compiler is needed there; anywhere else the source gem
+builds with any C99 compiler. The precompiled gems are built and checked against the pure-Ruby
+output by `.github/workflows/native-gems.yml`; to build one locally:
+
+```sh
+ruby script/build_native.rb --stage stage      # once per Ruby version
+ruby script/package_native_gems.rb stage pkg   # pkg/rbplot-native-<version>-<platform>.gem
 ```
 
 It replaces rbplot's hottest Ruby loops with C. Same pictures, faster:

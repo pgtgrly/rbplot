@@ -3,7 +3,13 @@
 # rbplot-native: C implementations of rbplot's hot loops. Loaded automatically by rbplot
 # when installed; results are identical to the pure-Ruby code.
 require "rbplot_native/version"
-require "rbplot_native/rbplot_native"
+begin
+  # Precompiled platform gems carry one library per Ruby minor version (lib/rbplot_native/3.3/...).
+  require "rbplot_native/#{RUBY_VERSION[/\A\d+\.\d+/]}/rbplot_native"
+rescue LoadError
+  # Source gem: compiled on install by extconf.rb.
+  require "rbplot_native/rbplot_native"
+end
 
 module Rbplot
   module Native
