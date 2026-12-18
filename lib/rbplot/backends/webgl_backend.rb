@@ -25,6 +25,9 @@ module Rbplot
       attr_accessor :nonce
       # Live updates: { stream: "orders", window: 3600, max_points: 200_000 } (see Rbplot::Live).
       attr_accessor :live
+      # Linked brushing group: Ctrl/Cmd-drag selects points, and widgets in the same group
+      # highlight the same source rows.
+      attr_accessor :link
 
       def begin_figure(width:, height:, background:, **rest)
         @page_background = background
@@ -203,6 +206,7 @@ module Rbplot
         return if n.zero?
 
         layer = { area: area, kind: "points", label: s.label&.to_s, n: n, xy: b64(flat.pack("e*")),
+                  rows: @link ? b64(idx.pack("L<*")) : nil,
                   color: Color.resolve(s.color), alpha: s.alpha.to_f,
                   shape: SQUARE_MARKERS.include?(s.marker) ? "square" : "circle",
                   edge: s.edgecolor, edgew: s.edgecolor ? s.instance_variable_get(:@edgewidth).to_f : 0.0 }
@@ -290,7 +294,8 @@ module Rbplot
             l[:edge_dark] = ADAPTIVE_COLOR_MAP.dig(l[:edge].to_s.downcase, 2) if l[:edge]
           end
         end
-        payload = { width: @width, height: @height, adaptive: t.adaptive?, areas: areas, layers: @layers, live: @live }
+        payload = { width: @width, height: @height, adaptive: t.adaptive?, areas: areas, layers: @layers.map(&:compact),
+                    live: @live, link: @link }
         nonce_attr = @nonce ? %( nonce="#{esc(@nonce)}") : ""
         dark = Color.relative_luminance(t.figure_facecolor) < 0.25
         pill_bg = dark ? "rgba(15,17,23,0.96)" : "rgba(24,24,27,0.95)"
@@ -400,19 +405,19 @@ module Rbplot
 
         // ---------------------------------------------------------------- WebGL2
         var VS_POINTS = "#version 300 es\n" +
-          "in vec2 a_pos; in vec4 a_rgba; in float a_size;\n" +
+          "in vec2 a_pos; in vec4 a_rgba; in float a_size; in float a_sel;\n" +
           "uniform vec4 u_view; uniform float u_dpr; uniform float u_size; uniform float u_usesize; uniform float u_usecolor; uniform vec3 u_rgb;\n" +
-          "out vec3 v_rgb; out float v_px; out float v_r;\n" +
+          "out vec3 v_rgb; out float v_px; out float v_r; out float v_sel;\n" +
           "void main(){ vec2 n = vec2((a_pos.x - u_view.x) / (u_view.y - u_view.x), (a_pos.y - u_view.z) / (u_view.w - u_view.z));\n" +
           " gl_Position = vec4(n * 2.0 - 1.0, 0.0, 1.0); float r = (u_usesize > 0.5 ? a_size : u_size) * u_dpr;\n" +
-          " v_r = r; v_px = 2.0 * r + 2.0; gl_PointSize = v_px; v_rgb = u_usecolor > 0.5 ? a_rgba.rgb : u_rgb; }";
+          " v_r = r; v_px = 2.0 * r + 2.0; gl_PointSize = v_px; v_rgb = u_usecolor > 0.5 ? a_rgba.rgb : u_rgb; v_sel = a_sel; }";
         var FS_POINTS = "#version 300 es\nprecision highp float;\n" +
-          "in vec3 v_rgb; in float v_px; in float v_r; uniform float u_alpha; uniform float u_square; uniform vec3 u_edge; uniform float u_edgew;\n" +
+          "in vec3 v_rgb; in float v_px; in float v_r; in float v_sel; uniform float u_alpha; uniform float u_square; uniform vec3 u_edge; uniform float u_edgew;\n" +
           "out vec4 o;\n" +
           "void main(){ vec2 p = (gl_PointCoord - 0.5) * v_px; float d = u_square > 0.5 ? max(abs(p.x), abs(p.y)) : length(p);\n" +
           " float cov = clamp(v_r - d + 0.5, 0.0, 1.0); if (cov <= 0.0) discard; vec3 c = v_rgb;\n" +
           " if (u_edgew > 0.0) c = mix(c, u_edge, clamp(d - (v_r - u_edgew) + 0.5, 0.0, 1.0));\n" +
-          " float a = cov * u_alpha; o = vec4(c * a, a); }";
+          " float a = cov * u_alpha * (v_sel > 0.5 ? 1.0 : 0.12); if (v_sel > 1.5) a = cov * max(u_alpha, 0.85); o = vec4(c * a, a); }";
         var VS_LINES = "#version 300 es\n" +
           "in vec2 a_corner; in vec2 a_p0; in vec2 a_p1;\n" +
           "uniform vec4 u_view; uniform vec2 u_res; uniform float u_width; out float v_d;\n" +
@@ -509,7 +514,15 @@ module Rbplot
               var e = L.edgeRgb || [0, 0, 0];
               gl.uniform3f(p.u.u_edge, e[0], e[1], e[2]);
               gl.uniform1f(p.u.u_edgew, (L.edgew || 0) * dpr * a.scale);
-              var ap = p.a("a_pos"), ar = p.a("a_rgba"), as = p.a("a_size");
+              var ap = p.a("a_pos"), ar = p.a("a_rgba"), as = p.a("a_size"), asel = p.a("a_sel");
+              if (asel >= 0) {
+                if (L.selArr) {
+                  if (!L.selBuf || L.selDirty) { L.selBuf = L.selBuf || gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, L.selBuf); gl.bufferData(gl.ARRAY_BUFFER, L.selArr.subarray(0, L.n), gl.DYNAMIC_DRAW); L.selDirty = false; }
+                  gl.bindBuffer(gl.ARRAY_BUFFER, L.selBuf); gl.enableVertexAttribArray(asel); gl.vertexAttribPointer(asel, 1, gl.UNSIGNED_BYTE, false, 0, 0);
+                } else {
+                  gl.disableVertexAttribArray(asel); gl.vertexAttrib1f(asel, 1.0);
+                }
+              }
               gl.bindBuffer(gl.ARRAY_BUFFER, L.buf); gl.enableVertexAttribArray(ap); gl.vertexAttribPointer(ap, 2, gl.FLOAT, false, 0, 0);
               if (L.cbuf && ar >= 0) { gl.bindBuffer(gl.ARRAY_BUFFER, L.cbuf); gl.enableVertexAttribArray(ar); gl.vertexAttribPointer(ar, 4, gl.UNSIGNED_BYTE, true, 0, 0); }
               if (L.sbuf && as >= 0) { gl.bindBuffer(gl.ARRAY_BUFFER, L.sbuf); gl.enableVertexAttribArray(as); gl.vertexAttribPointer(as, 1, gl.FLOAT, false, 0, 0); }
@@ -517,6 +530,7 @@ module Rbplot
               gl.disableVertexAttribArray(ap);
               if (ar >= 0) gl.disableVertexAttribArray(ar);
               if (as >= 0) gl.disableVertexAttribArray(as);
+              if (asel >= 0) gl.disableVertexAttribArray(asel);
             }
           });
         }
@@ -546,6 +560,7 @@ module Rbplot
                 var x = (xy[2 * i] - v[0]) * sx, y = H - (xy[2 * i + 1] - v[2]) * sy;
                 if (x < -20 || y < -20 || x > W + 20 || y > H + 20) continue;
                 var r = (L.sizeArr ? L.sizeArr[i] : L.size) * dpr * a.scale;
+                ctx.globalAlpha = L.selArr ? (L.selArr[i] === 2 ? Math.max(L.alpha, 0.85) : L.selArr[i] ? L.alpha : L.alpha * 0.12) : L.alpha;
                 ctx.fillStyle = L.rgbaArr ? "rgb(" + L.rgbaArr[4 * i] + "," + L.rgbaArr[4 * i + 1] + "," + L.rgbaArr[4 * i + 2] + ")" : L.cur;
                 if (L.shape === "square") ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
                 else { ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill(); }
@@ -715,7 +730,7 @@ module Rbplot
         wrap.addEventListener("pointerdown", function(ev) {
           var p = svgPoint(ev), a = areaAt(p);
           if (!a || ev.button !== 0) return;
-          drag = { a: a, p0: p, cur0: a.cur.slice(), box: ev.shiftKey };
+          drag = { a: a, p0: p, cur0: a.cur.slice(), box: ev.shiftKey || ev.ctrlKey || ev.metaKey, select: ev.ctrlKey || ev.metaKey };
           a.follow = false;
           wrap.setPointerCapture(ev.pointerId);
           hideTip();
@@ -742,7 +757,9 @@ module Rbplot
         wrap.addEventListener("pointerup", function(ev) {
           if (!drag) return;
           var p = svgPoint(ev), a = drag.a;
-          if (drag.box && Math.abs(p[0] - drag.p0[0]) > 4 && Math.abs(p[1] - drag.p0[1]) > 4) {
+          if (drag.select && Math.abs(p[0] - drag.p0[0]) > 4 && Math.abs(p[1] - drag.p0[1]) > 4) {
+            brushSelect(a, toData(a, drag.p0), toData(a, p));
+          } else if (drag.box && Math.abs(p[0] - drag.p0[0]) > 4 && Math.abs(p[1] - drag.p0[1]) > 4) {
             var d0 = toData(a, drag.p0), d1 = toData(a, p);
             var c = a.cur;
             a.cur = [c[0] < c[1] ? Math.min(d0[0], d1[0]) : Math.max(d0[0], d1[0]), c[0] < c[1] ? Math.max(d0[0], d1[0]) : Math.min(d0[0], d1[0]),
@@ -753,13 +770,14 @@ module Rbplot
           drag = null;
         });
         wrap.addEventListener("pointerleave", function() { if (!drag) hideTip(); });
-        wrap.addEventListener("dblclick", function(ev) { reset(areaAt(svgPoint(ev))); });
-        resetBtn.addEventListener("click", function() { reset(null); });
+        wrap.addEventListener("dblclick", function(ev) { clearSelection(true); reset(areaAt(svgPoint(ev))); });
+        resetBtn.addEventListener("click", function() { clearSelection(true); reset(null); });
         wrap.addEventListener("keydown", function(ev) {
           var a = areas[0];
           if (!a) return;
           var c = a.cur, mid = [(c[0] + c[1]) / 2, (c[2] + c[3]) / 2], sx = (c[1] - c[0]) * 0.1, sy = (c[3] - c[2]) * 0.1;
           var k = ev.key;
+          if (k === "Escape") { clearSelection(true); ev.preventDefault(); return; }
           if (k !== "0") a.follow = false;
           if (k === "+" || k === "=") zoomAt(a, mid, 0.8, 0.8);
           else if (k === "-" || k === "_") zoomAt(a, mid, 1.25, 1.25);
@@ -836,6 +854,65 @@ module Rbplot
           var left = r.left - wr.left + hit.sx * k + 12, top = r.top - wr.top + hit.sy * k - 34;
           if (left + tip.offsetWidth > wr.width) left -= tip.offsetWidth + 24;
           tip.style.left = left + "px"; tip.style.top = Math.max(0, top) + "px";
+        }
+
+        // ---------------------------------------------------------------- linked brushing
+        var selection = null; // Set of source row indices, or null
+        function rowsOf(L) {
+          if (!L.rowsArr) L.rowsArr = L.rows ? new Uint32Array(bytes(L.rows).buffer) : null;
+          return L.rowsArr;
+        }
+        function applySelection(rows, brushed) {
+          selection = rows ? new Set(rows) : null;
+          var count = 0;
+          areas.forEach(function(a) {
+            a.layers.forEach(function(L) {
+              if (L.kind !== "points") return;
+              if (!selection) { L.selArr = null; return; }
+              var r = rowsOf(L);
+              L.selArr = L.selArr && L.selArr.length >= L.n ? L.selArr : new Uint8Array(L.n);
+              for (var i = 0; i < L.n; i++) {
+                var hit = selection.has(r ? r[i] : i);
+                L.selArr[i] = hit ? (brushed ? 1 : 2) : 0;
+                if (hit) count++;
+              }
+              L.selDirty = true;
+            });
+          });
+          read.style.display = selection ? "inline-block" : "none";
+          if (selection) read.textContent = count.toLocaleString(RP_LOCALE) + " selected";
+          resetBtn.style.display = selection || areas.some(function(x) { return x.base.join() !== x.cur.join(); }) ? "inline-block" : "none";
+          schedule();
+          return count;
+        }
+        function brushSelect(a, d0, d1) {
+          var x0 = Math.min(d0[0], d1[0]) - a.origin[0], x1 = Math.max(d0[0], d1[0]) - a.origin[0];
+          var y0 = Math.min(d0[1], d1[1]) - a.origin[1], y1 = Math.max(d0[1], d1[1]) - a.origin[1];
+          var rows = [];
+          a.layers.forEach(function(L) {
+            if (L.kind !== "points") return;
+            var r = rowsOf(L), xy = L.xyArr;
+            for (var i = 0; i < L.n; i++) {
+              var x = xy[2 * i], y = xy[2 * i + 1];
+              if (x >= x0 && x <= x1 && y >= y0 && y <= y1) rows.push(r ? r[i] : i);
+            }
+          });
+          applySelection(rows, true);
+          if (P.link) document.dispatchEvent(new CustomEvent("rbplot:select", { detail: { group: P.link, source: wrap.id, rows: rows } }));
+          wrap.dispatchEvent(new CustomEvent("rbplot:brush", { bubbles: true, detail: { rows: rows } }));
+          return rows.length;
+        }
+        function clearSelection(broadcast) {
+          if (!selection) return;
+          applySelection(null);
+          if (broadcast && P.link) document.dispatchEvent(new CustomEvent("rbplot:select", { detail: { group: P.link, source: wrap.id, rows: null } }));
+        }
+        if (P.link) {
+          document.addEventListener("rbplot:select", function(ev) {
+            var d = ev.detail || {};
+            if (d.group !== P.link || d.source === wrap.id) return;
+            applySelection(d.rows, false);
+          });
         }
 
         // ---------------------------------------------------------------- live data
@@ -938,7 +1015,8 @@ module Rbplot
           window.addEventListener("load", registerTurbo);
         }
 
-        wrap.rbplot = { areas: areas, render: render, append: append, reset: function() { reset(null); }, zoom: function(i, view) { var a = areas[i]; a.cur = view.slice(); changed(a); } };
+        wrap.rbplot = { areas: areas, render: render, append: append, select: function(i, d0, d1) { return brushSelect(areas[i], d0, d1); },
+                        selected: function() { return selection ? Array.from(selection) : null; }, clearSelection: function() { clearSelection(true); }, reset: function() { reset(null); }, zoom: function(i, view) { var a = areas[i]; a.cur = view.slice(); changed(a); } };
       JS
     end
 

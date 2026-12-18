@@ -310,6 +310,15 @@ module Rbplot
       embed_spec ? ImageSpec.embed_svg(svg, to_spec) : svg
     end
 
+    # Writes the SVG to an IO while drawing (constant memory for huge vector output).
+    #   File.open("chart.svg", "w") { |f| fig.stream_svg(f) }
+    def stream_svg(io)
+      backend_instance = Backends::StreamingSvgBackend.new(self)
+      backend_instance.io = io
+      render_to(backend_instance)
+      io
+    end
+
     # Embeddable HTML snippet (returns html_safe String automatically in Rails).
     def to_html(css_class: "rbplot-chart")
       svg = to_svg
@@ -338,9 +347,13 @@ module Rbplot
     # page with `document.dispatchEvent(new CustomEvent("rbplot:append", { detail: {...} }))`.
     # `window:` keeps the last N x-units in view (seconds on a time axis); `max_points:`
     # drops the oldest points beyond that many per series.
-    def to_webgl_html(nonce: nil, live: nil, window: nil, max_points: nil)
+    #
+    # link: "group" lets Ctrl/Cmd-drag select points and highlights the same rows (by
+    # position in the data) in every WebGL chart of that group on the page.
+    def to_webgl_html(nonce: nil, live: nil, window: nil, max_points: nil, link: nil)
       backend_instance = Backends.build(:webgl, self)
       backend_instance.nonce = nonce
+      backend_instance.link = link&.to_s
       backend_instance.live = { stream: live.to_s, window: window&.to_f, max_points: max_points&.to_i }.compact if live
       render_to(backend_instance)
       html = backend_instance.to_html
@@ -427,6 +440,18 @@ module Rbplot
       record.public_send(name).attach(io: StringIO.new(data), filename: filename, content_type: type,
                                       metadata: { "alt" => describe.alt_text, "rbplot_cache_key" => cache_key })
       record.public_send(name)
+    end
+
+    # The chart as seen with a colour-vision deficiency (:deuteranopia, :protanopia,
+    # :tritanopia, :achromatopsia); answers to_svg, to_png and save.
+    def simulate(type)
+      Accessibility.simulate(self, type)
+    end
+
+    # Contrast of text and marks against WCAG, and series that look alike under each
+    # colour-vision deficiency.
+    def contrast_report
+      Accessibility.report(self)
     end
 
     # Answers a question from the chart's data ("Which month peaked?"); see Agent::Ask.

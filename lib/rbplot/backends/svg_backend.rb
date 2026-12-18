@@ -85,6 +85,26 @@ module Rbplot
       end
 
       def end_figure
+        defs_out = @defs
+        els_out = @elements
+
+        if figure&.theme&.adaptive?
+          defs_out = @defs.map { |d| apply_adaptive_vars(d) }
+          els_out = @elements.map { |e| apply_adaptive_vars(e) }
+        end
+
+        out = [svg_open_tag] + svg_head_lines
+        unless defs_out.empty?
+          out << "  <defs>"
+          defs_out.each { |d| out << "    #{d}" }
+          out << "  </defs>"
+        end
+        els_out.each { |el| out << "  #{el}" }
+        out << "</svg>"
+        @svg = out.join("\n")
+      end
+
+      def svg_open_tag
         attrs = [
           %(xmlns="http://www.w3.org/2000/svg"),
           (@uses_xlink ? %(xmlns:xlink="http://www.w3.org/1999/xlink") : nil),
@@ -98,30 +118,15 @@ module Rbplot
           attrs << %(width="#{fmt(@width)}")
           attrs << %(height="#{fmt(@height)}")
         end
+        "<svg #{attrs.join(' ')}>"
+      end
 
-        defs_out = @defs
-        els_out = @elements
-        style_block = nil
-
-        if figure&.theme&.adaptive?
-          style_block = build_adaptive_style_block
-          defs_out = @defs.map { |d| apply_adaptive_vars(d) }
-          els_out = @elements.map { |e| apply_adaptive_vars(e) }
-        end
-
+      def svg_head_lines
         out = []
-        out << "<svg #{attrs.join(' ')}>"
         out << "  <title>#{esc(MathText.to_unicode(@accessible_title))}</title>" if @accessible_title && !@accessible_title.empty?
         out << "  <desc>#{esc(MathText.to_unicode(@accessible_desc))}</desc>" if @accessible_desc && !@accessible_desc.empty?
-        out << "  #{style_block}" if style_block
-        unless defs_out.empty?
-          out << "  <defs>"
-          defs_out.each { |d| out << "    #{d}" }
-          out << "  </defs>"
-        end
-        els_out.each { |el| out << "  #{el}" }
-        out << "</svg>"
-        @svg = out.join("\n")
+        out << "  #{build_adaptive_style_block}" if figure&.theme&.adaptive?
+        out
       end
 
       def build_adaptive_style_block

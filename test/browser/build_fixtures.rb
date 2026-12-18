@@ -66,3 +66,16 @@ live_fig, live_ax = Rbplot.subplots(figsize: [8, 3.5])
 t0 = Time.utc(2026, 1, 1, 12)
 live_ax.plot((0...60).map { |i| t0 + i }, (0...60).map { |i| Math.sin(i / 6.0) }, label: "load")
 File.write(File.join(out, "live.html"), page.call(live_fig.to_webgl_html(live: "metrics", window: 60, max_points: 500)))
+
+# Linked brushing (brush.test.js): two views of the same 3,000 rows.
+brush_rng = Random.new(8)
+bx = Array.new(3000) { brush_rng.rand * 10 }
+by = bx.map { |v| v * 0.8 + brush_rng.rand * 3 }
+bz = bx.map { |v| Math.sin(v) * 4 + brush_rng.rand }
+views = [[bx, by, "y"], [bx, bz, "z"]].map do |xs, ys, name|
+  f, a = Rbplot.subplots(figsize: [5, 3.5])
+  a.title = "x against #{name}"
+  a.scatter(xs, ys, size: 2.5, alpha: 0.7)
+  f.to_webgl_html(link: "rows")
+end
+File.write(File.join(out, "brush.html"), page.call(views.join))
