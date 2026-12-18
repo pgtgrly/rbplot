@@ -339,6 +339,18 @@ module Rbplot
         fig.to_html(css_class: css_class)
       end
 
+      # A WebGL chart that appends points pushed with Rbplot::Live.broadcast(stream, ...).
+      # Subscribes with turbo_stream_from when turbo-rails is loaded.
+      def rbplot_live_chart(stream:, window: nil, max_points: nil, width: 720, height: 360,
+                            theme: Rbplot::Rails.default_theme, **fig_opts, &block)
+        fig, ax = Rbplot::Figure.subplots(1, 1, width: width, height: height, theme: theme, **fig_opts)
+        block.arity == 1 ? block.call(fig) : block.call(fig, ax) if block
+        nonce = respond_to?(:content_security_policy_nonce) ? content_security_policy_nonce : nil
+        html = fig.to_webgl_html(nonce: nonce, live: stream, window: window, max_points: max_points).to_s
+        html = turbo_stream_from(stream).to_s + html if respond_to?(:turbo_stream_from)
+        html.respond_to?(:html_safe) ? html.html_safe : html
+      end
+
       # Interactive output for a figure: :webgl for the GPU widget, anything truthy for the SVG one.
       def rbplot_widget(fig, mode, link: nil)
         nonce = respond_to?(:content_security_policy_nonce) ? content_security_policy_nonce : nil

@@ -60,3 +60,9 @@ gl_axs[1][0].scatter((1..2000).map { |i| i * 1.7 }, (1..2000).map { |i| 10**(i /
 gl_axs[1][0].set_yscale(:log)
 gl_axs[1][1].plot((0...500).map { |d| Time.utc(2024, 1, 1) + d * 86_400 }, (0...500).map { |i| Math.cos(i / 40.0) }, label: "daily")
 File.write(File.join(out, "webgl.html"), page.call(gl_fig.to_webgl_html(nonce: "n0nce")))
+
+# Live WebGL chart (live.test.js): a time series that follows a 60-second window.
+live_fig, live_ax = Rbplot.subplots(figsize: [8, 3.5])
+t0 = Time.utc(2026, 1, 1, 12)
+live_ax.plot((0...60).map { |i| t0 + i }, (0...60).map { |i| Math.sin(i / 6.0) }, label: "load")
+File.write(File.join(out, "live.html"), page.call(live_fig.to_webgl_html(live: "metrics", window: 60, max_points: 500)))

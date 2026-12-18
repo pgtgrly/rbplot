@@ -136,6 +136,7 @@ jobs:
           node test/browser/interactive.test.js tmp/browser
           node test/browser/vega_lite.test.mjs tmp/browser
           node test/browser/webgl.test.js tmp/browser
+          node test/browser/live.test.js tmp/browser
 
       - name: Docs playground boots rbplot in ruby.wasm
         run: |

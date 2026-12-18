@@ -329,9 +329,16 @@ module Rbplot
     # Interactive widget that draws point and line series with WebGL2 (Canvas 2D where WebGL2
     # is missing): pan and zoom through millions of points with live axes. Same embedding as
     # to_interactive_html; save it with fig.save("chart.html", backend: :webgl).
-    def to_webgl_html(nonce: nil)
+    #
+    # Live updates: pass `live: "orders"` (a stream name) and append points from the server
+    # with Rbplot::Live.broadcast("orders", x: Time.now, y: 42) over Turbo Streams, or in the
+    # page with `document.dispatchEvent(new CustomEvent("rbplot:append", { detail: {...} }))`.
+    # `window:` keeps the last N x-units in view (seconds on a time axis); `max_points:`
+    # drops the oldest points beyond that many per series.
+    def to_webgl_html(nonce: nil, live: nil, window: nil, max_points: nil)
       backend_instance = Backends.build(:webgl, self)
       backend_instance.nonce = nonce
+      backend_instance.live = { stream: live.to_s, window: window&.to_f, max_points: max_points&.to_i }.compact if live
       render_to(backend_instance)
       html = backend_instance.to_html
       html.respond_to?(:html_safe) ? html.html_safe : html

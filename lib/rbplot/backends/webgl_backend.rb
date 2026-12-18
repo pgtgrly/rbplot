@@ -23,6 +23,8 @@ module Rbplot
       SQUARE_MARKERS = %i[solid_square square].freeze
 
       attr_accessor :nonce
+      # Live updates: { stream: "orders", window: 3600, max_points: 200_000 } (see Rbplot::Live).
+      attr_accessor :live
 
       def begin_figure(width:, height:, background:, **rest)
         @page_background = background
@@ -288,14 +290,14 @@ module Rbplot
             l[:edge_dark] = ADAPTIVE_COLOR_MAP.dig(l[:edge].to_s.downcase, 2) if l[:edge]
           end
         end
-        payload = { width: @width, height: @height, adaptive: t.adaptive?, areas: areas, layers: @layers }
+        payload = { width: @width, height: @height, adaptive: t.adaptive?, areas: areas, layers: @layers, live: @live }
         nonce_attr = @nonce ? %( nonce="#{esc(@nonce)}") : ""
         dark = Color.relative_luminance(t.figure_facecolor) < 0.25
         pill_bg = dark ? "rgba(15,17,23,0.96)" : "rgba(24,24,27,0.95)"
         label = figure.accessible_title || figure.suptitle || figure.axes.first&.title || "Interactive chart"
         bg = t.adaptive? ? "transparent" : (@page_background || t.figure_facecolor)
         <<~HTML
-          <div class="rp-gl" id="#{@uid}-wrap" tabindex="0" role="application" aria-roledescription="zoomable chart" aria-label="#{esc(label)}. Scroll or press plus and minus to zoom, drag or use arrow keys to pan, 0 to reset." style="position:relative;display:block;width:100%;max-width:#{fmt(@width)}px;background:#{esc(bg)};font-family:#{esc(t.font_family)};outline-offset:3px;touch-action:none;user-select:none;">
+          <div class="rp-gl" id="#{@uid}-wrap"#{@live ? %( data-rbplot-live="#{esc(@live[:stream])}") : ""} tabindex="0" role="application" aria-roledescription="zoomable chart" aria-label="#{esc(label)}. Scroll or press plus and minus to zoom, drag or use arrow keys to pan, 0 to reset." style="position:relative;display:block;width:100%;max-width:#{fmt(@width)}px;background:#{esc(bg)};font-family:#{esc(t.font_family)};outline-offset:3px;touch-action:none;user-select:none;">
             <style#{nonce_attr}>
               ##{@uid}-wrap svg{display:block;width:100%;height:auto;}
               ##{@uid}-wrap svg.rp-over{position:absolute;left:0;top:0;z-index:2;}
@@ -341,6 +343,7 @@ module Rbplot
         var areas = P.areas.map(function(a) {
           a.base = a.view.slice();
           a.cur = a.view.slice();
+          a.follow = !!P.live;
           a.layers = [];
           var c = document.createElement("canvas");
           c.style.left = (a.x / P.width * 100) + "%";
@@ -695,12 +698,13 @@ module Rbplot
           a.cur = [d[0] + (c[0] - d[0]) * fx, d[0] + (c[1] - d[0]) * fx, d[1] + (c[2] - d[1]) * fy, d[1] + (c[3] - d[1]) * fy];
           changed(a);
         }
-        function reset(a) { (a ? [a] : areas).forEach(function(x) { x.cur = x.base.slice(); changed(x); }); }
+        function reset(a) { (a ? [a] : areas).forEach(function(x) { x.follow = !!P.live; x.cur = x.base.slice(); changed(x); }); }
 
         wrap.addEventListener("wheel", function(ev) {
           var p = svgPoint(ev), a = areaAt(p);
           if (!a) return;
           ev.preventDefault();
+          a.follow = false;
           var f = Math.exp(ev.deltaY * 0.0015);
           zoomAt(a, toData(a, p), ev.altKey ? 1 : f, ev.shiftKey ? 1 : f);
           hideTip();
@@ -711,6 +715,7 @@ module Rbplot
           var p = svgPoint(ev), a = areaAt(p);
           if (!a || ev.button !== 0) return;
           drag = { a: a, p0: p, cur0: a.cur.slice(), box: ev.shiftKey };
+          a.follow = false;
           wrap.setPointerCapture(ev.pointerId);
           hideTip();
         });
@@ -754,6 +759,7 @@ module Rbplot
           if (!a) return;
           var c = a.cur, mid = [(c[0] + c[1]) / 2, (c[2] + c[3]) / 2], sx = (c[1] - c[0]) * 0.1, sy = (c[3] - c[2]) * 0.1;
           var k = ev.key;
+          if (k !== "0") a.follow = false;
           if (k === "+" || k === "=") zoomAt(a, mid, 0.8, 0.8);
           else if (k === "-" || k === "_") zoomAt(a, mid, 1.25, 1.25);
           else if (k === "0") reset(null);
@@ -831,7 +837,107 @@ module Rbplot
           tip.style.left = left + "px"; tip.style.top = Math.max(0, top) + "px";
         }
 
-        wrap.rbplot = { areas: areas, render: render, reset: function() { reset(null); }, zoom: function(i, view) { var a = areas[i]; a.cur = view.slice(); changed(a); } };
+        // ---------------------------------------------------------------- live data
+        function toAxis(scale, base, v) {
+          if (scale === "datetime" && typeof v === "string") v = Date.parse(v) / 1000;
+          else if (v instanceof Date) v = v.getTime() / 1000;
+          return scale === "log" ? Math.log(v) / Math.log(base) : +v;
+        }
+        function grow(arr, need, Ctor) {
+          if (arr.length >= need) return arr;
+          var next = new Ctor(Math.max(need, arr.length * 2, 64));
+          next.set(arr);
+          return next;
+        }
+        function findLayer(sel) {
+          var all = [];
+          areas.forEach(function(a) { a.layers.forEach(function(L) { all.push([a, L]); }); });
+          if (typeof sel === "string") return all.find(function(p) { return p[1].label === sel; }) || null;
+          return all[sel || 0] || null;
+        }
+        function refit(a) {
+          var live = P.live || {}, xmax = -Infinity, xmin = Infinity;
+          a.layers.forEach(function(L) {
+            for (var i = 0; i < L.n; i++) { var x = L.xyArr[2 * i]; if (x > xmax) xmax = x; if (x < xmin) xmin = x; }
+          });
+          if (!isFinite(xmax)) return;
+          var x1 = xmax + a.origin[0], x0 = live.window ? x1 - live.window : xmin + a.origin[0];
+          if (x1 - x0 <= 0) x0 = x1 - 1;
+          var lo = Infinity, hi = -Infinity;
+          a.layers.forEach(function(L) {
+            for (var i = 0; i < L.n; i++) {
+              var x = L.xyArr[2 * i] + a.origin[0];
+              if (x < x0 || x > x1) continue;
+              var y = L.xyArr[2 * i + 1] + a.origin[1];
+              if (y < lo) lo = y; if (y > hi) hi = y;
+            }
+          });
+          if (!isFinite(lo)) { lo = a.cur[2]; hi = a.cur[3]; }
+          var pad = (hi - lo) * 0.06 || Math.abs(hi) * 0.1 || 1;
+          a.base = [x0, x1, lo - pad, hi + pad];
+          if (a.follow) { a.cur = a.base.slice(); changed(a); } else { schedule(); }
+        }
+        function append(d) {
+          var hit = findLayer(d.series);
+          if (!hit) return 0;
+          var a = hit[0], L = hit[1];
+          var xs = [].concat(d.x), ys = [].concat(d.y), add = Math.min(xs.length, ys.length), cap = (P.live && P.live.max_points) || 0;
+          L.xyArr = grow(L.xyArr, 2 * (L.n + add), Float32Array);
+          if (L.rgbaArr) L.rgbaArr = grow(L.rgbaArr, 4 * (L.n + add), Uint8Array);
+          if (L.sizeArr) L.sizeArr = grow(L.sizeArr, L.n + add, Float32Array);
+          var n0 = L.n;
+          for (var i = 0; i < add; i++) {
+            var k = L.n++;
+            L.xyArr[2 * k] = toAxis(a.xscale, a.xbase, xs[i]) - a.origin[0];
+            L.xyArr[2 * k + 1] = toAxis(a.yscale, a.ybase, ys[i]) - a.origin[1];
+            if (L.rgbaArr) { var c = L.rgb; L.rgbaArr.set([c[0] * 255, c[1] * 255, c[2] * 255, 255], 4 * k); }
+            if (L.sizeArr) L.sizeArr[k] = L.size;
+          }
+          if (L.kind === "line") {
+            var last = L.segs[L.segs.length - 1];
+            if (last && last[0] + last[1] === n0) last[1] += add; else L.segs.push([n0, add]);
+          }
+          if (cap && L.n > cap) {
+            var drop = L.n - cap;
+            L.xyArr.copyWithin(0, 2 * drop, 2 * L.n);
+            if (L.rgbaArr) L.rgbaArr.copyWithin(0, 4 * drop, 4 * L.n);
+            if (L.sizeArr) L.sizeArr.copyWithin(0, drop, L.n);
+            L.n = cap;
+            if (L.segs) L.segs = L.segs.map(function(sg) { return [sg[0] - drop, sg[1]]; }).filter(function(sg) { return sg[0] + sg[1] > 0; })
+              .map(function(sg) { return sg[0] < 0 ? [0, sg[1] + sg[0]] : sg; });
+          }
+          L.index = null;
+          if (a.gl) {
+            var gl = a.gl;
+            gl.bindBuffer(gl.ARRAY_BUFFER, L.buf); gl.bufferData(gl.ARRAY_BUFFER, L.xyArr.subarray(0, 2 * L.n), gl.DYNAMIC_DRAW);
+            if (L.cbuf) { gl.bindBuffer(gl.ARRAY_BUFFER, L.cbuf); gl.bufferData(gl.ARRAY_BUFFER, L.rgbaArr.subarray(0, 4 * L.n), gl.DYNAMIC_DRAW); }
+            if (L.sbuf) { gl.bindBuffer(gl.ARRAY_BUFFER, L.sbuf); gl.bufferData(gl.ARRAY_BUFFER, L.sizeArr.subarray(0, L.n), gl.DYNAMIC_DRAW); }
+          }
+          refit(a);
+          return add;
+        }
+        if (P.live) {
+          document.addEventListener("rbplot:append", function(ev) {
+            var d = ev.detail || {};
+            if (d.stream === P.live.stream) append(d);
+          });
+          // Turbo Streams: <turbo-stream action="rbplot_append" target="stream"><template>{...}</template></turbo-stream>
+          var registerTurbo = function() {
+            var T = window.Turbo;
+            if (!T || !T.StreamActions || T.StreamActions.rbplot_append) return;
+            T.StreamActions.rbplot_append = function() {
+              var tpl = this.templateContent || (this.querySelector("template") || {}).content;
+              var data = JSON.parse(tpl ? tpl.textContent : this.textContent);
+              data.stream = data.stream || this.getAttribute("target");
+              document.dispatchEvent(new CustomEvent("rbplot:append", { detail: data }));
+            };
+          };
+          registerTurbo();
+          document.addEventListener("turbo:load", registerTurbo);
+          window.addEventListener("load", registerTurbo);
+        }
+
+        wrap.rbplot = { areas: areas, render: render, append: append, reset: function() { reset(null); }, zoom: function(i, view) { var a = areas[i]; a.cur = view.slice(); changed(a); } };
       JS
     end
 
