@@ -465,7 +465,7 @@ module Rbplot
 
         renderer.with_group("rp-xaxis") do
           x_stride = compute_xtick_label_stride(x_ticks, transform, box[:width])
-          date_labels = transform.xscale.is_a?(Scale::DateTime) ? Ticker.datetime_labels(x_ticks, tz: @time_zone) : nil
+          date_labels = transform.xscale.is_a?(Scale::DateTime) ? Ticker.datetime_labels(x_ticks, tz: @time_zone, fiscal_start: fiscal_start_month, fiscal_label: @fiscal_year_label) : nil
           x_ticks.each_with_index do |xv, i|
             next unless transform.xscale.valid_value?(xv)
 

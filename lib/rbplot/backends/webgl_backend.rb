@@ -319,6 +319,7 @@ module Rbplot
               var wrap = document.getElementById("#{@uid}-wrap");
               if (!wrap) return;
               var P = #{Rbplot.script_json(payload)};
+              var RP_LOCALE = "#{NumberFormat.bcp47}";
               #{WEBGL_JS}
             })();
             </script>
@@ -813,7 +814,7 @@ module Rbplot
         function fmtVal(scale, base, t) {
           var v = inv(scale, base, t);
           if (scale === "datetime") return new Date(v * 1000).toISOString().replace("T", " ").replace(/:00\.000Z$|\.000Z$/, "").replace(/ 00:00$/, "");
-          var s = Math.abs(v) >= 1e6 || (Math.abs(v) < 1e-3 && v !== 0) ? v.toExponential(3) : Number(v.toPrecision(6)).toLocaleString("en-US", { maximumFractionDigits: 6 });
+          var s = Math.abs(v) >= 1e6 || (Math.abs(v) < 1e-3 && v !== 0) ? v.toExponential(3) : Number(v.toPrecision(6)).toLocaleString(RP_LOCALE, { maximumFractionDigits: 6 });
           return s;
         }
         function esc(s) { return String(s).replace(/[&<>"]/g, function(ch) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]; }); }

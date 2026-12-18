@@ -9,9 +9,10 @@ module Rbplot
   #     c.time_zone = "+05:30"   # or seconds, or an ActiveSupport::TimeZone / zone name in Rails
   #     c.worldview = :ind       # disputed borders as a country's official map shows them
   #     c.map_detail = :medium   # needs `rbplot maps install medium`
+  #     c.fiscal_year_start = 4  # April-March fiscal years: "Q1 FY26" ticks
   #   end
   class Config
-    attr_accessor :locale, :currency, :time_zone, :worldview, :map_detail
+    attr_accessor :locale, :currency, :time_zone, :worldview, :map_detail, :fiscal_year_start, :fiscal_year_label
 
     def initialize
       reset!
@@ -23,6 +24,8 @@ module Rbplot
       @time_zone = nil
       @worldview = nil
       @map_detail = nil
+      @fiscal_year_start = nil
+      @fiscal_year_label = nil
       self
     end
   end

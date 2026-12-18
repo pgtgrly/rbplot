@@ -160,6 +160,7 @@ module Rbplot
               var listenBtn = wrap.querySelector(".rp-listen");
               var NS = "http://www.w3.org/2000/svg";
               var MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+              var RP_LOCALE = "#{NumberFormat.bcp47}";
 
               // --- Data-space zoom: series move, markers and text keep their size, ticks are recomputed.
               function frac(v, lim, scale) {

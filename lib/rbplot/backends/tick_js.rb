@@ -3,7 +3,7 @@
 module Rbplot
   module Backends
     # Tick generation shared by the interactive HTML and WebGL widgets (browser-side
-    # re-ticking after zoom). Expects a MONTHS array in scope.
+    # re-ticking after zoom). Expects MONTHS and RP_LOCALE (a BCP 47 tag) in scope.
     TICK_JS = <<~'JS'
       function niceStep(raw) {
         var mag = Math.pow(10, Math.floor(Math.log10(raw)));
@@ -15,12 +15,12 @@ module Rbplot
         if (Math.abs(v) < step * 1e-9) v = 0;
         if (Math.abs(v) >= 1e6) return Number((v / 1e6).toPrecision(3)) + "M";
         var dec = Math.max(0, -Math.floor(Math.log10(step) + 1e-9) + (String(step / Math.pow(10, Math.floor(Math.log10(step)))).indexOf(".") >= 0 ? 1 : 0));
-        return v.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec, useGrouping: Math.abs(v) >= 10000 });
+        return v.toLocaleString(RP_LOCALE, { minimumFractionDigits: dec, maximumFractionDigits: dec, useGrouping: Math.abs(v) >= 10000 });
       }
       function numberTicks(d0, d1, scale) {
         if (scale === "log" && d0 > 0 && Math.log10(d1 / d0) >= 1.5) {
           var out = [];
-          for (var e = Math.ceil(Math.log10(d0)); e <= Math.floor(Math.log10(d1)); e++) out.push([Math.pow(10, e), Math.pow(10, e).toLocaleString("en-US")]);
+          for (var e = Math.ceil(Math.log10(d0)); e <= Math.floor(Math.log10(d1)); e++) out.push([Math.pow(10, e), Math.pow(10, e).toLocaleString(RP_LOCALE)]);
           return out;
         }
         var step = niceStep((d1 - d0) / 5);

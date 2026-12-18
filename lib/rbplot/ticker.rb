@@ -302,7 +302,7 @@ module Rbplot
 
     # Computes calendar-aligned ticks (midnights, Mondays, month and year starts) in the
     # given time zone (see TimeZones.resolve) for Unix epoch ranges.
-    def datetime_ticks(tmin, tmax, target_count: 6, tz: nil)
+    def datetime_ticks(tmin, tmax, target_count: 6, tz: nil, fiscal_start: nil)
       tmin, tmax = [tmin.to_f, tmax.to_f].minmax
       span = tmax - tmin
       return [tmin] if span < 1.0
@@ -313,18 +313,20 @@ module Rbplot
       DATETIME_STEPS.each do |(unit, mult, secs)|
         next if span / secs > count * 2 + 2
 
-        candidate = calendar_sequence(tmin, tmax, unit, mult, zone)
+        candidate = calendar_sequence(tmin, tmax, unit, mult, zone, fiscal_start: fiscal_start)
         next if candidate.size > count + 1
 
         ticks = candidate
         break
       end
-      ticks ||= calendar_sequence(tmin, tmax, :year, (span / 31_556_952 / count).ceil.clamp(1, 10_000), zone)
+      ticks ||= calendar_sequence(tmin, tmax, :year, (span / 31_556_952 / count).ceil.clamp(1, 10_000), zone,
+                                  fiscal_start: fiscal_start)
       ticks = [tmin, tmax] if ticks.size < 2
       ticks
     end
 
-    def calendar_sequence(tmin, tmax, unit, mult, zone = TimeZones::UTC)
+    # fiscal_start: month (1-12) that quarter, half-year and year steps align to.
+    def calendar_sequence(tmin, tmax, unit, mult, zone = TimeZones::UTC, fiscal_start: nil)
       t0 = zone.at(tmin)
       ticks = []
       case unit
@@ -350,7 +352,11 @@ module Rbplot
         end
       when :month
         y = t0.year
-        mo = ((t0.month - 1) / mult) * mult + 1
+        base = fiscal_start && [3, 6, 12].include?(mult) ? fiscal_start : 1
+        idx = ((t0.month - base) % 12) / mult * mult
+        mo = base + idx
+        mo -= 12 if mo > 12
+        y -= 1 if mo > t0.month # the aligned start is in the previous calendar year
         loop do
           v = zone.local(y, mo, 1)
           break if v > tmax + 1e-6 || ticks.size >= 500
@@ -363,9 +369,11 @@ module Rbplot
           end
         end
       when :year
+        fm = fiscal_start || 1
         y = (t0.year / mult) * mult
+        y -= mult if zone.local(y, fm, 1) > tmin
         loop do
-          v = zone.local(y, 1, 1)
+          v = zone.local(y, fm, 1)
           break if v > tmax + 1e-6 || ticks.size >= 500
 
           ticks << v if v >= tmin - 1e-6
@@ -379,12 +387,16 @@ module Rbplot
     # context (year, month, day) appears once where it changes.
     #   months: "Nov 2024", "Dec", "2025", "Feb"      days: "Jan 6", "13", "20", "Feb 3"
     #   hours:  "Jan 6", "06:00", "12:00", "Jan 7"
-    def datetime_labels(ticks, tz: nil)
+    def datetime_labels(ticks, tz: nil, fiscal_start: nil, fiscal_label: nil)
       zone = TimeZones.resolve(tz)
       times = ticks.map { |t| zone.at(t) }
       return [] if times.empty?
 
       midnight = times.all? { |t| t.hour.zero? && t.min.zero? && t.sec.zero? }
+      if fiscal_start && midnight && times.all? { |t| t.day == 1 && ((t.month - fiscal_start) % 3).zero? }
+        return fiscal_labels(times, fiscal_start, fiscal_label)
+      end
+
       if midnight && times.all? { |t| t.month == 1 && t.day == 1 }
         times.map { |t| t.year.to_s }
       elsif midnight && times.all? { |t| t.day == 1 }
@@ -414,6 +426,19 @@ module Rbplot
           else t.strftime(fmt)
           end
         end
+      end
+    end
+
+    # "FY26" for fiscal-year ticks; "Q1 FY26", "Q2", ... for quarter ticks (year shown on Q1
+    # and on the first tick).
+    def fiscal_labels(times, start, label)
+      if times.all? { |t| t.month == start }
+        return times.map { |t| Fiscal.year_label(Fiscal.year_and_quarter(t, start: start, label: label)[0]) }
+      end
+
+      times.each_with_index.map do |t, i|
+        _, q = Fiscal.year_and_quarter(t, start: start, label: label)
+        Fiscal.quarter_label(t, start: start, label: label, with_year: i.zero? || q == 1)
       end
     end
 

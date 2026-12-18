@@ -32,7 +32,15 @@ module Rbplot
     STYLES = (%i[auto compact grouped thousands si bytes currency percent scientific integer] +
               CURRENCY_STYLES.keys).freeze
 
+    BCP47 = { en: "en-US", in: "en-IN", de: "de-DE", fr: "fr-FR", es: "es-ES", it: "it-IT", pt: "pt-BR", ja: "ja-JP" }.freeze
+
     module_function
+
+    # Browser locale tag for the interactive widgets (Intl / toLocaleString), e.g. "en-IN".
+    def bcp47(locale = nil)
+      key = (locale || Rbplot.config.locale).to_s.downcase.tr("-", "_").split("_").first.to_sym
+      BCP47[key] || "en-US"
+    end
 
     def locale_info(locale)
       LOCALES[(locale || Rbplot.config.locale).to_s.downcase.tr("-", "_").split("_").first.to_sym] ||

@@ -807,11 +807,13 @@ module Rbplot
         artist
       end
 
+      #   holidays: :in (India's fixed national holidays), { date => "name" } or [dates]: outlined.
       def calendar_heatmap(date_counts, cmap: :greens, empty_color: nil, gap: 0.14, rx: 2.0,
-                           colorbar: true, colorbar_label: nil, alpha: 0.96, zorder: 2, tooltips: true)
+                           colorbar: true, colorbar_label: nil, alpha: 0.96, zorder: 2, tooltips: true,
+                           holidays: nil)
         artist = Artist::CalendarHeatmapSeries.new(
           date_counts, cmap: cmap, empty_color: empty_color, gap: gap, rx: rx,
-          alpha: alpha, zorder: zorder, tooltips: tooltips
+          alpha: alpha, zorder: zorder, tooltips: tooltips, holidays: holidays
         )
         @x_margin = 0.0
         @y_margin = 0.0

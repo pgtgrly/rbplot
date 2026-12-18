@@ -31,7 +31,9 @@ module Rbplot
                   :x_margin, :y_margin, :font_family, :direct_labels,
                   :hide_xticklabels, :hide_yticklabels, :inset_bounds,
                   # Time zone for date axes (nil = Rbplot.config.time_zone, else UTC).
-                  :time_zone
+                  :time_zone,
+                  # Fiscal year start month for date axes (nil = Rbplot.config.fiscal_year_start).
+                  :fiscal_year_start, :fiscal_year_label
 
     # Backward-compatible attribute aliases
     alias x_title xlabel
@@ -384,10 +386,16 @@ module Rbplot
       elsif scale.is_a?(Scale::Symlog)
         Ticker.symlog_ticks(lo, hi, scale, target_count: target)
       elsif scale.is_a?(Scale::DateTime)
-        Ticker.datetime_ticks(lo, hi, target_count: target, tz: @time_zone)
+        Ticker.datetime_ticks(lo, hi, target_count: target, tz: @time_zone, fiscal_start: fiscal_start_month)
       else
         Ticker.linear_ticks(lo, hi, target_count: target)
       end
+    end
+
+    # Fiscal start month when fiscal years are on (axes or global setting), else nil.
+    def fiscal_start_month
+      m = @fiscal_year_start || Rbplot.config.fiscal_year_start
+      m && Fiscal.start_month(m) != 1 ? Fiscal.start_month(m) : (m ? 1 : nil)
     end
 
     def compute_minor_ticks(axis, major_ticks, limits)

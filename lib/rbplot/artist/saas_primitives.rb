@@ -158,8 +158,10 @@ module Rbplot
 
       attr_reader :cmap, :vmin, :vmax, :weeks, :cells
 
+      attr_reader :holidays
+
       def initialize(date_counts, cmap: :greens, empty_color: nil, gap: 0.14, rx: 2.0,
-                     alpha: 0.96, zorder: 2, tooltips: true)
+                     alpha: 0.96, zorder: 2, tooltips: true, holidays: nil)
         super(zorder: zorder, alpha: alpha)
         raise InvalidDataError, "calendar_heatmap requires a non-empty { Date => value } Hash" unless date_counts.is_a?(Hash) && !date_counts.empty?
 
@@ -170,6 +172,7 @@ module Rbplot
         end
 
         min_d, max_d = normalized.keys.minmax
+        @holidays = Fiscal.holidays(holidays, (min_d.year..max_d.year).to_a)
         # Align start to Sunday of first week, end to Saturday of last week
         @start_date = min_d - min_d.wday
         @end_date = max_d + (6 - max_d.wday)
@@ -239,10 +242,12 @@ module Rbplot
 
           x0, y0 = transform.data_to_px(cell[:col] - half, cell[:row] - half)
           x1, y1 = transform.data_to_px(cell[:col] + half, cell[:row] + half)
-          tip = @tooltips ? "#{cell[:date].strftime('%b %d, %Y')}: #{Ticker.trim_float(v, 2)}" : nil
+          holiday = @holidays[cell[:date]]
+          tip = @tooltips ? "#{cell[:date].strftime('%b %d, %Y')}#{holiday ? " (#{holiday})" : ''}: #{Ticker.trim_float(v, 2)}" : nil
           renderer.draw_rect(
             [x0, x1].min, [y0, y1].min, (x1 - x0).abs, (y1 - y0).abs,
-            fill: fill, stroke: nil, alpha: @alpha, rx: @rx, tooltip: tip
+            fill: fill, stroke: holiday ? t.text_color : nil, stroke_width: holiday ? 1.4 : 0.0,
+            alpha: @alpha, rx: @rx, tooltip: tip
           )
         end
       end
