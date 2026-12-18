@@ -3,6 +3,7 @@
 require "minitest/autorun"
 require "zlib"
 require "rbplot"
+require_relative "test_helper"
 require_relative "golden_gallery"
 
 class TestLayoutAndFormatting < Minitest::Test
@@ -75,9 +76,7 @@ class TestLayoutAndFormatting < Minitest::Test
   # --- Backend parity ---------------------------------------------------------
 
   def pdf_strings(pdf)
-    body = pdf[/4 0 obj\n<< \/Length (\d+) \/Filter \/FlateDecode >>\nstream\n/n]
-    start = pdf.index(body) + body.bytesize
-    ops = Zlib::Inflate.inflate(pdf.byteslice(start, Regexp.last_match(1).to_i))
+    ops = pdf_page_ops(pdf)
     ops.scan(/\((.*?)(?<!\\)\) Tj/m).flatten.map { |s| s.gsub(/\\([()\\])/, '\1') }
   end
 

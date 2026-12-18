@@ -54,6 +54,12 @@ module Rbplot
     def width(text, size:, bold: false)
       table = bold ? BOLD : REGULAR
       str = MathText.to_unicode(text.to_s)
+      # Scripts the built-in fonts lack are measured as shaped by the TrueType font that
+      # PNG and PDF output will draw them with (see Fonts).
+      if Fonts.needed?(str) && Fonts.available? && Fonts.covers?(str, bold: bold)
+        return Fonts.layout(str, size: size.to_f, bold: bold).width
+      end
+
       units = 0
       str.each_char do |ch|
         units += table[ch] || (ch.match?(WIDE) ? 1000 : 556)

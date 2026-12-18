@@ -221,7 +221,7 @@ class TestV2SotaBeyondMatplotlib < Minitest::Test
     Rbplot.mcp_server(input: input, output: output).run
     responses = output.string.lines.map { |l| JSON.parse(l) }
 
-    assert_equal 8, responses[1]["result"]["tools"].length
+    assert_equal 11, responses[1]["result"]["tools"].length
 
     render_data = JSON.parse(responses[2]["result"]["content"].first["text"])
     assert_equal "fig_1", render_data["figure_id"]

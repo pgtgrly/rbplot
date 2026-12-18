@@ -4,6 +4,8 @@ require "zlib"
 require_relative "base"
 require_relative "../color"
 require_relative "../mathtext"
+require_relative "../fonts"
+require_relative "../pdf_writer"
 
 module Rbplot
   module Backends
@@ -33,11 +35,17 @@ module Rbplot
 
       KAPPA = 0.5522847498
 
-      def initialize(figure)
-        super
+      # PDF output options (see Figure#to_pdf): embed_fonts, tagged, pdfa, color, icc_profile,
+      # lang, title, alt.
+      attr_accessor :options
+
+      def initialize(figure, **options)
+        super(figure)
+        @options = options
         @ops = []
         @gstates = {}
         @pdf = nil
+        reset_fonts
       end
 
       def begin_figure(width:, height:, background:, **_opts)
@@ -46,6 +54,7 @@ module Rbplot
         @ops = ["1 J 1 j"] # round line cap & join
         @gstates = {}
         @images = []
+        reset_fonts
 
         if background && background != "none" && background != "transparent"
           draw_rect(0.0, 0.0, @width, @height, fill: background, stroke: nil)
@@ -59,7 +68,49 @@ module Rbplot
       # Raw page content for multi-page documents (Rbplot::Report): drawing operators,
       # ExtGState alpha table and embedded images, as produced by the last render.
       def page_parts
-        { ops: @ops.dup, gstates: @gstates.dup, images: (@images || []).dup, width: @width, height: @height }
+        { ops: @ops.dup, gstates: @gstates.dup, images: (@images || []).dup, width: @width, height: @height,
+          fonts: @fonts.dup, glyphs: @glyphs.transform_values(&:dup), structure: @structure.dup, mcids: @mcid }
+      end
+
+      # Wraps what the block draws in a structure element (H1, P, TD...) for tagged output.
+      # Nested calls build a tree (`mark("Table") { mark("TR") { mark("TD") { ... } } }`);
+      # only the innermost elements own content.
+      def mark(tag, alt: nil)
+        begin_mark(tag, alt: alt)
+        yield
+      ensure
+        end_mark
+      end
+
+      def begin_mark(tag, alt: nil)
+        node = { tag: tag.to_s }
+        node[:alt] = alt if alt
+        parent = @mark_stack.last&.first
+        (parent ? (parent[:children] ||= []) : @structure) << node
+        @mark_stack << [node, @ops.length]
+        node
+      end
+
+      def end_mark
+        node, start = @mark_stack.pop
+        return unless node
+        return if node[:children]
+
+        node[:mcid] = @mcid
+        @ops.insert(start, "/#{node[:tag]} <</MCID #{@mcid}>> BDC")
+        @ops << "EMC"
+        @mcid += 1
+      end
+
+      # Tags of the structure elements still open, outermost first.
+      def open_marks
+        @mark_stack.map { |node, _| [node[:tag], node[:alt]] }
+      end
+
+      # A structure placeholder that a later piece (an embedded figure) fills; see PdfWriter.
+      def slot(key)
+        parent = @mark_stack.last&.first
+        (parent ? (parent[:children] ||= []) : @structure) << { slot: key }
       end
 
       def supports_images?
@@ -327,12 +378,19 @@ module Rbplot
                     rotate: 0.0, family: nil, alpha: 1.0, tabular_nums: false, letter_spacing: nil)
         _ = tabular_nums
         _ = letter_spacing
-        str = sanitize_pdf_text(MathText.to_unicode(text))
-        return if str.empty?
+        unicode = MathText.to_unicode(text).to_s
+        return if unicode.empty?
 
+        bold = weight.to_i >= 600
+        if truetype_text?(unicode, family, bold)
+          return draw_truetype_text(x, y, unicode, color: color, size: size, bold: bold, anchor: anchor,
+                                                   baseline: baseline, rotate: rotate, alpha: alpha)
+        end
+
+        str = sanitize_pdf_text(unicode)
         font_key = resolve_font_key(family, weight)
         sz = size.to_f
-        est_w = estimate_text_width(str, sz, weight.to_i >= 600)
+        est_w = estimate_text_width(str, sz, bold)
         dx = case anchor.to_sym
              when :middle then -est_w * 0.5
              when :end then -est_w
@@ -358,7 +416,81 @@ module Rbplot
         @ops << "Q"
       end
 
+      # Assembles a one-page PDF of what was drawn (Figure#to_pdf).
+      def assemble_pdf
+        o = @options
+        alt = o[:alt]
+        writer = PdfWriter.new(title: o[:title] || (o[:pdfua] ? "Chart" : nil), subject: alt, lang: o[:lang],
+                               pdfa: o[:pdfa], pdfua: o[:pdfua], tagged: o[:tagged], color: o[:color] || :rgb,
+                               icc_profile: o[:icc_profile])
+        tag = writer_tagged? ? "Figure" : nil
+        writer.add_page(width: @width, height: @height,
+                        pieces: [PdfWriter::Piece.new(parts: page_parts, tag: tag, alt: alt)])
+        writer.to_pdf
+      end
+
       private
+
+      def reset_fonts
+        @fonts = {}
+        @glyphs = {}
+        @structure = []
+        @mark_stack = []
+        @mcid = 0
+      end
+
+      def writer_tagged?
+        @options[:tagged] || @options[:pdfa] || @options[:pdfua]
+      end
+
+      # Text goes through an embedded TrueType font when the Standard 14 fonts cannot show
+      # it (Devanagari, Arabic, CJK...) or when every font must be embedded (PDF/A).
+      def truetype_text?(str, family, bold)
+        embed_all = @options[:embed_fonts] || @options[:pdfa] || @options[:pdfua]
+        return false unless embed_all || Fonts.needed?(str)
+
+        if embed_all && !Fonts.available?
+          raise BackendUnavailableError, "PDF/A and embed_fonts: need a TrueType font: install Liberation Sans or Noto Sans, or call Rbplot.register_font"
+        end
+        _ = family
+        Fonts.available? && (embed_all || Fonts.covers?(str, bold: bold))
+      end
+
+      def draw_truetype_text(x, y, str, color:, size:, bold:, anchor:, baseline:, rotate:, alpha:)
+        sz = size.to_f
+        font = Fonts.needed?(str) ? nil : Fonts.latin_font(bold: bold)
+        layout = Fonts.layout(str, size: sz, bold: bold, font: font)
+        dx = case anchor.to_sym
+             when :middle then -layout.width * 0.5
+             when :end then -layout.width
+             else 0.0
+             end
+        dy = baseline.to_sym == :central ? (-sz * 0.33) : 0.0
+        rad = -rotate.to_f * Math::PI / 180.0
+        c = Math.cos(rad)
+        s = Math.sin(rad)
+        @ops << "q"
+        emit_alpha(alpha, 1.0)
+        emit_fill_color(color)
+        @ops << "#{f(c)} #{f(s)} #{f(-s)} #{f(c)} #{f(x.to_f)} #{f(py(y))} cm"
+        @ops << "/Span <</ActualText <FEFF#{str.encode('UTF-16BE').unpack1('H*').upcase}>>> BDC"
+        current = nil
+        text_ops = +"BT"
+        layout.glyphs.each do |g|
+          name = Fonts.resource_name(g.font)
+          @fonts[name] ||= g.font
+          (@glyphs[name] ||= {})[g.gid] ||= g.text
+          if current != name
+            text_ops << " /#{name} #{f(sz)} Tf"
+            current = name
+          end
+          text_ops << " 1 0 0 1 #{f(dx + g.x)} #{f(dy + g.y)} Tm <#{format('%04X', g.gid)}> Tj"
+        end
+        text_ops << " ET"
+        @ops << text_ops
+        @ops << "EMC"
+        @ops << "Q"
+      end
 
       def py(y)
         @height - y.to_f
@@ -447,87 +579,6 @@ module Rbplot
 
       def escape_pdf_string(str)
         str.b.gsub("\\".b, "\\\\".b).gsub("(".b, "\\(".b).gsub(")".b, "\\)".b)
-      end
-
-      def assemble_pdf
-        stream_data = Zlib::Deflate.deflate(@ops.join("\n"))
-        objects = []
-
-        # Object 1: Catalog
-        objects << "<< /Type /Catalog /Pages 2 0 R >>"
-        # Object 2: Pages
-        objects << "<< /Type /Pages /Kids [3 0 R] /Count 1 >>"
-
-        # Pre-calculate font & ExtGState object IDs
-        # 3: Page, 4: Content stream, 5..10: Standard 14 Type1 Fonts, 11..: ExtGStates
-        font_defs = [
-          ["F1", "Helvetica"],
-          ["F2", "Helvetica-Bold"],
-          ["F3", "Times-Roman"],
-          ["F4", "Times-Bold"],
-          ["F5", "Courier"],
-          ["F6", "Courier-Bold"]
-        ]
-        font_res = font_defs.each_with_index.map { |(k, _), i| "/#{k} #{5 + i} 0 R" }.join(" ")
-
-        gs_entries = @gstates.to_a
-        gs_res = gs_entries.each_with_index.map { |(_, name), i| "/#{name} #{11 + i} 0 R" }.join(" ")
-        gs_dict = gs_entries.empty? ? "" : " /ExtGState << #{gs_res} >>"
-
-        images = @images || []
-        first_image_id = 11 + gs_entries.length
-        xobj_res = images.each_with_index.map { |img, i| "/#{img[:name]} #{first_image_id + i * 2} 0 R" }.join(" ")
-        gs_dict += " /XObject << #{xobj_res} >>" unless images.empty?
-
-        # Object 3: Page
-        objects << "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 #{f(@width)} #{f(@height)}] " \
-                   "/Resources << /Font << #{font_res} >>#{gs_dict} >> /Contents 4 0 R >>"
-
-        # Object 4: FlateDecode compressed content stream
-        objects << "<< /Length #{stream_data.bytesize} /Filter /FlateDecode >>\nstream\n".b +
-                   stream_data.b + "\nendstream".b
-
-        # Objects 5..10: Fonts
-        font_defs.each do |_, base_font|
-          objects << "<< /Type /Font /Subtype /Type1 /BaseFont /#{base_font} /Encoding /WinAnsiEncoding >>"
-        end
-
-        # Objects 11..N: ExtGState transparency dictionaries
-        gs_entries.each do |(fa, sa), _|
-          objects << "<< /Type /ExtGState /ca #{f(fa)} /CA #{f(sa)} >>"
-        end
-
-        # Image XObjects, each followed by its DeviceGray soft mask
-        images.each_with_index do |img, i|
-          smask_id = first_image_id + i * 2 + 1
-          color = Zlib::Deflate.deflate(img[:rgb])
-          mask = Zlib::Deflate.deflate(img[:alpha])
-          objects << "<< /Type /XObject /Subtype /Image /Width #{img[:w]} /Height #{img[:h]} " \
-                     "/ColorSpace /DeviceRGB /BitsPerComponent 8 /SMask #{smask_id} 0 R " \
-                     "/Filter /FlateDecode /Length #{color.bytesize} >>\nstream\n".b + color + "\nendstream".b
-          objects << "<< /Type /XObject /Subtype /Image /Width #{img[:w]} /Height #{img[:h]} " \
-                     "/ColorSpace /DeviceGray /BitsPerComponent 8 " \
-                     "/Filter /FlateDecode /Length #{mask.bytesize} >>\nstream\n".b + mask + "\nendstream".b
-        end
-
-        buf = +"%PDF-1.4\n%\xE2\xE3\xCF\xD3\n".b
-        offsets = [0]
-        objects.each_with_index do |body, idx|
-          offsets << buf.bytesize
-          buf << "#{idx + 1} 0 obj\n".b
-          buf << body.b
-          buf << "\nendobj\n".b
-        end
-
-        xref_offset = buf.bytesize
-        buf << "xref\n0 #{objects.length + 1}\n".b
-        buf << "0000000000 65535 f \n".b
-        offsets[1..].each do |off|
-          buf << format("%010d 00000 n \n", off).b
-        end
-        buf << "trailer\n<< /Size #{objects.length + 1} /Root 1 0 R >>\n".b
-        buf << "startxref\n#{xref_offset}\n%%EOF\n".b
-        buf
       end
     end
 

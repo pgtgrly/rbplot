@@ -23,6 +23,9 @@ jobs:
           ruby-version: ${{ matrix.ruby-version }}
           bundler-cache: true
 
+      - name: Fonts and HarfBuzz for complex-script tests
+        run: sudo apt-get install -y --no-install-recommends fonts-freefont-ttf fonts-liberation libharfbuzz0b
+
       - name: Syntax check (ruby -wc)
         run: |
           for f in $(find lib test examples -name '*.rb' | sort) exe/rbplot; do
@@ -112,6 +115,32 @@ jobs:
           bundle exec ruby -Ilib test/integration/avo_app.rb
           bundle exec ruby -Ilib -Itest test/test_rails_product.rb
           bundle exec ruby -Ilib test/integration/dashboard_app.rb
+
+  pdf-standards:
+    name: PDF/A-2b and PDF/UA-1 (veraPDF)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Fonts and HarfBuzz
+        run: sudo apt-get install -y --no-install-recommends fonts-freefont-ttf fonts-liberation libharfbuzz0b
+
+      - name: Fetch veraPDF
+        run: mvn -q -B -f test/integration/verapdf/pom.xml dependency:copy-dependencies -DoutputDirectory=libs
+
+      - name: Validate generated PDFs
+        run: VERAPDF_CLASSPATH="test/integration/verapdf/libs/*" bundle exec ruby -Ilib test/integration/pdf_standards.rb
 
   browser:
     name: Interactive widget in Chromium

@@ -29,3 +29,4 @@ native/lib/rbplot_native/*.bundle
 
 # Benchmark scratch output
 /big_*
+test/integration/verapdf/libs/

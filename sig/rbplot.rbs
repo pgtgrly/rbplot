@@ -14,6 +14,7 @@ module Rbplot
   def self.execute_tool: (untyped name, ?untyped arguments) -> untyped
   def self.facet: (untyped data, **untyped) ?{ (*untyped) -> untyped } -> untyped
   def self.figure: (**untyped) ?{ (*untyped) -> untyped } -> untyped
+  def self.from_image: (untyped source, ?vision: untyped, **untyped) -> untyped
   def self.from_spec: (untyped spec, ?validate: untyped) -> untyped
   def self.from_vega_lite: (untyped spec) -> untyped
   def self.grammar: (untyped data, **untyped) -> untyped
@@ -22,6 +23,8 @@ module Rbplot
   def self.native?: () -> untyped
   def self.pairplot: (untyped data, **untyped) -> untyped
   def self.patch: (untyped target, untyped ops) -> untyped
+  def self.register_chart: (untyped name, **untyped) ?{ (*untyped) -> untyped } -> untyped
+  def self.register_font: (untyped name, untyped path, ?bold: untyped) -> untyped
   def self.report: (**untyped) -> untyped
   def self.ruby_llm_tools: (**untyped) -> untyped
   def self.script_json: (untyped obj) -> untyped
@@ -29,6 +32,7 @@ module Rbplot
   def self.smart_plot: (untyped data, **untyped) -> untyped
   def self.sparkline: (untyped values, **untyped) -> untyped
   def self.spec_schema: () -> untyped
+  def self.story: (**untyped) -> untyped
   def self.style: () -> untyped
   def self.subplots: (?untyped nrows, ?untyped ncols, **untyped) ?{ (*untyped) -> untyped } -> untyped
   def self.tool_definitions: (?format: untyped) -> untyped
@@ -62,6 +66,8 @@ module Rbplot
     def annotate: (*untyped, **untyped) ?{ (*untyped) -> untyped } -> untyped
     def annotate_insights!: (**untyped) -> untyped
     def area: (*untyped, **untyped) ?{ (*untyped) -> untyped } -> untyped
+    def ask: (untyped question) -> untyped
+    def attach_to: (untyped record, untyped name, ?format: untyped, ?filename: untyped, ?scale: untyped) -> untyped
     def audit: () -> untyped
     def auto_fix!: (?max_passes: untyped, ?force: untyped) -> untyped
     def auto_rationale: () -> untyped
@@ -94,6 +100,7 @@ module Rbplot
     def confusion_matrix: (*untyped, **untyped) ?{ (*untyped) -> untyped } -> untyped
     def contour: (*untyped, **untyped) ?{ (*untyped) -> untyped } -> untyped
     def contourf: (*untyped, **untyped) ?{ (*untyped) -> untyped } -> untyped
+    def contrast_report: () -> untyped
     def critique: () -> untyped
     def current_axes: () -> untyped
     def density: (*untyped, **untyped) ?{ (*untyped) -> untyped } -> untyped
@@ -151,8 +158,8 @@ module Rbplot
     def roc_curve: (*untyped, **untyped) ?{ (*untyped) -> untyped } -> untyped
     def rug: (*untyped, **untyped) ?{ (*untyped) -> untyped } -> untyped
     def sankey: (*untyped, **untyped) ?{ (*untyped) -> untyped } -> untyped
-    def save: (untyped path, ?backend: untyped, ?dpi: untyped, ?scale: untyped, **untyped) -> untyped
-    def savefig: (untyped path, ?backend: untyped, ?dpi: untyped, ?scale: untyped, **untyped) -> untyped
+    def save: (untyped path, ?backend: untyped, ?dpi: untyped, ?scale: untyped, ?embed_spec: untyped, **untyped) -> untyped
+    def savefig: (untyped path, ?backend: untyped, ?dpi: untyped, ?scale: untyped, ?embed_spec: untyped, **untyped) -> untyped
     def scatter: (*untyped, **untyped) ?{ (*untyped) -> untyped } -> untyped
     def scatter!: (*untyped, **untyped) ?{ (*untyped) -> untyped } -> untyped
     def scatter3d: (*untyped, **untyped) ?{ (*untyped) -> untyped } -> untyped
@@ -173,6 +180,7 @@ module Rbplot
     def set_zlim: (*untyped, **untyped) ?{ (*untyped) -> untyped } -> untyped
     def share_config: () -> untyped
     def show: (?io: untyped) -> untyped
+    def simulate: (untyped ) -> untyped
     def spine: (*untyped, **untyped) ?{ (*untyped) -> untyped } -> untyped
     def stacked_bar: (*untyped, **untyped) ?{ (*untyped) -> untyped } -> untyped
     def stacked_bar!: (*untyped, **untyped) ?{ (*untyped) -> untyped } -> untyped
@@ -180,6 +188,7 @@ module Rbplot
     def stacked_bar_z!: (*untyped, **untyped) ?{ (*untyped) -> untyped } -> untyped
     def stem: (*untyped, **untyped) ?{ (*untyped) -> untyped } -> untyped
     def step: (*untyped, **untyped) ?{ (*untyped) -> untyped } -> untyped
+    def stream_svg: (untyped io) -> untyped
     def streamplot: (*untyped, **untyped) ?{ (*untyped) -> untyped } -> untyped
     def subplot: (*untyped, ?projection: untyped) -> untyped
     def subplot!: (*untyped, ?projection: untyped) -> untyped
@@ -199,16 +208,16 @@ module Rbplot
     def to_interactive_html: (?nonce: untyped, ?link: untyped) -> untyped
     def to_iruby: () -> untyped
     def to_iruby_mimebundle: (?include: untyped) -> untyped
-    def to_pdf: () -> untyped
-    def to_png: (?native: untyped, ?scale: untyped) -> untyped
+    def to_pdf: (?tagged: untyped, ?pdfa: untyped, ?pdfua: untyped, ?color: untyped, ?icc_profile: untyped, ?embed_fonts: untyped, ?lang: untyped, ?alt: untyped, ?title: untyped) -> untyped
+    def to_png: (?native: untyped, ?scale: untyped, ?embed_spec: untyped) -> untyped
     def to_png_data_uri: (?native: untyped, ?scale: untyped) -> untyped
     def to_scene_json: (?pretty: untyped) -> untyped
     def to_spec: () -> untyped
     def to_spec_json: (?pretty: untyped) -> untyped
-    def to_svg: () -> untyped
+    def to_svg: (?embed_spec: untyped) -> untyped
     def to_terminal: (?cols: untyped, ?rows: untyped, ?color: untyped) -> untyped
     def to_vega_lite: () -> untyped
-    def to_webgl_html: (?nonce: untyped) -> untyped
+    def to_webgl_html: (?nonce: untyped, ?live: untyped, ?window: untyped, ?max_points: untyped, ?link: untyped) -> untyped
     def treemap: (*untyped, **untyped) ?{ (*untyped) -> untyped } -> untyped
     def twinx: (*untyped, **untyped) ?{ (*untyped) -> untyped } -> untyped
     def twiny: (*untyped, **untyped) ?{ (*untyped) -> untyped } -> untyped
@@ -264,10 +273,10 @@ module Rbplot
     def bar: (untyped x_or_values, ?untyped values, ?x: untyped, ?y: untyped, ?color: untyped, ?bar_color: untyped, ?width: untyped, ?bar_width: untyped, ?bar_gap: untyped, ?bottom: untyped, ?edgecolor: untyped, ?bar_edge_color: untyped, ?bar_edge: untyped, ?edgewidth: untyped, ?bar_edge_width: untyped, ?alpha: untyped, ?label: untyped, ?zorder: untyped, ?rx: untyped, ?tooltips: untyped, ?show_values: untyped, ?value_fmt: untyped, ?tooltip: untyped, ?href: untyped) -> untyped
     def bar!: (untyped x_or_values, ?untyped values, ?x: untyped, ?y: untyped, ?color: untyped, ?bar_color: untyped, ?width: untyped, ?bar_width: untyped, ?bar_gap: untyped, ?bottom: untyped, ?edgecolor: untyped, ?bar_edge_color: untyped, ?bar_edge: untyped, ?edgewidth: untyped, ?bar_edge_width: untyped, ?alpha: untyped, ?label: untyped, ?zorder: untyped, ?rx: untyped, ?tooltips: untyped, ?show_values: untyped, ?value_fmt: untyped, ?tooltip: untyped, ?href: untyped) -> untyped
     def barh: (untyped y_or_values, ?untyped values, ?x: untyped, ?y: untyped, ?color: untyped, ?height: untyped, ?left: untyped, ?edgecolor: untyped, ?edgewidth: untyped, ?alpha: untyped, ?label: untyped, ?zorder: untyped, ?rx: untyped, ?tooltips: untyped, ?show_values: untyped, ?value_fmt: untyped, ?tooltip: untyped, ?href: untyped) -> untyped
-    def boxplot: (untyped datasets, ?labels: untyped, ?positions: untyped, ?color: untyped, ?median_color: untyped, ?edgecolor: untyped, ?width: untyped, ?whis: untyped, ?showfliers: untyped, ?alpha: untyped, ?zorder: untyped) -> untyped
+    def boxplot: (untyped datasets, ?labels: untyped, ?positions: untyped, ?color: untyped, ?median_color: untyped, ?edgecolor: untyped, ?width: untyped, ?whis: untyped, ?showfliers: untyped, ?alpha: untyped, ?zorder: untyped, ?column: untyped, ?by: untyped) -> untyped
     def broken_barh: (untyped xranges, untyped yrange, ?color: untyped, ?edgecolor: untyped, ?edgewidth: untyped, ?bar_labels: untyped, ?alpha: untyped, ?rx: untyped, ?label: untyped, ?zorder: untyped, ?tooltips: untyped) -> untyped
     def bullet: (untyped metrics, ?color: untyped, ?target_color: untyped, ?zorder: untyped) -> untyped
-    def calendar_heatmap: (untyped date_counts, ?cmap: untyped, ?empty_color: untyped, ?gap: untyped, ?rx: untyped, ?colorbar: untyped, ?colorbar_label: untyped, ?alpha: untyped, ?zorder: untyped, ?tooltips: untyped) -> untyped
+    def calendar_heatmap: (untyped date_counts, ?cmap: untyped, ?empty_color: untyped, ?gap: untyped, ?rx: untyped, ?colorbar: untyped, ?colorbar_label: untyped, ?alpha: untyped, ?zorder: untyped, ?tooltips: untyped, ?holidays: untyped) -> untyped
     def candlestick: (untyped open_vals, untyped high_vals, untyped low_vals, untyped close_vals, ?x: untyped, ?width: untyped, ?bar_width: untyped, ?gap: untyped, ?bar_gap: untyped, ?up_color: untyped, ?down_color: untyped, ?up_line_color: untyped, ?down_line_color: untyped, ?alpha: untyped, ?label: untyped, ?zorder: untyped, ?tooltips: untyped) -> untyped
     def candlestick!: (untyped open_vals, untyped high_vals, untyped low_vals, untyped close_vals, ?x: untyped, ?width: untyped, ?bar_width: untyped, ?gap: untyped, ?bar_gap: untyped, ?up_color: untyped, ?down_color: untyped, ?up_line_color: untyped, ?down_line_color: untyped, ?alpha: untyped, ?label: untyped, ?zorder: untyped, ?tooltips: untyped) -> untyped
     def caption: () -> untyped
@@ -283,7 +292,7 @@ module Rbplot
     def confusion_matrix: (untyped matrix, ?labels: untyped, ?normalize: untyped, ?cmap: untyped, ?colorbar: untyped) -> untyped
     def contour: (untyped x_or_z, ?untyped y_vals, ?untyped z_vals, ?levels: untyped, ?colors: untyped, ?cmap: untyped, ?linewidths: untyped, ?clabel: untyped, ?fmt: untyped, ?vmin: untyped, ?vmax: untyped, ?alpha: untyped, ?zorder: untyped) -> untyped
     def contourf: (untyped x_or_z, ?untyped y_vals, ?untyped z_vals, ?levels: untyped, ?cmap: untyped, ?vmin: untyped, ?vmax: untyped, ?colorbar: untyped, ?colorbar_label: untyped, ?alpha: untyped, ?zorder: untyped) -> untyped
-    def datashade: (untyped x_vals, untyped y_vals, ?kind: untyped, ?how: untyped, ?cmap: untyped, ?spread: untyped, ?colorbar: untyped, ?colorbar_label: untyped, ?label: untyped, ?alpha: untyped, ?zorder: untyped) -> untyped
+    def datashade: (untyped x_vals, ?untyped y_vals, ?kind: untyped, ?how: untyped, ?cmap: untyped, ?spread: untyped, ?colorbar: untyped, ?colorbar_label: untyped, ?label: untyped, ?alpha: untyped, ?zorder: untyped, ?x: untyped, ?y: untyped) -> untyped
     def density: (untyped values, ?bw: untyped, ?gridsize: untyped, ?fill: untyped, ?rug: untyped, ?color: untyped, ?linewidth: untyped, ?alpha: untyped, ?label: untyped, ?zorder: untyped) -> untyped
     def direct_labels: () -> untyped
     def direct_labels=: (untyped ) -> untyped
@@ -296,6 +305,11 @@ module Rbplot
     def figure: () -> untyped
     def fill: (untyped x_or_y, ?untyped y_vals, ?color: untyped, ?edgecolor: untyped, ?linewidth: untyped, ?alpha: untyped, ?label: untyped, ?zorder: untyped) -> untyped
     def fill_between: (untyped x_or_hash, ?untyped y1, ?untyped y2, ?x: untyped, ?y: untyped, ?color: untyped, ?edgecolor: untyped, ?linewidth: untyped, ?alpha: untyped, ?gradient: untyped, ?smooth: untyped, ?label: untyped, ?zorder: untyped) -> untyped
+    def fiscal_start_month: () -> untyped
+    def fiscal_year_label: () -> untyped
+    def fiscal_year_label=: (untyped ) -> untyped
+    def fiscal_year_start: () -> untyped
+    def fiscal_year_start=: (untyped ) -> untyped
     def font_family: () -> untyped
     def font_family=: (untyped ) -> untyped
     def funnel: (untyped data, ?labels: untyped, ?colors: untyped, ?show_conversion: untyped, ?alpha: untyped, ?zorder: untyped, ?tooltips: untyped) -> untyped
@@ -310,8 +324,8 @@ module Rbplot
     def hide_xticklabels=: (untyped ) -> untyped
     def hide_yticklabels: () -> untyped
     def hide_yticklabels=: (untyped ) -> untyped
-    def hist: (untyped values, ?bins: untyped, ?range: untyped, ?density: untyped, ?cumulative: untyped, ?color: untyped, ?edgecolor: untyped, ?edgewidth: untyped, ?alpha: untyped, ?label: untyped, ?zorder: untyped, ?tooltips: untyped) -> untyped
-    def histogram: (untyped values, ?bins: untyped, ?range: untyped, ?density: untyped, ?cumulative: untyped, ?color: untyped, ?edgecolor: untyped, ?edgewidth: untyped, ?alpha: untyped, ?label: untyped, ?zorder: untyped, ?tooltips: untyped) -> untyped
+    def hist: (untyped values, ?bins: untyped, ?range: untyped, ?density: untyped, ?cumulative: untyped, ?color: untyped, ?edgecolor: untyped, ?edgewidth: untyped, ?alpha: untyped, ?label: untyped, ?zorder: untyped, ?tooltips: untyped, ?column: untyped) -> untyped
+    def histogram: (untyped values, ?bins: untyped, ?range: untyped, ?density: untyped, ?cumulative: untyped, ?color: untyped, ?edgecolor: untyped, ?edgewidth: untyped, ?alpha: untyped, ?label: untyped, ?zorder: untyped, ?tooltips: untyped, ?column: untyped) -> untyped
     def identity: () -> untyped
     def imshow: (untyped matrix, ?cmap: untyped, ?vmin: untyped, ?vmax: untyped, ?xticklabels: untyped, ?yticklabels: untyped, ?annotate: untyped, ?fmt: untyped, ?colorbar: untyped, ?colorbar_label: untyped, ?alpha: untyped, ?zorder: untyped) -> untyped
     def indicate_inset_zoom: (untyped inset_ax, ?edgecolor: untyped, ?alpha: untyped) -> untyped
@@ -486,6 +500,9 @@ module Rbplot
   class Theme
     def self.cvd_order: (untyped colors) -> untyped
     def self.from_brand: (untyped color, ?dark: untyped, ?name: untyped) -> untyped
+    def self.from_css: (untyped source, ?name: untyped, ?dark: untyped) -> untyped
+    def self.from_tailwind: (untyped source, ?name: untyped, ?dark: untyped) -> untyped
+    def self.from_tokens: (untyped source, ?name: untyped, ?dark: untyped) -> untyped
     def self.register: (untyped name, untyped theme) -> untyped
     def self.registered: () -> untyped
     def self.resolve: (untyped theme) -> untyped
@@ -538,6 +555,12 @@ module Rbplot
   class Config
     def currency: () -> untyped
     def currency=: (untyped ) -> untyped
+    def embed_spec: () -> untyped
+    def embed_spec=: (untyped ) -> untyped
+    def fiscal_year_label: () -> untyped
+    def fiscal_year_label=: (untyped ) -> untyped
+    def fiscal_year_start: () -> untyped
+    def fiscal_year_start=: (untyped ) -> untyped
     def locale: () -> untyped
     def locale=: (untyped ) -> untyped
     def map_detail: () -> untyped
@@ -550,14 +573,23 @@ module Rbplot
   end
 
   module Stats
+    def self.anomalies: (untyped values, ?window: untyped, ?threshold: untyped) -> untyped
     def self.beta_cf: (untyped x, untyped a, untyped b) -> untyped
     def self.bootstrap_band: (untyped xs, untyped ys, untyped grid_x, ?n: untyped, ?level: untyped, ?seed: untyped) -> untyped
     def self.clean_pairs: (untyped xs, untyped ys) -> untyped
+    def self.detect_season: (untyped y) -> untyped
+    def self.holt_winters: (untyped values, ?horizon: untyped, ?season: untyped, ?alpha: untyped, ?beta: untyped, ?gamma: untyped, ?level: untyped) -> untyped
+    def self.hw_run: (untyped y, untyped a, untyped b, untyped g, untyped m) -> untyped
     def self.incomplete_beta: (untyped x, untyped a, untyped b) -> untyped
+    def self.kaplan_meier: (untyped durations, untyped events, ?level: untyped) -> untyped
     def self.linear_fit: (untyped xs, untyped ys) -> untyped
     def self.local_fit: (untyped x, untyped y, untyped robust, untyped x0, untyped k) -> untyped
     def self.loess: (untyped xs, untyped ys, ?frac: untyped, ?iterations: untyped, ?grid: untyped, ?at: untyped) -> untyped
+    def self.loglog_band: (untyped s, untyped var_sum, untyped z) -> untyped
     def self.median: (untyped values) -> untyped
+    def self.norm_ppf: (untyped p) -> untyped
+    def self.pooled: (untyped estimates, untyped ses, ?level: untyped) -> untyped
+    def self.qq: (untyped values) -> untyped
     def self.quantile: (untyped sorted, untyped q) -> untyped
     def self.two_sided_p: (untyped t, untyped dof) -> untyped
   end
@@ -596,14 +628,15 @@ module Rbplot
   end
 
   module Ticker
-    def self.calendar_sequence: (untyped tmin, untyped tmax, untyped unit, untyped mult, ?untyped zone) -> untyped
+    def self.calendar_sequence: (untyped tmin, untyped tmax, untyped unit, untyped mult, ?untyped zone, ?fiscal_start: untyped) -> untyped
     def self.coverage: (untyped dmin, untyped dmax, untyped lmin, untyped lmax) -> untyped
     def self.coverage_max: (untyped dmin, untyped dmax, untyped span) -> untyped
-    def self.datetime_labels: (untyped ticks, ?tz: untyped) -> untyped
-    def self.datetime_ticks: (untyped tmin, untyped tmax, ?target_count: untyped, ?tz: untyped) -> untyped
+    def self.datetime_labels: (untyped ticks, ?tz: untyped, ?fiscal_start: untyped, ?fiscal_label: untyped) -> untyped
+    def self.datetime_ticks: (untyped tmin, untyped tmax, ?target_count: untyped, ?tz: untyped, ?fiscal_start: untyped) -> untyped
     def self.density: (untyped k, untyped m, untyped dmin, untyped dmax, untyped lmin, untyped lmax) -> untyped
     def self.density_max: (untyped k, untyped m) -> untyped
     def self.extended_ticks: (untyped dmin, untyped dmax, untyped m) -> untyped
+    def self.fiscal_labels: (untyped times, untyped start, untyped label) -> untyped
     def self.format_compact: (untyped v) -> untyped
     def self.format_datetime: (untyped epoch, untyped span_seconds, ?tz: untyped) -> untyped
     def self.format_log: (untyped val, ?base: untyped) -> untyped

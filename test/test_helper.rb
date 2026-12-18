@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "zlib"
+
 $LOAD_PATH.unshift File.expand_path("../lib", __dir__)
 
 require "minitest/autorun"
@@ -7,6 +9,17 @@ require "rexml/document"
 require "tmpdir"
 require "date"
 require "rbplot"
+
+# Decompressed content stream of the first page of a PDF, found through the page's /Contents.
+module PdfTestHelpers
+  def pdf_page_ops(pdf)
+    page = pdf[%r{/Type /Page .*?/Contents (\d+) 0 R}m, 1]
+    obj = pdf.index("\n#{page} 0 obj\n") + "\n#{page} 0 obj\n".bytesize
+    len = pdf.byteslice(obj, 200)[%r{/Length (\d+)}, 1].to_i
+    start = pdf.index("stream\n", obj) + "stream\n".bytesize
+    Zlib::Inflate.inflate(pdf.byteslice(start, len))
+  end
+end
 
 module SvgTestHelpers
   # Parses SVG as strict XML and asserts basic well-formedness.
@@ -22,3 +35,4 @@ module SvgTestHelpers
 end
 
 Minitest::Test.include(SvgTestHelpers)
+Minitest::Test.include(PdfTestHelpers)

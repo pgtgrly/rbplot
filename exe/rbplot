@@ -121,6 +121,11 @@ module Rbplot
         o.on("--audit", "Print visual critique report") { opts[:audit] = true }
         o.on("--describe", "Print deterministic statistical summary") { opts[:describe] = true }
         o.on("--no-polish", "Disable automatic visual auto_fix!") { opts[:polish] = false }
+        o.on("--pdfa", "PDF/A-2b output (embedded fonts, XMP, sRGB intent)") { (opts[:pdf] ||= {})[:pdfa] = true }
+        o.on("--pdfua", "PDF/UA-1 output (tagged, alt text, embedded fonts)") { (opts[:pdf] ||= {})[:pdfua] = true }
+        o.on("--tagged", "Tagged PDF with alt text") { (opts[:pdf] ||= {})[:tagged] = true }
+        o.on("--cmyk", "DeviceCMYK PDF for print") { (opts[:pdf] ||= {})[:color] = :cmyk }
+        o.on("--font PATH", "TrueType font for non-Latin text (repeatable)") { |v| Rbplot.register_font(File.basename(v, ".*"), v) }
       end
       parser.parse!(argv)
 
@@ -146,6 +151,11 @@ module Rbplot
         o.on("--fix", "Run visual auto_fix! before rendering") { opts[:fix] = true }
         o.on("--audit", "Print visual critique report") { opts[:audit] = true }
         o.on("--describe", "Print deterministic statistical summary") { opts[:describe] = true }
+        o.on("--pdfa", "PDF/A-2b output (embedded fonts, XMP, sRGB intent)") { (opts[:pdf] ||= {})[:pdfa] = true }
+        o.on("--pdfua", "PDF/UA-1 output (tagged, alt text, embedded fonts)") { (opts[:pdf] ||= {})[:pdfua] = true }
+        o.on("--tagged", "Tagged PDF with alt text") { (opts[:pdf] ||= {})[:tagged] = true }
+        o.on("--cmyk", "DeviceCMYK PDF for print") { (opts[:pdf] ||= {})[:color] = :cmyk }
+        o.on("--font PATH", "TrueType font for non-Latin text (repeatable)") { |v| Rbplot.register_font(File.basename(v, ".*"), v) }
       end
       parser.parse!(argv)
 
@@ -219,7 +229,7 @@ module Rbplot
 
     def emit_figure(fig, opts)
       if opts[:output]
-        fig.save(opts[:output])
+        fig.save(opts[:output], **(opts[:pdf] || {}))
         puts "Saved #{opts[:output]} (#{File.size(opts[:output])} bytes)"
       else
         puts fig.to_terminal(cols: 78, rows: 20, color: $stdout.tty?)

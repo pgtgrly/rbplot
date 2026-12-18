@@ -20,8 +20,14 @@ module Rbplot
 
     attr_reader :pages
 
+    # Output options match Figure#to_pdf: `tagged:` (headings, paragraphs, tables and figures
+    # with alt text in a structure tree), `pdfa:` (PDF/A-2b), `pdfua:` (PDF/UA-1),
+    # `color: :cmyk`, `icc_profile:`, `embed_fonts:` and `lang:`.
     def initialize(size: :a4, margin: 54, title: nil, subtitle: nil, author: nil, theme: :impeccable,
-                   footer: true)
+                   footer: true, tagged: false, pdfa: false, pdfua: false, color: :rgb, icc_profile: nil,
+                   embed_fonts: false, lang: nil)
+      @output = { tagged: tagged || pdfa || pdfua, pdfa: pdfa, pdfua: pdfua, color: color, icc_profile: icc_profile,
+                  embed_fonts: embed_fonts, lang: lang }
       @page_w, @page_h = size.is_a?(Array) ? size.map(&:to_f) : SIZES.fetch(size.to_sym)
       @margin = margin.to_f
       @theme = Theme.resolve(theme)
@@ -47,10 +53,12 @@ module Rbplot
       space(level.zero? ? 0 : 10)
       lines = TextMetrics.wrap(str.to_s, size: size, bold: true, max_width: content_width, max_lines: 4)
       ensure_room(lines.length * size * 1.25 + size * 2.5)
-      lines.each do |line|
-        @cursor += size * 1.05
-        @backend.draw_text(@margin, @cursor, line, color: @theme.title_color, size: size, weight: 700)
-        @cursor += size * 0.2
+      @backend.mark("H#{[level, 0].max + 1}") do
+        lines.each do |line|
+          @cursor += size * 1.05
+          @backend.draw_text(@margin, @cursor, line, color: @theme.title_color, size: size, weight: 700)
+          @cursor += size * 0.2
+        end
       end
       @cursor += size * 0.45
       self
@@ -61,11 +69,13 @@ module Rbplot
 
       str.to_s.split(/\n{2,}/).each do |para|
         lines = TextMetrics.wrap(para.gsub(/\s+/, " ").strip, size: size, max_width: content_width, max_lines: 10_000)
+        @backend.begin_mark("P")
         lines.each do |line|
           ensure_room(size * leading)
           @cursor += size * leading
           @backend.draw_text(@margin, @cursor - size * (leading - 1) / 2, line, color: color || @theme.text_color, size: size)
         end
+        @backend.end_mark
         @cursor += size * 0.7
       end
       self
@@ -83,7 +93,7 @@ module Rbplot
       end
       ensure_room(h + (caption ? 22 : 8))
       parts = render_parts(fig)
-      embed(parts, @margin + (content_width - w) / 2.0, @cursor, scale)
+      embed(parts, @margin + (content_width - w) / 2.0, @cursor, scale, alt: Agent::Describe.summarize(fig).alt_text)
       @cursor += h + 6
       text(caption, size: 9, color: @theme.caption_color) if caption
       @cursor += 6
@@ -102,18 +112,24 @@ module Rbplot
         ensure_room(row_h)
         x = @margin
         base = @cursor + row_h * 0.66
+        @backend.begin_mark("TR")
         cells.each_with_index do |cell, i|
           numeric = cell.match?(/\A[-+$€£₹¥]?[\d,.\s]+[%KMBkGT]?\z/) && !bold
           tx = numeric ? x + widths[i] - 6 : x + 6
-          @backend.draw_text(tx, base, cell, color: bold ? @theme.title_color : @theme.text_color, size: size,
-                                             weight: bold ? 700 : 400, anchor: numeric ? :end : :start)
+          @backend.mark(bold ? "TH" : "TD") do
+            @backend.draw_text(tx, base, cell, color: bold ? @theme.title_color : @theme.text_color, size: size,
+                                               weight: bold ? 700 : 400, anchor: numeric ? :end : :start)
+          end
           x += widths[i]
         end
+        @backend.end_mark
         @cursor += row_h
         @backend.draw_line(@margin, @cursor, @margin + widths.sum, @cursor,
                            stroke: bold ? @theme.spine_color : @theme.grid_color, stroke_width: bold ? 0.9 : 0.6)
       end
+      @backend.begin_mark("Table")
       strings.each_with_index { |cells, i| draw_row.call(cells, header && i.zero?) }
+      @backend.end_mark
       @cursor += 12
       self
     end
@@ -144,11 +160,14 @@ module Rbplot
     end
 
     def new_page
+      open = @backend ? @backend.open_marks : []
+      open.length.times { @backend.end_mark }
       finish_page
-      @backend = Backends::PdfBackend.new(nil)
+      @backend = Backends::PdfBackend.new(nil, **@output)
       @backend.begin_figure(width: @page_w, height: @page_h, background: "#ffffff")
       @embeds = []
       @cursor = @margin
+      open.each { |tag, alt| @backend.begin_mark(tag, alt: alt) }
     end
 
     def finish_page
@@ -173,120 +192,47 @@ module Rbplot
     end
 
     def render_parts(fig)
-      backend = Backends::PdfBackend.new(fig)
+      backend = Backends::PdfBackend.new(fig, **@output)
       fig.render_to(backend)
       backend.page_parts
     end
 
-    def embed(parts, x, top, scale)
-      @embeds << { parts: parts, x: x, top: top, scale: scale }
+    def embed(parts, x, top, scale, alt: nil)
+      key = "figure#{@embeds.length}"
+      @backend.slot(key)
+      @embeds << { parts: parts, x: x, top: top, scale: scale, alt: alt, slot: key }
     end
 
     # --- PDF assembly ---------------------------------------------------------
-
-    FONTS = [%w[F1 Helvetica], %w[F2 Helvetica-Bold], %w[F3 Times-Roman], %w[F4 Times-Bold],
-             %w[F5 Courier], %w[F6 Courier-Bold]].freeze
 
     def assemble
       finish_page if @backend
       pages = @pages.dup
       @pages.pop(pages.length)
       new_page # keep the report appendable after to_pdf
-      objects = []
-      add = ->(body) { objects << body; objects.length }
-
-      catalog = add.call(nil)
-      pages_id = add.call(nil)
-      font_ids = FONTS.map { |_, base| add.call("<< /Type /Font /Subtype /Type1 /BaseFont /#{base} /Encoding /WinAnsiEncoding >>") }
-      font_res = FONTS.each_with_index.map { |(k, _), i| "/#{k} #{font_ids[i]} 0 R" }.join(" ")
-
-      page_ids = []
+      writer = PdfWriter.new(title: @title || (@output[:pdfua] ? "Report" : nil), author: @author, lang: @output[:lang],
+                             tagged: @output[:tagged], pdfa: @output[:pdfa], pdfua: @output[:pdfua],
+                             color: @output[:color], icc_profile: @output[:icc_profile])
       pages.each_with_index do |page, page_no|
-        gs_res = []
-        xobj_res = []
-        ops = []
-        merge = lambda do |parts, prefix|
-          renames = {}
-          parts[:gstates].each do |(fa, sa), name|
-            new_name = "#{prefix}#{name}"
-            renames[name] = new_name
-            gs_res << "/#{new_name} #{add.call("<< /Type /ExtGState /ca #{fmt(fa)} /CA #{fmt(sa)} >>")} 0 R"
-          end
-          parts[:images].each do |img|
-            smask = add.call(image_object(img[:w], img[:h], "/DeviceGray", img[:alpha], nil))
-            id = add.call(image_object(img[:w], img[:h], "/DeviceRGB", img[:rgb], smask))
-            new_name = "#{prefix}#{img[:name]}"
-            renames[img[:name]] = new_name
-            xobj_res << "/#{new_name} #{id} 0 R"
-          end
-          parts[:ops].map { |op| op.gsub(%r{/(GS\d+|Im\d+)\b}) { "/#{renames.fetch(Regexp.last_match(1), Regexp.last_match(1))}" } }
+        pieces = [PdfWriter::Piece.new(parts: page[:parts])]
+        page[:embeds].each do |emb|
+          h = emb[:parts][:height] * emb[:scale]
+          pieces << PdfWriter::Piece.new(parts: emb[:parts], place: [emb[:scale], emb[:x], @page_h - emb[:top] - h],
+                                         tag: "Figure", alt: emb[:alt], slot: emb[:slot])
         end
-
-        ops.concat(merge.call(page[:parts], "P#{page_no}_"))
-        page[:embeds].each_with_index do |emb, ei|
-          parts = emb[:parts]
-          h = parts[:height] * emb[:scale]
-          y = @page_h - emb[:top] - h
-          ops << "q #{fmt(emb[:scale])} 0 0 #{fmt(emb[:scale])} #{fmt(emb[:x])} #{fmt(y)} cm"
-          ops << "0 0 #{fmt(parts[:width])} #{fmt(parts[:height])} re W n"
-          ops.concat(merge.call(parts, "P#{page_no}E#{ei}_"))
-          ops << "Q"
-        end
-        ops.concat(footer_ops(page_no + 1, pages.length)) if @footer
-
-        stream = Zlib::Deflate.deflate(ops.join("\n"))
-        content = add.call("<< /Length #{stream.bytesize} /Filter /FlateDecode >>\nstream\n".b + stream + "\nendstream".b)
-        res = "/Font << #{font_res} >>"
-        res += " /ExtGState << #{gs_res.join(' ')} >>" unless gs_res.empty?
-        res += " /XObject << #{xobj_res.join(' ')} >>" unless xobj_res.empty?
-        page_ids << add.call("<< /Type /Page /Parent #{pages_id} 0 R /MediaBox [0 0 #{fmt(@page_w)} #{fmt(@page_h)}] " \
-                             "/Resources << #{res} >> /Contents #{content} 0 R >>")
+        artifacts = @footer ? [footer_parts(page_no + 1, pages.length)] : []
+        writer.add_page(width: @page_w, height: @page_h, pieces: pieces, artifacts: artifacts)
       end
-
-      objects[catalog - 1] = "<< /Type /Catalog /Pages #{pages_id} 0 R >>"
-      objects[pages_id - 1] = "<< /Type /Pages /Kids [#{page_ids.map { |i| "#{i} 0 R" }.join(' ')}] /Count #{page_ids.length} >>"
-      info = add.call("<< /Producer (rbplot #{VERSION})#{@title ? " /Title (#{pdf_string(@title)})" : ''}" \
-                      "#{@author ? " /Author (#{pdf_string(@author)})" : ''} >>")
-      write(objects, catalog, info)
+      writer.to_pdf
     end
 
-    def footer_ops(number, total)
-      pdf = Backends::PdfBackend.new(nil)
+    def footer_parts(number, total)
+      pdf = Backends::PdfBackend.new(nil, **@output)
       pdf.begin_figure(width: @page_w, height: @page_h, background: "none")
       label = "#{number} / #{total}"
       pdf.draw_text(@page_w - @margin, @page_h - @margin / 2, label, color: @theme.caption_color, size: 8.5, anchor: :end)
       pdf.draw_text(@margin, @page_h - @margin / 2, @title.to_s, color: @theme.caption_color, size: 8.5) if @title && number > 1
-      pdf.page_parts[:ops].drop(1)
-    end
-
-    def image_object(w, h, colorspace, data, smask)
-      body = Zlib::Deflate.deflate(data)
-      "<< /Type /XObject /Subtype /Image /Width #{w} /Height #{h} /ColorSpace #{colorspace} /BitsPerComponent 8 " \
-        "#{smask ? "/SMask #{smask} 0 R " : ''}/Filter /FlateDecode /Length #{body.bytesize} >>\nstream\n".b + body + "\nendstream".b
-    end
-
-    def write(objects, root, info)
-      buf = +"%PDF-1.4\n%\xE2\xE3\xCF\xD3\n".b
-      offsets = []
-      objects.each_with_index do |body, i|
-        offsets << buf.bytesize
-        buf << "#{i + 1} 0 obj\n".b << body.to_s.b << "\nendobj\n".b
-      end
-      xref = buf.bytesize
-      buf << "xref\n0 #{objects.length + 1}\n0000000000 65535 f \n".b
-      offsets.each { |off| buf << format("%010d 00000 n \n", off).b }
-      buf << "trailer\n<< /Size #{objects.length + 1} /Root #{root} 0 R /Info #{info} 0 R >>\nstartxref\n#{xref}\n%%EOF\n".b
-      buf
-    end
-
-    def pdf_string(str)
-      str.to_s.encode("Windows-1252", invalid: :replace, undef: :replace, replace: "?").b
-         .gsub("\\".b, "\\\\\\\\".b).gsub("(".b, "\\(".b).gsub(")".b, "\\)".b)
-    end
-
-    def fmt(num)
-      v = num.to_f.round(3)
-      v == v.to_i ? v.to_i.to_s : v.to_s
+      pdf.page_parts
     end
   end
 

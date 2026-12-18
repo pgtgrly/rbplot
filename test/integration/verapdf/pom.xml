@@ -1,0 +1,15 @@
+<!-- Fetches the veraPDF validator for test/integration/pdf_standards.rb:
+     mvn -q -f test/integration/verapdf/pom.xml dependency:copy-dependencies -DoutputDirectory=libs -->
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>rbplot</groupId>
+  <artifactId>verapdf-runner</artifactId>
+  <version>1</version>
+  <dependencies>
+    <dependency>
+      <groupId>org.verapdf.apps</groupId>
+      <artifactId>greenfield-apps</artifactId>
+      <version>1.28.1</version>
+    </dependency>
+  </dependencies>
+</project>

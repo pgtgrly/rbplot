@@ -304,6 +304,11 @@ module Rbplot
         sx = x.to_f * @scale
         sy = y.to_f * @scale
         rgb = Color.hex_to_rgb(color)
+        if Fonts.needed?(str) && Fonts.available? && Fonts.covers?(str, bold: weight.to_i >= 600)
+          return draw_truetype_text(sx, sy, str, rgb, size.to_f * @scale, weight.to_i >= 600, anchor, baseline,
+                                    rotate.to_f, alpha.to_f)
+        end
+
         sz = [size.to_f, 7.5].max * @scale
         scale = sz / 6.2
         bold = weight.to_i >= 600
@@ -354,6 +359,110 @@ module Rbplot
       end
 
       private
+
+      # Shaped TrueType text (Indic, Arabic, CJK...): glyph outlines filled with anti-aliasing.
+      def draw_truetype_text(sx, sy, str, rgb, sz, bold, anchor, baseline, rotate, alpha)
+        layout = Fonts.layout(str, size: sz, bold: bold)
+        dx = case anchor.to_sym
+             when :middle then -layout.width * 0.5
+             when :end then -layout.width
+             else 0.0
+             end
+        dy = baseline.to_sym == :central ? sz * 0.33 : 0.0
+        rad = rotate * Math::PI / 180.0
+        cos_r = Math.cos(rad)
+        sin_r = Math.sin(rad)
+        polys = []
+        layout.glyphs.each do |g|
+          k = sz / g.font.units_per_em
+          g.font.polygons(g.gid).each do |poly|
+            next if poly.length < 3
+
+            polys << poly.map do |fx, fy|
+              lx = dx + g.x + fx * k
+              ly = dy - g.y - fy * k
+              [sx + lx * cos_r - ly * sin_r, sy + lx * sin_r + ly * cos_r]
+            end
+          end
+        end
+        fill_nonzero_aa(polys, rgb, alpha)
+      end
+
+      # Fills polygons with the nonzero winding rule, 4 sub-scanlines per pixel row and exact
+      # horizontal coverage, so overlapping glyph contours and holes come out right.
+      def fill_nonzero_aa(polys, rgb, alpha)
+        edges = []
+        polys.each do |pts|
+          n = pts.length
+          n.times do |i|
+            ax, ay = pts[i]
+            bx, by = pts[(i + 1) % n]
+            next if ay == by || !ax.finite? || !bx.finite?
+
+            edges << (ay < by ? [ax, ay, bx, by, 1] : [bx, by, ax, ay, -1])
+          end
+        end
+        return if edges.empty?
+
+        clip = @clip_stack.last
+        y0 = [edges.map { |e| e[1] }.min.floor, clip[1]].max
+        y1 = [edges.map { |e| e[3] }.max.ceil - 1, clip[3]].min
+        xs_all = edges.flat_map { |e| [e[0], e[2]] }
+        x0 = [xs_all.min.floor, clip[0]].max
+        x1 = [xs_all.max.ceil, clip[2]].min
+        return if y0 > y1 || x0 > x1
+
+        width = x1 - x0 + 1
+        sub = 4
+        (y0..y1).each do |py|
+          row = edges.select { |e| e[1] < py + 1 && e[3] > py }
+          next if row.empty?
+
+          cov = Array.new(width, 0.0)
+          sub.times do |s|
+            sy = py + (s + 0.5) / sub
+            crossings = []
+            row.each do |ex0, ey0, ex1, ey1, d|
+              next if sy < ey0 || sy >= ey1
+
+              crossings << [ex0 + (sy - ey0) * (ex1 - ex0) / (ey1 - ey0), d]
+            end
+            next if crossings.empty?
+
+            crossings.sort_by!(&:first)
+            wind = 0
+            start = nil
+            crossings.each do |cx, d|
+              before = wind
+              wind += d
+              if before.zero? && !wind.zero?
+                start = cx
+              elsif !before.zero? && wind.zero?
+                add_coverage(cov, start - x0, cx - x0, 1.0 / sub)
+              end
+            end
+          end
+          cov.each_with_index do |c, i|
+            blend_pixel(x0 + i, py, rgb, alpha * (c > 1.0 ? 1.0 : c)) if c > 0.004
+          end
+        end
+      end
+
+      def add_coverage(cov, a, b, weight)
+        a = a.clamp(0.0, cov.length.to_f)
+        b = b.clamp(0.0, cov.length.to_f)
+        return if b <= a
+
+        ia = a.floor
+        ib = b.floor
+        if ia == ib
+          cov[ia] += (b - a) * weight if ia < cov.length
+          return
+        end
+        cov[ia] += (ia + 1 - a) * weight
+        (ia + 1...ib).each { |i| cov[i] += weight }
+        cov[ib] += (b - ib) * weight if ib < cov.length
+      end
 
       def scale_dasharray(dasharray)
         return dasharray if dasharray.nil? || dasharray == :none || (@scale - 1.0).abs < 1e-6

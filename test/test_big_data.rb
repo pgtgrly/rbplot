@@ -3,6 +3,7 @@
 require "minitest/autorun"
 require "zlib"
 require "rbplot"
+require_relative "test_helper"
 
 # Large-data behaviour: dense scatter layers are rasterized into one embedded
 # image on SVG / HTML / PDF / PNG, and long lines are LTTB-downsampled.
@@ -48,12 +49,10 @@ class TestBigData < Minitest::Test
     pdf = dense_figure(10_000).to_pdf
     assert pdf.include?("/Subtype /Image".b), "missing image XObject"
     assert pdf.include?("/SMask".b), "missing soft mask"
-    assert pdf.include?("/XObject << /Im1".b), "image not in page resources"
-    content = pdf[/4 0 obj\n<< \/Length (\d+) \/Filter \/FlateDecode >>\nstream\n/n]
-    refute_nil content, "content stream object not found"
-    start = pdf.index(content) + content.bytesize
-    ops = Zlib::Inflate.inflate(pdf.byteslice(start, Regexp.last_match(1).to_i))
-    assert_includes ops, "/Im1 Do", "content stream must paint the image"
+    image = pdf[%r{/XObject << /(\w*Im1) \d+ 0 R}, 1]
+    refute_nil image, "image not in page resources"
+    ops = pdf_page_ops(pdf)
+    assert_includes ops, "/#{image} Do", "content stream must paint the image"
 
     # Every xref offset must point at the start of its object.
     xref_at = pdf[/startxref\n(\d+)/, 1].to_i

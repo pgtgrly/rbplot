@@ -360,9 +360,27 @@ module Rbplot
       html.respond_to?(:html_safe) ? html.html_safe : html
     end
 
-    # Zero-dependency pure-Ruby vector PDF 1.4 binary string.
-    def to_pdf
+    # Zero-dependency pure-Ruby vector PDF binary string.
+    #
+    #   fig.to_pdf                       # PDF 1.4, Standard 14 fonts (TrueType embedded only for scripts they lack)
+    #   fig.to_pdf(tagged: true)         # structure tree: a Figure with alt text, /Lang, MarkInfo
+    #   fig.to_pdf(pdfa: true)           # PDF/A-2b: embedded fonts, XMP, sRGB output intent (implies tagged)
+    #   fig.to_pdf(pdfua: true)          # PDF/UA-1: tagged, embedded fonts, alt text (combine with pdfa: true)
+    #   fig.to_pdf(color: :cmyk)         # DeviceCMYK colours and images for print
+    #   fig.to_pdf(embed_fonts: true)    # embed a TrueType stand-in for Helvetica too
+    #
+    # `alt:` overrides the generated alt text; `lang:` sets the document language (default "en").
+    def to_pdf(tagged: false, pdfa: false, pdfua: false, color: :rgb, icc_profile: nil, embed_fonts: false, lang: nil,
+               alt: nil, title: nil)
       backend_instance = Backends.build(:pdf, self)
+      if tagged || pdfa || pdfua || color.to_s != "rgb" || embed_fonts || lang || alt || title
+        tagged ||= pdfa || pdfua
+        backend_instance.options = {
+          tagged: tagged, pdfa: pdfa, pdfua: pdfua, color: color, icc_profile: icc_profile, embed_fonts: embed_fonts,
+          lang: lang, title: title || @suptitle || @axes.filter_map { |a| a.title if a.respond_to?(:title) && a.title.is_a?(String) && !a.title.empty? }.first,
+          alt: alt || (tagged ? Agent::Describe.summarize(self).alt_text : nil)
+        }
+      end
       render_to(backend_instance)
       backend_instance.to_pdf
     end
@@ -517,14 +535,14 @@ module Rbplot
     # `.txt` -> Braille terminal art, `.json` -> Vector Scene Graph JSON, other formats -> configured backend.
     # dpi: (Matplotlib compatibility) sets PNG resolution relative to 100 dpi, so
     # dpi: 200 writes a 2x image; vector formats ignore it. scale: sets it directly.
-    def save(path, backend: nil, dpi: nil, scale: nil, embed_spec: Rbplot.config.embed_spec, **_ignored)
+    def save(path, backend: nil, dpi: nil, scale: nil, embed_spec: Rbplot.config.embed_spec, **pdf_opts)
       target = backend ? normalize_backend(backend) : infer_backend_for_path(path)
       png_scale = (scale || (dpi ? dpi.to_f / 100.0 : 1.0)).to_f.clamp(1.0, 4.0)
       case target
       when :svg
         File.write(path, to_svg(embed_spec: embed_spec))
       when :pdf
-        File.binwrite(path, to_pdf)
+        File.binwrite(path, to_pdf(**pdf_opts.slice(:tagged, :pdfa, :pdfua, :color, :icc_profile, :embed_fonts, :lang, :alt, :title)))
       when :png
         File.binwrite(path, to_png(scale: png_scale, embed_spec: embed_spec))
       when :html
