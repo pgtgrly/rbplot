@@ -86,3 +86,51 @@ class TestDeprecation < Minitest::Test
     assert $?.success?, out
   end
 end
+
+# Chart specs come from people and models: they must not read local files or write outside
+# the working directory.
+class TestSpecFileAccess < Minitest::Test
+  def spec_with_map(map)
+    JSON.generate({ schema: "rbplot.spec.v1", series: [{ type: "choropleth", values: { "a" => 1 }, map: map }] })
+  end
+
+  def test_specs_cannot_read_files_through_map
+    Dir.mktmpdir do |dir|
+      secret = File.join(dir, "secret.geojson")
+      File.write(secret, "TOP-SECRET-CONTENT not json")
+      err = assert_raises(Rbplot::InvalidDataError) { Rbplot.from_spec(spec_with_map(secret)) }
+      refute_includes err.message, "TOP-SECRET"
+      assert_includes err.message, "Rbplot::Geo.register"
+      err = assert_raises(Rbplot::InvalidDataError) { Rbplot.from_spec(spec_with_map(secret), allow_files: true) }
+      refute_includes err.message, "TOP-SECRET", "parse errors never echo file contents"
+    end
+  end
+
+  def test_inline_geojson_and_registered_maps_still_work
+    square = { type: "FeatureCollection", features: [{ type: "Feature", properties: { name: "Sq" },
+                                                      geometry: { type: "Polygon", coordinates: [[[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]]] } }] }
+    assert_kind_of Rbplot::Figure, Rbplot.from_spec(spec_with_map(JSON.generate(square)))
+    Dir.mktmpdir do |dir|
+      path = File.join(dir, "sq.geojson")
+      File.write(path, JSON.generate(square))
+      Rbplot::Geo.register(:test_square, path)
+      assert_includes Rbplot.from_spec(spec_with_map("test_square")).to_svg, "<svg"
+    end
+  end
+
+  def test_mcp_output_path_stays_in_the_working_directory
+    Dir.mktmpdir do |dir|
+      Dir.chdir(dir) do
+        tools = Rbplot::Agent::Tools
+        spec = { schema: "rbplot.spec.v1", series: [{ type: "line", y: [1, 2, 3] }] }
+        ok = tools.execute("rbplot_render", { "spec" => spec, "format" => "svg", "output_path" => "chart.svg" })
+        assert ok[:ok], ok[:error]
+        assert File.exist?(File.join(dir, "chart.svg"))
+        bad = tools.execute("rbplot_render", { "spec" => spec, "format" => "svg", "output_path" => "../escape.svg" })
+        refute bad[:ok], "writing outside the folder is refused"
+        assert_includes bad[:error], "output_path must be inside"
+        refute File.exist?(File.join(File.dirname(dir), "escape.svg"))
+      end
+    end
+  end
+end

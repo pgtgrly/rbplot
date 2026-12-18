@@ -423,7 +423,23 @@ module Rbplot
         end
       end
 
+      # Files written for a tool call stay inside the working directory (or RBPLOT_MCP_OUTPUT_DIR):
+      # tool arguments come from a model, which may be following instructions planted in data.
+      def safe_output_path(path)
+        return nil if path.nil? || path.to_s.empty?
+
+        root = File.realpath(ENV.fetch("RBPLOT_MCP_OUTPUT_DIR", Dir.pwd))
+        full = File.expand_path(path.to_s, root)
+        parent = File.realpath(File.dirname(full)) rescue nil # rubocop:disable Style/RescueModifier
+        unless parent && (parent == root || parent.start_with?("#{root}#{File::SEPARATOR}")) && !File.symlink?(full)
+          raise InvalidDataError, "output_path must be inside #{root} (set RBPLOT_MCP_OUTPUT_DIR to choose another folder)"
+        end
+
+        full
+      end
+
       def package_figure_output(fig, format:, output_path:, include_audit:, include_description:, scale: 1.0, extra: {})
+        output_path = safe_output_path(output_path)
         payload = { format: format, width: fig.width, height: fig.height }.merge(extra)
         image_base64 = nil
         app_svg = nil

@@ -135,8 +135,12 @@ module Rbplot
   # --- SOTA Agent-Native APIs ---
 
   # Compiles a declarative Chart Spec v1 (Hash or JSON string) into a full `Rbplot::Figure`.
-  def self.from_spec(spec, validate: true)
-    Agent::Spec.from_spec(spec, validate: validate)
+  #
+  # Specs often come from people or language models, so by default a spec cannot make rbplot
+  # read local files: maps must be bundled names, names your app registered with
+  # Rbplot::Geo.register, or inline GeoJSON. Pass `allow_files: true` for specs you wrote.
+  def self.from_spec(spec, validate: true, allow_files: false)
+    Agent::Spec.from_spec(spec, validate: validate, allow_files: allow_files)
   end
 
   # Validates a Chart Spec v1 Hash/JSON and returns structured diagnostics with DidYouMean suggestions.

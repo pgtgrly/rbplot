@@ -37,6 +37,28 @@ module Rbplot
 
     module_function
 
+    # Runs the block with map sources limited to bundled maps, registered names and inline
+    # GeoJSON: no file paths (Chart Specs from people or models must not read local files).
+    def restrict_sources
+      previous = Thread.current[:rbplot_restricted_maps]
+      Thread.current[:rbplot_restricted_maps] = true
+      yield
+    ensure
+      Thread.current[:rbplot_restricted_maps] = previous
+    end
+
+    def unrestricted
+      previous = Thread.current[:rbplot_restricted_maps]
+      Thread.current[:rbplot_restricted_maps] = false
+      yield
+    ensure
+      Thread.current[:rbplot_restricted_maps] = previous
+    end
+
+    def restricted_sources?
+      Thread.current[:rbplot_restricted_maps] == true
+    end
+
     # Returns an Array of Feature (rings are [[lon, lat], ...] outer rings).
     def features(map, key: nil, worldview: nil, detail: nil)
       name = bundled_name(map)
@@ -46,7 +68,13 @@ module Rbplot
         return @cache[[name, view, level]] ||= build_bundled(name, view, level)
       end
       if (reg = map.respond_to?(:to_sym) && @registry[map.to_sym])
-        return @cache[[:registered, map.to_sym]] ||= load_source(reg[:source], key || reg[:key])
+        # The app registered this source, so it may be a file even while specs are restricted.
+        return @cache[[:registered, map.to_sym]] ||= unrestricted { load_source(reg[:source], key || reg[:key]) }
+      end
+      if restricted_sources? && map.is_a?(String) && !map.lstrip.start_with?("{")
+        raise InvalidDataError, "map: #{map[0, 60].inspect} is not a bundled or registered map. Chart specs cannot " \
+                                "read files: register it in Ruby with Rbplot::Geo.register(:name, path) and use " \
+                                "map: \"name\", or pass inline GeoJSON"
       end
 
       load_source(map, key)
@@ -54,7 +82,7 @@ module Rbplot
 
     def bundled_name(map)
       return map if map.is_a?(Symbol) && BUNDLED.include?(map)
-      return map.to_sym if map.is_a?(String) && BUNDLED.include?(map.to_sym) && !File.exist?(map)
+      return map.to_sym if map.is_a?(String) && BUNDLED.include?(map.to_sym) && (restricted_sources? || !File.exist?(map))
 
       nil
     end
@@ -280,7 +308,13 @@ module Rbplot
     def load_geojson(source, key)
       data = case source
              when Hash then source
-             when String then JSON.parse(File.exist?(source) ? File.read(source, encoding: "UTF-8") : source)
+             when String
+               begin
+                 JSON.parse(!restricted_sources? && File.exist?(source) ? File.read(source, encoding: "UTF-8") : source)
+               rescue JSON::ParserError
+                 # Never echo the input: it may be the contents of a file.
+                 raise InvalidDataError, "map: is not valid GeoJSON"
+               end
              else raise InvalidDataError, "map: must be :world, :india, :usa, a registered name, a GeoJSON Hash, JSON string or path, or a .shp path"
              end
       data = deep_stringify(data)

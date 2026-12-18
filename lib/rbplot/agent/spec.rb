@@ -71,7 +71,7 @@ module Rbplot
       module_function
 
       # Compiles a JSON string or Ruby Hash into a full `Rbplot::Figure`.
-      def from_spec(input, validate: true)
+      def from_spec(input, validate: true, allow_files: false)
         raw = parse_input(input)
         spec = deep_symbolize(raw)
         if validate
@@ -82,7 +82,7 @@ module Rbplot
           end
         end
 
-        build_figure(spec)
+        allow_files ? build_figure(spec) : Geo.restrict_sources { build_figure(spec) }
       end
 
       # Validates a spec Hash/JSON and returns an Array of structured diagnostic hashes (`[]` when valid).
