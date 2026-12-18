@@ -1125,7 +1125,7 @@ module Rbplot
       def initialize(matrix, cmap: :viridis, vmin: nil, vmax: nil,
                      annotate: false, fmt: "%.2f", alpha: 1.0, zorder: 1)
         super(zorder: zorder, alpha: alpha)
-        @matrix = matrix.map { |row| Data.to_array(row).map(&:to_f) }
+        @matrix = Data.to_matrix(matrix)
         raise InvalidDataError, "Heatmap requires a non-empty 2D array" if @matrix.empty? || @matrix.first.empty?
 
         @nrows = @matrix.length

@@ -805,7 +805,7 @@ module Rbplot
 
       # ML Confusion Matrix with optional row-normalization and accuracy summary.
       def confusion_matrix(matrix, labels: nil, normalize: false, cmap: :blues, colorbar: true)
-        rows = matrix.map { |r| r.map(&:to_f) }
+        rows = Data.to_matrix(matrix)
         n = rows.length
         lbls = labels ? labels.map(&:to_s) : (0...n).map { |i| "Class #{i}" }
         display_mat = if normalize

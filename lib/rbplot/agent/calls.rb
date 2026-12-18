@@ -131,6 +131,11 @@ module Rbplot
         when Range then [json_value(value.begin), json_value(value.end)]
         when Numeric, String, true, false, nil then value
         else
+          # DataFrames, ActiveRecord relations and query results export as row objects;
+          # Numo::NArray, Polars::Series and other array-likes as plain arrays.
+          return json_value(Data.to_rows(value)) if Data.tabular?(value)
+          return json_value(value.to_a) if value.respond_to?(:to_a)
+
           raise SpecError, "Cannot serialize #{value.class} (#{value.inspect[0, 40]}) into a Chart Spec"
         end
       end

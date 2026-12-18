@@ -1,0 +1,11 @@
+# frozen_string_literal: true
+
+# rbplot: zero-dependency charts for Rails. https://pranavgarg.in/rbplot/
+
+# Theme used by rbplot_* view helpers when none is passed. Options:
+#   :rails, :impeccable, :adaptive (follows the visitor's light/dark preference),
+#   :dark, :publication, :minimal, :matplotlib
+Rbplot::Rails.default_theme = :<%= @theme %>
+
+# Theme for figures built directly with Rbplot.subplots / Rbplot.figure.
+Rbplot::Style.use(:<%= @theme %>)

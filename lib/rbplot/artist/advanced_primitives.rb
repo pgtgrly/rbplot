@@ -166,8 +166,11 @@ module Rbplot
 
       # Normalizes 1D or 2D meshgrid coordinate inputs for contour / quiver.
       def normalize_grid(x, y, z)
-        z_mat = z.map { |row| Data.to_array(row).map(&:to_f) }
+        z_mat = Data.to_matrix(z)
         raise InvalidDataError, "Grid Z must be a non-empty 2D array" if z_mat.empty? || z_mat.first.empty?
+
+        x = Data.to_array(x) unless x.nil?
+        y = Data.to_array(y) unless y.nil?
 
         ny = z_mat.length
         nx = z_mat.first.length
@@ -706,6 +709,7 @@ module Rbplot
       def initialize(x, y, u, v, color: nil, cmap: nil, scale: nil,
                      linewidth: 1.4, alpha: 0.92, label: nil, zorder: 3)
         super(zorder: zorder, alpha: alpha, label: label)
+        x, y, u, v = [x, y, u, v].map { |a| Data.plain(a) }
         if u.first.is_a?(Array)
           xs, ys, u_mat = MathHelpers.normalize_grid(x, y, u)
           _, _, v_mat = MathHelpers.normalize_grid(x, y, v)

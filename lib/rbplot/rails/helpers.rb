@@ -4,6 +4,16 @@ require_relative "../artist/figure"
 
 module Rbplot
   module Rails
+    class << self
+      # Theme used by every rbplot_* view helper when none is passed. Set it in
+      # config/initializers/rbplot.rb (`rails generate rbplot:install` creates one).
+      attr_writer :default_theme
+
+      def default_theme
+        @default_theme || :rails
+      end
+    end
+
     # ActionView helpers for zero-dependency server-side charts in Rails apps
     # (ERB, ViewComponent, Hotwire/Turbo Frames, ActionMailer PNGs, PDFs, and interactive widgets).
     #
@@ -19,7 +29,7 @@ module Rbplot
     #   <%= rbplot_email_image_tag(@report_figure, alt: "Weekly KPI Summary") %>
     module Helpers
       # Renders a custom Rbplot Figure block as inline `html_safe` SVG (or interactive widget if `interactive: true`).
-      def rbplot_chart(width: 720, height: 400, theme: :rails, css_class: "rbplot-chart",
+      def rbplot_chart(width: 720, height: 400, theme: Rbplot::Rails.default_theme, css_class: "rbplot-chart",
                          interactive: false, **fig_opts, &block)
         fig, ax = Rbplot::Figure.subplots(1, 1, width: width, height: height, theme: theme, **fig_opts)
         if block
@@ -33,13 +43,13 @@ module Rbplot
       end
 
       # Renders a self-contained interactive HTML chart widget (crosshair readout, legend toggles, SVG export).
-      def rbplot_interactive_chart(width: 720, height: 400, theme: :rails, **fig_opts, &block)
+      def rbplot_interactive_chart(width: 720, height: 400, theme: Rbplot::Rails.default_theme, **fig_opts, &block)
         rbplot_chart(width: width, height: height, theme: theme, interactive: true, **fig_opts, &block)
       end
 
       # One-liner line chart accepting a Hash (`{ Date => count }`), Array, or multi-series Hash.
       def rbplot_line_chart(data, title: nil, subtitle: nil, caption: nil, xlabel: nil, ylabel: nil,
-                              width: 720, height: 380, theme: :rails,
+                              width: 720, height: 380, theme: Rbplot::Rails.default_theme,
                               css_class: "rbplot-chart", marker: :solid_circle,
                               yformatter: :auto, direct_labels: false, interactive: false, **plot_opts)
         fig, ax = Rbplot::Figure.subplots(1, 1, width: width, height: height, theme: theme, caption: caption)
@@ -62,7 +72,7 @@ module Rbplot
       end
 
       def rbplot_area_chart(data, title: nil, subtitle: nil, caption: nil, xlabel: nil, ylabel: nil,
-                              width: 720, height: 380, theme: :rails,
+                              width: 720, height: 380, theme: Rbplot::Rails.default_theme,
                               css_class: "rbplot-chart", yformatter: :auto, interactive: false, **plot_opts)
         fig, ax = Rbplot::Figure.subplots(1, 1, width: width, height: height, theme: theme, caption: caption)
         ax.title = title if title
@@ -84,7 +94,7 @@ module Rbplot
 
       def rbplot_bar_chart(data, title: nil, subtitle: nil, caption: nil, xlabel: nil, ylabel: nil,
                              horizontal: false, width: 720, height: 380,
-                             theme: :rails, css_class: "rbplot-chart",
+                             theme: Rbplot::Rails.default_theme, css_class: "rbplot-chart",
                              yformatter: :auto, interactive: false, **plot_opts)
         fig, ax = Rbplot::Figure.subplots(1, 1, width: width, height: height, theme: theme, caption: caption)
         ax.title = title if title
@@ -104,7 +114,7 @@ module Rbplot
 
       def rbplot_grouped_bar_chart(data, categories: nil, title: nil, subtitle: nil, caption: nil,
                                      xlabel: nil, ylabel: nil, width: 720, height: 380,
-                                     theme: :rails, css_class: "rbplot-chart",
+                                     theme: Rbplot::Rails.default_theme, css_class: "rbplot-chart",
                                      yformatter: :auto, interactive: false, **plot_opts)
         fig, ax = Rbplot::Figure.subplots(1, 1, width: width, height: height, theme: theme, caption: caption)
         ax.title = title if title
@@ -117,7 +127,7 @@ module Rbplot
       end
 
       def rbplot_scatter_chart(x_or_data, y = nil, title: nil, subtitle: nil, caption: nil,
-                                 xlabel: nil, ylabel: nil, width: 720, height: 380, theme: :rails,
+                                 xlabel: nil, ylabel: nil, width: 720, height: 380, theme: Rbplot::Rails.default_theme,
                                  css_class: "rbplot-chart", interactive: false, **plot_opts)
         fig, ax = Rbplot::Figure.subplots(1, 1, width: width, height: height, theme: theme, caption: caption)
         ax.title = title if title
@@ -129,7 +139,7 @@ module Rbplot
       end
 
       def rbplot_pie_chart(data, title: nil, subtitle: nil, caption: nil, donut: 0.52,
-                             width: 520, height: 380, theme: :rails,
+                             width: 520, height: 380, theme: Rbplot::Rails.default_theme,
                              css_class: "rbplot-chart", **plot_opts)
         fig, ax = Rbplot::Figure.subplots(1, 1, width: width, height: height, theme: theme, caption: caption)
         ax.title = title if title
@@ -140,7 +150,7 @@ module Rbplot
       end
 
       def rbplot_histogram_chart(values, bins: :auto, title: nil, subtitle: nil, caption: nil,
-                                   xlabel: nil, ylabel: "Count", width: 720, height: 380, theme: :rails,
+                                   xlabel: nil, ylabel: "Count", width: 720, height: 380, theme: Rbplot::Rails.default_theme,
                                    css_class: "rbplot-chart", **plot_opts)
         fig, ax = Rbplot::Figure.subplots(1, 1, width: width, height: height, theme: theme, caption: caption)
         ax.title = title if title
@@ -152,7 +162,7 @@ module Rbplot
       end
 
       def rbplot_heatmap_chart(matrix, title: nil, subtitle: nil, caption: nil,
-                                 width: 640, height: 420, theme: :rails,
+                                 width: 640, height: 420, theme: Rbplot::Rails.default_theme,
                                  css_class: "rbplot-chart", **plot_opts)
         fig, ax = Rbplot::Figure.subplots(1, 1, width: width, height: height, theme: theme, caption: caption)
         ax.title = title if title
@@ -163,7 +173,7 @@ module Rbplot
 
       def rbplot_boxplot_chart(datasets, title: nil, subtitle: nil, caption: nil,
                                  xlabel: nil, ylabel: nil, width: 720, height: 380,
-                                 theme: :rails, css_class: "rbplot-chart", **plot_opts)
+                                 theme: Rbplot::Rails.default_theme, css_class: "rbplot-chart", **plot_opts)
         fig, ax = Rbplot::Figure.subplots(1, 1, width: width, height: height, theme: theme, caption: caption)
         ax.title = title if title
         ax.subtitle = subtitle if subtitle
@@ -175,7 +185,7 @@ module Rbplot
 
       def rbplot_violin_chart(datasets, title: nil, subtitle: nil, caption: nil,
                                 xlabel: nil, ylabel: nil, width: 720, height: 380,
-                                theme: :rails, css_class: "rbplot-chart", **plot_opts)
+                                theme: Rbplot::Rails.default_theme, css_class: "rbplot-chart", **plot_opts)
         fig, ax = Rbplot::Figure.subplots(1, 1, width: width, height: height, theme: theme, caption: caption)
         ax.title = title if title
         ax.subtitle = subtitle if subtitle
@@ -187,7 +197,7 @@ module Rbplot
 
       def rbplot_kde_chart(values, title: nil, subtitle: nil, caption: nil,
                              xlabel: nil, ylabel: "Density", width: 720, height: 380,
-                             theme: :rails, css_class: "rbplot-chart", **plot_opts)
+                             theme: Rbplot::Rails.default_theme, css_class: "rbplot-chart", **plot_opts)
         fig, ax = Rbplot::Figure.subplots(1, 1, width: width, height: height, theme: theme, caption: caption)
         ax.title = title if title
         ax.subtitle = subtitle if subtitle
@@ -200,7 +210,7 @@ module Rbplot
       def rbplot_candlestick_chart(open_vals, high_vals, low_vals, close_vals,
                                      x: nil, title: nil, subtitle: nil, caption: nil,
                                      xlabel: nil, ylabel: nil, width: 720, height: 380,
-                                     theme: :rails, css_class: "rbplot-chart", **plot_opts)
+                                     theme: Rbplot::Rails.default_theme, css_class: "rbplot-chart", **plot_opts)
         fig, ax = Rbplot::Figure.subplots(1, 1, width: width, height: height, theme: theme, caption: caption)
         ax.title = title if title
         ax.subtitle = subtitle if subtitle
@@ -212,7 +222,7 @@ module Rbplot
 
       # Renders a minimal zero-chrome inline sparkline SVG for Rails admin tables & KPI badges.
       def rbplot_sparkline(values, width: 120, height: 30, color: nil, fill: true,
-                             smooth: false, endpoint: true, theme: :rails, css_class: "rbplot-sparkline")
+                             smooth: false, endpoint: true, theme: Rbplot::Rails.default_theme, css_class: "rbplot-sparkline")
         Rbplot::Sparkline.new(
           values, width: width, height: height, color: color, fill: fill,
           smooth: smooth, endpoint: endpoint, theme: theme
@@ -220,7 +230,7 @@ module Rbplot
       end
 
       def rbplot_waterfall_chart(data, title: nil, subtitle: nil, caption: nil,
-                                   ylabel: nil, width: 720, height: 390, theme: :rails,
+                                   ylabel: nil, width: 720, height: 390, theme: Rbplot::Rails.default_theme,
                                    css_class: "rbplot-chart", yformatter: :auto, **plot_opts)
         fig, ax = Rbplot::Figure.subplots(1, 1, width: width, height: height, theme: theme, caption: caption)
         ax.title = title if title
@@ -232,7 +242,7 @@ module Rbplot
       end
 
       def rbplot_calendar_heatmap(date_counts, title: nil, subtitle: nil, caption: nil,
-                                    width: 760, height: 220, theme: :rails,
+                                    width: 760, height: 220, theme: Rbplot::Rails.default_theme,
                                     css_class: "rbplot-chart", **plot_opts)
         fig, ax = Rbplot::Figure.subplots(1, 1, width: width, height: height, theme: theme, caption: caption)
         ax.title = title if title
@@ -242,7 +252,7 @@ module Rbplot
       end
 
       def rbplot_funnel_chart(data, title: nil, subtitle: nil, caption: nil,
-                                width: 640, height: 380, theme: :rails,
+                                width: 640, height: 380, theme: Rbplot::Rails.default_theme,
                                 css_class: "rbplot-chart", **plot_opts)
         fig, ax = Rbplot::Figure.subplots(1, 1, width: width, height: height, theme: theme, caption: caption)
         ax.title = title if title
@@ -252,7 +262,7 @@ module Rbplot
       end
 
       def rbplot_sankey_chart(flows, title: nil, subtitle: nil, caption: nil,
-                                width: 760, height: 420, theme: :rails,
+                                width: 760, height: 420, theme: Rbplot::Rails.default_theme,
                                 css_class: "rbplot-chart", **plot_opts)
         fig, ax = Rbplot::Figure.subplots(1, 1, width: width, height: height, theme: theme, caption: caption)
         ax.title = title if title
@@ -262,7 +272,7 @@ module Rbplot
       end
 
       def rbplot_treemap_chart(data, title: nil, subtitle: nil, caption: nil,
-                                 width: 720, height: 400, theme: :rails,
+                                 width: 720, height: 400, theme: Rbplot::Rails.default_theme,
                                  css_class: "rbplot-chart", **plot_opts)
         fig, ax = Rbplot::Figure.subplots(1, 1, width: width, height: height, theme: theme, caption: caption)
         ax.title = title if title
@@ -272,7 +282,7 @@ module Rbplot
       end
 
       def rbplot_cohort_heatmap(cohorts, title: nil, subtitle: nil, caption: nil,
-                                  width: 760, height: 380, theme: :rails,
+                                  width: 760, height: 380, theme: Rbplot::Rails.default_theme,
                                   css_class: "rbplot-chart", **plot_opts)
         fig, ax = Rbplot::Figure.subplots(1, 1, width: width, height: height, theme: theme, caption: caption)
         ax.title = title if title
@@ -282,7 +292,7 @@ module Rbplot
       end
 
       def rbplot_bullet_chart(metrics, title: nil, subtitle: nil, caption: nil,
-                                width: 720, height: 300, theme: :rails,
+                                width: 720, height: 300, theme: Rbplot::Rails.default_theme,
                                 css_class: "rbplot-chart", **plot_opts)
         fig, ax = Rbplot::Figure.subplots(1, 1, width: width, height: height, theme: theme, caption: caption)
         ax.title = title if title
@@ -292,7 +302,7 @@ module Rbplot
       end
 
       def rbplot_fan_chart(x_vals, p50:, title: nil, subtitle: nil, caption: nil,
-                             ylabel: nil, width: 720, height: 400, theme: :rails,
+                             ylabel: nil, width: 720, height: 400, theme: Rbplot::Rails.default_theme,
                              css_class: "rbplot-chart", **plot_opts)
         fig, ax = Rbplot::Figure.subplots(1, 1, width: width, height: height, theme: theme, caption: caption)
         ax.title = title if title
@@ -303,7 +313,7 @@ module Rbplot
       end
 
       def rbplot_confusion_matrix(matrix, labels: nil, normalize: false, title: nil,
-                                    width: 560, height: 440, theme: :rails,
+                                    width: 560, height: 440, theme: Rbplot::Rails.default_theme,
                                     css_class: "rbplot-chart", **plot_opts)
         fig, ax = Rbplot::Figure.subplots(1, 1, width: width, height: height, theme: theme)
         ax.title = title if title
@@ -312,25 +322,25 @@ module Rbplot
       end
 
       def rbplot_roc_curve(y_true, y_score, title: nil, width: 580, height: 440,
-                             theme: :rails, css_class: "rbplot-chart", **plot_opts)
+                             theme: Rbplot::Rails.default_theme, css_class: "rbplot-chart", **plot_opts)
         fig, ax = Rbplot::Figure.subplots(1, 1, width: width, height: height, theme: theme)
         ax.title = title if title
         ax.roc_curve(y_true, y_score, **plot_opts)
         fig.to_html(css_class: css_class)
       end
 
-      def rbplot_facet_chart(data, css_class: "rbplot-chart", theme: :rails, **opts, &block)
+      def rbplot_facet_chart(data, css_class: "rbplot-chart", theme: Rbplot::Rails.default_theme, **opts, &block)
         fig = Rbplot.facet(data, theme: theme, **opts, &block)
         fig.to_html(css_class: css_class)
       end
 
-      def rbplot_auto_chart(data, interactive: false, css_class: "rbplot-chart", theme: :rails, **opts)
+      def rbplot_auto_chart(data, interactive: false, css_class: "rbplot-chart", theme: Rbplot::Rails.default_theme, **opts)
         fig = Rbplot.auto(data, theme: theme, **opts)
         interactive ? fig.to_interactive_html : fig.to_html(css_class: css_class)
       end
 
       # Wraps any Rbplot chart inside a Hotwire `<turbo-frame>` for live Turbo Stream replacements.
-      def rbplot_turbo_frame(frame_id, src: nil, width: 720, height: 400, theme: :rails,
+      def rbplot_turbo_frame(frame_id, src: nil, width: 720, height: 400, theme: Rbplot::Rails.default_theme,
                                interactive: false, **fig_opts, &block)
         inner = rbplot_chart(width: width, height: height, theme: theme, interactive: interactive, **fig_opts, &block)
         src_attr = src ? %( src="#{src.to_s.gsub('"', '&quot;')}") : ""

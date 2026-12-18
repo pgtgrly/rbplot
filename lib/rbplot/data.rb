@@ -28,6 +28,22 @@ module Rbplot
       [lo, hi]
     end
 
+    # Converts a 2D input (nested Arrays, Numo::NArray, Matrix, DataFrame-like rows)
+    # into an Array of Float Arrays.
+    def to_matrix(obj)
+      rows = obj.is_a?(Array) ? obj : (obj.respond_to?(:to_a) ? obj.to_a : obj)
+      raise InvalidDataError, "Expected a 2D array, got #{obj.class}" unless rows.is_a?(Array)
+
+      rows.map { |row| to_array(row).map(&:to_f) }
+    end
+
+    # Plain Ruby Arrays (nested for 2D) from Numo::NArray / Matrix-like inputs; other objects unchanged.
+    def plain(obj)
+      return obj if obj.nil? || obj.is_a?(Array) || obj.is_a?(Hash) || obj.is_a?(String)
+
+      obj.respond_to?(:to_a) ? obj.to_a : obj
+    end
+
     def to_array(obj)
       return [] if obj.nil?
       return obj if obj.is_a?(Array)

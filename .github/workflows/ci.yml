@@ -55,3 +55,20 @@ jobs:
           GEM_HOME=/tmp/rbplot_ci_gem ruby -rrbplot -e 'fig = Rbplot.auto({ "A" => 10, "B" => 25, "C" => 18 }); abort("audit failed") unless fig.critique.passed?; puts "OK: #{fig.to_svg.bytesize} bytes"'
           GEM_HOME=/tmp/rbplot_ci_gem /tmp/rbplot_ci_gem/bin/rbplot version
           GEM_HOME=/tmp/rbplot_ci_gem /tmp/rbplot_ci_gem/bin/rbplot schema > /dev/null
+
+  integrations:
+    name: Numo, Polars & Rails generator
+    runs-on: ubuntu-latest
+    env:
+      BUNDLE_WITH: integrations
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+
+      - name: Run integration tests
+        run: bundle exec ruby -Ilib -Itest test/test_integrations.rb
