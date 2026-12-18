@@ -30,3 +30,7 @@ native/lib/rbplot_native/*.bundle
 # Benchmark scratch output
 /big_*
 test/integration/verapdf/libs/
+packages/wasm/rbplot.rb
+packages/wasm/LICENSE
+packages/wasm/node_modules/
+packages/wasm/package-lock.json

@@ -1,0 +1,53 @@
+{
+  "name": "@rbplot/wasm",
+  "version": "0.6.0",
+  "description": "Render rbplot Chart Spec JSON to SVG, PNG, PDF or interactive HTML in the browser or Node, with Ruby running on WebAssembly.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "browser": "./browser.js",
+      "node": "./node.js",
+      "default": "./browser.js"
+    },
+    "./rbplot.rb": "./rbplot.rb",
+    "./package.json": "./package.json"
+  },
+  "types": "./index.d.ts",
+  "files": [
+    "core.js",
+    "node.js",
+    "browser.js",
+    "index.d.ts",
+    "rbplot.rb",
+    "README.md",
+    "LICENSE"
+  ],
+  "dependencies": {
+    "@ruby/3.3-wasm-wasi": "2.10.1",
+    "@ruby/wasm-wasi": "2.10.1"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node test.mjs",
+    "test:browser": "node browser-test.mjs"
+  },
+  "keywords": [
+    "chart",
+    "plot",
+    "svg",
+    "visualization",
+    "ruby",
+    "wasm",
+    "rbplot"
+  ],
+  "homepage": "https://pranavgarg.in/rbplot/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pgtgrly/rbplot.git",
+    "directory": "packages/wasm"
+  },
+  "license": "MIT"
+}

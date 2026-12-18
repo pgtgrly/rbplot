@@ -173,6 +173,11 @@ jobs:
           node test/browser/brush.test.js tmp/browser
           node test/browser/tiles.test.js tmp/browser
 
+      - name: "@rbplot/wasm renders in Node and Chromium"
+        run: |
+          ruby script/build_npm_package.rb
+          cd packages/wasm && npm install --no-audit --no-fund && npm test && npm run test:browser
+
       - name: Docs playground boots rbplot in ruby.wasm
         run: |
           ruby script/build_wasm_bundle.rb

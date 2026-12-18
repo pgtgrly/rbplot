@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 require "json"
-require "net/http"
-require "uri"
 
 module Rbplot
   # Posts a chart to a chat channel as a PNG with its alt text.
@@ -18,7 +16,14 @@ module Rbplot
 
     module_function
 
+    # net/http is loaded on first use, so rbplot also loads where sockets do not exist (ruby.wasm).
+    def load_http
+      require "net/http"
+      require "uri"
+    end
+
     def slack(fig, channel:, token:, comment: nil, title: nil, filename: "chart.png", scale: 2, api: SLACK_API)
+      load_http
       png = fig.to_png(scale: scale)
       alt = fig.describe.alt_text
       start = form_post("#{api}/files.getUploadURLExternal", { filename: filename, length: png.bytesize, alt_txt: alt[0, 1000] }, token)
@@ -32,6 +37,7 @@ module Rbplot
     end
 
     def teams(fig, webhook_url:, title: nil, scale: 1)
+      load_http
       png = fig.to_png(scale: scale)
       alt = fig.describe.alt_text
       card = {
