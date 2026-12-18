@@ -34,3 +34,16 @@ desc "Run the test suite with line coverage for lib/ (set RBPLOT_MIN_COVERAGE to
 task :coverage do
   ruby "-Ilib", "-Itest", "test/coverage_runner.rb"
 end
+
+namespace :rbs do
+  desc "Regenerate sig/rbplot.rbs from the code"
+  task :generate do
+    ruby "script/generate_rbs.rb"
+  end
+
+  desc "Fail if sig/rbplot.rbs is stale, then validate it with rbs"
+  task :check do
+    ruby "script/generate_rbs.rb", "--check"
+    sh "rbs -I sig validate"
+  end
+end

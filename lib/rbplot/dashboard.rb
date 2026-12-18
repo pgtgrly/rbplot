@@ -116,7 +116,7 @@ module Rbplot
         table: @table_cfg,
         palette: @palette.first(8)
       }
-      cfg_json = JSON.generate(config).gsub("</", "<\\/")
+      cfg_json = Rbplot.script_json(config)
       dark_default = Color.relative_luminance(@theme.figure_facecolor) < 0.25
       adaptive = @theme.adaptive?
 

@@ -1,6 +1,6 @@
 # rbplot
 
-> Zero-dependency, agent-native plotting library for Ruby & Rails (v0.4.0). Pure Ruby, no C extensions, no runtime gem dependencies (Ruby 3.1+). 40+ plot types (2D, 3D, Sankey, treemap, cohort retention, bullet, fan chart, ROC/PR, confusion matrix, facets); 6 backends (SVG with an adaptive light/dark mode, PDF 1.4, 2x PNG, keyboard-navigable interactive HTML, Braille terminal, scene-graph JSON); a channel grammar with calendar-aware sorting; automatic LTTB downsampling and dense-scatter rasterization; lossless Chart Spec v1 JSON round-trip; IRuby display; Rails helpers and generator; an MCP server and `ruby_llm` tools.
+> Zero-dependency, agent-native plotting library for Ruby & Rails (v0.5.0). Pure Ruby, no C extensions, no runtime gem dependencies (Ruby 3.1+). 40+ plot types (2D, 3D, Sankey, treemap, cohort retention, bullet, fan chart, ROC/PR, confusion matrix, facets); 6 backends (SVG with an adaptive light/dark mode, PDF 1.4, 2x PNG, keyboard-navigable interactive HTML, Braille terminal, scene-graph JSON); a channel grammar with calendar-aware sorting; automatic LTTB downsampling and dense-scatter rasterization; lossless Chart Spec v1 JSON round-trip; IRuby display; Rails helpers and generator; an MCP server and `ruby_llm` tools.
 
 ## Links
 - [Live Interactive Gallery, Playground & Docs](https://pranavgarg.in/rbplot/)
@@ -33,6 +33,17 @@
 - `fig.to_spec` returns a JSON-safe Hash; `Rbplot.from_spec(spec)` rebuilds a pixel-identical figure. This holds for the object API, pyplot, `Rbplot.grammar`, `Rbplot.facet`, tidy rows with `hue:`, twin axes and shared axes.
 - A series is a plotting call: `type` names the Axes method (`line` = `plot`, `area`, `bar`, `scatter`, `hist`, `heatmap`, ...), positional arguments use stable names (`x`, `y`, `values`, `z`, `data` for tidy rows) and every other key is that method's keyword argument. Example: `{ "type": "scatter", "x": [1,2], "y": [3,4], "c": [0.1, 0.9], "cmap": "viridis", "rasterize": false }`.
 - `Rbplot.validate_spec(spec)` rejects unknown keys with did-you-mean suggestions.
+
+## New in 0.5 (quick reference)
+- Formatting: `Rbplot.configure { |c| c.locale = :in; c.currency = "INR"; c.time_zone = "+05:30" }`; `ax.yformatter = :inr | :eur | :si | :bytes | :grouped | :percent | :compact`.
+- `fig.polish!` returns a list of editorial fixes applied. `Rbplot::Theme.from_brand("#c2410c", name: :acme)` then `theme: :acme`.
+- `Rbplot.transition(fig_a, fig_b)` animated SVG. `fig.with_theme(:dark)`, `fig.cache_key`.
+- `ax.datashade(x, y, kind: :points | :line, how: :log | :eq_hist)`; `plot(..., downsample: :minmax)`.
+- `ax.smooth(x, y)` (LOESS + bootstrap band), `ax.residplot`, `ax.predict_curve(model, [lo, hi])`, `Rbplot::Stats.linear_fit`.
+- `ax.choropleth(values, map: :world | :india | :usa | geojson, key:, projection: :equal_earth | :mercator)`, `ax.geo_scatter(lons, lats)`, `ax.network(edges, directed:)`.
+- `Rbplot.report { |r| r.heading; r.text; r.figure(fig); r.table(rows) }.to_pdf`.
+- `fig.to_interactive_html(nonce:, link:)`; per-point `tooltip:` / `href:` on plot, scatter, bar, barh.
+- Agents: `Rbplot.patch(fig_or_spec, rfc6902_ops)`, `Rbplot.from_vega_lite(spec)`, `fig.to_vega_lite`, `rbplot from-python script.py`, critique honesty codes (`log_scale_bars`, `area_truncated_baseline`, `unsorted_line_x`, `pie_shares_do_not_sum`, `cropped_time_range`).
 
 ## Large data
 - Lines over 2,500 points are LTTB-downsampled (`downsample: false` to disable).

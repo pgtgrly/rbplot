@@ -1,0 +1,44 @@
+# Stability and deprecation policy
+
+rbplot follows [Semantic Versioning](https://semver.org/). Before 1.0, minor
+releases (0.x) may change behaviour, but every change is listed in the CHANGELOG
+and removals go through a deprecation first.
+
+## What counts as public API
+
+- Everything declared in [`sig/rbplot.rbs`](sig/rbplot.rbs). That file is generated
+  from the code (`ruby script/generate_rbs.rb`) and CI fails if it is stale, so the
+  documented surface and the real one cannot drift.
+- Chart Spec v1 (`rbplot.spec.v1`): keys accepted by `Rbplot.validate_spec`, and the
+  rule that a series is a plotting call whose keys are the Ruby method's parameter
+  names. New optional keys may be added in minor releases; existing keys keep their
+  meaning for the life of v1.
+- The CLI commands listed by `rbplot help`, and the MCP tool names and argument
+  names.
+
+Not public: anything under `Rbplot::Backends`, `Rbplot::Artist`, `Rbplot::Agent`
+internals not listed in the signatures, private methods, and the exact pixels of
+the default themes (visual defaults improve between releases; golden-image tests
+pin them per release).
+
+## Deprecations
+
+1. A deprecated method or option keeps working for at least one minor release (and
+   until the next major after 1.0).
+2. It warns once per process on stderr through `Rbplot.deprecate`, naming the
+   replacement. (These warnings show even when Ruby's own `:deprecated` category is
+   off, since that category is hidden by default.)
+3. The CHANGELOG lists it under **Deprecated** with the planned removal version.
+
+Control the warnings with `RBPLOT_DEPRECATIONS`:
+
+| Value | Effect |
+|---|---|
+| unset / `warn` | warn once per message |
+| `0` / `false` | silent |
+| `raise` | raise `Rbplot::Deprecation::Error` (use in CI before upgrading) |
+
+## Supported Ruby versions
+
+Ruby 3.1 and newer. A Ruby version is dropped only in a minor release, and only after
+it reaches end of life upstream.

@@ -85,8 +85,8 @@ module Rbplot
       def build_widget_html
         uid = @svg_backend.uid
         t = figure.theme
-        areas_json = JSON.generate(@svg_backend.plot_areas).gsub("</", "<\\/")
-        series_json = JSON.generate(@svg_backend.interactive_points).gsub("</", "<\\/")
+        areas_json = Rbplot.script_json(@svg_backend.plot_areas)
+        series_json = Rbplot.script_json(@svg_backend.interactive_points)
         has_data = !@svg_backend.interactive_points.empty?
         dark = Color.relative_luminance(t.figure_facecolor) < 0.25
         adaptive = t.adaptive?

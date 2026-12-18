@@ -2,6 +2,8 @@
 
 require_relative "rbplot/version"
 require_relative "rbplot/errors"
+require_relative "rbplot/deprecation"
+require_relative "rbplot/html_safety"
 require_relative "rbplot/color"
 require_relative "rbplot/theme"
 require_relative "rbplot/mathtext"

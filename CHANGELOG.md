@@ -2,7 +2,43 @@
 
 All notable changes to `rbplot` are documented in this file.
 
-## [0.4.0] - Unreleased
+## [0.5.0] - Unreleased
+
+Implements most of the roadmap (see ROADMAP.md for what remains).
+
+### Added
+- **Formatting:** locale-aware numbers (`Rbplot.configure { |c| c.locale = :de }`; `:en`, `:de`,
+  `:fr`, `:es`, `:it`, `:pt`, `:ja`, `:in` with lakh/crore grouping), thousands separators from
+  10,000, `:si`, `:bytes`, `:grouped` and ISO-currency formatters (`:inr`, `:eur`, `:gbp`, ...).
+- **Dates:** concise labels that print only what changes, and time zones per axes or globally
+  (offsets, ActiveSupport zones, and the zone of `TimeWithZone` data such as groupdate keys).
+- **Layout:** Helvetica AFM font metrics for all text measurement; constrained layout aligns
+  every grid row and column; long titles wrap; angled labels reserve their space.
+- **Defaults:** `fig.polish!` (direct labels, no one-entry legends, honest bar axes, angled
+  crowded labels, percent axes); dense scatters fade automatically; `Theme.from_brand(hex)`;
+  `Rbplot.transition(a, b)` animated SVG.
+- **Scale:** `ax.datashade` (points or lines, 1M points in ~1 s), `downsample: :minmax` (M4),
+  SQL `GROUP BY` pushdown for grammar charts on ActiveRecord relations, benchmark thresholds in
+  CI (with and without YJIT), `Raster.canvas_class` hook for a native rasterizer.
+- **Interactivity:** zoom that re-ticks in data space, linked zoom (`link:`), `tooltip:` and
+  `href:` per point, sonification (Listen / S), CSP nonces.
+- **Rails:** `Rbplot::Report` multi-page PDFs, ViewComponent and Phlex components, mailer
+  helpers with dark-mode `<picture>`, `fig.cache_key`, `fig.with_theme`, `Rbplot::Prawn.image`.
+- **Data science:** `Rbplot::Stats` (robust LOESS, bootstrap bands, OLS with p-values),
+  `ax.smooth`, `ax.residplot`, `ax.predict_curve`; maps (`ax.choropleth`, `ax.geo_scatter`) with
+  bundled world / India / US boundaries and three projections; `ax.network`; `Rbplot.show`.
+- **Agents:** RFC 6902 JSON Patch (`Rbplot.patch`, `rbplot_refine`), Vega-Lite import and export,
+  honesty checks in `critique`, `rbplot from-python`, and an NL-to-chart benchmark harness.
+- **Trust:** generated RBS signatures (`sig/rbplot.rbs`, checked in CI), `Rbplot.deprecate`,
+  STABILITY.md, SECURITY.md, security tests, Rails guides in `docs/guides`.
+
+### Fixed
+- Bars on a log axis crashed the renderer.
+- Script-embedded JSON now escapes `<`, `>` and `&` (defence in depth for interactive HTML and
+  dashboards).
+- CSS4, `tab:` and `C0`-`C9` colour names; `savefig(dpi:)`.
+
+## [0.4.0] - 2026-12-18
 
 ### Removed
 - The optional GR backend (`backend: :gr`). rbplot is now pure Ruby end to end; SVG, PDF, PNG,

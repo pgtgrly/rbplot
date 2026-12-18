@@ -29,6 +29,12 @@ jobs:
             ruby -wc "$f"
           done
 
+      - name: Type signatures are current and valid
+        run: |
+          ruby script/generate_rbs.rb --check
+          gem install rbs --no-document --conservative
+          rbs -I sig validate
+
       - name: Run Minitest suite with line coverage (floor 85%)
         run: bundle exec rake coverage
         env:

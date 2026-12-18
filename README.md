@@ -25,18 +25,18 @@ Gallery, live playground and cross-filter demo: **https://pranavgarg.in/rbplot/*
 - **Works where Ruby runs.** Render charts in a Rails view, a background job, an
   ActionMailer email, a PDF report, IRuby, or `rails console`. Output is deterministic,
   so screenshots and snapshot tests stay stable.
-- **Good defaults.** Themes meet WCAG AA contrast. Ticks land on 1/2/2.5/5 steps
-  (Wilkinson's algorithm) and date axes tick on midnights, Mondays and month starts.
-  Scatter labels are placed without overlaps, and long weekday or month categories
-  sort in calendar order.
-- **Handles real data.** Lines are LTTB-downsampled automatically, and dense scatter
-  layers are rasterized into a single embedded image. A 100,000-point scatter is a
-  ~20 KB SVG that renders in about a second. NaN, empty and extreme inputs render or
-  fail with a clear `InvalidDataError`; they never crash a backend.
+- **Good defaults.** Themes meet WCAG AA contrast. Ticks land on 1/2/2.5/5 steps and
+  date labels print only what changes ("Nov 18, 25, Dec 2"), in your time zone. Numbers
+  read like a person wrote them (`57,500`, `₹12,34,567`, `1.5 MiB`). Text is measured with
+  real font metrics, so labels never collide; `fig.polish!` applies editorial fixes.
+- **Handles real data.** Lines are downsampled (LTTB or min/max envelopes), dense
+  scatters are rasterized into one embedded image, and `ax.datashade` renders a million
+  points in about a second. Grammar charts on ActiveRecord run their `GROUP BY` in the
+  database. NaN, empty and extreme inputs never crash a backend.
 - **One chart format for code and agents.** Every figure serializes to Chart Spec v1
-  JSON and rebuilds pixel-identically with `Rbplot.from_spec`, whether you built it with
-  the object API, pyplot, the grammar or facets. An MCP server (`rbplot mcp`) and
-  `ruby_llm` tools let AI agents render, critique and refine charts.
+  JSON and rebuilds pixel-identically with `Rbplot.from_spec`. Agents can edit charts with
+  JSON Patch, write Vega-Lite instead, and get honesty checks from `fig.critique`. An MCP
+  server (`rbplot mcp`) and `ruby_llm` tools are built in.
 
 ## Install
 
@@ -102,6 +102,21 @@ Spec series use the Ruby method's own parameter names (`{ "type": "bar", "x": [.
 JSON. The JSON Schema is at
 [schemas/spec.v1.json](https://pranavgarg.in/rbplot/schemas/spec.v1.json).
 
+### Maps, statistics and networks
+
+```ruby
+ax.choropleth({ "Kerala" => 96, "Bihar" => 70, "IN-MH" => 84 }, map: :india, cmap: :blues)
+ax.smooth(x, y)                                   # robust LOESS with a bootstrap band
+ax.network([["api", "db"], ["web", "api"]], directed: true)
+```
+
+### PDF reports and Vega-Lite
+
+```ruby
+Rbplot.report(title: "Q4 review") { |r| r.text("Revenue grew 18%."); r.figure(fig); r.table(rows) }.save("q4.pdf")
+fig = Rbplot.from_vega_lite(vega_lite_spec)      # and fig.to_vega_lite
+```
+
 ### Notebooks
 
 Figures, grammar charts and dashboards display inline in IRuby/Jupyter. You get
@@ -121,11 +136,13 @@ RubyLLM.chat.with_tools(*Rbplot.ruby_llm_tools).ask("Plot monthly MRR and highli
 
 | | |
 |---|---|
+| **Maps** | World, India and US boundaries (Natural Earth), choropleths, geographic scatter, your own GeoJSON |
 | **Plot types (40+)** | line, step, area, scatter, bar/barh, grouped and stacked bars, histogram, box, violin, KDE, ECDF, errorbar, candlestick, heatmap, contour, hexbin, quiver, streamplot, ridgeline, pie/donut, waterfall, funnel, Sankey, treemap, cohort retention, bullet, fan chart, ROC/PR, confusion matrix, calendar heatmap, polar, 3D surface/wireframe/scatter, facets, joint and pair plots |
 | **Outputs** | SVG (with an adaptive light/dark mode), PDF 1.4, PNG (2× Retina), interactive HTML (tooltips, zoom, keyboard navigation, data table view), Braille terminal, scene-graph JSON |
 | **Data inputs** | Arrays, Hashes (`{ date => value }`), row Hashes, ActiveRecord relations and results, DuckDB results, Polars and Rover DataFrames, Numo::NArray |
 | **Themes** | `:impeccable` (default), `:rails`, `:adaptive`, `:dark`, `:publication`, `:minimal`, `:matplotlib` |
-| **Agent tooling** | MCP server, `ruby_llm` tools, OpenAI/Anthropic/Gemini tool schemas, 15-check visual critique, statistical descriptions and alt text, snapshot diffs |
+| **Agent tooling** | MCP server, `ruby_llm` tools, OpenAI/Anthropic/Gemini tool schemas, JSON Patch edits, Vega-Lite in and out, visual and honesty critique, statistical descriptions and alt text, snapshot diffs, `rbplot from-python` |
+| **Rails** | View helpers, `rails g rbplot:install`, ViewComponent and Phlex components, Turbo-driven zoom, dark-mode email images, PDF reports, CSP nonces |
 
 ## Development
 
@@ -136,6 +153,11 @@ bundle exec rake coverage         # line coverage for lib/ (CI requires 85%)
 bundle exec rake golden:update    # re-record golden images after an intended visual change
 BUNDLE_WITH=integrations bundle install   # optional: Numo, Polars, Railties integration tests
 ```
+
+Guides: [dashboards](docs/guides/rails-dashboards.md), [emails](docs/guides/rails-emails.md),
+[PDF reports](docs/guides/pdf-reports.md), [maps and networks](docs/guides/maps-and-networks.md).
+Policies: [STABILITY.md](STABILITY.md), [SECURITY.md](SECURITY.md). Typed signatures:
+[`sig/rbplot.rbs`](sig/rbplot.rbs).
 
 See [ROADMAP.md](ROADMAP.md) for where the project is heading, and
 [`llms.txt`](https://pranavgarg.in/rbplot/llms.txt) for a compact API reference aimed
