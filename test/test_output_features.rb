@@ -98,3 +98,32 @@ class TestOutputFeatures < Minitest::Test
     refute JSON.parse(f.to_webgl_html[/var P = (\{.*?\});\n/m, 1])["layers"][0].key?("rows")
   end
 end
+
+# Small library changes made while building the documentation site.
+class TestSiteDrivenFixes < Minitest::Test
+  def test_bars_over_dates_use_a_date_axis
+    fig, ax = Rbplot.subplots
+    quarters = (0...8).map { |i| Date.new(2024, 4, 1) >> (i * 3) }
+    bars = ax.bar(quarters, [1, 2, 3, 4, 5, 6, 7, 8])
+    assert_kind_of Rbplot::Scale::DateTime, ax.xscale
+    gap = 91 * 86_400
+    assert_in_delta gap * 0.8, bars.width, gap * 0.05, "default width is 80% of the gap"
+    ax.fiscal_year_start = 4
+    svg = fig.to_svg
+    assert_includes svg, "Q1 FY25"
+    assert_includes svg, "leads with 1 Jan 2026", "the alt text names dates, not epoch seconds"
+  end
+
+  def test_plain_hash_design_tokens
+    theme = Rbplot::Theme.from_tokens({ "background" => "#0e2240", "foreground" => "#eaf0f7", "chart-1" => "#ef6c24",
+                                        "chart-2" => "#00a0d8" })
+    assert_equal "#0e2240", theme.figure_facecolor
+    assert_equal %w[#ef6c24 #00a0d8], theme.palette.first(2)
+  end
+
+  def test_stroke_font_covers_macrons
+    vf = Rbplot::Backends::VectorFont
+    assert_equal vf.glyph("o"), vf.glyph("ō")
+    assert_equal vf.glyph("S"), vf.glyph("Š")
+  end
+end

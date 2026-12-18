@@ -187,6 +187,14 @@ module Rbplot
           default_w = polar? ? (2.0 * Math::PI / [norm[:values].length, 1].max * 0.82) : 0.68
           resolved_width = first_present(width, bar_width) || default_w
         end
+        if norm[:temporal] && !polar?
+          # On a date axis width is a fraction of the gap between bars (default 0.8).
+          gaps = positions.sort.each_cons(2).map { |p0, p1| p1 - p0 }.select(&:positive?).sort
+          gap = gaps.empty? ? 86_400.0 : gaps[gaps.length / 2]
+          frac = first_present(width, bar_width)
+          resolved_width = gap * (frac ? frac.to_f.clamp(0.05, 1.0) : 0.8)
+          apply_data_axis_hints!(norm)
+        end
 
         if norm[:labels] && !polar?
           @custom_xticks = positions

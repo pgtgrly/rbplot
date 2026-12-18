@@ -1,0 +1,257 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="rpf8eda803" viewBox="0 0 500 400" role="img" style="width:100%;height:auto;max-width:500px;display:block;">
+  <title>Residuals look normal</title>
+  <desc>Residuals look normal. Scatter shows a strong positive correlation (r = 1.0, n = 200). Sample quantiles increased by 196.7% (from -2.69 to 2.6), peaking at 2.6.</desc>
+  <defs>
+    <clipPath id="rpf8eda803-clip-1"><rect x="74" y="41.5" width="394" height="302.5" /></clipPath>
+  </defs>
+  <rect x="0" y="0" width="500" height="400" fill="#ffffff" />
+  <text x="22" y="31.18" fill="#142033" font-size="15.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="700" letter-spacing="-0.02em">Residuals look normal</text>
+  <g class="rp-axes-bg" data-area="0">
+  <rect x="74" y="41.5" width="394" height="302.5" fill="#ffffff" />
+  </g>
+  <g class="rp-grid" data-area="0">
+  <line x1="74" y1="320.37" x2="468" y2="320.37" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="74" y1="278.82" x2="468" y2="278.82" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="74" y1="237.27" x2="468" y2="237.27" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="74" y1="195.71" x2="468" y2="195.71" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="74" y1="154.16" x2="468" y2="154.16" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="74" y1="112.6" x2="468" y2="112.6" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="74" y1="71.05" x2="468" y2="71.05" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="74" y1="195.71" x2="468" y2="195.71" stroke="#4a545c" stroke-width="1" stroke-opacity="0.9" />
+  </g>
+  <g clip-path="url(#rpf8eda803-clip-1)">
+  <g class="rp-series" data-series-id="s-0-s0" data-area="0" data-series-color="#0078b0">
+  <circle cx="91.91" cy="325.43" r="3.6" fill="#0078b0" opacity="0.88"><title>(-2.7348, -3.1216)</title></circle>
+  <circle cx="113.59" cy="307.32" r="3.6" fill="#0078b0" opacity="0.88"><title>(-2.4037, -2.6858)</title></circle>
+  <circle cx="125.43" cy="294.54" r="3.6" fill="#0078b0" opacity="0.88"><title>(-2.223, -2.3783)</title></circle>
+  <circle cx="133.83" cy="286.28" r="3.6" fill="#0078b0" opacity="0.88"><title>(-2.0946, -2.1796)</title></circle>
+  <circle cx="140.44" cy="286.12" r="3.6" fill="#0078b0" opacity="0.88"><title>(-1.9936, -2.1758)</title></circle>
+  <circle cx="145.94" cy="282.21" r="3.6" fill="#0078b0" opacity="0.88"><title>(-1.9096, -2.0815)</title></circle>
+  <circle cx="150.68" cy="282" r="3.6" fill="#0078b0" opacity="0.88"><title>(-1.8373, -2.0765)</title></circle>
+  <circle cx="154.86" cy="280.41" r="3.6" fill="#0078b0" opacity="0.88"><title>(-1.7734, -2.0383)</title></circle>
+  <circle cx="158.62" cy="277.52" r="3.6" fill="#0078b0" opacity="0.88"><title>(-1.7161, -1.9688)</title></circle>
+  <circle cx="162.04" cy="268.98" r="3.6" fill="#0078b0" opacity="0.88"><title>(-1.6639, -1.7631)</title></circle>
+  <circle cx="165.18" cy="267.74" r="3.6" fill="#0078b0" opacity="0.88"><title>(-1.6159, -1.7333)</title></circle>
+  <circle cx="168.1" cy="266.67" r="3.6" fill="#0078b0" opacity="0.88"><title>(-1.5713, -1.7075)</title></circle>
+  <circle cx="170.83" cy="265.23" r="3.6" fill="#0078b0" opacity="0.88"><title>(-1.5297, -1.6731)</title></circle>
+  <circle cx="173.39" cy="261.97" r="3.6" fill="#0078b0" opacity="0.88"><title>(-1.4905, -1.5944)</title></circle>
+  <circle cx="175.81" cy="259.64" r="3.6" fill="#0078b0" opacity="0.88"><title>(-1.4536, -1.5383)</title></circle>
+  <circle cx="178.11" cy="255.29" r="3.6" fill="#0078b0" opacity="0.88"><title>(-1.4185, -1.4337)</title></circle>
+  <circle cx="180.3" cy="254.54" r="3.6" fill="#0078b0" opacity="0.88"><title>(-1.385, -1.4158)</title></circle>
+  <circle cx="182.39" cy="252.88" r="3.6" fill="#0078b0" opacity="0.88"><title>(-1.3531, -1.3759)</title></circle>
+  <circle cx="184.4" cy="251.39" r="3.6" fill="#0078b0" opacity="0.88"><title>(-1.3225, -1.3399)</title></circle>
+  <circle cx="186.32" cy="251.16" r="3.6" fill="#0078b0" opacity="0.88"><title>(-1.293, -1.3344)</title></circle>
+  <circle cx="188.18" cy="247.95" r="3.6" fill="#0078b0" opacity="0.88"><title>(-1.2647, -1.2572)</title></circle>
+  <circle cx="189.97" cy="247.92" r="3.6" fill="#0078b0" opacity="0.88"><title>(-1.2373, -1.2563)</title></circle>
+  <circle cx="191.71" cy="246.5" r="3.6" fill="#0078b0" opacity="0.88"><title>(-1.2108, -1.2222)</title></circle>
+  <circle cx="193.39" cy="245.45" r="3.6" fill="#0078b0" opacity="0.88"><title>(-1.1852, -1.1969)</title></circle>
+  <circle cx="195.02" cy="244.98" r="3.6" fill="#0078b0" opacity="0.88"><title>(-1.1603, -1.1857)</title></circle>
+  <circle cx="196.6" cy="244.63" r="3.6" fill="#0078b0" opacity="0.88"><title>(-1.1361, -1.1771)</title></circle>
+  <circle cx="198.15" cy="241.86" r="3.6" fill="#0078b0" opacity="0.88"><title>(-1.1125, -1.1105)</title></circle>
+  <circle cx="199.65" cy="241.02" r="3.6" fill="#0078b0" opacity="0.88"><title>(-1.0896, -1.0904)</title></circle>
+  <circle cx="201.11" cy="239.72" r="3.6" fill="#0078b0" opacity="0.88"><title>(-1.0672, -1.0592)</title></circle>
+  <circle cx="202.55" cy="239.22" r="3.6" fill="#0078b0" opacity="0.88"><title>(-1.0453, -1.0469)</title></circle>
+  <circle cx="203.95" cy="236.9" r="3.6" fill="#0078b0" opacity="0.88"><title>(-1.0239, -0.9911)</title></circle>
+  <circle cx="205.32" cy="236.7" r="3.6" fill="#0078b0" opacity="0.88"><title>(-1.003, -0.9863)</title></circle>
+  <circle cx="206.66" cy="236.67" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.9825, -0.9857)</title></circle>
+  <circle cx="207.97" cy="236.59" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.9624, -0.9838)</title></circle>
+  <circle cx="209.26" cy="236.38" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.9427, -0.9787)</title></circle>
+  <circle cx="210.53" cy="235.39" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.9234, -0.9547)</title></circle>
+  <circle cx="211.78" cy="234.98" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.9044, -0.9451)</title></circle>
+  <circle cx="213" cy="234.47" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.8857, -0.9328)</title></circle>
+  <circle cx="214.2" cy="233.63" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.8673, -0.9125)</title></circle>
+  <circle cx="215.39" cy="232.05" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.8492, -0.8746)</title></circle>
+  <circle cx="216.55" cy="231.16" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.8314, -0.853)</title></circle>
+  <circle cx="217.7" cy="231.08" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.8139, -0.8513)</title></circle>
+  <circle cx="218.84" cy="229.85" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.7965, -0.8216)</title></circle>
+  <circle cx="219.96" cy="227.67" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.7795, -0.769)</title></circle>
+  <circle cx="221.06" cy="227.61" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.7626, -0.7675)</title></circle>
+  <circle cx="222.15" cy="227.55" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.746, -0.7661)</title></circle>
+  <circle cx="223.22" cy="226.97" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.7295, -0.7523)</title></circle>
+  <circle cx="224.29" cy="226.33" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.7133, -0.7369)</title></circle>
+  <circle cx="225.34" cy="225.94" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.6973, -0.7274)</title></circle>
+  <circle cx="226.38" cy="225.37" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.6814, -0.7136)</title></circle>
+  <circle cx="227.41" cy="224.45" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.6657, -0.6915)</title></circle>
+  <circle cx="228.43" cy="223.92" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.6501, -0.6788)</title></circle>
+  <circle cx="229.43" cy="223.35" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.6347, -0.6651)</title></circle>
+  <circle cx="230.43" cy="221.72" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.6195, -0.6259)</title></circle>
+  <circle cx="231.42" cy="220.8" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.6044, -0.6037)</title></circle>
+  <circle cx="232.4" cy="219.34" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.5895, -0.5686)</title></circle>
+  <circle cx="233.37" cy="219.28" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.5746, -0.5673)</title></circle>
+  <circle cx="234.33" cy="218.57" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.5599, -0.55)</title></circle>
+  <circle cx="235.29" cy="218.09" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.5453, -0.5384)</title></circle>
+  <circle cx="236.23" cy="217.53" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.5309, -0.525)</title></circle>
+  <circle cx="237.18" cy="217.47" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.5165, -0.5236)</title></circle>
+  <circle cx="238.11" cy="216.94" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.5023, -0.5109)</title></circle>
+  <circle cx="239.04" cy="216.86" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.4881, -0.509)</title></circle>
+  <circle cx="239.96" cy="216.64" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.4741, -0.5037)</title></circle>
+  <circle cx="240.87" cy="215.8" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.4601, -0.4835)</title></circle>
+  <circle cx="241.78" cy="215.65" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.4462, -0.4798)</title></circle>
+  <circle cx="242.68" cy="213.1" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.4324, -0.4184)</title></circle>
+  <circle cx="243.58" cy="211.29" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.4187, -0.375)</title></circle>
+  <circle cx="244.47" cy="210.87" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.4051, -0.3648)</title></circle>
+  <circle cx="245.36" cy="210.73" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.3916, -0.3614)</title></circle>
+  <circle cx="246.24" cy="210.43" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.3781, -0.3542)</title></circle>
+  <circle cx="247.12" cy="210.14" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.3647, -0.3472)</title></circle>
+  <circle cx="247.99" cy="208.88" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.3513, -0.3169)</title></circle>
+  <circle cx="248.86" cy="208.5" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.338, -0.3078)</title></circle>
+  <circle cx="249.73" cy="207.45" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.3248, -0.2824)</title></circle>
+  <circle cx="250.59" cy="207.37" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.3117, -0.2805)</title></circle>
+  <circle cx="251.45" cy="206.92" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.2985, -0.2697)</title></circle>
+  <circle cx="252.31" cy="206.57" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.2855, -0.2613)</title></circle>
+  <circle cx="253.16" cy="206.06" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.2725, -0.2491)</title></circle>
+  <circle cx="254.01" cy="204.68" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.2595, -0.2159)</title></circle>
+  <circle cx="254.85" cy="203.81" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.2466, -0.195)</title></circle>
+  <circle cx="255.7" cy="202.47" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.2337, -0.1627)</title></circle>
+  <circle cx="256.54" cy="202.16" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.2208, -0.1552)</title></circle>
+  <circle cx="257.38" cy="202.06" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.208, -0.1528)</title></circle>
+  <circle cx="258.21" cy="201.9" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.1953, -0.1489)</title></circle>
+  <circle cx="259.05" cy="201.63" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.1825, -0.1424)</title></circle>
+  <circle cx="259.88" cy="201.58" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.1698, -0.1413)</title></circle>
+  <circle cx="260.71" cy="200.91" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.1571, -0.125)</title></circle>
+  <circle cx="261.54" cy="200.55" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.1445, -0.1164)</title></circle>
+  <circle cx="262.37" cy="200" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.1318, -0.1033)</title></circle>
+  <circle cx="263.19" cy="199.97" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.1192, -0.1024)</title></circle>
+  <circle cx="264.02" cy="199.34" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.1066, -0.0874)</title></circle>
+  <circle cx="264.84" cy="199.15" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.094, -0.0829)</title></circle>
+  <circle cx="265.67" cy="198.2" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.0815, -0.0599)</title></circle>
+  <circle cx="266.49" cy="197.69" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.0689, -0.0477)</title></circle>
+  <circle cx="267.31" cy="197.48" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.0564, -0.0424)</title></circle>
+  <circle cx="268.13" cy="196.9" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.0438, -0.0286)</title></circle>
+  <circle cx="268.95" cy="196.81" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.0313, -0.0264)</title></circle>
+  <circle cx="269.77" cy="196.37" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.0188, -0.0158)</title></circle>
+  <circle cx="270.59" cy="196.32" r="3.6" fill="#0078b0" opacity="0.88"><title>(-0.0063, -0.0147)</title></circle>
+  <circle cx="271.41" cy="195.81" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.0063, -0.0023)</title></circle>
+  <circle cx="272.23" cy="194.8" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.0188, 0.022)</title></circle>
+  <circle cx="273.05" cy="194.78" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.0313, 0.0224)</title></circle>
+  <circle cx="273.87" cy="194.52" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.0438, 0.0286)</title></circle>
+  <circle cx="274.69" cy="193.45" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.0564, 0.0544)</title></circle>
+  <circle cx="275.51" cy="193.28" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.0689, 0.0585)</title></circle>
+  <circle cx="276.33" cy="192.69" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.0815, 0.0728)</title></circle>
+  <circle cx="277.16" cy="192.63" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.094, 0.0742)</title></circle>
+  <circle cx="277.98" cy="192.21" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.1066, 0.0842)</title></circle>
+  <circle cx="278.81" cy="192.03" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.1192, 0.0887)</title></circle>
+  <circle cx="279.63" cy="191.5" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.1318, 0.1014)</title></circle>
+  <circle cx="280.46" cy="190.65" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.1445, 0.1217)</title></circle>
+  <circle cx="281.29" cy="189.61" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.1571, 0.1469)</title></circle>
+  <circle cx="282.12" cy="189.53" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.1698, 0.1487)</title></circle>
+  <circle cx="282.95" cy="189.51" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.1825, 0.1493)</title></circle>
+  <circle cx="283.79" cy="188.89" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.1953, 0.1643)</title></circle>
+  <circle cx="284.62" cy="187.57" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.208, 0.1959)</title></circle>
+  <circle cx="285.46" cy="187.3" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.2208, 0.2025)</title></circle>
+  <circle cx="286.3" cy="187.26" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.2337, 0.2035)</title></circle>
+  <circle cx="287.15" cy="187.16" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.2466, 0.2057)</title></circle>
+  <circle cx="287.99" cy="186.74" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.2595, 0.2159)</title></circle>
+  <circle cx="288.84" cy="186.6" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.2725, 0.2192)</title></circle>
+  <circle cx="289.69" cy="185.62" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.2855, 0.2428)</title></circle>
+  <circle cx="290.55" cy="185.53" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.2985, 0.245)</title></circle>
+  <circle cx="291.41" cy="184.72" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.3117, 0.2645)</title></circle>
+  <circle cx="292.27" cy="184.59" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.3248, 0.2677)</title></circle>
+  <circle cx="293.14" cy="184.25" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.338, 0.2757)</title></circle>
+  <circle cx="294.01" cy="183.94" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.3513, 0.2833)</title></circle>
+  <circle cx="294.88" cy="183.04" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.3647, 0.3049)</title></circle>
+  <circle cx="295.76" cy="182.51" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.3781, 0.3176)</title></circle>
+  <circle cx="296.64" cy="181.67" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.3916, 0.338)</title></circle>
+  <circle cx="297.53" cy="181.64" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.4051, 0.3386)</title></circle>
+  <circle cx="298.42" cy="181.56" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.4187, 0.3405)</title></circle>
+  <circle cx="299.32" cy="180.6" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.4324, 0.3636)</title></circle>
+  <circle cx="300.22" cy="180.48" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.4462, 0.3666)</title></circle>
+  <circle cx="301.13" cy="180.02" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.4601, 0.3775)</title></circle>
+  <circle cx="302.04" cy="177.62" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.4741, 0.4353)</title></circle>
+  <circle cx="302.96" cy="177.07" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.4881, 0.4487)</title></circle>
+  <circle cx="303.89" cy="176.68" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.5023, 0.458)</title></circle>
+  <circle cx="304.82" cy="176.24" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.5165, 0.4685)</title></circle>
+  <circle cx="305.77" cy="176.03" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.5309, 0.4737)</title></circle>
+  <circle cx="306.71" cy="175.47" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.5453, 0.4871)</title></circle>
+  <circle cx="307.67" cy="174.8" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.5599, 0.5033)</title></circle>
+  <circle cx="308.63" cy="173.68" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.5746, 0.5303)</title></circle>
+  <circle cx="309.6" cy="172.82" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.5895, 0.5509)</title></circle>
+  <circle cx="310.58" cy="172.78" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.6044, 0.5518)</title></circle>
+  <circle cx="311.57" cy="171.92" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.6195, 0.5724)</title></circle>
+  <circle cx="312.57" cy="171.55" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.6347, 0.5814)</title></circle>
+  <circle cx="313.57" cy="171.08" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.6501, 0.5928)</title></circle>
+  <circle cx="314.59" cy="170.5" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.6657, 0.6068)</title></circle>
+  <circle cx="315.62" cy="170.36" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.6814, 0.61)</title></circle>
+  <circle cx="316.66" cy="169.87" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.6973, 0.6218)</title></circle>
+  <circle cx="317.71" cy="169.71" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.7133, 0.6258)</title></circle>
+  <circle cx="318.78" cy="169.64" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.7295, 0.6273)</title></circle>
+  <circle cx="319.85" cy="168.87" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.746, 0.6459)</title></circle>
+  <circle cx="320.94" cy="168.86" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.7626, 0.6463)</title></circle>
+  <circle cx="322.04" cy="167.94" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.7795, 0.6682)</title></circle>
+  <circle cx="323.16" cy="163.99" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.7965, 0.7633)</title></circle>
+  <circle cx="324.3" cy="163.77" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.8139, 0.7686)</title></circle>
+  <circle cx="325.45" cy="163.5" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.8314, 0.7751)</title></circle>
+  <circle cx="326.61" cy="162.65" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.8492, 0.7957)</title></circle>
+  <circle cx="327.8" cy="162.48" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.8673, 0.7997)</title></circle>
+  <circle cx="329" cy="161.45" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.8857, 0.8245)</title></circle>
+  <circle cx="330.22" cy="160.65" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.9044, 0.8438)</title></circle>
+  <circle cx="331.47" cy="160.57" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.9234, 0.8457)</title></circle>
+  <circle cx="332.74" cy="160.33" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.9427, 0.8514)</title></circle>
+  <circle cx="334.03" cy="160.02" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.9624, 0.8588)</title></circle>
+  <circle cx="335.34" cy="159.83" r="3.6" fill="#0078b0" opacity="0.88"><title>(0.9825, 0.8635)</title></circle>
+  <circle cx="336.68" cy="159.15" r="3.6" fill="#0078b0" opacity="0.88"><title>(1.003, 0.8798)</title></circle>
+  <circle cx="338.05" cy="159.07" r="3.6" fill="#0078b0" opacity="0.88"><title>(1.0239, 0.8817)</title></circle>
+  <circle cx="339.45" cy="158.68" r="3.6" fill="#0078b0" opacity="0.88"><title>(1.0453, 0.8913)</title></circle>
+  <circle cx="340.89" cy="157.95" r="3.6" fill="#0078b0" opacity="0.88"><title>(1.0672, 0.9088)</title></circle>
+  <circle cx="342.35" cy="156.67" r="3.6" fill="#0078b0" opacity="0.88"><title>(1.0896, 0.9395)</title></circle>
+  <circle cx="343.85" cy="156.4" r="3.6" fill="#0078b0" opacity="0.88"><title>(1.1125, 0.9461)</title></circle>
+  <circle cx="345.4" cy="155.61" r="3.6" fill="#0078b0" opacity="0.88"><title>(1.1361, 0.965)</title></circle>
+  <circle cx="346.98" cy="154.78" r="3.6" fill="#0078b0" opacity="0.88"><title>(1.1603, 0.9851)</title></circle>
+  <circle cx="348.61" cy="154.49" r="3.6" fill="#0078b0" opacity="0.88"><title>(1.1852, 0.992)</title></circle>
+  <circle cx="350.29" cy="153.82" r="3.6" fill="#0078b0" opacity="0.88"><title>(1.2108, 1.0082)</title></circle>
+  <circle cx="352.03" cy="151.58" r="3.6" fill="#0078b0" opacity="0.88"><title>(1.2373, 1.062)</title></circle>
+  <circle cx="353.82" cy="146.48" r="3.6" fill="#0078b0" opacity="0.88"><title>(1.2647, 1.1847)</title></circle>
+  <circle cx="355.68" cy="145.21" r="3.6" fill="#0078b0" opacity="0.88"><title>(1.293, 1.2153)</title></circle>
+  <circle cx="357.6" cy="144.85" r="3.6" fill="#0078b0" opacity="0.88"><title>(1.3225, 1.2241)</title></circle>
+  <circle cx="359.61" cy="144.62" r="3.6" fill="#0078b0" opacity="0.88"><title>(1.3531, 1.2295)</title></circle>
+  <circle cx="361.7" cy="139.81" r="3.6" fill="#0078b0" opacity="0.88"><title>(1.385, 1.3452)</title></circle>
+  <circle cx="363.89" cy="139.49" r="3.6" fill="#0078b0" opacity="0.88"><title>(1.4185, 1.3531)</title></circle>
+  <circle cx="366.19" cy="139.06" r="3.6" fill="#0078b0" opacity="0.88"><title>(1.4536, 1.3634)</title></circle>
+  <circle cx="368.61" cy="137.76" r="3.6" fill="#0078b0" opacity="0.88"><title>(1.4905, 1.3946)</title></circle>
+  <circle cx="371.17" cy="136.79" r="3.6" fill="#0078b0" opacity="0.88"><title>(1.5297, 1.418)</title></circle>
+  <circle cx="373.9" cy="128.61" r="3.6" fill="#0078b0" opacity="0.88"><title>(1.5713, 1.6149)</title></circle>
+  <circle cx="376.82" cy="128.31" r="3.6" fill="#0078b0" opacity="0.88"><title>(1.6159, 1.6221)</title></circle>
+  <circle cx="379.96" cy="125.83" r="3.6" fill="#0078b0" opacity="0.88"><title>(1.6639, 1.6818)</title></circle>
+  <circle cx="383.38" cy="124.5" r="3.6" fill="#0078b0" opacity="0.88"><title>(1.7161, 1.7137)</title></circle>
+  <circle cx="387.14" cy="123.49" r="3.6" fill="#0078b0" opacity="0.88"><title>(1.7734, 1.738)</title></circle>
+  <circle cx="391.32" cy="119.47" r="3.6" fill="#0078b0" opacity="0.88"><title>(1.8373, 1.8347)</title></circle>
+  <circle cx="396.06" cy="114.26" r="3.6" fill="#0078b0" opacity="0.88"><title>(1.9096, 1.9601)</title></circle>
+  <circle cx="401.56" cy="112.61" r="3.6" fill="#0078b0" opacity="0.88"><title>(1.9936, 1.9997)</title></circle>
+  <circle cx="408.17" cy="112.36" r="3.6" fill="#0078b0" opacity="0.88"><title>(2.0946, 2.0059)</title></circle>
+  <circle cx="416.57" cy="105.92" r="3.6" fill="#0078b0" opacity="0.88"><title>(2.223, 2.1608)</title></circle>
+  <circle cx="428.41" cy="96.81" r="3.6" fill="#0078b0" opacity="0.88"><title>(2.4037, 2.38)</title></circle>
+  <circle cx="450.09" cy="60.07" r="3.6" fill="#0078b0" opacity="0.88"><title>(2.7348, 3.2641)</title></circle>
+  </g>
+  <g class="rp-series" data-series-id="s-1-s1" data-area="0" data-series-color="#46556b">
+  <path d="M91.91,307.47 L450.09,87.67" fill="none" stroke="#46556b" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6,4" />
+  </g>
+  </g>
+  <line x1="74" y1="344" x2="468" y2="344" stroke="#e3e8ee" stroke-width="0.9" />
+  <g class="rp-xaxis" data-area="0">
+  <line x1="74.54" y1="344" x2="74.54" y2="348" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="74.54" y="360.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">-3</text>
+  <line x1="140.03" y1="344" x2="140.03" y2="348" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="140.03" y="360.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">-2</text>
+  <line x1="205.51" y1="344" x2="205.51" y2="348" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="205.51" y="360.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">-1</text>
+  <line x1="271" y1="344" x2="271" y2="348" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="271" y="360.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">0</text>
+  <line x1="336.49" y1="344" x2="336.49" y2="348" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="336.49" y="360.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">1</text>
+  <line x1="401.97" y1="344" x2="401.97" y2="348" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="401.97" y="360.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">2</text>
+  <line x1="467.46" y1="344" x2="467.46" y2="348" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="467.46" y="360.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">3</text>
+  </g>
+  <g class="rp-yaxis" data-area="0">
+  <text x="66" y="320.37" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">-3</text>
+  <text x="66" y="278.82" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">-2</text>
+  <text x="66" y="237.27" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">-1</text>
+  <text x="66" y="195.71" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">0</text>
+  <text x="66" y="154.16" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">1</text>
+  <text x="66" y="112.6" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">2</text>
+  <text x="66" y="71.05" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">3</text>
+  </g>
+  <text x="271" y="380" fill="#142033" font-size="11.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="500">Theoretical quantiles</text>
+  <text x="24" y="192.75" fill="#142033" font-size="11.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="500" transform="rotate(-90,24,192.75)">Sample quantiles</text>
+</svg>

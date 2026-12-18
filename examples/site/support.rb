@@ -21,24 +21,23 @@ module Site
       end.join
     end
 
+    require "strscan"
     out = +""
-    rest = code.dup
+    ss = StringScanner.new(code)
     rules = [
-      [/\A#[^\n]*/, "com"], [/\A<%=?|\A%>/, "kw"],
-      [/\A"(?:[^"\\]|\\.)*"|\A'(?:[^'\\]|\\.)*'/, "str"],
-      [/\A:[a-zA-Z_]\w*[?!]?/, "sym"], [/\A[a-zA-Z_]\w*:(?!:)/, "key"],
-      [/\A\d[\d_]*(?:\.\d+)?(?:e-?\d+)?/, "num"],
-      [/\A@[a-zA-Z_]\w*/, "ivar"], [/\A[A-Z]\w*/, "const"], [/\A[a-z_]\w*[?!]?/, :word],
-      [/\A\s+/, nil], [/\A./m, nil]
+      [/#[^\n]*/, "com"], [/<%=?|%>/, "kw"],
+      [/"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'/, "str"],
+      [/:[a-zA-Z_]\w*[?!]?/, "sym"], [/[a-zA-Z_]\w*:(?!:)/, "key"],
+      [/\d[\d_]*(?:\.\d+)?(?:e-?\d+)?/, "num"],
+      [/@[a-zA-Z_]\w*/, "ivar"], [/[A-Z]\w*/, "const"], [/[a-z_]\w*[?!]?/, :word],
+      [/\s+/, nil], [/./m, nil]
     ]
-    until rest.empty?
+    until ss.eos?
       rules.each do |re, cls|
-        m = rest.match(re) or next
-        tok = m[0]
+        tok = ss.scan(re) or next
         cls = RUBY_KEYWORDS.include?(tok) ? "kw" : nil if cls == :word
         cls = nil if lang == "json" && %w[sym key ivar const].include?(cls)
         out << (cls ? %(<span class="t-#{cls}">#{h(tok)}</span>) : h(tok))
-        rest = rest[tok.length..]
         break
       end
     end

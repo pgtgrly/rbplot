@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="rpf59f8f63" viewBox="0 0 500 400" role="img" style="width:100%;height:auto;max-width:500px;display:block;">
+  <desc>Accuracy: 86.0% (n = 150)</desc>
+  <defs>
+    <clipPath id="rpf59f8f63-clip-1"><rect x="74" y="38.5" width="336" height="305.5" /></clipPath>
+    <linearGradient id="rpf59f8f63-grad-2" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#08306b" /><stop offset="8.33%" stop-color="#08468c" /><stop offset="16.67%" stop-color="#105ca4" /><stop offset="25%" stop-color="#2171b5" /><stop offset="33.33%" stop-color="#3787c0" /><stop offset="41.67%" stop-color="#509bcb" /><stop offset="50%" stop-color="#6baed6" /><stop offset="58.33%" stop-color="#8dc1dd" /><stop offset="66.67%" stop-color="#abd0e6" /><stop offset="75%" stop-color="#c6dbef" /><stop offset="83.33%" stop-color="#d6e6f4" /><stop offset="91.67%" stop-color="#e6f0fa" /><stop offset="100%" stop-color="#f7fbff" /></linearGradient>
+  </defs>
+  <rect x="0" y="0" width="500" height="400" fill="#ffffff" />
+  <text x="22" y="27.43" fill="#46556b" font-size="11.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start">Accuracy: 86.0% (n = 150)</text>
+  <g class="rp-axes-bg" data-area="0">
+  <rect x="74" y="38.5" width="336" height="305.5" fill="#ffffff" />
+  </g>
+  <g class="rp-grid" data-area="0">
+  </g>
+  <g clip-path="url(#rpf59f8f63-clip-1)">
+  <g class="rp-series" data-series-id="s-0-s0" data-area="0">
+  <rect x="74" y="38.5" width="112" height="101.83" fill="#08306b" stroke="#08306b" stroke-width="0.4"><title>Row 0, Col 0: 90.9</title></rect>
+  <text x="130" y="89.42" fill="#fdfdfb" font-size="12" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="600" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">90.9%</text>
+  <rect x="186" y="38.5" width="112" height="101.83" fill="#f0f6fd" stroke="#f0f6fd" stroke-width="0.4"><title>Row 0, Col 1: 5.5</title></rect>
+  <text x="242" y="89.42" fill="#141416" font-size="12" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="600" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">5.5%</text>
+  <rect x="298" y="38.5" width="112" height="101.83" fill="#f4f9fe" stroke="#f4f9fe" stroke-width="0.4"><title>Row 0, Col 2: 3.6</title></rect>
+  <text x="354" y="89.42" fill="#141416" font-size="12" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="600" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">3.6%</text>
+  <rect x="74" y="140.33" width="112" height="101.83" fill="#eaf3fb" stroke="#eaf3fb" stroke-width="0.4"><title>Row 1, Col 0: 8</title></rect>
+  <text x="130" y="191.25" fill="#141416" font-size="12" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="600" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">8.0%</text>
+  <rect x="186" y="140.33" width="112" height="101.83" fill="#084a92" stroke="#084a92" stroke-width="0.4"><title>Row 1, Col 1: 82</title></rect>
+  <text x="242" y="191.25" fill="#fdfdfb" font-size="12" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="600" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">82.0%</text>
+  <rect x="298" y="140.33" width="112" height="101.83" fill="#e5f0f9" stroke="#e5f0f9" stroke-width="0.4"><title>Row 1, Col 2: 10</title></rect>
+  <text x="354" y="191.25" fill="#141416" font-size="12" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="600" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">10.0%</text>
+  <rect x="74" y="242.17" width="112" height="101.83" fill="#f7fbff" stroke="#f7fbff" stroke-width="0.4"><title>Row 2, Col 0: 2.2</title></rect>
+  <text x="130" y="293.08" fill="#141416" font-size="12" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="600" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">2.2%</text>
+  <rect x="186" y="242.17" width="112" height="101.83" fill="#deebf7" stroke="#deebf7" stroke-width="0.4"><title>Row 2, Col 1: 13.3</title></rect>
+  <text x="242" y="293.08" fill="#141416" font-size="12" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="600" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">13.3%</text>
+  <rect x="298" y="242.17" width="112" height="101.83" fill="#084388" stroke="#084388" stroke-width="0.4"><title>Row 2, Col 2: 84.4</title></rect>
+  <text x="354" y="293.08" fill="#fdfdfb" font-size="12" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="600" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">84.4%</text>
+  </g>
+  </g>
+  <line x1="74" y1="344" x2="410" y2="344" stroke="#e3e8ee" stroke-width="0.9" />
+  <g class="rp-xaxis" data-area="0">
+  <line x1="130" y1="344" x2="130" y2="348" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="130" y="360.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">cat</text>
+  <line x1="242" y1="344" x2="242" y2="348" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="242" y="360.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">dog</text>
+  <line x1="354" y1="344" x2="354" y2="348" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="354" y="360.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">fox</text>
+  </g>
+  <g class="rp-yaxis" data-area="0">
+  <text x="66" y="293.08" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">fox</text>
+  <text x="66" y="191.25" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">dog</text>
+  <text x="66" y="89.42" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">cat</text>
+  </g>
+  <text x="242" y="380" fill="#142033" font-size="11.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="500">Predicted</text>
+  <text x="24" y="191.25" fill="#142033" font-size="11.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="500" transform="rotate(-90,24,191.25)">Actual</text>
+  <rect x="422" y="38.5" width="13" height="305.5" fill="url(#rpf59f8f63-grad-2)" stroke="#e3e8ee" stroke-width="0.7" />
+  <line x1="435" y1="317.14" x2="438" y2="317.14" stroke="#e3e8ee" stroke-width="0.8" />
+  <text x="441" y="317.14" fill="#46556b" font-size="9.66" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">10</text>
+  <line x1="435" y1="248.25" x2="438" y2="248.25" stroke="#e3e8ee" stroke-width="0.8" />
+  <text x="441" y="248.25" fill="#46556b" font-size="9.66" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">30</text>
+  <line x1="435" y1="179.37" x2="438" y2="179.37" stroke="#e3e8ee" stroke-width="0.8" />
+  <text x="441" y="179.37" fill="#46556b" font-size="9.66" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">50</text>
+  <line x1="435" y1="110.48" x2="438" y2="110.48" stroke="#e3e8ee" stroke-width="0.8" />
+  <text x="441" y="110.48" fill="#46556b" font-size="9.66" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">70</text>
+  <line x1="435" y1="41.6" x2="438" y2="41.6" stroke="#e3e8ee" stroke-width="0.8" />
+  <text x="441" y="41.6" fill="#46556b" font-size="9.66" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">90</text>
+  <text x="473" y="191.25" fill="#142033" font-size="10.58" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" transform="rotate(90,473,191.25)">Recall (%)</text>
+</svg>

@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="rpd580065b" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
+  <title>Task time (minutes)</title>
+  <desc>Task time (minutes). Task time (minutes) leads with C (6) vs lowest B (3.8).</desc>
+  <defs>
+    <clipPath id="rpd580065b-clip-1"><rect x="56" y="41.5" width="512" height="268.5" /></clipPath>
+  </defs>
+  <rect x="0" y="0" width="600" height="350" fill="#ffffff" />
+  <text x="22" y="31.18" fill="#142033" font-size="15.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="700" letter-spacing="-0.02em">Task time (minutes)</text>
+  <g class="rp-axes-bg" data-area="0">
+  <rect x="56" y="41.5" width="512" height="268.5" fill="#ffffff" />
+  </g>
+  <g class="rp-grid" data-area="0">
+  <line x1="56" y1="310" x2="568" y2="310" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="56" y1="271.39" x2="568" y2="271.39" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="56" y1="232.79" x2="568" y2="232.79" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="56" y1="194.18" x2="568" y2="194.18" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="56" y1="155.58" x2="568" y2="155.58" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="56" y1="116.97" x2="568" y2="116.97" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="56" y1="78.37" x2="568" y2="78.37" stroke="#e3e8ee" stroke-width="0.75" />
+  </g>
+  <g clip-path="url(#rpd580065b-clip-1)">
+  <g class="rp-series" data-series-id="s-0-s0" data-area="0" data-series-color="#0078b0">
+  <rect x="79.27" y="147.86" width="86.01" height="162.14" fill="#0078b0" rx="2" fill-opacity="0.6"><title>4.2</title></rect>
+  <rect x="205.75" y="113.11" width="86.01" height="196.89" fill="#0078b0" rx="2" fill-opacity="0.6"><title>5.1</title></rect>
+  <rect x="332.24" y="163.3" width="86.01" height="146.7" fill="#0078b0" rx="2" fill-opacity="0.6"><title>3.8</title></rect>
+  <rect x="458.72" y="78.37" width="86.01" height="231.63" fill="#0078b0" rx="2" fill-opacity="0.6"><title>6</title></rect>
+  </g>
+  <g class="rp-series" data-series-id="s-1-s1" data-area="0" data-series-color="#d4561c">
+  <line x1="122.28" y1="163.3" x2="122.28" y2="132.42" stroke="#d4561c" stroke-width="1.3" />
+  <line x1="118.28" y1="163.3" x2="126.28" y2="163.3" stroke="#d4561c" stroke-width="1.3" />
+  <line x1="118.28" y1="132.42" x2="126.28" y2="132.42" stroke="#d4561c" stroke-width="1.3" />
+  <circle cx="122.28" cy="147.86" r="4.5" fill="#d4561c" />
+  <line x1="248.76" y1="136.28" x2="248.76" y2="89.95" stroke="#d4561c" stroke-width="1.3" />
+  <line x1="244.76" y1="136.28" x2="252.76" y2="136.28" stroke="#d4561c" stroke-width="1.3" />
+  <line x1="244.76" y1="89.95" x2="252.76" y2="89.95" stroke="#d4561c" stroke-width="1.3" />
+  <circle cx="248.76" cy="113.11" r="4.5" fill="#d4561c" />
+  <line x1="375.24" y1="174.88" x2="375.24" y2="151.72" stroke="#d4561c" stroke-width="1.3" />
+  <line x1="371.24" y1="174.88" x2="379.24" y2="174.88" stroke="#d4561c" stroke-width="1.3" />
+  <line x1="371.24" y1="151.72" x2="379.24" y2="151.72" stroke="#d4561c" stroke-width="1.3" />
+  <circle cx="375.24" cy="163.3" r="4.5" fill="#d4561c" />
+  <line x1="501.72" y1="97.67" x2="501.72" y2="59.07" stroke="#d4561c" stroke-width="1.3" />
+  <line x1="497.72" y1="97.67" x2="505.72" y2="97.67" stroke="#d4561c" stroke-width="1.3" />
+  <line x1="497.72" y1="59.07" x2="505.72" y2="59.07" stroke="#d4561c" stroke-width="1.3" />
+  <circle cx="501.72" cy="78.37" r="4.5" fill="#d4561c" />
+  </g>
+  </g>
+  <line x1="56" y1="310" x2="568" y2="310" stroke="#e3e8ee" stroke-width="0.9" />
+  <g class="rp-xaxis" data-area="0">
+  <line x1="122.28" y1="310" x2="122.28" y2="314" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="122.28" y="326.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">Control</text>
+  <line x1="248.76" y1="310" x2="248.76" y2="314" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="248.76" y="326.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">A</text>
+  <line x1="375.24" y1="310" x2="375.24" y2="314" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="375.24" y="326.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">B</text>
+  <line x1="501.72" y1="310" x2="501.72" y2="314" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="501.72" y="326.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">C</text>
+  </g>
+  <g class="rp-yaxis" data-area="0">
+  <text x="48" y="310" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">0</text>
+  <text x="48" y="271.39" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">1</text>
+  <text x="48" y="232.79" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">2</text>
+  <text x="48" y="194.18" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">3</text>
+  <text x="48" y="155.58" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">4</text>
+  <text x="48" y="116.97" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">5</text>
+  <text x="48" y="78.37" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">6</text>
+  </g>
+</svg>

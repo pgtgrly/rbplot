@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bland-Altman plot · rbplot cookbook</title>
+  <meta name="description" content="Agreement between two measurement methods. The Ruby code and the Chart Spec JSON for it.">
+  <link rel="canonical" href="https://pranavgarg.in/rbplot/cookbook/bland-altman.html">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#0e2240">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Bland-Altman plot · rbplot cookbook">
+  <meta property="og:description" content="Agreement between two measurement methods. The Ruby code and the Chart Spec JSON for it.">
+  <meta property="og:url" content="https://pranavgarg.in/rbplot/cookbook/bland-altman.html">
+  <meta property="og:image" content="https://pranavgarg.in/rbplot/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="alternate" type="text/plain" href="../llms.txt" title="llms.txt">
+  <link rel="preload" href="../assets/fonts/MPLUS1-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/site.css">
+  <script src="../assets/site.js"></script>
+  
+</head>
+<body data-line="orange">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="mast">
+    <div class="wrap">
+      <a class="brand" href="../index.html" aria-label="rbplot home"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 22.5h7.5l5.5-9h13" fill="none" stroke="#e23b35" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="13.5" r="5" fill="#fff" stroke="#0e2240" stroke-width="2.4"/></svg><span>rbplot</span><span class="ver">0.6.0</span></a>
+      <nav class="route" aria-label="Site"><a href="../index.html">Home</a><a href="../guides/rails-dashboards.html">Guides</a><a href="../cookbook/index.html" aria-current="page">Cookbook</a><a href="../reference.html">Reference</a><a href="../playground.html">Playground</a></nav>
+      <div class="tools">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between light and dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17Z" fill="currentColor"/></svg></button>
+        <a class="icon-btn" href="https://github.com/pgtgrly/rbplot" aria-label="rbplot on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.35 1.09 2.92.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg></a>
+      </div>
+    </div>
+  </header>
+  <div class="band" aria-hidden="true"></div>
+  <main id="main">
+<div class="wrap doc"><aside class="rail" aria-label="Stations on this line"><h2>Lines and areas</h2><ol><li><a href="simple-line.html">A simple line</a></li><li><a href="multiple-lines.html">Several lines with a legend</a></li><li><a href="direct-labels.html">Lines labelled at their ends</a></li><li><a href="line-styles.html">Line styles and markers</a></li><li><a href="step-line.html">Step line</a></li><li><a href="filled-area.html">Filled area</a></li><li><a href="fill-between.html">Band between two lines</a></li><li><a href="stacked-area.html">Stacked areas</a></li><li><a href="smooth-line.html">Smoothed area</a></li><li><a href="log-line.html">Exponential growth on a log axis</a></li><li><a href="sparkline-grid.html">Small multiples of lines</a></li></ol><h2>Bars</h2><ol><li><a href="bar.html">Bar chart</a></li><li><a href="horizontal-bar.html">Horizontal bars</a></li><li><a href="sorted-bar.html">Sorted bars with a highlight</a></li><li><a href="grouped-bar.html">Grouped bars</a></li><li><a href="stacked-bar.html">Stacked bars</a></li><li><a href="stacked-percent.html">100% stacked bars</a></li><li><a href="diverging-bar.html">Diverging bars</a></li><li><a href="bar-values.html">Values on grouped bars</a></li><li><a href="lollipop.html">Lollipop chart</a></li><li><a href="errorbar-bars.html">Bars with error bars</a></li><li><a href="broken-barh.html">Timeline bars</a></li></ol><h2>Scatter and relationships</h2><ol><li><a href="scatter.html">Scatter plot</a></li><li><a href="scatter-hue.html">Scatter by group</a></li><li><a href="bubble.html">Bubble chart</a></li><li><a href="scatter-colormap.html">Colour by value</a></li><li><a href="regression-line.html">Regression line</a></li><li><a href="loess.html">LOESS smoother</a></li><li><a href="hexbin.html">Hexagonal binning</a></li><li><a href="datashade.html">A million points</a></li><li><a href="pair-scatter.html">Scatter matrix</a></li></ol><h2>Distributions</h2><ol><li><a href="histogram.html">Histogram</a></li><li><a href="overlapping-histograms.html">Two histograms</a></li><li><a href="density.html">Density curve with rug</a></li><li><a href="cumulative.html">Empirical CDF</a></li><li><a href="boxplot.html">Box plots</a></li><li><a href="violin.html">Violin plots</a></li><li><a href="ridgeline.html">Ridgeline</a></li><li><a href="density-histogram.html">Histogram as density</a></li><li><a href="qq.html">Q-Q plot</a></li></ol><h2>Grids and fields</h2><ol><li><a href="heatmap.html">Annotated heatmap</a></li><li><a href="correlation.html">Correlation matrix</a></li><li><a href="imshow.html">Image of a function</a></li><li><a href="contour.html">Contour lines</a></li><li><a href="filled-contour.html">Filled contours</a></li><li><a href="quiver.html">Vector field</a></li><li><a href="streamplot.html">Streamlines</a></li><li><a href="confusion.html">Confusion matrix</a></li><li><a href="calendar.html">Calendar heatmap</a></li></ol><h2>Parts of a whole</h2><ol><li><a href="pie.html">Pie chart</a></li><li><a href="donut.html">Donut chart</a></li><li><a href="treemap.html">Treemap</a></li><li><a href="waterfall.html">Waterfall</a></li><li><a href="funnel.html">Funnel</a></li></ol><h2>Time and dates</h2><ol><li><a href="dates.html">Dates on the x axis</a></li><li><a href="times.html">Hours within a day</a></li><li><a href="fiscal-quarters.html">Fiscal quarters</a></li><li><a href="candlestick.html">Candlesticks</a></li><li><a href="forecast.html">Forecast with bands</a></li><li><a href="anomalies.html">Anomalies in a series</a></li><li><a href="fan-chart.html">Fan chart</a></li><li><a href="event-spans.html">Shaded periods</a></li></ol><h2>Layout, axes and scales</h2><ol><li><a href="subplots-grid.html">A grid of subplots</a></li><li><a href="shared-axes.html">Shared x axis</a></li><li><a href="twin-axes.html">Two y axes</a></li><li><a href="log-log.html">Log-log scale</a></li><li><a href="axis-limits.html">Axis limits and ticks</a></li><li><a href="inset.html">Inset axes</a></li><li><a href="polar.html">Polar line</a></li><li><a href="radar.html">Radar chart</a></li><li><a href="currency-axis.html">Currency and percent axes</a></li></ol><h2>Text and annotation</h2><ol><li><a href="annotate.html">Annotate a point</a></li><li><a href="reference-lines.html">Targets and thresholds</a></li><li><a href="titles.html">Title, subtitle and caption</a></li><li><a href="math-text.html">Math in labels</a></li></ol><h2>Statistics and models</h2><ol><li><a href="coefficients.html">Coefficient plot</a></li><li><a href="forest.html">Forest plot</a></li><li><a href="survival.html">Kaplan-Meier curves</a></li><li><a href="bland-altman.html" aria-current="page">Bland-Altman plot</a></li><li><a href="residuals.html">Residual plot</a></li><li><a href="roc.html">ROC curve</a></li><li><a href="precision-recall.html">Precision-recall curve</a></li><li><a href="error-bars.html">Points with error bars</a></li><li><a href="cohort.html">Retention cohorts</a></li></ol><h2>Maps</h2><ol><li><a href="world-choropleth.html">World choropleth</a></li><li><a href="india-states.html">Indian states</a></li><li><a href="points-on-map.html">Points on a map</a></li><li><a href="dot-density.html">Dot density map</a></li><li><a href="cartogram.html">Dorling cartogram</a></li><li><a href="geo-hexbin.html">Hexbin map</a></li></ol><h2>Flows and networks</h2><ol><li><a href="sankey.html">Sankey diagram</a></li><li><a href="network.html">Network graph</a></li></ol><h2>3D</h2><ol><li><a href="surface.html">3D surface</a></li><li><a href="wireframe.html">3D wireframe</a></li><li><a href="scatter-3d.html">3D scatter</a></li></ol><h2>Business</h2><ol><li><a href="bullet.html">Bullet charts</a></li><li><a href="kpi-grid.html">KPI dashboard</a></li><li><a href="pareto.html">Pareto chart</a></li><li><a href="dark-theme.html">Dark theme</a></li><li><a href="publication.html">Publication theme</a></li></ol></aside><article class="prose"><h1>Bland-Altman plot</h1>
+<p class="lede">Agreement between two measurement methods.</p>
+<figure class="chart"><svg xmlns="http://www.w3.org/2000/svg" id="rpfd6b328d" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
+  <desc>Data visualization. Scatter shows a weak positive correlation (r = 0.11, n = 60).</desc>
+  <style>#rpfd6b328d{--rbp-bg:#faf9f6;--rbp-title:#18181b;--rbp-ink:#27272a;--rbp-muted:#52525b;--rbp-spine:#a1a1aa;--rbp-zero:#71717a;--rbp-grid:#e4e2dc;--rbp-mgrid:#eeece6;--rbp-legborder:#d4d4d8;--rbp-c0:#0f766e;--rbp-c1:#c2410c;--rbp-c2:#1d4ed8;--rbp-c3:#b45309;--rbp-c4:#7e22ce;--rbp-c5:#15803d;--rbp-c6:#be123c;--rbp-c7:#475569;}@media(prefers-color-scheme:dark){#rpfd6b328d{--rbp-bg:#111318;--rbp-title:#f9fafb;--rbp-ink:#e5e7eb;--rbp-muted:#9ca3af;--rbp-spine:#3f4451;--rbp-zero:#6b7280;--rbp-grid:#262b36;--rbp-mgrid:#1f242e;--rbp-legborder:#374151;--rbp-c0:#2dd4bf;--rbp-c1:#fb923c;--rbp-c2:#60a5fa;--rbp-c3:#fbbf24;--rbp-c4:#c084fc;--rbp-c5:#4ade80;--rbp-c6:#fb7185;--rbp-c7:#94a3b8;}}.dark #rpfd6b328d,[data-theme="dark"] #rpfd6b328d{--rbp-bg:#111318;--rbp-title:#f9fafb;--rbp-ink:#e5e7eb;--rbp-muted:#9ca3af;--rbp-spine:#3f4451;--rbp-zero:#6b7280;--rbp-grid:#262b36;--rbp-mgrid:#1f242e;--rbp-legborder:#374151;--rbp-c0:#2dd4bf;--rbp-c1:#fb923c;--rbp-c2:#60a5fa;--rbp-c3:#fbbf24;--rbp-c4:#c084fc;--rbp-c5:#4ade80;--rbp-c6:#fb7185;--rbp-c7:#94a3b8;}.light #rpfd6b328d,[data-theme="light"] #rpfd6b328d{--rbp-bg:#faf9f6;--rbp-title:#18181b;--rbp-ink:#27272a;--rbp-muted:#52525b;--rbp-spine:#a1a1aa;--rbp-zero:#71717a;--rbp-grid:#e4e2dc;--rbp-mgrid:#eeece6;--rbp-legborder:#d4d4d8;--rbp-c0:#0f766e;--rbp-c1:#c2410c;--rbp-c2:#1d4ed8;--rbp-c3:#b45309;--rbp-c4:#7e22ce;--rbp-c5:#15803d;--rbp-c6:#be123c;--rbp-c7:#475569;}</style>
+  <defs>
+    <clipPath id="rpfd6b328d-clip-1"><rect x="74" y="26" width="494" height="268" /></clipPath>
+  </defs>
+  <rect x="0" y="0" width="600" height="350" fill="var(--rbp-bg, #faf9f6)" />
+  <g class="rp-axes-bg" data-area="0">
+  <rect x="74" y="26" width="494" height="268" fill="var(--rbp-bg, #faf9f6)" />
+  </g>
+  <g class="rp-grid" data-area="0">
+  <line x1="74" y1="277.7" x2="568" y2="277.7" stroke="var(--rbp-grid, #e4e2dc)" stroke-width="0.75" />
+  <line x1="74" y1="238.28" x2="568" y2="238.28" stroke="var(--rbp-grid, #e4e2dc)" stroke-width="0.75" />
+  <line x1="74" y1="198.85" x2="568" y2="198.85" stroke="var(--rbp-grid, #e4e2dc)" stroke-width="0.75" />
+  <line x1="74" y1="159.43" x2="568" y2="159.43" stroke="var(--rbp-grid, #e4e2dc)" stroke-width="0.75" />
+  <line x1="74" y1="120" x2="568" y2="120" stroke="var(--rbp-grid, #e4e2dc)" stroke-width="0.75" />
+  <line x1="74" y1="80.58" x2="568" y2="80.58" stroke="var(--rbp-grid, #e4e2dc)" stroke-width="0.75" />
+  <line x1="74" y1="41.15" x2="568" y2="41.15" stroke="var(--rbp-grid, #e4e2dc)" stroke-width="0.75" />
+  <line x1="74" y1="120" x2="568" y2="120" stroke="var(--rbp-zero, #71717a)" stroke-width="1" stroke-opacity="0.9" />
+  </g>
+  <g clip-path="url(#rpfd6b328d-clip-1)">
+  <g class="rp-series" data-series-id="s-1-s1" data-area="0">
+  <line x1="74" y1="166.19" x2="568" y2="166.19" stroke="var(--rbp-ink, #27272a)" stroke-width="1.2" stroke-opacity="0.85" />
+  </g>
+  <g class="rp-series" data-series-id="s-2-s2" data-area="0">
+  <line x1="74" y1="304.41" x2="568" y2="304.41" stroke="var(--rbp-muted, #52525b)" stroke-width="1.3" stroke-dasharray="6,4" stroke-opacity="0.85" />
+  </g>
+  <g class="rp-series" data-series-id="s-3-s3" data-area="0">
+  <line x1="74" y1="27.97" x2="568" y2="27.97" stroke="var(--rbp-muted, #52525b)" stroke-width="1.3" stroke-dasharray="6,4" stroke-opacity="0.85" />
+  </g>
+  <g class="rp-series" data-series-id="s-0-s0" data-area="0" data-series-color="#0f766e">
+  <circle cx="203.64" cy="256.78" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(94.2422, -3.4692)</title></circle>
+  <circle cx="307.37" cy="61.56" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(108.1596, 1.4825)</title></circle>
+  <circle cx="285.13" cy="115.45" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(105.1745, 0.1156)</title></circle>
+  <circle cx="479.16" cy="92.99" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(131.2083, 0.6852)</title></circle>
+  <circle cx="183.05" cy="215.41" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(91.4797, -2.42)</title></circle>
+  <circle cx="260.1" cy="237.15" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(101.8175, -2.9712)</title></circle>
+  <circle cx="227.67" cy="217.28" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(97.4657, -2.4674)</title></circle>
+  <circle cx="403.04" cy="83.15" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(120.9951, 0.9348)</title></circle>
+  <circle cx="207.8" cy="244.22" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(94.7996, -3.1507)</title></circle>
+  <circle cx="453.27" cy="42.46" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(127.7336, 1.9669)</title></circle>
+  <circle cx="102.74" cy="125.75" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(80.7045, -0.1459)</title></circle>
+  <circle cx="362.32" cy="266.62" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(115.5317, -3.7189)</title></circle>
+  <circle cx="474.99" cy="263.93" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(130.6489, -3.6507)</title></circle>
+  <circle cx="423.76" cy="46.6" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(123.7752, 1.8617)</title></circle>
+  <circle cx="189.66" cy="200.36" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(92.3657, -2.0381)</title></circle>
+  <circle cx="96.45" cy="79.97" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(79.8608, 1.0153)</title></circle>
+  <circle cx="448" cy="175.55" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(127.027, -1.4088)</title></circle>
+  <circle cx="523.79" cy="98.43" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(137.1963, 0.5473)</title></circle>
+  <circle cx="407.47" cy="78.49" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(121.5898, 1.0529)</title></circle>
+  <circle cx="234.38" cy="160.27" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(98.3654, -1.0214)</title></circle>
+  <circle cx="446.27" cy="176.41" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(126.7949, -1.4308)</title></circle>
+  <circle cx="408.32" cy="152.32" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(121.703, -0.8197)</title></circle>
+  <circle cx="274.55" cy="161.36" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(103.7555, -1.049)</title></circle>
+  <circle cx="372.4" cy="117.74" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(116.8836, 0.0575)</title></circle>
+  <circle cx="301.06" cy="250.86" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(107.3128, -3.319)</title></circle>
+  <circle cx="356.96" cy="100.72" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(114.8129, 0.489)</title></circle>
+  <circle cx="423.53" cy="245.08" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(123.7444, -3.1725)</title></circle>
+  <circle cx="154.28" cy="191.41" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(87.6193, -1.8112)</title></circle>
+  <circle cx="518.51" cy="206.08" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(136.4879, -2.1833)</title></circle>
+  <circle cx="532.95" cy="48.36" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(138.4245, 1.8173)</title></circle>
+  <circle cx="407.67" cy="196.64" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(121.6166, -1.9439)</title></circle>
+  <circle cx="467.98" cy="277.54" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(129.7079, -3.9959)</title></circle>
+  <circle cx="114.37" cy="160.98" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(82.2642, -1.0393)</title></circle>
+  <circle cx="190.39" cy="261.77" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(92.4635, -3.5959)</title></circle>
+  <circle cx="491.16" cy="145.42" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(132.8181, -0.6448)</title></circle>
+  <circle cx="427.64" cy="88.47" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(124.296, 0.7998)</title></circle>
+  <circle cx="335.23" cy="231.31" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(111.897, -2.8231)</title></circle>
+  <circle cx="165.49" cy="232.21" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(89.1231, -2.846)</title></circle>
+  <circle cx="307.91" cy="54.86" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(108.2309, 1.6523)</title></circle>
+  <circle cx="338.36" cy="228.1" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(112.3173, -2.7418)</title></circle>
+  <circle cx="239.3" cy="147.61" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(99.026, -0.7003)</title></circle>
+  <circle cx="129.49" cy="242.51" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(84.2933, -3.1073)</title></circle>
+  <circle cx="293.87" cy="126.88" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(106.3481, -0.1745)</title></circle>
+  <circle cx="137.44" cy="89.04" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(85.3604, 0.7854)</title></circle>
+  <circle cx="129.76" cy="247.47" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(84.3292, -3.2331)</title></circle>
+  <circle cx="409.77" cy="183.72" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(121.8978, -1.6162)</title></circle>
+  <circle cx="488.4" cy="237.93" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(132.447, -2.9911)</title></circle>
+  <circle cx="146.67" cy="47.95" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(86.5986, 1.8276)</title></circle>
+  <circle cx="163.5" cy="207.75" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(88.8567, -2.2258)</title></circle>
+  <circle cx="318.65" cy="221.64" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(109.6726, -2.578)</title></circle>
+  <circle cx="187.24" cy="134.81" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(92.0413, -0.3756)</title></circle>
+  <circle cx="443.91" cy="86.91" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(126.4777, 0.8394)</title></circle>
+  <circle cx="365.45" cy="81.11" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(115.9516, 0.9865)</title></circle>
+  <circle cx="308.26" cy="251.56" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(108.2785, -3.337)</title></circle>
+  <circle cx="545.55" cy="214.06" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(140.1146, -2.3857)</title></circle>
+  <circle cx="426.92" cy="251.02" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(124.1989, -3.3232)</title></circle>
+  <circle cx="193.83" cy="104.32" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(92.925, 0.3977)</title></circle>
+  <circle cx="179.78" cy="198.18" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(91.0408, -1.9829)</title></circle>
+  <circle cx="340.7" cy="144.05" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(112.6309, -0.6099)</title></circle>
+  <circle cx="241.71" cy="162.9" r="3.8" fill="var(--rbp-c0, #0f766e)" opacity="0.88"><title>(99.3493, -1.088)</title></circle>
+  </g>
+  </g>
+  <line x1="74" y1="294" x2="568" y2="294" stroke="var(--rbp-spine, #a1a1aa)" stroke-width="0.9" />
+  <g class="rp-xaxis" data-area="0">
+  <line x1="97.49" y1="294" x2="97.49" y2="298" stroke="var(--rbp-spine, #a1a1aa)" stroke-width="0.9" />
+  <text x="97.49" y="310.5" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">80</text>
+  <line x1="172.03" y1="294" x2="172.03" y2="298" stroke="var(--rbp-spine, #a1a1aa)" stroke-width="0.9" />
+  <text x="172.03" y="310.5" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">90</text>
+  <line x1="246.56" y1="294" x2="246.56" y2="298" stroke="var(--rbp-spine, #a1a1aa)" stroke-width="0.9" />
+  <text x="246.56" y="310.5" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">100</text>
+  <line x1="321.09" y1="294" x2="321.09" y2="298" stroke="var(--rbp-spine, #a1a1aa)" stroke-width="0.9" />
+  <text x="321.09" y="310.5" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">110</text>
+  <line x1="395.63" y1="294" x2="395.63" y2="298" stroke="var(--rbp-spine, #a1a1aa)" stroke-width="0.9" />
+  <text x="395.63" y="310.5" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">120</text>
+  <line x1="470.16" y1="294" x2="470.16" y2="298" stroke="var(--rbp-spine, #a1a1aa)" stroke-width="0.9" />
+  <text x="470.16" y="310.5" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">130</text>
+  <line x1="544.69" y1="294" x2="544.69" y2="298" stroke="var(--rbp-spine, #a1a1aa)" stroke-width="0.9" />
+  <text x="544.69" y="310.5" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">140</text>
+  </g>
+  <g class="rp-yaxis" data-area="0">
+  <text x="66" y="277.7" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">-4</text>
+  <text x="66" y="238.28" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">-3</text>
+  <text x="66" y="198.85" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">-2</text>
+  <text x="66" y="159.43" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">-1</text>
+  <text x="66" y="120" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">0</text>
+  <text x="66" y="80.58" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">1</text>
+  <text x="66" y="41.15" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">2</text>
+  </g>
+  <text x="321" y="330" fill="var(--rbp-ink, #27272a)" font-size="11.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="500">Mean of the two methods</text>
+  <text x="24" y="160" fill="var(--rbp-ink, #27272a)" font-size="11.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="500" transform="rotate(-90,24,160)">Difference</text>
+  <text x="521.43" y="37.25" fill="var(--rbp-ink, #27272a)" font-size="9.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="500" dominant-baseline="central">+1.96 SD 2.334</text>
+  <text x="529.7" y="179.03" fill="var(--rbp-ink, #27272a)" font-size="9.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="500" dominant-baseline="central">Mean -1.172</text>
+  <line x1="545.55" y1="297.21" x2="545.55" y2="291.5" stroke="var(--rbp-ink, #27272a)" stroke-width="1.1" stroke-opacity="0.72" />
+  <text x="518.68" y="282.75" fill="var(--rbp-ink, #27272a)" font-size="9.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="500" dominant-baseline="central">-1.96 SD -4.677</text>
+</svg></figure>
+<div class="code"><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code class="lang-ruby">fig, ax = <span class="t-const">Rbplot</span>.subplots(<span class="t-key">figsize:</span> [<span class="t-num">6</span>, <span class="t-num">3.5</span>])
+rng = <span class="t-const">Random</span>.new(<span class="t-num">22</span>)
+a = <span class="t-const">Array</span>.new(<span class="t-num">60</span>) { <span class="t-num">80</span> + rng.rand * <span class="t-num">60</span> }
+ax.bland_altman(a, a.map { |v| v + rng.rand * <span class="t-num">6</span> - <span class="t-num">2</span> })
+fig</code></pre></div>
+<details class="spec"><summary>The same chart as Chart Spec JSON (long data lists shortened)</summary><div class="code"><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code class="lang-json">{
+  <span class="t-str">&quot;schema&quot;</span>: <span class="t-str">&quot;rbplot.spec.v1&quot;</span>,
+  <span class="t-str">&quot;width&quot;</span>: <span class="t-num">600</span>,
+  <span class="t-str">&quot;height&quot;</span>: <span class="t-num">350</span>,
+  <span class="t-str">&quot;theme&quot;</span>: <span class="t-str">&quot;adaptive&quot;</span>,
+  <span class="t-str">&quot;xlabel&quot;</span>: <span class="t-str">&quot;Mean of the two methods&quot;</span>,
+  <span class="t-str">&quot;ylabel&quot;</span>: <span class="t-str">&quot;Difference&quot;</span>,
+  <span class="t-str">&quot;xformatter&quot;</span>: <span class="t-str">&quot;auto&quot;</span>,
+  <span class="t-str">&quot;yformatter&quot;</span>: <span class="t-str">&quot;auto&quot;</span>,
+  <span class="t-str">&quot;aspect&quot;</span>: <span class="t-str">&quot;auto&quot;</span>,
+  <span class="t-str">&quot;series&quot;</span>: [
+    {
+      <span class="t-str">&quot;type&quot;</span>: <span class="t-str">&quot;bland_altman&quot;</span>,
+      <span class="t-str">&quot;a&quot;</span>: [
+        <span class="t-num">92.50763224153056</span>,
+        <span class="t-num">108.90086370580195</span>,
+        <span class="t-num">105.23228211886249</span>,
+        <span class="t-num">131.55091991128066</span>,
+        <span class="t-num">90.2696932167004</span>,
+        <span class="t-num">100.33183763622202</span>,
+        <span class="t-str">&quot;… 54 more values&quot;</span>
+      ],
+      <span class="t-str">&quot;b&quot;</span>: [
+        <span class="t-num">95.97685422584283</span>,
+        <span class="t-num">107.41839778441741</span>,
+        <span class="t-num">105.11672629794217</span>,
+        <span class="t-num">130.86574408246668</span>,
+        <span class="t-num">92.68969059380619</span>,
+        <span class="t-num">103.30307982590429</span>,
+        <span class="t-str">&quot;… 54 more values&quot;</span>
+      ]
+    }
+  ]
+}</code></pre></div></details>
+<nav class="stations" aria-label="Previous and next"><a href="survival.html"><small>Previous</small><strong>Kaplan-Meier curves</strong></a><a class="next" href="residuals.html"><small>Next</small><strong>Residual plot</strong></a></nav></article></div>
+  </main>
+  <footer>
+  <div class="wrap">
+    <div>
+      <a class="brand" href="../index.html"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 22.5h7.5l5.5-9h13" fill="none" stroke="#e23b35" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="13.5" r="5" fill="#fff" stroke="#0e2240" stroke-width="2.4"/></svg><span>rbplot</span></a>
+      <p style="max-width:36ch;margin-top:14px">Charts for Ruby, drawn by Ruby. MIT licensed. Built by <a href="https://pranavgarg.in/" style="display:inline">Pranav Garg</a>. Set in M PLUS 1 (SIL Open Font License).</p>
+    </div>
+    <div><h3>Guides</h3><a href="../guides/rails-dashboards.html">Rails dashboards</a><a href="../guides/rails-emails.html">Charts in emails</a><a href="../guides/pdf-reports.html">PDF reports</a><a href="../guides/maps-and-networks.html">Maps and networks</a><a href="../guides/admin-panels.html">Admin panels</a><a href="../guides/big-data.html">Big data</a></div>
+    <div><h3>Reference</h3><a href="../reference.html">API reference</a><a href="../cookbook/index.html">Cookbook</a><a href="../schemas/spec.v1.json">Chart Spec schema</a><a href="../llms.txt">llms.txt</a><a href="../playground.html">Playground</a></div>
+    <div><h3>Project</h3><a href="https://github.com/pgtgrly/rbplot">GitHub</a><a href="https://github.com/pgtgrly/rbplot/blob/main/CHANGELOG.md">Changelog</a><a href="https://github.com/pgtgrly/rbplot/blob/main/ROADMAP.md">Roadmap</a><a href="https://github.com/pgtgrly/rbplot/blob/main/SECURITY.md">Security</a></div>
+  </div>
+</footer>
+
+</body>
+</html>

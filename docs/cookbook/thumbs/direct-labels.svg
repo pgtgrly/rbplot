@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="rp7634bd71" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
+  <title>Stores open</title>
+  <desc>Stores open. Mumbai increased by 70.7% (from 41 to 70), peaking at 70. Bengaluru increased by 68.4% (from 38 to 64), peaking at 64.</desc>
+  <defs>
+    <clipPath id="rp7634bd71-clip-1"><rect x="56" y="41.5" width="460.08" height="268.5" /></clipPath>
+  </defs>
+  <rect x="0" y="0" width="600" height="350" fill="#ffffff" />
+  <text x="22" y="31.18" fill="#142033" font-size="15.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="700" letter-spacing="-0.02em">Stores open</text>
+  <g class="rp-axes-bg" data-area="0">
+  <rect x="56" y="41.5" width="460.08" height="268.5" fill="#ffffff" />
+  </g>
+  <g class="rp-grid" data-area="0">
+  <line x1="56" y1="293.51" x2="516.08" y2="293.51" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="56" y1="234.63" x2="516.08" y2="234.63" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="56" y1="175.75" x2="516.08" y2="175.75" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="56" y1="116.87" x2="516.08" y2="116.87" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="56" y1="57.99" x2="516.08" y2="57.99" stroke="#e3e8ee" stroke-width="0.75" />
+  </g>
+  <g clip-path="url(#rp7634bd71-clip-1)">
+  <g class="rp-series" data-series-id="s-0-mumbai" data-area="0" data-series-label="Mumbai" data-series-color="#0078b0">
+  <path d="M76.91,228.74 L146.62,211.08 L216.33,163.97 L286.04,146.31 L355.75,110.98 L425.46,81.54 L495.16,57.99" fill="none" stroke="#0078b0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g class="rp-series" data-series-id="s-1-bengaluru" data-area="0" data-series-label="Bengaluru" data-series-color="#d4561c">
+  <path d="M76.91,246.41 L146.62,234.63 L216.33,216.97 L286.04,175.75 L355.75,158.09 L425.46,122.76 L495.16,93.32" fill="none" stroke="#d4561c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g class="rp-series" data-series-id="s-2-pune" data-area="0" data-series-label="Pune" data-series-color="#3a8a25">
+  <path d="M76.91,293.51 L146.62,275.85 L216.33,264.07 L286.04,246.41 L355.75,234.63 L425.46,205.19 L495.16,193.41" fill="none" stroke="#3a8a25" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  </g>
+  <line x1="56" y1="310" x2="516.08" y2="310" stroke="#e3e8ee" stroke-width="0.9" />
+  <g class="rp-xaxis" data-area="0">
+  <line x1="76.91" y1="310" x2="76.91" y2="314" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="76.91" y="326.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">2019</text>
+  <line x1="146.62" y1="310" x2="146.62" y2="314" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="146.62" y="326.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">2020</text>
+  <line x1="216.33" y1="310" x2="216.33" y2="314" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="216.33" y="326.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">2021</text>
+  <line x1="286.04" y1="310" x2="286.04" y2="314" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="286.04" y="326.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">2022</text>
+  <line x1="355.75" y1="310" x2="355.75" y2="314" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="355.75" y="326.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">2023</text>
+  <line x1="425.46" y1="310" x2="425.46" y2="314" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="425.46" y="326.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">2024</text>
+  <line x1="495.16" y1="310" x2="495.16" y2="314" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="495.16" y="326.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">2025</text>
+  </g>
+  <g class="rp-yaxis" data-area="0">
+  <text x="48" y="293.51" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">30</text>
+  <text x="48" y="234.63" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">40</text>
+  <text x="48" y="175.75" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">50</text>
+  <text x="48" y="116.87" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">60</text>
+  <text x="48" y="57.99" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">70</text>
+  </g>
+  <line x1="497.16" y1="57.99" x2="521.08" y2="57.99" stroke="#0078b0" stroke-width="0.9" stroke-opacity="0.55" />
+  <text x="524.08" y="57.99" fill="#0078b0" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="600" dominant-baseline="central">Mumbai</text>
+  <line x1="497.16" y1="93.32" x2="521.08" y2="93.32" stroke="#d4561c" stroke-width="0.9" stroke-opacity="0.55" />
+  <text x="524.08" y="93.32" fill="#d4561c" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="600" dominant-baseline="central">Bengaluru</text>
+  <line x1="497.16" y1="193.41" x2="521.08" y2="193.41" stroke="#3a8a25" stroke-width="0.9" stroke-opacity="0.55" />
+  <text x="524.08" y="193.41" fill="#3a8a25" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="600" dominant-baseline="central">Pune</text>
+</svg>

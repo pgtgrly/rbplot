@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Diverging bars · rbplot cookbook</title>
+  <meta name="description" content="Positive and negative values around zero. The Ruby code and the Chart Spec JSON for it.">
+  <link rel="canonical" href="https://pranavgarg.in/rbplot/cookbook/diverging-bar.html">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#0e2240">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Diverging bars · rbplot cookbook">
+  <meta property="og:description" content="Positive and negative values around zero. The Ruby code and the Chart Spec JSON for it.">
+  <meta property="og:url" content="https://pranavgarg.in/rbplot/cookbook/diverging-bar.html">
+  <meta property="og:image" content="https://pranavgarg.in/rbplot/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="alternate" type="text/plain" href="../llms.txt" title="llms.txt">
+  <link rel="preload" href="../assets/fonts/MPLUS1-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/site.css">
+  <script src="../assets/site.js"></script>
+  
+</head>
+<body data-line="orange">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="mast">
+    <div class="wrap">
+      <a class="brand" href="../index.html" aria-label="rbplot home"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 22.5h7.5l5.5-9h13" fill="none" stroke="#e23b35" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="13.5" r="5" fill="#fff" stroke="#0e2240" stroke-width="2.4"/></svg><span>rbplot</span><span class="ver">0.6.0</span></a>
+      <nav class="route" aria-label="Site"><a href="../index.html">Home</a><a href="../guides/rails-dashboards.html">Guides</a><a href="../cookbook/index.html" aria-current="page">Cookbook</a><a href="../reference.html">Reference</a><a href="../playground.html">Playground</a></nav>
+      <div class="tools">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between light and dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17Z" fill="currentColor"/></svg></button>
+        <a class="icon-btn" href="https://github.com/pgtgrly/rbplot" aria-label="rbplot on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.35 1.09 2.92.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg></a>
+      </div>
+    </div>
+  </header>
+  <div class="band" aria-hidden="true"></div>
+  <main id="main">
+<div class="wrap doc"><aside class="rail" aria-label="Stations on this line"><h2>Lines and areas</h2><ol><li><a href="simple-line.html">A simple line</a></li><li><a href="multiple-lines.html">Several lines with a legend</a></li><li><a href="direct-labels.html">Lines labelled at their ends</a></li><li><a href="line-styles.html">Line styles and markers</a></li><li><a href="step-line.html">Step line</a></li><li><a href="filled-area.html">Filled area</a></li><li><a href="fill-between.html">Band between two lines</a></li><li><a href="stacked-area.html">Stacked areas</a></li><li><a href="smooth-line.html">Smoothed area</a></li><li><a href="log-line.html">Exponential growth on a log axis</a></li><li><a href="sparkline-grid.html">Small multiples of lines</a></li></ol><h2>Bars</h2><ol><li><a href="bar.html">Bar chart</a></li><li><a href="horizontal-bar.html">Horizontal bars</a></li><li><a href="sorted-bar.html">Sorted bars with a highlight</a></li><li><a href="grouped-bar.html">Grouped bars</a></li><li><a href="stacked-bar.html">Stacked bars</a></li><li><a href="stacked-percent.html">100% stacked bars</a></li><li><a href="diverging-bar.html" aria-current="page">Diverging bars</a></li><li><a href="bar-values.html">Values on grouped bars</a></li><li><a href="lollipop.html">Lollipop chart</a></li><li><a href="errorbar-bars.html">Bars with error bars</a></li><li><a href="broken-barh.html">Timeline bars</a></li></ol><h2>Scatter and relationships</h2><ol><li><a href="scatter.html">Scatter plot</a></li><li><a href="scatter-hue.html">Scatter by group</a></li><li><a href="bubble.html">Bubble chart</a></li><li><a href="scatter-colormap.html">Colour by value</a></li><li><a href="regression-line.html">Regression line</a></li><li><a href="loess.html">LOESS smoother</a></li><li><a href="hexbin.html">Hexagonal binning</a></li><li><a href="datashade.html">A million points</a></li><li><a href="pair-scatter.html">Scatter matrix</a></li></ol><h2>Distributions</h2><ol><li><a href="histogram.html">Histogram</a></li><li><a href="overlapping-histograms.html">Two histograms</a></li><li><a href="density.html">Density curve with rug</a></li><li><a href="cumulative.html">Empirical CDF</a></li><li><a href="boxplot.html">Box plots</a></li><li><a href="violin.html">Violin plots</a></li><li><a href="ridgeline.html">Ridgeline</a></li><li><a href="density-histogram.html">Histogram as density</a></li><li><a href="qq.html">Q-Q plot</a></li></ol><h2>Grids and fields</h2><ol><li><a href="heatmap.html">Annotated heatmap</a></li><li><a href="correlation.html">Correlation matrix</a></li><li><a href="imshow.html">Image of a function</a></li><li><a href="contour.html">Contour lines</a></li><li><a href="filled-contour.html">Filled contours</a></li><li><a href="quiver.html">Vector field</a></li><li><a href="streamplot.html">Streamlines</a></li><li><a href="confusion.html">Confusion matrix</a></li><li><a href="calendar.html">Calendar heatmap</a></li></ol><h2>Parts of a whole</h2><ol><li><a href="pie.html">Pie chart</a></li><li><a href="donut.html">Donut chart</a></li><li><a href="treemap.html">Treemap</a></li><li><a href="waterfall.html">Waterfall</a></li><li><a href="funnel.html">Funnel</a></li></ol><h2>Time and dates</h2><ol><li><a href="dates.html">Dates on the x axis</a></li><li><a href="times.html">Hours within a day</a></li><li><a href="fiscal-quarters.html">Fiscal quarters</a></li><li><a href="candlestick.html">Candlesticks</a></li><li><a href="forecast.html">Forecast with bands</a></li><li><a href="anomalies.html">Anomalies in a series</a></li><li><a href="fan-chart.html">Fan chart</a></li><li><a href="event-spans.html">Shaded periods</a></li></ol><h2>Layout, axes and scales</h2><ol><li><a href="subplots-grid.html">A grid of subplots</a></li><li><a href="shared-axes.html">Shared x axis</a></li><li><a href="twin-axes.html">Two y axes</a></li><li><a href="log-log.html">Log-log scale</a></li><li><a href="axis-limits.html">Axis limits and ticks</a></li><li><a href="inset.html">Inset axes</a></li><li><a href="polar.html">Polar line</a></li><li><a href="radar.html">Radar chart</a></li><li><a href="currency-axis.html">Currency and percent axes</a></li></ol><h2>Text and annotation</h2><ol><li><a href="annotate.html">Annotate a point</a></li><li><a href="reference-lines.html">Targets and thresholds</a></li><li><a href="titles.html">Title, subtitle and caption</a></li><li><a href="math-text.html">Math in labels</a></li></ol><h2>Statistics and models</h2><ol><li><a href="coefficients.html">Coefficient plot</a></li><li><a href="forest.html">Forest plot</a></li><li><a href="survival.html">Kaplan-Meier curves</a></li><li><a href="bland-altman.html">Bland-Altman plot</a></li><li><a href="residuals.html">Residual plot</a></li><li><a href="roc.html">ROC curve</a></li><li><a href="precision-recall.html">Precision-recall curve</a></li><li><a href="error-bars.html">Points with error bars</a></li><li><a href="cohort.html">Retention cohorts</a></li></ol><h2>Maps</h2><ol><li><a href="world-choropleth.html">World choropleth</a></li><li><a href="india-states.html">Indian states</a></li><li><a href="points-on-map.html">Points on a map</a></li><li><a href="dot-density.html">Dot density map</a></li><li><a href="cartogram.html">Dorling cartogram</a></li><li><a href="geo-hexbin.html">Hexbin map</a></li></ol><h2>Flows and networks</h2><ol><li><a href="sankey.html">Sankey diagram</a></li><li><a href="network.html">Network graph</a></li></ol><h2>3D</h2><ol><li><a href="surface.html">3D surface</a></li><li><a href="wireframe.html">3D wireframe</a></li><li><a href="scatter-3d.html">3D scatter</a></li></ol><h2>Business</h2><ol><li><a href="bullet.html">Bullet charts</a></li><li><a href="kpi-grid.html">KPI dashboard</a></li><li><a href="pareto.html">Pareto chart</a></li><li><a href="dark-theme.html">Dark theme</a></li><li><a href="publication.html">Publication theme</a></li></ol></aside><article class="prose"><h1>Diverging bars</h1>
+<p class="lede">Positive and negative values around zero.</p>
+<figure class="chart"><svg xmlns="http://www.w3.org/2000/svg" id="rpffa2ad00" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
+  <title>Headcount change</title>
+  <desc>Headcount change. Headcount change leads with 0.0 (12) vs lowest 3.0 (-9).</desc>
+  <style>#rpffa2ad00{--rbp-bg:#faf9f6;--rbp-title:#18181b;--rbp-ink:#27272a;--rbp-muted:#52525b;--rbp-spine:#a1a1aa;--rbp-zero:#71717a;--rbp-grid:#e4e2dc;--rbp-mgrid:#eeece6;--rbp-legborder:#d4d4d8;--rbp-c0:#0f766e;--rbp-c1:#c2410c;--rbp-c2:#1d4ed8;--rbp-c3:#b45309;--rbp-c4:#7e22ce;--rbp-c5:#15803d;--rbp-c6:#be123c;--rbp-c7:#475569;}@media(prefers-color-scheme:dark){#rpffa2ad00{--rbp-bg:#111318;--rbp-title:#f9fafb;--rbp-ink:#e5e7eb;--rbp-muted:#9ca3af;--rbp-spine:#3f4451;--rbp-zero:#6b7280;--rbp-grid:#262b36;--rbp-mgrid:#1f242e;--rbp-legborder:#374151;--rbp-c0:#2dd4bf;--rbp-c1:#fb923c;--rbp-c2:#60a5fa;--rbp-c3:#fbbf24;--rbp-c4:#c084fc;--rbp-c5:#4ade80;--rbp-c6:#fb7185;--rbp-c7:#94a3b8;}}.dark #rpffa2ad00,[data-theme="dark"] #rpffa2ad00{--rbp-bg:#111318;--rbp-title:#f9fafb;--rbp-ink:#e5e7eb;--rbp-muted:#9ca3af;--rbp-spine:#3f4451;--rbp-zero:#6b7280;--rbp-grid:#262b36;--rbp-mgrid:#1f242e;--rbp-legborder:#374151;--rbp-c0:#2dd4bf;--rbp-c1:#fb923c;--rbp-c2:#60a5fa;--rbp-c3:#fbbf24;--rbp-c4:#c084fc;--rbp-c5:#4ade80;--rbp-c6:#fb7185;--rbp-c7:#94a3b8;}.light #rpffa2ad00,[data-theme="light"] #rpffa2ad00{--rbp-bg:#faf9f6;--rbp-title:#18181b;--rbp-ink:#27272a;--rbp-muted:#52525b;--rbp-spine:#a1a1aa;--rbp-zero:#71717a;--rbp-grid:#e4e2dc;--rbp-mgrid:#eeece6;--rbp-legborder:#d4d4d8;--rbp-c0:#0f766e;--rbp-c1:#c2410c;--rbp-c2:#1d4ed8;--rbp-c3:#b45309;--rbp-c4:#7e22ce;--rbp-c5:#15803d;--rbp-c6:#be123c;--rbp-c7:#475569;}</style>
+  <defs>
+    <clipPath id="rpffa2ad00-clip-1"><rect x="72.68" y="41.5" width="495.32" height="268.5" /></clipPath>
+  </defs>
+  <rect x="0" y="0" width="600" height="350" fill="var(--rbp-bg, #faf9f6)" />
+  <text x="22" y="31.18" fill="var(--rbp-title, #18181b)" font-size="15.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="700" letter-spacing="-0.02em">Headcount change</text>
+  <g class="rp-axes-bg" data-area="0">
+  <rect x="72.68" y="41.5" width="495.32" height="268.5" fill="var(--rbp-bg, #faf9f6)" />
+  </g>
+  <g class="rp-grid" data-area="0">
+  <line x1="72.68" y1="276.4" x2="568" y2="276.4" stroke="var(--rbp-grid, #e4e2dc)" stroke-width="0.75" />
+  <line x1="72.68" y1="226.08" x2="568" y2="226.08" stroke="var(--rbp-grid, #e4e2dc)" stroke-width="0.75" />
+  <line x1="72.68" y1="175.75" x2="568" y2="175.75" stroke="var(--rbp-grid, #e4e2dc)" stroke-width="0.75" />
+  <line x1="72.68" y1="125.42" x2="568" y2="125.42" stroke="var(--rbp-grid, #e4e2dc)" stroke-width="0.75" />
+  <line x1="72.68" y1="75.1" x2="568" y2="75.1" stroke="var(--rbp-grid, #e4e2dc)" stroke-width="0.75" />
+  <line x1="72.68" y1="276.4" x2="568" y2="276.4" stroke="var(--rbp-zero, #71717a)" stroke-width="1" stroke-opacity="0.9" />
+  </g>
+  <g clip-path="url(#rpffa2ad00-clip-1)">
+  <g class="rp-series" data-series-id="s-0-s0" data-area="0">
+  <rect x="288.18" y="259.29" width="257.31" height="34.22" fill="var(--rbp-c5, #15803d)" rx="2" fill-opacity="0.92"><title>12</title></rect>
+  <rect x="202.41" y="208.97" width="85.77" height="34.22" fill="#b91c1c" rx="2" fill-opacity="0.92"><title>-4</title></rect>
+  <rect x="288.18" y="158.64" width="150.1" height="34.22" fill="var(--rbp-c5, #15803d)" rx="2" fill-opacity="0.92"><title>7</title></rect>
+  <rect x="95.2" y="108.31" width="192.98" height="34.22" fill="#b91c1c" rx="2" fill-opacity="0.92"><title>-9</title></rect>
+  <rect x="288.18" y="57.99" width="64.33" height="34.22" fill="var(--rbp-c5, #15803d)" rx="2" fill-opacity="0.92"><title>3</title></rect>
+  </g>
+  <g class="rp-series" data-series-id="s-1-s1" data-area="0">
+  <line x1="288.18" y1="41.5" x2="288.18" y2="310" stroke="#57534e" stroke-width="1.3" stroke-dasharray="6,4" stroke-opacity="0.85" />
+  </g>
+  </g>
+  <line x1="72.68" y1="310" x2="568" y2="310" stroke="var(--rbp-spine, #a1a1aa)" stroke-width="0.9" />
+  <g class="rp-xaxis" data-area="0">
+  <line x1="73.76" y1="310" x2="73.76" y2="314" stroke="var(--rbp-spine, #a1a1aa)" stroke-width="0.9" />
+  <text x="73.76" y="326.5" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">-10</text>
+  <line x1="180.97" y1="310" x2="180.97" y2="314" stroke="var(--rbp-spine, #a1a1aa)" stroke-width="0.9" />
+  <text x="180.97" y="326.5" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">-5</text>
+  <line x1="288.18" y1="310" x2="288.18" y2="314" stroke="var(--rbp-spine, #a1a1aa)" stroke-width="0.9" />
+  <text x="288.18" y="326.5" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">0</text>
+  <line x1="395.39" y1="310" x2="395.39" y2="314" stroke="var(--rbp-spine, #a1a1aa)" stroke-width="0.9" />
+  <text x="395.39" y="326.5" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">5</text>
+  <line x1="502.6" y1="310" x2="502.6" y2="314" stroke="var(--rbp-spine, #a1a1aa)" stroke-width="0.9" />
+  <text x="502.6" y="326.5" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">10</text>
+  </g>
+  <g class="rp-yaxis" data-area="0">
+  <text x="64.68" y="276.4" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">Platform</text>
+  <text x="64.68" y="226.08" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">Growth</text>
+  <text x="64.68" y="175.75" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">Payments</text>
+  <text x="64.68" y="125.42" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">Search</text>
+  <text x="64.68" y="75.1" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">Mobile</text>
+  </g>
+</svg></figure>
+<div class="code"><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code class="lang-ruby">fig, ax = <span class="t-const">Rbplot</span>.subplots(<span class="t-key">figsize:</span> [<span class="t-num">6</span>, <span class="t-num">3.5</span>])
+teams = %w[<span class="t-const">Platform</span> <span class="t-const">Growth</span> <span class="t-const">Payments</span> <span class="t-const">Search</span> <span class="t-const">Mobile</span>]
+change = [<span class="t-num">12</span>, -<span class="t-num">4</span>, <span class="t-num">7</span>, -<span class="t-num">9</span>, <span class="t-num">3</span>]
+ax.barh(teams, change, <span class="t-key">color:</span> change.map { |v| v.negative? ? <span class="t-str">&quot;#b91c1c&quot;</span> : <span class="t-str">&quot;#15803d&quot;</span> })
+ax.axvline(<span class="t-num">0</span>, <span class="t-key">color:</span> <span class="t-str">&quot;#57534e&quot;</span>)
+ax.title = <span class="t-str">&quot;Headcount change&quot;</span>
+fig</code></pre></div>
+<details class="spec"><summary>The same chart as Chart Spec JSON (long data lists shortened)</summary><div class="code"><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code class="lang-json">{
+  <span class="t-str">&quot;schema&quot;</span>: <span class="t-str">&quot;rbplot.spec.v1&quot;</span>,
+  <span class="t-str">&quot;width&quot;</span>: <span class="t-num">600</span>,
+  <span class="t-str">&quot;height&quot;</span>: <span class="t-num">350</span>,
+  <span class="t-str">&quot;theme&quot;</span>: <span class="t-str">&quot;adaptive&quot;</span>,
+  <span class="t-str">&quot;title&quot;</span>: <span class="t-str">&quot;Headcount change&quot;</span>,
+  <span class="t-str">&quot;xformatter&quot;</span>: <span class="t-str">&quot;auto&quot;</span>,
+  <span class="t-str">&quot;yformatter&quot;</span>: <span class="t-str">&quot;auto&quot;</span>,
+  <span class="t-str">&quot;aspect&quot;</span>: <span class="t-str">&quot;auto&quot;</span>,
+  <span class="t-str">&quot;series&quot;</span>: [
+    {
+      <span class="t-str">&quot;type&quot;</span>: <span class="t-str">&quot;barh&quot;</span>,
+      <span class="t-str">&quot;y&quot;</span>: [
+        <span class="t-str">&quot;Platform&quot;</span>,
+        <span class="t-str">&quot;Growth&quot;</span>,
+        <span class="t-str">&quot;Payments&quot;</span>,
+        <span class="t-str">&quot;Search&quot;</span>,
+        <span class="t-str">&quot;Mobile&quot;</span>
+      ],
+      <span class="t-str">&quot;x&quot;</span>: [
+        <span class="t-num">12</span>,
+        -<span class="t-num">4</span>,
+        <span class="t-num">7</span>,
+        -<span class="t-num">9</span>,
+        <span class="t-num">3</span>
+      ],
+      <span class="t-str">&quot;color&quot;</span>: [
+        <span class="t-str">&quot;#15803d&quot;</span>,
+        <span class="t-str">&quot;#b91c1c&quot;</span>,
+        <span class="t-str">&quot;#15803d&quot;</span>,
+        <span class="t-str">&quot;#b91c1c&quot;</span>,
+        <span class="t-str">&quot;#15803d&quot;</span>
+      ]
+    },
+    {
+      <span class="t-str">&quot;type&quot;</span>: <span class="t-str">&quot;axvline&quot;</span>,
+      <span class="t-str">&quot;x&quot;</span>: <span class="t-num">0</span>,
+      <span class="t-str">&quot;color&quot;</span>: <span class="t-str">&quot;#57534e&quot;</span>
+    }
+  ]
+}</code></pre></div></details>
+<nav class="stations" aria-label="Previous and next"><a href="stacked-percent.html"><small>Previous</small><strong>100% stacked bars</strong></a><a class="next" href="bar-values.html"><small>Next</small><strong>Values on grouped bars</strong></a></nav></article></div>
+  </main>
+  <footer>
+  <div class="wrap">
+    <div>
+      <a class="brand" href="../index.html"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 22.5h7.5l5.5-9h13" fill="none" stroke="#e23b35" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="13.5" r="5" fill="#fff" stroke="#0e2240" stroke-width="2.4"/></svg><span>rbplot</span></a>
+      <p style="max-width:36ch;margin-top:14px">Charts for Ruby, drawn by Ruby. MIT licensed. Built by <a href="https://pranavgarg.in/" style="display:inline">Pranav Garg</a>. Set in M PLUS 1 (SIL Open Font License).</p>
+    </div>
+    <div><h3>Guides</h3><a href="../guides/rails-dashboards.html">Rails dashboards</a><a href="../guides/rails-emails.html">Charts in emails</a><a href="../guides/pdf-reports.html">PDF reports</a><a href="../guides/maps-and-networks.html">Maps and networks</a><a href="../guides/admin-panels.html">Admin panels</a><a href="../guides/big-data.html">Big data</a></div>
+    <div><h3>Reference</h3><a href="../reference.html">API reference</a><a href="../cookbook/index.html">Cookbook</a><a href="../schemas/spec.v1.json">Chart Spec schema</a><a href="../llms.txt">llms.txt</a><a href="../playground.html">Playground</a></div>
+    <div><h3>Project</h3><a href="https://github.com/pgtgrly/rbplot">GitHub</a><a href="https://github.com/pgtgrly/rbplot/blob/main/CHANGELOG.md">Changelog</a><a href="https://github.com/pgtgrly/rbplot/blob/main/ROADMAP.md">Roadmap</a><a href="https://github.com/pgtgrly/rbplot/blob/main/SECURITY.md">Security</a></div>
+  </div>
+</footer>
+
+</body>
+</html>

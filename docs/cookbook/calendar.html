@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calendar heatmap · rbplot cookbook</title>
+  <meta name="description" content="One square per day. The Ruby code and the Chart Spec JSON for it.">
+  <link rel="canonical" href="https://pranavgarg.in/rbplot/cookbook/calendar.html">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#0e2240">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Calendar heatmap · rbplot cookbook">
+  <meta property="og:description" content="One square per day. The Ruby code and the Chart Spec JSON for it.">
+  <meta property="og:url" content="https://pranavgarg.in/rbplot/cookbook/calendar.html">
+  <meta property="og:image" content="https://pranavgarg.in/rbplot/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="alternate" type="text/plain" href="../llms.txt" title="llms.txt">
+  <link rel="preload" href="../assets/fonts/MPLUS1-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/site.css">
+  <script src="../assets/site.js"></script>
+  
+</head>
+<body data-line="orange">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="mast">
+    <div class="wrap">
+      <a class="brand" href="../index.html" aria-label="rbplot home"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 22.5h7.5l5.5-9h13" fill="none" stroke="#e23b35" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="13.5" r="5" fill="#fff" stroke="#0e2240" stroke-width="2.4"/></svg><span>rbplot</span><span class="ver">0.6.0</span></a>
+      <nav class="route" aria-label="Site"><a href="../index.html">Home</a><a href="../guides/rails-dashboards.html">Guides</a><a href="../cookbook/index.html" aria-current="page">Cookbook</a><a href="../reference.html">Reference</a><a href="../playground.html">Playground</a></nav>
+      <div class="tools">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between light and dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17Z" fill="currentColor"/></svg></button>
+        <a class="icon-btn" href="https://github.com/pgtgrly/rbplot" aria-label="rbplot on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.35 1.09 2.92.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg></a>
+      </div>
+    </div>
+  </header>
+  <div class="band" aria-hidden="true"></div>
+  <main id="main">
+<div class="wrap doc"><aside class="rail" aria-label="Stations on this line"><h2>Lines and areas</h2><ol><li><a href="simple-line.html">A simple line</a></li><li><a href="multiple-lines.html">Several lines with a legend</a></li><li><a href="direct-labels.html">Lines labelled at their ends</a></li><li><a href="line-styles.html">Line styles and markers</a></li><li><a href="step-line.html">Step line</a></li><li><a href="filled-area.html">Filled area</a></li><li><a href="fill-between.html">Band between two lines</a></li><li><a href="stacked-area.html">Stacked areas</a></li><li><a href="smooth-line.html">Smoothed area</a></li><li><a href="log-line.html">Exponential growth on a log axis</a></li><li><a href="sparkline-grid.html">Small multiples of lines</a></li></ol><h2>Bars</h2><ol><li><a href="bar.html">Bar chart</a></li><li><a href="horizontal-bar.html">Horizontal bars</a></li><li><a href="sorted-bar.html">Sorted bars with a highlight</a></li><li><a href="grouped-bar.html">Grouped bars</a></li><li><a href="stacked-bar.html">Stacked bars</a></li><li><a href="stacked-percent.html">100% stacked bars</a></li><li><a href="diverging-bar.html">Diverging bars</a></li><li><a href="bar-values.html">Values on grouped bars</a></li><li><a href="lollipop.html">Lollipop chart</a></li><li><a href="errorbar-bars.html">Bars with error bars</a></li><li><a href="broken-barh.html">Timeline bars</a></li></ol><h2>Scatter and relationships</h2><ol><li><a href="scatter.html">Scatter plot</a></li><li><a href="scatter-hue.html">Scatter by group</a></li><li><a href="bubble.html">Bubble chart</a></li><li><a href="scatter-colormap.html">Colour by value</a></li><li><a href="regression-line.html">Regression line</a></li><li><a href="loess.html">LOESS smoother</a></li><li><a href="hexbin.html">Hexagonal binning</a></li><li><a href="datashade.html">A million points</a></li><li><a href="pair-scatter.html">Scatter matrix</a></li></ol><h2>Distributions</h2><ol><li><a href="histogram.html">Histogram</a></li><li><a href="overlapping-histograms.html">Two histograms</a></li><li><a href="density.html">Density curve with rug</a></li><li><a href="cumulative.html">Empirical CDF</a></li><li><a href="boxplot.html">Box plots</a></li><li><a href="violin.html">Violin plots</a></li><li><a href="ridgeline.html">Ridgeline</a></li><li><a href="density-histogram.html">Histogram as density</a></li><li><a href="qq.html">Q-Q plot</a></li></ol><h2>Grids and fields</h2><ol><li><a href="heatmap.html">Annotated heatmap</a></li><li><a href="correlation.html">Correlation matrix</a></li><li><a href="imshow.html">Image of a function</a></li><li><a href="contour.html">Contour lines</a></li><li><a href="filled-contour.html">Filled contours</a></li><li><a href="quiver.html">Vector field</a></li><li><a href="streamplot.html">Streamlines</a></li><li><a href="confusion.html">Confusion matrix</a></li><li><a href="calendar.html" aria-current="page">Calendar heatmap</a></li></ol><h2>Parts of a whole</h2><ol><li><a href="pie.html">Pie chart</a></li><li><a href="donut.html">Donut chart</a></li><li><a href="treemap.html">Treemap</a></li><li><a href="waterfall.html">Waterfall</a></li><li><a href="funnel.html">Funnel</a></li></ol><h2>Time and dates</h2><ol><li><a href="dates.html">Dates on the x axis</a></li><li><a href="times.html">Hours within a day</a></li><li><a href="fiscal-quarters.html">Fiscal quarters</a></li><li><a href="candlestick.html">Candlesticks</a></li><li><a href="forecast.html">Forecast with bands</a></li><li><a href="anomalies.html">Anomalies in a series</a></li><li><a href="fan-chart.html">Fan chart</a></li><li><a href="event-spans.html">Shaded periods</a></li></ol><h2>Layout, axes and scales</h2><ol><li><a href="subplots-grid.html">A grid of subplots</a></li><li><a href="shared-axes.html">Shared x axis</a></li><li><a href="twin-axes.html">Two y axes</a></li><li><a href="log-log.html">Log-log scale</a></li><li><a href="axis-limits.html">Axis limits and ticks</a></li><li><a href="inset.html">Inset axes</a></li><li><a href="polar.html">Polar line</a></li><li><a href="radar.html">Radar chart</a></li><li><a href="currency-axis.html">Currency and percent axes</a></li></ol><h2>Text and annotation</h2><ol><li><a href="annotate.html">Annotate a point</a></li><li><a href="reference-lines.html">Targets and thresholds</a></li><li><a href="titles.html">Title, subtitle and caption</a></li><li><a href="math-text.html">Math in labels</a></li></ol><h2>Statistics and models</h2><ol><li><a href="coefficients.html">Coefficient plot</a></li><li><a href="forest.html">Forest plot</a></li><li><a href="survival.html">Kaplan-Meier curves</a></li><li><a href="bland-altman.html">Bland-Altman plot</a></li><li><a href="residuals.html">Residual plot</a></li><li><a href="roc.html">ROC curve</a></li><li><a href="precision-recall.html">Precision-recall curve</a></li><li><a href="error-bars.html">Points with error bars</a></li><li><a href="cohort.html">Retention cohorts</a></li></ol><h2>Maps</h2><ol><li><a href="world-choropleth.html">World choropleth</a></li><li><a href="india-states.html">Indian states</a></li><li><a href="points-on-map.html">Points on a map</a></li><li><a href="dot-density.html">Dot density map</a></li><li><a href="cartogram.html">Dorling cartogram</a></li><li><a href="geo-hexbin.html">Hexbin map</a></li></ol><h2>Flows and networks</h2><ol><li><a href="sankey.html">Sankey diagram</a></li><li><a href="network.html">Network graph</a></li></ol><h2>3D</h2><ol><li><a href="surface.html">3D surface</a></li><li><a href="wireframe.html">3D wireframe</a></li><li><a href="scatter-3d.html">3D scatter</a></li></ol><h2>Business</h2><ol><li><a href="bullet.html">Bullet charts</a></li><li><a href="kpi-grid.html">KPI dashboard</a></li><li><a href="pareto.html">Pareto chart</a></li><li><a href="dark-theme.html">Dark theme</a></li><li><a href="publication.html">Publication theme</a></li></ol></aside><article class="prose"><h1>Calendar heatmap</h1>
+<p class="lede">One square per day.</p>
+<figure class="chart"><svg xmlns="http://www.w3.org/2000/svg" id="rp75d8d5c7" viewBox="0 0 900 240" role="img" style="width:100%;height:auto;max-width:900px;display:block;">
+  <title>Commits in 2025</title>
+  <desc>Commits in 2025. Contains 1 panel(s) and 1 plotted series.</desc>
+  <style>#rp75d8d5c7{--rbp-bg:#faf9f6;--rbp-title:#18181b;--rbp-ink:#27272a;--rbp-muted:#52525b;--rbp-spine:#a1a1aa;--rbp-zero:#71717a;--rbp-grid:#e4e2dc;--rbp-mgrid:#eeece6;--rbp-legborder:#d4d4d8;--rbp-c0:#0f766e;--rbp-c1:#c2410c;--rbp-c2:#1d4ed8;--rbp-c3:#b45309;--rbp-c4:#7e22ce;--rbp-c5:#15803d;--rbp-c6:#be123c;--rbp-c7:#475569;}@media(prefers-color-scheme:dark){#rp75d8d5c7{--rbp-bg:#111318;--rbp-title:#f9fafb;--rbp-ink:#e5e7eb;--rbp-muted:#9ca3af;--rbp-spine:#3f4451;--rbp-zero:#6b7280;--rbp-grid:#262b36;--rbp-mgrid:#1f242e;--rbp-legborder:#374151;--rbp-c0:#2dd4bf;--rbp-c1:#fb923c;--rbp-c2:#60a5fa;--rbp-c3:#fbbf24;--rbp-c4:#c084fc;--rbp-c5:#4ade80;--rbp-c6:#fb7185;--rbp-c7:#94a3b8;}}.dark #rp75d8d5c7,[data-theme="dark"] #rp75d8d5c7{--rbp-bg:#111318;--rbp-title:#f9fafb;--rbp-ink:#e5e7eb;--rbp-muted:#9ca3af;--rbp-spine:#3f4451;--rbp-zero:#6b7280;--rbp-grid:#262b36;--rbp-mgrid:#1f242e;--rbp-legborder:#374151;--rbp-c0:#2dd4bf;--rbp-c1:#fb923c;--rbp-c2:#60a5fa;--rbp-c3:#fbbf24;--rbp-c4:#c084fc;--rbp-c5:#4ade80;--rbp-c6:#fb7185;--rbp-c7:#94a3b8;}.light #rp75d8d5c7,[data-theme="light"] #rp75d8d5c7{--rbp-bg:#faf9f6;--rbp-title:#18181b;--rbp-ink:#27272a;--rbp-muted:#52525b;--rbp-spine:#a1a1aa;--rbp-zero:#71717a;--rbp-grid:#e4e2dc;--rbp-mgrid:#eeece6;--rbp-legborder:#d4d4d8;--rbp-c0:#0f766e;--rbp-c1:#c2410c;--rbp-c2:#1d4ed8;--rbp-c3:#b45309;--rbp-c4:#7e22ce;--rbp-c5:#15803d;--rbp-c6:#be123c;--rbp-c7:#475569;}</style>
+  <defs>
+    <clipPath id="rp75d8d5c7-clip-1"><rect x="56" y="41.5" width="754" height="158.5" /></clipPath>
+    <linearGradient id="rp75d8d5c7-grad-2" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#00441b" /><stop offset="8.33%" stop-color="#005f26" /><stop offset="16.67%" stop-color="#0c7734" /><stop offset="25%" stop-color="#238b45" /><stop offset="33.33%" stop-color="#37a055" /><stop offset="41.67%" stop-color="#52b365" /><stop offset="50%" stop-color="#74c476" /><stop offset="58.33%" stop-color="#92d28f" /><stop offset="66.67%" stop-color="#aedea7" /><stop offset="75%" stop-color="#c7e9c0" /><stop offset="83.33%" stop-color="#dbf1d5" /><stop offset="91.67%" stop-color="#ebf7e7" /><stop offset="100%" stop-color="#f7fcf5" /></linearGradient>
+  </defs>
+  <rect x="0" y="0" width="900" height="240" fill="var(--rbp-bg, #faf9f6)" />
+  <text x="22" y="31.18" fill="var(--rbp-title, #18181b)" font-size="15.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="700" letter-spacing="-0.02em">Commits in 2025</text>
+  <g class="rp-axes-bg" data-area="0">
+  <rect x="56" y="41.5" width="754" height="158.5" fill="var(--rbp-bg, #faf9f6)" />
+  </g>
+  <g class="rp-grid" data-area="0">
+  </g>
+  <g clip-path="url(#rp75d8d5c7-clip-1)">
+  <g class="rp-series" data-series-id="s-0-s0" data-area="0">
+  <rect x="57" y="43.08" width="12.23" height="19.47" fill="#eceae3" rx="2" fill-opacity="0.96"><title>Dec 29, 2024: 0</title></rect>
+  <rect x="57" y="65.73" width="12.23" height="19.47" fill="#eceae3" rx="2" fill-opacity="0.96"><title>Dec 30, 2024: 0</title></rect>
+  <rect x="57" y="88.37" width="12.23" height="19.47" fill="#eceae3" rx="2" fill-opacity="0.96"><title>Dec 31, 2024: 0</title></rect>
+  <rect x="57" y="111.01" width="12.23" height="19.47" fill="#2f974e" rx="2" fill-opacity="0.96"><title>Jan 01, 2025: 7</title></rect>
+  <rect x="57" y="133.66" width="12.23" height="19.47" fill="#2f974e" rx="2" fill-opacity="0.96"><title>Jan 02, 2025: 7</title></rect>
+  <rect x="57" y="156.3" width="12.23" height="19.47" fill="#1c8540" rx="2" fill-opacity="0.96"><title>Jan 03, 2025: 8</title></rect>
+  <rect x="57" y="178.94" width="12.23" height="19.47" fill="#1c8540" rx="2" fill-opacity="0.96"><title>Jan 04, 2025: 8</title></rect>
+  <rect x="71.22" y="43.08" width="12.23" height="19.47" fill="#077331" rx="2" fill-opacity="0.96"><title>Jan 05, 2025: 9</title></rect>
+  <rect x="71.22" y="65.73" width="12.23" height="19.47" fill="#40aa5d" rx="2" fill-opacity="0.96"><title>Jan 06, 2025: 6</title></rect>
+  <rect x="71.22" y="88.37" width="12.23" height="19.47" fill="#40aa5d" rx="2" fill-opacity="0.96"><title>Jan 07, 2025: 6</title></rect>
+  <rect x="71.22" y="111.01" width="12.23" height="19.47" fill="#005c25" rx="2" fill-opacity="0.96"><title>Jan 08, 2025: 10</title></rect>
+  <rect x="71.22" y="133.66" width="12.23" height="19.47" fill="#005c25" rx="2" fill-opacity="0.96"><title>Jan 09, 2025: 10</title></rect>
+  <rect x="71.22" y="156.3" width="12.23" height="19.47" fill="#005c25" rx="2" fill-opacity="0.96"><title>Jan 10, 2025: 10</title></rect>
+  <rect x="71.22" y="178.94" width="12.23" height="19.47" fill="#00441b" rx="2" fill-opacity="0.96"><title>Jan 11, 2025: 11</title></rect>
+  <rect x="85.45" y="43.08" width="12.23" height="19.47" fill="#00441b" rx="2" fill-opacity="0.96"><title>Jan 12, 2025: 11</title></rect>
+  <rect x="85.45" y="65.73" width="12.23" height="19.47" fill="#1c8540" rx="2" fill-opacity="0.96"><title>Jan 13, 2025: 8</title></rect>
+  <rect x="85.45" y="88.37" width="12.23" height="19.47" fill="#1c8540" rx="2" fill-opacity="0.96"><title>Jan 14, 2025: 8</title></rect>
+  <rect x="85.45" y="111.01" width="12.23" height="19.47" fill="#00441b" rx="2" fill-opacity="0.96"><title>Jan 15, 2025: 11</title></rect>
+  <rect x="85.45" y="133.66" width="12.23" height="19.47" fill="#00441b" rx="2" fill-opacity="0.96"><title>Jan 16, 2025: 11</title></rect>
+  <rect x="85.45" y="156.3" width="12.23" height="19.47" fill="#00441b" rx="2" fill-opacity="0.96"><title>Jan 17, 2025: 11</title></rect>
+  <rect x="85.45" y="178.94" width="12.23" height="19.47" fill="#00441b" rx="2" fill-opacity="0.96"><title>Jan 18, 2025: 11</title></rect>
+  <rect x="99.68" y="43.08" width="12.23" height="19.47" fill="#00441b" rx="2" fill-opacity="0.96"><title>Jan 19, 2025: 11</title></rect>
+  <rect x="99.68" y="65.73" width="12.23" height="19.47" fill="#2f974e" rx="2" fill-opacity="0.96"><title>Jan 20, 2025: 7</title></rect>
+  <rect x="99.68" y="88.37" width="12.23" height="19.47" fill="#2f974e" rx="2" fill-opacity="0.96"><title>Jan 21, 2025: 7</title></rect>
+  <rect x="99.68" y="111.01" width="12.23" height="19.47" fill="#005c25" rx="2" fill-opacity="0.96"><title>Jan 22, 2025: 10</title></rect>
+  <rect x="99.68" y="133.66" width="12.23" height="19.47" fill="#005c25" rx="2" fill-opacity="0.96"><title>Jan 23, 2025: 10</title></rect>
+  <rect x="99.68" y="156.3" width="12.23" height="19.47" fill="#077331" rx="2" fill-opacity="0.96"><title>Jan 24, 2025: 9</title></rect>
+  <rect x="99.68" y="178.94" width="12.23" height="19.47" fill="#077331" rx="2" fill-opacity="0.96"><title>Jan 25, 2025: 9</title></rect>
+  <rect x="113.9" y="43.08" width="12.23" height="19.47" fill="#1c8540" rx="2" fill-opacity="0.96"><title>Jan 26, 2025: 8</title></rect>
+  <rect x="113.9" y="65.73" width="12.23" height="19.47" fill="#5eb96b" rx="2" fill-opacity="0.96"><title>Jan 27, 2025: 5</title></rect>
+  <rect x="113.9" y="88.37" width="12.23" height="19.47" fill="#5eb96b" rx="2" fill-opacity="0.96"><title>Jan 28, 2025: 5</title></rect>
+  <rect x="113.9" y="111.01" width="12.23" height="19.47" fill="#2f974e" rx="2" fill-opacity="0.96"><title>Jan 29, 2025: 7</title></rect>
+  <rect x="113.9" y="133.66" width="12.23" height="19.47" fill="#2f974e" rx="2" fill-opacity="0.96"><title>Jan 30, 2025: 7</title></rect>
+  <rect x="113.9" y="156.3" width="12.23" height="19.47" fill="#40aa5d" rx="2" fill-opacity="0.96"><title>Jan 31, 2025: 6</title></rect>
+  <rect x="113.9" y="178.94" width="12.23" height="19.47" fill="#40aa5d" rx="2" fill-opacity="0.96"><title>Feb 01, 2025: 6</title></rect>
+  <rect x="128.13" y="43.08" width="12.23" height="19.47" fill="#5eb96b" rx="2" fill-opacity="0.96"><title>Feb 02, 2025: 5</title></rect>
+  <rect x="128.13" y="65.73" width="12.23" height="19.47" fill="#afdfa9" rx="2" fill-opacity="0.96"><title>Feb 03, 2025: 2</title></rect>
+  <rect x="128.13" y="88.37" width="12.23" height="19.47" fill="#afdfa9" rx="2" fill-opacity="0.96"><title>Feb 04, 2025: 2</title></rect>
+  <rect x="128.13" y="111.01" width="12.23" height="19.47" fill="#7cc87c" rx="2" fill-opacity="0.96"><title>Feb 05, 2025: 4</title></rect>
+  <rect x="128.13" y="133.66" width="12.23" height="19.47" fill="#7cc87c" rx="2" fill-opacity="0.96"><title>Feb 06, 2025: 4</title></rect>
+  <rect x="128.13" y="156.3" width="12.23" height="19.47" fill="#7cc87c" rx="2" fill-opacity="0.96"><title>Feb 07, 2025: 4</title></rect>
+  <rect x="128.13" y="178.94" width="12.23" height="19.47" fill="#97d493" rx="2" fill-opacity="0.96"><title>Feb 08, 2025: 3</title></rect>
+  <rect x="142.35" y="43.08" width="12.23" height="19.47" fill="#97d493" rx="2" fill-opacity="0.96"><title>Feb 09, 2025: 3</title></rect>
+  <rect x="142.35" y="65.73" width="12.23" height="19.47" fill="#eceae3" rx="2" fill-opacity="0.96"><title>Feb 10, 2025: 0</title></rect>
+  <rect x="142.35" y="88.37" width="12.23" height="19.47" fill="#eceae3" rx="2" fill-opacity="0.96"><title>Feb 11, 2025: 0</title></rect>
+  <rect x="142.35" y="111.01" width="12.23" height="19.47" fill="#97d493" rx="2" fill-opacity="0.96"><title>Feb 12, 2025: 3</title></rect>
+  <rect x="142.35" y="133.66" width="12.23" height="19.47" fill="#97d493" rx="2" fill-opacity="0.96"><title>Feb 13, 2025: 3</title></rect>
+  <rect x="142.35" y="156.3" width="12.23" height="19.47" fill="#97d493" rx="2" fill-opacity="0.96"><title>Feb 14, 2025: 3</title></rect>
+  <rect x="142.35" y="178.94" width="12.23" height="19.47" fill="#97d493" rx="2" fill-opacity="0.96"><title>Feb 15, 2025: 3</title></rect>
+  <rect x="156.58" y="43.08" width="12.23" height="19.47" fill="#97d493" rx="2" fill-opacity="0.96"><title>Feb 16, 2025: 3</title></rect>
+  <rect x="156.58" y="65.73" width="12.23" height="19.47" fill="#c6e8bf" rx="2" fill-opacity="0.96"><title>Feb 17, 2025: 1</title></rect>
+  <rect x="156.58" y="88.37" width="12.23" height="19.47" fill="#c6e8bf" rx="2" fill-opacity="0.96"><title>Feb 18, 2025: 1</title></rect>
+  <rect x="156.58" y="111.01" width="12.23" height="19.47" fill="#7cc87c" rx="2" fill-opacity="0.96"><title>Feb 19, 2025: 4</title></rect>
+  <rect x="156.58" y="133.66" width="12.23" height="19.47" fill="#7cc87c" rx="2" fill-opacity="0.96"><title>Feb 20, 2025: 4</title></rect>
+  <rect x="156.58" y="156.3" width="12.23" height="19.47" fill="#5eb96b" rx="2" fill-opacity="0.96"><title>Feb 21, 2025: 5</title></rect>
+  <rect x="156.58" y="178.94" width="12.23" height="19.47" fill="#5eb96b" rx="2" fill-opacity="0.96"><title>Feb 22, 2025: 5</title></rect>
+  <rect x="170.81" y="43.08" width="12.23" height="19.47" fill="#5eb96b" rx="2" fill-opacity="0.96"><title>Feb 23, 2025: 5</title></rect>
+  <rect x="170.81" y="65.73" width="12.23" height="19.47" fill="#97d493" rx="2" fill-opacity="0.96"><title>Feb 24, 2025: 3</title></rect>
+  <rect x="170.81" y="88.37" width="12.23" height="19.47" fill="#97d493" rx="2" fill-opacity="0.96"><title>Feb 25, 2025: 3</title></rect>
+  <rect x="170.81" y="111.01" width="12.23" height="19.47" fill="#2f974e" rx="2" fill-opacity="0.96"><title>Feb 26, 2025: 7</title></rect>
+  <rect x="170.81" y="133.66" width="12.23" height="19.47" fill="#2f974e" rx="2" fill-opacity="0.96"><title>Feb 27, 2025: 7</title></rect>
+  <rect x="170.81" y="156.3" width="12.23" height="19.47" fill="#1c8540" rx="2" fill-opacity="0.96"><title>Feb 28, 2025: 8</title></rect>
+  <rect x="170.81" y="178.94" width="12.23" height="19.47" fill="#1c8540" rx="2" fill-opacity="0.96"><title>Mar 01, 2025: 8</title></rect>
+  <rect x="185.03" y="43.08" width="12.23" height="19.47" fill="#1c8540" rx="2" fill-opacity="0.96"><title>Mar 02, 2025: 8</title></rect>
+  <rect x="185.03" y="65.73" width="12.23" height="19.47" fill="#40aa5d" rx="2" fill-opacity="0.96"><title>Mar 03, 2025: 6</title></rect>
+  <rect x="185.03" y="88.37" width="12.23" height="19.47" fill="#40aa5d" rx="2" fill-opacity="0.96"><title>Mar 04, 2025: 6</title></rect>
+  <rect x="185.03" y="111.01" width="12.23" height="19.47" fill="#005c25" rx="2" fill-opacity="0.96"><title>Mar 05, 2025: 10</title></rect>
+  <rect x="185.03" y="133.66" width="12.23" height="19.47" fill="#005c25" rx="2" fill-opacity="0.96"><title>Mar 06, 2025: 10</title></rect>
+  <rect x="185.03" y="156.3" width="12.23" height="19.47" fill="#005c25" rx="2" fill-opacity="0.96"><title>Mar 07, 2025: 10</title></rect>
+  <rect x="185.03" y="178.94" width="12.23" height="19.47" fill="#005c25" rx="2" fill-opacity="0.96"><title>Mar 08, 2025: 10</title></rect>
+  <rect x="199.26" y="43.08" width="12.23" height="19.47" fill="#00441b" rx="2" fill-opacity="0.96"><title>Mar 09, 2025: 11</title></rect>
+  <rect x="199.26" y="65.73" width="12.23" height="19.47" fill="#1c8540" rx="2" fill-opacity="0.96"><title>Mar 10, 2025: 8</title></rect>
+  <rect x="199.26" y="88.37" width="12.23" height="19.47" fill="#1c8540" rx="2" fill-opacity="0.96"><title>Mar 11, 2025: 8</title></rect>
+  <rect x="199.26" y="111.01" width="12.23" height="19.47" fill="#00441b" rx="2" fill-opacity="0.96"><title>Mar 12, 2025: 11</title></rect>
+  <rect x="199.26" y="133.66" width="12.23" height="19.47" fill="#00441b" rx="2" fill-opacity="0.96"><title>Mar 13, 2025: 11</title></rect>
+  <rect x="199.26" y="156.3" width="12.23" height="19.47" fill="#00441b" rx="2" fill-opacity="0.96"><title>Mar 14, 2025: 11</title></rect>
+  <rect x="199.26" y="178.94" width="12.23" height="19.47" fill="#00441b" rx="2" fill-opacity="0.96"><title>Mar 15, 2025: 11</title></rect>
+  <rect x="213.49" y="43.08" width="12.23" height="19.47" fill="#00441b" rx="2" fill-opacity="0.96"><title>Mar 16, 2025: 11</title></rect>
+  <rect x="213.49" y="65.73" width="12.23" height="19.47" fill="#1c8540" rx="2" fill-opacity="0.96"><title>Mar 17, 2025: 8</title></rect>
+  <rect x="213.49" y="88.37" width="12.23" height="19.47" fill="#2f974e" rx="2" fill-opacity="0.96"><title>Mar 18, 2025: 7</title></rect>
+  <rect x="213.49" y="111.01" width="12.23" height="19.47" fill="#005c25" rx="2" fill-opacity="0.96"><title>Mar 19, 2025: 10</title></rect>
+  <rect x="213.49" y="133.66" width="12.23" height="19.47" fill="#005c25" rx="2" fill-opacity="0.96"><title>Mar 20, 2025: 10</title></rect>
+  <rect x="213.49" y="156.3" width="12.23" height="19.47" fill="#077331" rx="2" fill-opacity="0.96"><title>Mar 21, 2025: 9</title></rect>
+  <rect x="213.49" y="178.94" width="12.23" height="19.47" fill="#077331" rx="2" fill-opacity="0.96"><title>Mar 22, 2025: 9</title></rect>
+  <rect x="227.71" y="43.08" width="12.23" height="19.47" fill="#077331" rx="2" fill-opacity="0.96"><title>Mar 23, 2025: 9</title></rect>
+  <rect x="227.71" y="65.73" width="12.23" height="19.47" fill="#5eb96b" rx="2" fill-opacity="0.96"><title>Mar 24, 2025: 5</title></rect>
+  <rect x="227.71" y="88.37" width="12.23" height="19.47" fill="#5eb96b" rx="2" fill-opacity="0.96"><title>Mar 25, 2025: 5</title></rect>
+  <rect x="227.71" y="111.01" width="12.23" height="19.47" fill="#2f974e" rx="2" fill-opacity="0.96"><title>Mar 26, 2025: 7</title></rect>
+  <rect x="227.71" y="133.66" width="12.23" height="19.47" fill="#2f974e" rx="2" fill-opacity="0.96"><title>Mar 27, 2025: 7</title></rect>
+  <rect x="227.71" y="156.3" width="12.23" height="19.47" fill="#40aa5d" rx="2" fill-opacity="0.96"><title>Mar 28, 2025: 6</title></rect>
+  <rect x="227.71" y="178.94" width="12.23" height="19.47" fill="#40aa5d" rx="2" fill-opacity="0.96"><title>Mar 29, 2025: 6</title></rect>
+  <rect x="241.94" y="43.08" width="12.23" height="19.47" fill="#40aa5d" rx="2" fill-opacity="0.96"><title>Mar 30, 2025: 6</title></rect>
+  <rect x="241.94" y="65.73" width="12.23" height="19.47" fill="#afdfa9" rx="2" fill-opacity="0.96"><title>Mar 31, 2025: 2</title></rect>
+  <rect x="241.94" y="88.37" width="12.23" height="19.47" fill="#afdfa9" rx="2" fill-opacity="0.96"><title>Apr 01, 2025: 2</title></rect>
+  <rect x="241.94" y="111.01" width="12.23" height="19.47" fill="#7cc87c" rx="2" fill-opacity="0.96"><title>Apr 02, 2025: 4</title></rect>
+  <rect x="241.94" y="133.66" width="12.23" height="19.47" fill="#7cc87c" rx="2" fill-opacity="0.96"><title>Apr 03, 2025: 4</title></rect>
+  <rect x="241.94" y="156.3" width="12.23" height="19.47" fill="#7cc87c" rx="2" fill-opacity="0.96"><title>Apr 04, 2025: 4</title></rect>
+  <rect x="241.94" y="178.94" width="12.23" height="19.47" fill="#7cc87c" rx="2" fill-opacity="0.96"><title>Apr 05, 2025: 4</title></rect>
+  <rect x="256.17" y="43.08" width="12.23" height="19.47" fill="#97d493" rx="2" fill-opacity="0.96"><title>Apr 06, 2025: 3</title></rect>
+  <rect x="256.17" y="65.73" width="12.23" height="19.47" fill="#eceae3" rx="2" fill-opacity="0.96"><title>Apr 07, 2025: 0</title></rect>
+  <rect x="256.17" y="88.37" width="12.23" height="19.47" fill="#eceae3" rx="2" fill-opacity="0.96"><title>Apr 08, 2025: 0</title></rect>
+  <rect x="256.17" y="111.01" width="12.23" height="19.47" fill="#97d493" rx="2" fill-opacity="0.96"><title>Apr 09, 2025: 3</title></rect>
+  <rect x="256.17" y="133.66" width="12.23" height="19.47" fill="#97d493" rx="2" fill-opacity="0.96"><title>Apr 10, 2025: 3</title></rect>
+  <rect x="256.17" y="156.3" width="12.23" height="19.47" fill="#97d493" rx="2" fill-opacity="0.96"><title>Apr 11, 2025: 3</title></rect>
+  <rect x="256.17" y="178.94" width="12.23" height="19.47" fill="#97d493" rx="2" fill-opacity="0.96"><title>Apr 12, 2025: 3</title></rect>
+  <rect x="270.39" y="43.08" width="12.23" height="19.47" fill="#97d493" rx="2" fill-opacity="0.96"><title>Apr 13, 2025: 3</title></rect>
+  <rect x="270.39" y="65.73" width="12.23" height="19.47" fill="#eceae3" rx="2" fill-opacity="0.96"><title>Apr 14, 2025: 0</title></rect>
+  <rect x="270.39" y="88.37" width="12.23" height="19.47" fill="#c6e8bf" rx="2" fill-opacity="0.96"><title>Apr 15, 2025: 1</title></rect>
+  <rect x="270.39" y="111.01" width="12.23" height="19.47" fill="#7cc87c" rx="2" fill-opacity="0.96"><title>Apr 16, 2025: 4</title></rect>
+  <rect x="270.39" y="133.66" width="12.23" height="19.47" fill="#7cc87c" rx="2" fill-opacity="0.96"><title>Apr 17, 2025: 4</title></rect>
+  <rect x="270.39" y="156.3" width="12.23" height="19.47" fill="#7cc87c" rx="2" fill-opacity="0.96"><title>Apr 18, 2025: 4</title></rect>
+  <rect x="270.39" y="178.94" width="12.23" height="19.47" fill="#5eb96b" rx="2" fill-opacity="0.96"><title>Apr 19, 2025: 5</title></rect>
+  <rect x="284.62" y="43.08" width="12.23" height="19.47" fill="#5eb96b" rx="2" fill-opacity="0.96"><title>Apr 20, 2025: 5</title></rect>
+  <rect x="284.62" y="65.73" width="12.23" height="19.47" fill="#97d493" rx="2" fill-opacity="0.96"><title>Apr 21, 2025: 3</title></rect>
+  <rect x="284.62" y="88.37" width="12.23" height="19.47" fill="#97d493" rx="2" fill-opacity="0.96"><title>Apr 22, 2025: 3</title></rect>
+  <rect x="284.62" y="111.01" width="12.23" height="19.47" fill="#2f974e" rx="2" fill-opacity="0.96"><title>Apr 23, 2025: 7</title></rect>
+  <rect x="284.62" y="133.66" width="12.23" height="19.47" fill="#2f974e" rx="2" fill-opacity="0.96"><title>Apr 24, 2025: 7</title></rect>
+  <rect x="284.62" y="156.3" width="12.23" height="19.47" fill="#2f974e" rx="2" fill-opacity="0.96"><title>Apr 25, 2025: 7</title></rect>
+  <rect x="284.62" y="178.94" width="12.23" height="19.47" fill="#1c8540" rx="2" fill-opacity="0.96"><title>Apr 26, 2025: 8</title></rect>
+  <rect x="298.84" y="43.08" width="12.23" height="19.47" fill="#1c8540" rx="2" fill-opacity="0.96"><title>Apr 27, 2025: 8</title></rect>
+  <rect x="298.84" y="65.73" width="12.23" height="19.47" fill="#40aa5d" rx="2" fill-opacity="0.96"><title>Apr 28, 2025: 6</title></rect>
+  <rect x="298.84" y="88.37" width="12.23" height="19.47" fill="#40aa5d" rx="2" fill-opacity="0.96"><title>Apr 29, 2025: 6</title></rect>
+  <rect x="298.84" y="111.01" width="12.23" height="19.47" fill="#077331" rx="2" fill-opacity="0.96"><title>Apr 30, 2025: 9</title></rect>
+  <rect x="298.84" y="133.66" width="12.23" height="19.47" fill="#005c25" rx="2" fill-opacity="0.96"><title>May 01, 2025: 10</title></rect>
+  <rect x="298.84" y="156.3" width="12.23" height="19.47" fill="#005c25" rx="2" fill-opacity="0.96"><title>May 02, 2025: 10</title></rect>
+  <rect x="298.84" y="178.94" width="12.23" height="19.47" fill="#005c25" rx="2" fill-opacity="0.96"><title>May 03, 2025: 10</title></rect>
+  <rect x="313.07" y="43.08" width="12.23" height="19.47" fill="#00441b" rx="2" fill-opacity="0.96"><title>May 04, 2025: 11</title></rect>
+  <rect x="313.07" y="65.73" width="12.23" height="19.47" fill="#1c8540" rx="2" fill-opacity="0.96"><title>May 05, 2025: 8</title></rect>
+  <rect x="313.07" y="88.37" width="12.23" height="19.47" fill="#1c8540" rx="2" fill-opacity="0.96"><title>May 06, 2025: 8</title></rect>
+  <rect x="313.07" y="111.01" width="12.23" height="19.47" fill="#00441b" rx="2" fill-opacity="0.96"><title>May 07, 2025: 11</title></rect>
+  <rect x="313.07" y="133.66" width="12.23" height="19.47" fill="#00441b" rx="2" fill-opacity="0.96"><title>May 08, 2025: 11</title></rect>
+  <rect x="313.07" y="156.3" width="12.23" height="19.47" fill="#00441b" rx="2" fill-opacity="0.96"><title>May 09, 2025: 11</title></rect>
+  <rect x="313.07" y="178.94" width="12.23" height="19.47" fill="#00441b" rx="2" fill-opacity="0.96"><title>May 10, 2025: 11</title></rect>
+  <rect x="327.3" y="43.08" width="12.23" height="19.47" fill="#00441b" rx="2" fill-opacity="0.96"><title>May 11, 2025: 11</title></rect>
+  <rect x="327.3" y="65.73" width="12.23" height="19.47" fill="#1c8540" rx="2" fill-opacity="0.96"><title>May 12, 2025: 8</title></rect>
+  <rect x="327.3" y="88.37" width="12.23" height="19.47" fill="#2f974e" rx="2" fill-opacity="0.96"><title>May 13, 2025: 7</title></rect>
+  <rect x="327.3" y="111.01" width="12.23" height="19.47" fill="#005c25" rx="2" fill-opacity="0.96"><title>May 14, 2025: 10</title></rect>
+  <rect x="327.3" y="133.66" width="12.23" height="19.47" fill="#005c25" rx="2" fill-opacity="0.96"><title>May 15, 2025: 10</title></rect>
+  <rect x="327.3" y="156.3" width="12.23" height="19.47" fill="#005c25" rx="2" fill-opacity="0.96"><title>May 16, 2025: 10</title></rect>
+  <rect x="327.3" y="178.94" width="12.23" height="19.47" fill="#077331" rx="2" fill-opacity="0.96"><title>May 17, 2025: 9</title></rect>
+  <rect x="341.52" y="43.08" width="12.23" height="19.47" fill="#077331" rx="2" fill-opacity="0.96"><title>May 18, 2025: 9</title></rect>
+  <rect x="341.52" y="65.73" width="12.23" height="19.47" fill="#5eb96b" rx="2" fill-opacity="0.96"><title>May 19, 2025: 5</title></rect>
+  <rect x="341.52" y="88.37" width="12.23" height="19.47" fill="#5eb96b" rx="2" fill-opacity="0.96"><title>May 20, 2025: 5</title></rect>
+  <rect x="341.52" y="111.01" width="12.23" height="19.47" fill="#1c8540" rx="2" fill-opacity="0.96"><title>May 21, 2025: 8</title></rect>
+  <rect x="341.52" y="133.66" width="12.23" height="19.47" fill="#2f974e" rx="2" fill-opacity="0.96"><title>May 22, 2025: 7</title></rect>
+  <rect x="341.52" y="156.3" width="12.23" height="19.47" fill="#2f974e" rx="2" fill-opacity="0.96"><title>May 23, 2025: 7</title></rect>
+  <rect x="341.52" y="178.94" width="12.23" height="19.47" fill="#40aa5d" rx="2" fill-opacity="0.96"><title>May 24, 2025: 6</title></rect>
+  <rect x="355.75" y="43.08" width="12.23" height="19.47" fill="#40aa5d" rx="2" fill-opacity="0.96"><title>May 25, 2025: 6</title></rect>
+  <rect x="355.75" y="65.73" width="12.23" height="19.47" fill="#afdfa9" rx="2" fill-opacity="0.96"><title>May 26, 2025: 2</title></rect>
+  <rect x="355.75" y="88.37" width="12.23" height="19.47" fill="#afdfa9" rx="2" fill-opacity="0.96"><title>May 27, 2025: 2</title></rect>
+  <rect x="355.75" y="111.01" width="12.23" height="19.47" fill="#5eb96b" rx="2" fill-opacity="0.96"><title>May 28, 2025: 5</title></rect>
+  <rect x="355.75" y="133.66" width="12.23" height="19.47" fill="#7cc87c" rx="2" fill-opacity="0.96"><title>May 29, 2025: 4</title></rect>
+  <rect x="355.75" y="156.3" width="12.23" height="19.47" fill="#7cc87c" rx="2" fill-opacity="0.96"><title>May 30, 2025: 4</title></rect>
+  <rect x="355.75" y="178.94" width="12.23" height="19.47" fill="#7cc87c" rx="2" fill-opacity="0.96"><title>May 31, 2025: 4</title></rect>
+  <rect x="369.98" y="43.08" width="12.23" height="19.47" fill="#97d493" rx="2" fill-opacity="0.96"><title>Jun 01, 2025: 3</title></rect>
+  <rect x="369.98" y="65.73" width="12.23" height="19.47" fill="#eceae3" rx="2" fill-opacity="0.96"><title>Jun 02, 2025: 0</title></rect>
+  <rect x="369.98" y="88.37" width="12.23" height="19.47" fill="#eceae3" rx="2" fill-opacity="0.96"><title>Jun 03, 2025: 0</title></rect>
+  <rect x="369.98" y="111.01" width="12.23" height="19.47" fill="#97d493" rx="2" fill-opacity="0.96"><title>Jun 04, 2025: 3</title></rect>
+  <rect x="369.98" y="133.66" width="12.23" height="19.47" fill="#97d493" rx="2" fill-opacity="0.96"><title>Jun 05, 2025: 3</title></rect>
+  <rect x="369.98" y="156.3" width="12.23" height="19.47" fill="#97d493" rx="2" fill-opacity="0.96"><title>Jun 06, 2025: 3</title></rect>
+  <rect x="369.98" y="178.94" width="12.23" height="19.47" fill="#97d493" rx="2" fill-opacity="0.96"><title>Jun 07, 2025: 3</title></rect>
+  <rect x="384.2" y="43.08" width="12.23" height="19.47" fill="#97d493" rx="2" fill-opacity="0.96"><title>Jun 08, 2025: 3</title></rect>
+  <rect x="384.2" y="65.73" width="12.23" height="19.47" fill="#eceae3" rx="2" fill-opacity="0.96"><title>Jun 09, 2025: 0</title></rect>
+  <rect x="384.2" y="88.37" width="12.23" height="19.47" fill="#eceae3" rx="2" fill-opacity="0.96"><title>Jun 10, 2025: 0</title></rect>
+  <rect x="384.2" y="111.01" width="12.23" height="19.47" fill="#7cc87c" rx="2" fill-opacity="0.96"><title>Jun 11, 2025: 4</title></rect>
+  <rect x="384.2" y="133.66" width="12.23" height="19.47" fill="#7cc87c" rx="2" fill-opacity="0.96"><title>Jun 12, 2025: 4</title></rect>
+  <rect x="384.2" y="156.3" width="12.23" height="19.47" fill="#7cc87c" rx="2" fill-opacity="0.96"><title>Jun 13, 2025: 4</title></rect>
+  <rect x="384.2" y="178.94" width="12.23" height="19.47" fill="#5eb96b" rx="2" fill-opacity="0.96"><title>Jun 14, 2025: 5</title></rect>
+  <rect x="398.43" y="43.08" width="12.23" height="19.47" fill="#5eb96b" rx="2" fill-opacity="0.96"><title>Jun 15, 2025: 5</title></rect>
+  <rect x="398.43" y="65.73" width="12.23" height="19.47" fill="#afdfa9" rx="2" fill-opacity="0.96"><title>Jun 16, 2025: 2</title></rect>
+  <rect x="398.43" y="88.37" width="12.23" height="19.47" fill="#97d493" rx="2" fill-opacity="0.96"><title>Jun 17, 2025: 3</title></rect>
+  <rect x="398.43" y="111.01" width="12.23" height="19.47" fill="#40aa5d" rx="2" fill-opacity="0.96"><title>Jun 18, 2025: 6</title></rect>
+  <rect x="398.43" y="133.66" width="12.23" height="19.47" fill="#2f974e" rx="2" fill-opacity="0.96"><title>Jun 19, 2025: 7</title></rect>
+  <rect x="398.43" y="156.3" width="12.23" height="19.47" fill="#2f974e" rx="2" fill-opacity="0.96"><title>Jun 20, 2025: 7</title></rect>
+  <rect x="398.43" y="178.94" width="12.23" height="19.47" fill="#1c8540" rx="2" fill-opacity="0.96"><title>Jun 21, 2025: 8</title></rect>
+  <rect x="412.66" y="43.08" width="12.23" height="19.47" fill="#1c8540" rx="2" fill-opacity="0.96"><title>Jun 22, 2025: 8</title></rect>
+  <rect x="412.66" y="65.73" width="12.23" height="19.47" fill="#5eb96b" rx="2" fill-opacity="0.96"><title>Jun 23, 2025: 5</title></rect>
+  <rect x="412.66" y="88.37" width="12.23" height="19.47" fill="#40aa5d" rx="2" fill-opacity="0.96"><title>Jun 24, 2025: 6</title></rect>
+  <rect x="412.66" y="111.01" width="12.23" height="19.47" fill="#077331" rx="2" fill-opacity="0.96"><title>Jun 25, 2025: 9</title></rect>
+  <rect x="412.66" y="133.66" width="12.23" height="19.47" fill="#005c25" rx="2" fill-opacity="0.96"><title>Jun 26, 2025: 10</title></rect>
+  <rect x="412.66" y="156.3" width="12.23" height="19.47" fill="#005c25" rx="2" fill-opacity="0.96"><title>Jun 27, 2025: 10</title></rect>
+  <rect x="412.66" y="178.94" width="12.23" height="19.47" fill="#005c25" rx="2" fill-opacity="0.96"><title>Jun 28, 2025: 10</title></rect>
+  <rect x="426.88" y="43.08" width="12.23" height="19.47" fill="#005c25" rx="2" fill-opacity="0.96"><title>Jun 29, 2025: 10</title></rect>
+  <rect x="426.88" y="65.73" width="12.23" height="19.47" fill="#1c8540" rx="2" fill-opacity="0.96"><title>Jun 30, 2025: 8</title></rect>
+  <rect x="426.88" y="88.37" width="12.23" height="19.47" fill="#1c8540" rx="2" fill-opacity="0.96"><title>Jul 01, 2025: 8</title></rect>
+  <rect x="426.88" y="111.01" width="12.23" height="19.47" fill="#00441b" rx="2" fill-opacity="0.96"><title>Jul 02, 2025: 11</title></rect>
+  <rect x="426.88" y="133.66" width="12.23" height="19.47" fill="#00441b" rx="2" fill-opacity="0.96"><title>Jul 03, 2025: 11</title></rect>
+  <rect x="426.88" y="156.3" width="12.23" height="19.47" fill="#00441b" rx="2" fill-opacity="0.96"><title>Jul 04, 2025: 11</title></rect>
+  <rect x="426.88" y="178.94" width="12.23" height="19.47" fill="#00441b" rx="2" fill-opacity="0.96"><title>Jul 05, 2025: 11</title></rect>
+  <rect x="441.11" y="43.08" width="12.23" height="19.47" fill="#00441b" rx="2" fill-opacity="0.96"><title>Jul 06, 2025: 11</title></rect>
+  <rect x="441.11" y="65.73" width="12.23" height="19.47" fill="#1c8540" rx="2" fill-opacity="0.96"><title>Jul 07, 2025: 8</title></rect>
+  <rect x="441.11" y="88.37" width="12.23" height="19.47" fill="#1c8540" rx="2" fill-opacity="0.96"><title>Jul 08, 2025: 8</title></rect>
+  <rect x="441.11" y="111.01" width="12.23" height="19.47" fill="#005c25" rx="2" fill-opacity="0.96"><title>Jul 09, 2025: 10</title></rect>
+  <rect x="441.11" y="133.66" width="12.23" height="19.47" fill="#005c25" rx="2" fill-opacity="0.96"><title>Jul 10, 2025: 10</title></rect>
+  <rect x="441.11" y="156.3" width="12.23" height="19.47" fill="#005c25" rx="2" fill-opacity="0.96"><title>Jul 11, 2025: 10</title></rect>
+  <rect x="441.11" y="178.94" width="12.23" height="19.47" fill="#077331" rx="2" fill-opacity="0.96"><title>Jul 12, 2025: 9</title></rect>
+  <rect x="455.34" y="43.08" width="12.23" height="19.47" fill="#077331" rx="2" fill-opacity="0.96"><title>Jul 13, 2025: 9</title></rect>
+  <rect x="455.34" y="65.73" width="12.23" height="19.47" fill="#40aa5d" rx="2" fill-opacity="0.96"><title>Jul 14, 2025: 6</title></rect>
+  <rect x="455.34" y="88.37" width="12.23" height="19.47" fill="#5eb96b" rx="2" fill-opacity="0.96"><title>Jul 15, 2025: 5</title></rect>
+  <rect x="455.34" y="111.01" width="12.23" height="19.47" fill="#1c8540" rx="2" fill-opacity="0.96"><title>Jul 16, 2025: 8</title></rect>
+  <rect x="455.34" y="133.66" width="12.23" height="19.47" fill="#2f974e" rx="2" fill-opacity="0.96"><title>Jul 17, 2025: 7</title></rect>
+  <rect x="455.34" y="156.3" width="12.23" height="19.47" fill="#2f974e" rx="2" fill-opacity="0.96"><title>Jul 18, 2025: 7</title></rect>
+  <rect x="455.34" y="178.94" width="12.23" height="19.47" fill="#2f974e" rx="2" fill-opacity="0.96"><title>Jul 19, 2025: 7</title></rect>
+  <rect x="469.56" y="43.08" width="12.23" height="19.47" fill="#40aa5d" rx="2" fill-opacity="0.96"><title>Jul 20, 2025: 6</title></rect>
+  <rect x="469.56" y="65.73" width="12.23" height="19.47" fill="#97d493" rx="2" fill-opacity="0.96"><title>Jul 21, 2025: 3</title></rect>
+  <rect x="469.56" y="88.37" width="12.23" height="19.47" fill="#afdfa9" rx="2" fill-opacity="0.96"><title>Jul 22, 2025: 2</title></rect>
+  <rect x="469.56" y="111.01" width="12.23" height="19.47" fill="#5eb96b" rx="2" fill-opacity="0.96"><title>Jul 23, 2025: 5</title></rect>
+  <rect x="469.56" y="133.66" width="12.23" height="19.47" fill="#7cc87c" rx="2" fill-opacity="0.96"><title>Jul 24, 2025: 4</title></rect>
+  <rect x="469.56" y="156.3" width="12.23" height="19.47" fill="#7cc87c" rx="2" fill-opacity="0.96"><title>Jul 25, 2025: 4</title></rect>
+  <rect x="469.56" y="178.94" width="12.23" height="19.47" fill="#7cc87c" rx="2" fill-opacity="0.96"><title>Jul 26, 2025: 4</title></rect>
+  <rect x="483.79" y="43.08" width="12.23" height="19.47" fill="#7cc87c" rx="2" fill-opacity="0.96"><title>Jul 27, 2025: 4</title></rect>
+  <rect x="483.79" y="65.73" width="12.23" height="19.47" fill="#eceae3" rx="2" fill-opacity="0.96"><title>Jul 28, 2025: 0</title></rect>
+  <rect x="483.79" y="88.37" width="12.23" height="19.47" fill="#eceae3" rx="2" fill-opacity="0.96"><title>Jul 29, 2025: 0</title></rect>
+  <rect x="483.79" y="111.01" width="12.23" height="19.47" fill="#97d493" rx="2" fill-opacity="0.96"><title>Jul 30, 2025: 3</title></rect>
+  <rect x="483.79" y="133.66" width="12.23" height="19.47" fill="#97d493" rx="2" fill-opacity="0.96"><title>Jul 31, 2025: 3</title></rect>
+  <rect x="483.79" y="156.3" width="12.23" height="19.47" fill="#97d493" rx="2" fill-opacity="0.96"><title>Aug 01, 2025: 3</title></rect>
+  <rect x="483.79" y="178.94" width="12.23" height="19.47" fill="#97d493" rx="2" fill-opacity="0.96"><title>Aug 02, 2025: 3</title></rect>
+  <rect x="498.01" y="43.08" width="12.23" height="19.47" fill="#97d493" rx="2" fill-opacity="0.96"><title>Aug 03, 2025: 3</title></rect>
+  <rect x="498.01" y="65.73" width="12.23" height="19.47" fill="#eceae3" rx="2" fill-opacity="0.96"><title>Aug 04, 2025: 0</title></rect>
+  <rect x="498.01" y="88.37" width="12.23" height="19.47" fill="#eceae3" rx="2" fill-opacity="0.96"><title>Aug 05, 2025: 0</title></rect>
+  <rect x="498.01" y="111.01" width="12.23" height="19.47" fill="#7cc87c" rx="2" fill-opacity="0.96"><title>Aug 06, 2025: 4</title></rect>
+  <rect x="498.01" y="133.66" width="12.23" height="19.47" fill="#7cc87c" rx="2" fill-opacity="0.96"><title>Aug 07, 2025: 4</title></rect>
+  <rect x="498.01" y="156.3" width="12.23" height="19.47" fill="#7cc87c" rx="2" fill-opacity="0.96"><title>Aug 08, 2025: 4</title></rect>
+  <rect x="498.01" y="178.94" width="12.23" height="19.47" fill="#7cc87c" rx="2" fill-opacity="0.96"><title>Aug 09, 2025: 4</title></rect>
+  <rect x="512.24" y="43.08" width="12.23" height="19.47" fill="#5eb96b" rx="2" fill-opacity="0.96"><title>Aug 10, 2025: 5</title></rect>
+  <rect x="512.24" y="65.73" width="12.23" height="19.47" fill="#afdfa9" rx="2" fill-opacity="0.96"><title>Aug 11, 2025: 2</title></rect>
+  <rect x="512.24" y="88.37" width="12.23" height="19.47" fill="#97d493" rx="2" fill-opacity="0.96"><title>Aug 12, 2025: 3</title></rect>
+  <rect x="512.24" y="111.01" width="12.23" height="19.47" fill="#40aa5d" rx="2" fill-opacity="0.96"><title>Aug 13, 2025: 6</title></rect>
+  <rect x="512.24" y="133.66" width="12.23" height="19.47" fill="#40aa5d" rx="2" fill-opacity="0.96"><title>Aug 14, 2025: 6</title></rect>
+  <rect x="512.24" y="156.3" width="12.23" height="19.47" fill="#2f974e" rx="2" fill-opacity="0.96"><title>Aug 15, 2025: 7</title></rect>
+  <rect x="512.24" y="178.94" width="12.23" height="19.47" fill="#2f974e" rx="2" fill-opacity="0.96"><title>Aug 16, 2025: 7</title></rect>
+  <rect x="526.47" y="43.08" width="12.23" height="19.47" fill="#1c8540" rx="2" fill-opacity="0.96"><title>Aug 17, 2025: 8</title></rect>
+  <rect x="526.47" y="65.73" width="12.23" height="19.47" fill="#5eb96b" rx="2" fill-opacity="0.96"><title>Aug 18, 2025: 5</title></rect>
+  <rect x="526.47" y="88.37" width="12.23" height="19.47" fill="#40aa5d" rx="2" fill-opacity="0.96"><title>Aug 19, 2025: 6</title></rect>
+  <rect x="526.47" y="111.01" width="12.23" height="19.47" fill="#077331" rx="2" fill-opacity="0.96"><title>Aug 20, 2025: 9</title></rect>
+  <rect x="526.47" y="133.66" width="12.23" height="19.47" fill="#077331" rx="2" fill-opacity="0.96"><title>Aug 21, 2025: 9</title></rect>
+  <rect x="526.47" y="156.3" width="12.23" height="19.47" fill="#005c25" rx="2" fill-opacity="0.96"><title>Aug 22, 2025: 10</title></rect>
+  <rect x="526.47" y="178.94" width="12.23" height="19.47" fill="#005c25" rx="2" fill-opacity="0.96"><title>Aug 23, 2025: 10</title></rect>
+  <rect x="540.69" y="43.08" width="12.23" height="19.47" fill="#005c25" rx="2" fill-opacity="0.96"><title>Aug 24, 2025: 10</title></rect>
+  <rect x="540.69" y="65.73" width="12.23" height="19.47" fill="#1c8540" rx="2" fill-opacity="0.96"><title>Aug 25, 2025: 8</title></rect>
+  <rect x="540.69" y="88.37" width="12.23" height="19.47" fill="#1c8540" rx="2" fill-opacity="0.96"><title>Aug 26, 2025: 8</title></rect>
+  <rect x="540.69" y="111.01" width="12.23" height="19.47" fill="#00441b" rx="2" fill-opacity="0.96"><title>Aug 27, 2025: 11</title></rect>
+  <rect x="540.69" y="133.66" width="12.23" height="19.47" fill="#00441b" rx="2" fill-opacity="0.96"><title>Aug 28, 2025: 11</title></rect>
+  <rect x="540.69" y="156.3" width="12.23" height="19.47" fill="#00441b" rx="2" fill-opacity="0.96"><title>Aug 29, 2025: 11</title></rect>
+  <rect x="540.69" y="178.94" width="12.23" height="19.47" fill="#00441b" rx="2" fill-opacity="0.96"><title>Aug 30, 2025: 11</title></rect>
+  <rect x="554.92" y="43.08" width="12.23" height="19.47" fill="#00441b" rx="2" fill-opacity="0.96"><title>Aug 31, 2025: 11</title></rect>
+  <rect x="554.92" y="65.73" width="12.23" height="19.47" fill="#1c8540" rx="2" fill-opacity="0.96"><title>Sep 01, 2025: 8</title></rect>
+  <rect x="554.92" y="88.37" width="12.23" height="19.47" fill="#1c8540" rx="2" fill-opacity="0.96"><title>Sep 02, 2025: 8</title></rect>
+  <rect x="554.92" y="111.01" width="12.23" height="19.47" fill="#005c25" rx="2" fill-opacity="0.96"><title>Sep 03, 2025: 10</title></rect>
+  <rect x="554.92" y="133.66" width="12.23" height="19.47" fill="#005c25" rx="2" fill-opacity="0.96"><title>Sep 04, 2025: 10</title></rect>
+  <rect x="554.92" y="156.3" width="12.23" height="19.47" fill="#005c25" rx="2" fill-opacity="0.96"><title>Sep 05, 2025: 10</title></rect>
+  <rect x="554.92" y="178.94" width="12.23" height="19.47" fill="#005c25" rx="2" fill-opacity="0.96"><title>Sep 06, 2025: 10</title></rect>
+  <rect x="569.15" y="43.08" width="12.23" height="19.47" fill="#077331" rx="2" fill-opacity="0.96"><title>Sep 07, 2025: 9</title></rect>
+  <rect x="569.15" y="65.73" width="12.23" height="19.47" fill="#40aa5d" rx="2" fill-opacity="0.96"><title>Sep 08, 2025: 6</title></rect>
+  <rect x="569.15" y="88.37" width="12.23" height="19.47" fill="#40aa5d" rx="2" fill-opacity="0.96"><title>Sep 09, 2025: 6</title></rect>
+  <rect x="569.15" y="111.01" width="12.23" height="19.47" fill="#1c8540" rx="2" fill-opacity="0.96"><title>Sep 10, 2025: 8</title></rect>
+  <rect x="569.15" y="133.66" width="12.23" height="19.47" fill="#1c8540" rx="2" fill-opacity="0.96"><title>Sep 11, 2025: 8</title></rect>
+  <rect x="569.15" y="156.3" width="12.23" height="19.47" fill="#2f974e" rx="2" fill-opacity="0.96"><title>Sep 12, 2025: 7</title></rect>
+  <rect x="569.15" y="178.94" width="12.23" height="19.47" fill="#2f974e" rx="2" fill-opacity="0.96"><title>Sep 13, 2025: 7</title></rect>
+  <rect x="583.37" y="43.08" width="12.23" height="19.47" fill="#40aa5d" rx="2" fill-opacity="0.96"><title>Sep 14, 2025: 6</title></rect>
+  <rect x="583.37" y="65.73" width="12.23" height="19.47" fill="#97d493" rx="2" fill-opacity="0.96"><title>Sep 15, 2025: 3</title></rect>
+  <rect x="583.37" y="88.37" width="12.23" height="19.47" fill="#afdfa9" rx="2" fill-opacity="0.96"><title>Sep 16, 2025: 2</title></rect>
+  <rect x="583.37" y="111.01" width="12.23" height="19.47" fill="#5eb96b" rx="2" fill-opacity="0.96"><title>Sep 17, 2025: 5</title></rect>
+  <rect x="583.37" y="133.66" width="12.23" height="19.47" fill="#5eb96b" rx="2" fill-opacity="0.96"><title>Sep 18, 2025: 5</title></rect>
+  <rect x="583.37" y="156.3" width="12.23" height="19.47" fill="#7cc87c" rx="2" fill-opacity="0.96"><title>Sep 19, 2025: 4</title></rect>
+  <rect x="583.37" y="178.94" width="12.23" height="19.47" fill="#7cc87c" rx="2" fill-opacity="0.96"><title>Sep 20, 2025: 4</title></rect>
+  <rect x="597.6" y="43.08" width="12.23" height="19.47" fill="#7cc87c" rx="2" fill-opacity="0.96"><title>Sep 21, 2025: 4</title></rect>
+  <rect x="597.6" y="65.73" width="12.23" height="19.47" fill="#c6e8bf" rx="2" fill-opacity="0.96"><title>Sep 22, 2025: 1</title></rect>
+  <rect x="597.6" y="88.37" width="12.23" height="19.47" fill="#eceae3" rx="2" fill-opacity="0.96"><title>Sep 23, 2025: 0</title></rect>
+  <rect x="597.6" y="111.01" width="12.23" height="19.47" fill="#97d493" rx="2" fill-opacity="0.96"><title>Sep 24, 2025: 3</title></rect>
+  <rect x="597.6" y="133.66" width="12.23" height="19.47" fill="#97d493" rx="2" fill-opacity="0.96"><title>Sep 25, 2025: 3</title></rect>
+  <rect x="597.6" y="156.3" width="12.23" height="19.47" fill="#97d493" rx="2" fill-opacity="0.96"><title>Sep 26, 2025: 3</title></rect>
+  <rect x="597.6" y="178.94" width="12.23" height="19.47" fill="#97d493" rx="2" fill-opacity="0.96"><title>Sep 27, 2025: 3</title></rect>
+  <rect x="611.83" y="43.08" width="12.23" height="19.47" fill="#97d493" rx="2" fill-opacity="0.96"><title>Sep 28, 2025: 3</title></rect>
+  <rect x="611.83" y="65.73" width="12.23" height="19.47" fill="#eceae3" rx="2" fill-opacity="0.96"><title>Sep 29, 2025: 0</title></rect>
+  <rect x="611.83" y="88.37" width="12.23" height="19.47" fill="#eceae3" rx="2" fill-opacity="0.96"><title>Sep 30, 2025: 0</title></rect>
+  <rect x="611.83" y="111.01" width="12.23" height="19.47" fill="#97d493" rx="2" fill-opacity="0.96"><title>Oct 01, 2025: 3</title></rect>
+  <rect x="611.83" y="133.66" width="12.23" height="19.47" fill="#7cc87c" rx="2" fill-opacity="0.96"><title>Oct 02, 2025: 4</title></rect>
+  <rect x="611.83" y="156.3" width="12.23" height="19.47" fill="#7cc87c" rx="2" fill-opacity="0.96"><title>Oct 03, 2025: 4</title></rect>
+  <rect x="611.83" y="178.94" width="12.23" height="19.47" fill="#7cc87c" rx="2" fill-opacity="0.96"><title>Oct 04, 2025: 4</title></rect>
+  <rect x="626.05" y="43.08" width="12.23" height="19.47" fill="#5eb96b" rx="2" fill-opacity="0.96"><title>Oct 05, 2025: 5</title></rect>
+  <rect x="626.05" y="65.73" width="12.23" height="19.47" fill="#afdfa9" rx="2" fill-opacity="0.96"><title>Oct 06, 2025: 2</title></rect>
+  <rect x="626.05" y="88.37" width="12.23" height="19.47" fill="#afdfa9" rx="2" fill-opacity="0.96"><title>Oct 07, 2025: 2</title></rect>
+  <rect x="626.05" y="111.01" width="12.23" height="19.47" fill="#40aa5d" rx="2" fill-opacity="0.96"><title>Oct 08, 2025: 6</title></rect>
+  <rect x="626.05" y="133.66" width="12.23" height="19.47" fill="#40aa5d" rx="2" fill-opacity="0.96"><title>Oct 09, 2025: 6</title></rect>
+  <rect x="626.05" y="156.3" width="12.23" height="19.47" fill="#2f974e" rx="2" fill-opacity="0.96"><title>Oct 10, 2025: 7</title></rect>
+  <rect x="626.05" y="178.94" width="12.23" height="19.47" fill="#2f974e" rx="2" fill-opacity="0.96"><title>Oct 11, 2025: 7</title></rect>
+  <rect x="640.28" y="43.08" width="12.23" height="19.47" fill="#1c8540" rx="2" fill-opacity="0.96"><title>Oct 12, 2025: 8</title></rect>
+  <rect x="640.28" y="65.73" width="12.23" height="19.47" fill="#5eb96b" rx="2" fill-opacity="0.96"><title>Oct 13, 2025: 5</title></rect>
+  <rect x="640.28" y="88.37" width="12.23" height="19.47" fill="#5eb96b" rx="2" fill-opacity="0.96"><title>Oct 14, 2025: 5</title></rect>
+  <rect x="640.28" y="111.01" width="12.23" height="19.47" fill="#077331" rx="2" fill-opacity="0.96"><title>Oct 15, 2025: 9</title></rect>
+  <rect x="640.28" y="133.66" width="12.23" height="19.47" fill="#077331" rx="2" fill-opacity="0.96"><title>Oct 16, 2025: 9</title></rect>
+  <rect x="640.28" y="156.3" width="12.23" height="19.47" fill="#005c25" rx="2" fill-opacity="0.96"><title>Oct 17, 2025: 10</title></rect>
+  <rect x="640.28" y="178.94" width="12.23" height="19.47" fill="#005c25" rx="2" fill-opacity="0.96"><title>Oct 18, 2025: 10</title></rect>
+  <rect x="654.51" y="43.08" width="12.23" height="19.47" fill="#005c25" rx="2" fill-opacity="0.96"><title>Oct 19, 2025: 10</title></rect>
+  <rect x="654.51" y="65.73" width="12.23" height="19.47" fill="#2f974e" rx="2" fill-opacity="0.96"><title>Oct 20, 2025: 7</title></rect>
+  <rect x="654.51" y="88.37" width="12.23" height="19.47" fill="#1c8540" rx="2" fill-opacity="0.96"><title>Oct 21, 2025: 8</title></rect>
+  <rect x="654.51" y="111.01" width="12.23" height="19.47" fill="#00441b" rx="2" fill-opacity="0.96"><title>Oct 22, 2025: 11</title></rect>
+  <rect x="654.51" y="133.66" width="12.23" height="19.47" fill="#00441b" rx="2" fill-opacity="0.96"><title>Oct 23, 2025: 11</title></rect>
+  <rect x="654.51" y="156.3" width="12.23" height="19.47" fill="#00441b" rx="2" fill-opacity="0.96"><title>Oct 24, 2025: 11</title></rect>
+  <rect x="654.51" y="178.94" width="12.23" height="19.47" fill="#00441b" rx="2" fill-opacity="0.96"><title>Oct 25, 2025: 11</title></rect>
+  <rect x="668.73" y="43.08" width="12.23" height="19.47" fill="#00441b" rx="2" fill-opacity="0.96"><title>Oct 26, 2025: 11</title></rect>
+  <rect x="668.73" y="65.73" width="12.23" height="19.47" fill="#1c8540" rx="2" fill-opacity="0.96"><title>Oct 27, 2025: 8</title></rect>
+  <rect x="668.73" y="88.37" width="12.23" height="19.47" fill="#1c8540" rx="2" fill-opacity="0.96"><title>Oct 28, 2025: 8</title></rect>
+  <rect x="668.73" y="111.01" width="12.23" height="19.47" fill="#00441b" rx="2" fill-opacity="0.96"><title>Oct 29, 2025: 11</title></rect>
+  <rect x="668.73" y="133.66" width="12.23" height="19.47" fill="#005c25" rx="2" fill-opacity="0.96"><title>Oct 30, 2025: 10</title></rect>
+  <rect x="668.73" y="156.3" width="12.23" height="19.47" fill="#005c25" rx="2" fill-opacity="0.96"><title>Oct 31, 2025: 10</title></rect>
+  <rect x="668.73" y="178.94" width="12.23" height="19.47" fill="#005c25" rx="2" fill-opacity="0.96"><title>Nov 01, 2025: 10</title></rect>
+  <rect x="682.96" y="43.08" width="12.23" height="19.47" fill="#077331" rx="2" fill-opacity="0.96"><title>Nov 02, 2025: 9</title></rect>
+  <rect x="682.96" y="65.73" width="12.23" height="19.47" fill="#40aa5d" rx="2" fill-opacity="0.96"><title>Nov 03, 2025: 6</title></rect>
+  <rect x="682.96" y="88.37" width="12.23" height="19.47" fill="#40aa5d" rx="2" fill-opacity="0.96"><title>Nov 04, 2025: 6</title></rect>
+  <rect x="682.96" y="111.01" width="12.23" height="19.47" fill="#1c8540" rx="2" fill-opacity="0.96"><title>Nov 05, 2025: 8</title></rect>
+  <rect x="682.96" y="133.66" width="12.23" height="19.47" fill="#1c8540" rx="2" fill-opacity="0.96"><title>Nov 06, 2025: 8</title></rect>
+  <rect x="682.96" y="156.3" width="12.23" height="19.47" fill="#2f974e" rx="2" fill-opacity="0.96"><title>Nov 07, 2025: 7</title></rect>
+  <rect x="682.96" y="178.94" width="12.23" height="19.47" fill="#2f974e" rx="2" fill-opacity="0.96"><title>Nov 08, 2025: 7</title></rect>
+  <rect x="697.18" y="43.08" width="12.23" height="19.47" fill="#2f974e" rx="2" fill-opacity="0.96"><title>Nov 09, 2025: 7</title></rect>
+  <rect x="697.18" y="65.73" width="12.23" height="19.47" fill="#97d493" rx="2" fill-opacity="0.96"><title>Nov 10, 2025: 3</title></rect>
+  <rect x="697.18" y="88.37" width="12.23" height="19.47" fill="#97d493" rx="2" fill-opacity="0.96"><title>Nov 11, 2025: 3</title></rect>
+  <rect x="697.18" y="111.01" width="12.23" height="19.47" fill="#5eb96b" rx="2" fill-opacity="0.96"><title>Nov 12, 2025: 5</title></rect>
+  <rect x="697.18" y="133.66" width="12.23" height="19.47" fill="#5eb96b" rx="2" fill-opacity="0.96"><title>Nov 13, 2025: 5</title></rect>
+  <rect x="697.18" y="156.3" width="12.23" height="19.47" fill="#5eb96b" rx="2" fill-opacity="0.96"><title>Nov 14, 2025: 5</title></rect>
+  <rect x="697.18" y="178.94" width="12.23" height="19.47" fill="#7cc87c" rx="2" fill-opacity="0.96"><title>Nov 15, 2025: 4</title></rect>
+  <rect x="711.41" y="43.08" width="12.23" height="19.47" fill="#7cc87c" rx="2" fill-opacity="0.96"><title>Nov 16, 2025: 4</title></rect>
+  <rect x="711.41" y="65.73" width="12.23" height="19.47" fill="#c6e8bf" rx="2" fill-opacity="0.96"><title>Nov 17, 2025: 1</title></rect>
+  <rect x="711.41" y="88.37" width="12.23" height="19.47" fill="#eceae3" rx="2" fill-opacity="0.96"><title>Nov 18, 2025: 0</title></rect>
+  <rect x="711.41" y="111.01" width="12.23" height="19.47" fill="#97d493" rx="2" fill-opacity="0.96"><title>Nov 19, 2025: 3</title></rect>
+  <rect x="711.41" y="133.66" width="12.23" height="19.47" fill="#97d493" rx="2" fill-opacity="0.96"><title>Nov 20, 2025: 3</title></rect>
+  <rect x="711.41" y="156.3" width="12.23" height="19.47" fill="#97d493" rx="2" fill-opacity="0.96"><title>Nov 21, 2025: 3</title></rect>
+  <rect x="711.41" y="178.94" width="12.23" height="19.47" fill="#97d493" rx="2" fill-opacity="0.96"><title>Nov 22, 2025: 3</title></rect>
+  <rect x="725.64" y="43.08" width="12.23" height="19.47" fill="#97d493" rx="2" fill-opacity="0.96"><title>Nov 23, 2025: 3</title></rect>
+  <rect x="725.64" y="65.73" width="12.23" height="19.47" fill="#eceae3" rx="2" fill-opacity="0.96"><title>Nov 24, 2025: 0</title></rect>
+  <rect x="725.64" y="88.37" width="12.23" height="19.47" fill="#eceae3" rx="2" fill-opacity="0.96"><title>Nov 25, 2025: 0</title></rect>
+  <rect x="725.64" y="111.01" width="12.23" height="19.47" fill="#97d493" rx="2" fill-opacity="0.96"><title>Nov 26, 2025: 3</title></rect>
+  <rect x="725.64" y="133.66" width="12.23" height="19.47" fill="#7cc87c" rx="2" fill-opacity="0.96"><title>Nov 27, 2025: 4</title></rect>
+  <rect x="725.64" y="156.3" width="12.23" height="19.47" fill="#7cc87c" rx="2" fill-opacity="0.96"><title>Nov 28, 2025: 4</title></rect>
+  <rect x="725.64" y="178.94" width="12.23" height="19.47" fill="#7cc87c" rx="2" fill-opacity="0.96"><title>Nov 29, 2025: 4</title></rect>
+  <rect x="739.86" y="43.08" width="12.23" height="19.47" fill="#7cc87c" rx="2" fill-opacity="0.96"><title>Nov 30, 2025: 4</title></rect>
+  <rect x="739.86" y="65.73" width="12.23" height="19.47" fill="#afdfa9" rx="2" fill-opacity="0.96"><title>Dec 01, 2025: 2</title></rect>
+  <rect x="739.86" y="88.37" width="12.23" height="19.47" fill="#afdfa9" rx="2" fill-opacity="0.96"><title>Dec 02, 2025: 2</title></rect>
+  <rect x="739.86" y="111.01" width="12.23" height="19.47" fill="#40aa5d" rx="2" fill-opacity="0.96"><title>Dec 03, 2025: 6</title></rect>
+  <rect x="739.86" y="133.66" width="12.23" height="19.47" fill="#40aa5d" rx="2" fill-opacity="0.96"><title>Dec 04, 2025: 6</title></rect>
+  <rect x="739.86" y="156.3" width="12.23" height="19.47" fill="#40aa5d" rx="2" fill-opacity="0.96"><title>Dec 05, 2025: 6</title></rect>
+  <rect x="739.86" y="178.94" width="12.23" height="19.47" fill="#2f974e" rx="2" fill-opacity="0.96"><title>Dec 06, 2025: 7</title></rect>
+  <rect x="754.09" y="43.08" width="12.23" height="19.47" fill="#2f974e" rx="2" fill-opacity="0.96"><title>Dec 07, 2025: 7</title></rect>
+  <rect x="754.09" y="65.73" width="12.23" height="19.47" fill="#5eb96b" rx="2" fill-opacity="0.96"><title>Dec 08, 2025: 5</title></rect>
+  <rect x="754.09" y="88.37" width="12.23" height="19.47" fill="#5eb96b" rx="2" fill-opacity="0.96"><title>Dec 09, 2025: 5</title></rect>
+  <rect x="754.09" y="111.01" width="12.23" height="19.47" fill="#077331" rx="2" fill-opacity="0.96"><title>Dec 10, 2025: 9</title></rect>
+  <rect x="754.09" y="133.66" width="12.23" height="19.47" fill="#077331" rx="2" fill-opacity="0.96"><title>Dec 11, 2025: 9</title></rect>
+  <rect x="754.09" y="156.3" width="12.23" height="19.47" fill="#077331" rx="2" fill-opacity="0.96"><title>Dec 12, 2025: 9</title></rect>
+  <rect x="754.09" y="178.94" width="12.23" height="19.47" fill="#005c25" rx="2" fill-opacity="0.96"><title>Dec 13, 2025: 10</title></rect>
+  <rect x="768.32" y="43.08" width="12.23" height="19.47" fill="#005c25" rx="2" fill-opacity="0.96"><title>Dec 14, 2025: 10</title></rect>
+  <rect x="768.32" y="65.73" width="12.23" height="19.47" fill="#2f974e" rx="2" fill-opacity="0.96"><title>Dec 15, 2025: 7</title></rect>
+  <rect x="768.32" y="88.37" width="12.23" height="19.47" fill="#1c8540" rx="2" fill-opacity="0.96"><title>Dec 16, 2025: 8</title></rect>
+  <rect x="768.32" y="111.01" width="12.23" height="19.47" fill="#00441b" rx="2" fill-opacity="0.96"><title>Dec 17, 2025: 11</title></rect>
+  <rect x="768.32" y="133.66" width="12.23" height="19.47" fill="#00441b" rx="2" fill-opacity="0.96"><title>Dec 18, 2025: 11</title></rect>
+  <rect x="768.32" y="156.3" width="12.23" height="19.47" fill="#00441b" rx="2" fill-opacity="0.96"><title>Dec 19, 2025: 11</title></rect>
+  <rect x="768.32" y="178.94" width="12.23" height="19.47" fill="#00441b" rx="2" fill-opacity="0.96"><title>Dec 20, 2025: 11</title></rect>
+  <rect x="782.54" y="43.08" width="12.23" height="19.47" fill="#00441b" rx="2" fill-opacity="0.96"><title>Dec 21, 2025: 11</title></rect>
+  <rect x="782.54" y="65.73" width="12.23" height="19.47" fill="#1c8540" rx="2" fill-opacity="0.96"><title>Dec 22, 2025: 8</title></rect>
+  <rect x="782.54" y="88.37" width="12.23" height="19.47" fill="#1c8540" rx="2" fill-opacity="0.96"><title>Dec 23, 2025: 8</title></rect>
+  <rect x="782.54" y="111.01" width="12.23" height="19.47" fill="#00441b" rx="2" fill-opacity="0.96"><title>Dec 24, 2025: 11</title></rect>
+  <rect x="782.54" y="133.66" width="12.23" height="19.47" fill="#005c25" rx="2" fill-opacity="0.96"><title>Dec 25, 2025: 10</title></rect>
+  <rect x="782.54" y="156.3" width="12.23" height="19.47" fill="#005c25" rx="2" fill-opacity="0.96"><title>Dec 26, 2025: 10</title></rect>
+  <rect x="782.54" y="178.94" width="12.23" height="19.47" fill="#005c25" rx="2" fill-opacity="0.96"><title>Dec 27, 2025: 10</title></rect>
+  <rect x="796.77" y="43.08" width="12.23" height="19.47" fill="#005c25" rx="2" fill-opacity="0.96"><title>Dec 28, 2025: 10</title></rect>
+  <rect x="796.77" y="65.73" width="12.23" height="19.47" fill="#40aa5d" rx="2" fill-opacity="0.96"><title>Dec 29, 2025: 6</title></rect>
+  <rect x="796.77" y="88.37" width="12.23" height="19.47" fill="#40aa5d" rx="2" fill-opacity="0.96"><title>Dec 30, 2025: 6</title></rect>
+  <rect x="796.77" y="111.01" width="12.23" height="19.47" fill="#077331" rx="2" fill-opacity="0.96"><title>Dec 31, 2025: 9</title></rect>
+  <rect x="796.77" y="133.66" width="12.23" height="19.47" fill="#eceae3" rx="2" fill-opacity="0.96"><title>Jan 01, 2026: 0</title></rect>
+  <rect x="796.77" y="156.3" width="12.23" height="19.47" fill="#eceae3" rx="2" fill-opacity="0.96"><title>Jan 02, 2026: 0</title></rect>
+  <rect x="796.77" y="178.94" width="12.23" height="19.47" fill="#eceae3" rx="2" fill-opacity="0.96"><title>Jan 03, 2026: 0</title></rect>
+  </g>
+  </g>
+  <g class="rp-xaxis" data-area="0">
+  <line x1="63.11" y1="200" x2="63.11" y2="204" stroke="var(--rbp-spine, #a1a1aa)" stroke-width="0.9" />
+  <text x="63.11" y="216.5" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">Jan</text>
+  <line x1="120.02" y1="200" x2="120.02" y2="204" stroke="var(--rbp-spine, #a1a1aa)" stroke-width="0.9" />
+  <text x="120.02" y="216.5" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">Feb</text>
+  <line x1="176.92" y1="200" x2="176.92" y2="204" stroke="var(--rbp-spine, #a1a1aa)" stroke-width="0.9" />
+  <text x="176.92" y="216.5" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">Mar</text>
+  <line x1="248.06" y1="200" x2="248.06" y2="204" stroke="var(--rbp-spine, #a1a1aa)" stroke-width="0.9" />
+  <text x="248.06" y="216.5" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">Apr</text>
+  <line x1="304.96" y1="200" x2="304.96" y2="204" stroke="var(--rbp-spine, #a1a1aa)" stroke-width="0.9" />
+  <text x="304.96" y="216.5" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">May</text>
+  <line x1="376.09" y1="200" x2="376.09" y2="204" stroke="var(--rbp-spine, #a1a1aa)" stroke-width="0.9" />
+  <text x="376.09" y="216.5" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">Jun</text>
+  <line x1="433" y1="200" x2="433" y2="204" stroke="var(--rbp-spine, #a1a1aa)" stroke-width="0.9" />
+  <text x="433" y="216.5" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">Jul</text>
+  <line x1="489.91" y1="200" x2="489.91" y2="204" stroke="var(--rbp-spine, #a1a1aa)" stroke-width="0.9" />
+  <text x="489.91" y="216.5" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">Aug</text>
+  <line x1="561.04" y1="200" x2="561.04" y2="204" stroke="var(--rbp-spine, #a1a1aa)" stroke-width="0.9" />
+  <text x="561.04" y="216.5" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">Sep</text>
+  <line x1="617.94" y1="200" x2="617.94" y2="204" stroke="var(--rbp-spine, #a1a1aa)" stroke-width="0.9" />
+  <text x="617.94" y="216.5" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">Oct</text>
+  <line x1="674.85" y1="200" x2="674.85" y2="204" stroke="var(--rbp-spine, #a1a1aa)" stroke-width="0.9" />
+  <text x="674.85" y="216.5" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">Nov</text>
+  <line x1="745.98" y1="200" x2="745.98" y2="204" stroke="var(--rbp-spine, #a1a1aa)" stroke-width="0.9" />
+  <text x="745.98" y="216.5" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">Dec</text>
+  <line x1="802.89" y1="200" x2="802.89" y2="204" stroke="var(--rbp-spine, #a1a1aa)" stroke-width="0.9" />
+  <text x="802.89" y="216.5" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">Jan</text>
+  </g>
+  <g class="rp-yaxis" data-area="0">
+  <text x="48" y="166.04" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">Fri</text>
+  <text x="48" y="120.75" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">Wed</text>
+  <text x="48" y="75.46" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">Mon</text>
+  </g>
+  <rect x="822" y="41.5" width="13" height="158.5" fill="url(#rp75d8d5c7-grad-2)" stroke="var(--rbp-spine, #a1a1aa)" stroke-width="0.7" />
+  <line x1="835" y1="200" x2="838" y2="200" stroke="var(--rbp-spine, #a1a1aa)" stroke-width="0.8" />
+  <text x="841" y="200" fill="var(--rbp-muted, #52525b)" font-size="9.66" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">0</text>
+  <line x1="835" y1="163.98" x2="838" y2="163.98" stroke="var(--rbp-spine, #a1a1aa)" stroke-width="0.8" />
+  <text x="841" y="163.98" fill="var(--rbp-muted, #52525b)" font-size="9.66" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">2.5</text>
+  <line x1="835" y1="127.95" x2="838" y2="127.95" stroke="var(--rbp-spine, #a1a1aa)" stroke-width="0.8" />
+  <text x="841" y="127.95" fill="var(--rbp-muted, #52525b)" font-size="9.66" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">5</text>
+  <line x1="835" y1="91.93" x2="838" y2="91.93" stroke="var(--rbp-spine, #a1a1aa)" stroke-width="0.8" />
+  <text x="841" y="91.93" fill="var(--rbp-muted, #52525b)" font-size="9.66" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">7.5</text>
+  <line x1="835" y1="55.91" x2="838" y2="55.91" stroke="var(--rbp-spine, #a1a1aa)" stroke-width="0.8" />
+  <text x="841" y="55.91" fill="var(--rbp-muted, #52525b)" font-size="9.66" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">10</text>
+</svg></figure>
+<div class="code"><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code class="lang-ruby">fig, ax = <span class="t-const">Rbplot</span>.subplots(<span class="t-key">figsize:</span> [<span class="t-num">9</span>, <span class="t-num">2.4</span>])
+start = <span class="t-const">Date</span>.new(<span class="t-num">2025</span>, <span class="t-num">1</span>, <span class="t-num">1</span>)
+counts = (<span class="t-num">0</span>...<span class="t-num">365</span>).to_h { |i| [start + i, ((<span class="t-const">Math</span>.sin(i / <span class="t-num">9.0</span>) + <span class="t-num">1</span>) * <span class="t-num">4</span> + (i % <span class="t-num">7</span> &lt; <span class="t-num">5</span> ? <span class="t-num">3</span> : <span class="t-num">0</span>)).round] }
+ax.calendar_heatmap(counts)
+ax.title = <span class="t-str">&quot;Commits in 2025&quot;</span>
+fig</code></pre></div>
+<details class="spec"><summary>The same chart as Chart Spec JSON (long data lists shortened)</summary><div class="code"><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code class="lang-json">{
+  <span class="t-str">&quot;schema&quot;</span>: <span class="t-str">&quot;rbplot.spec.v1&quot;</span>,
+  <span class="t-str">&quot;width&quot;</span>: <span class="t-num">900</span>,
+  <span class="t-str">&quot;height&quot;</span>: <span class="t-num">240</span>,
+  <span class="t-str">&quot;theme&quot;</span>: <span class="t-str">&quot;adaptive&quot;</span>,
+  <span class="t-str">&quot;title&quot;</span>: <span class="t-str">&quot;Commits in 2025&quot;</span>,
+  <span class="t-str">&quot;xformatter&quot;</span>: <span class="t-str">&quot;auto&quot;</span>,
+  <span class="t-str">&quot;yformatter&quot;</span>: <span class="t-str">&quot;auto&quot;</span>,
+  <span class="t-str">&quot;grid&quot;</span>: <span class="t-kw">false</span>,
+  <span class="t-str">&quot;aspect&quot;</span>: <span class="t-str">&quot;auto&quot;</span>,
+  <span class="t-str">&quot;series&quot;</span>: [
+    {
+      <span class="t-str">&quot;type&quot;</span>: <span class="t-str">&quot;calendar_heatmap&quot;</span>,
+      <span class="t-str">&quot;values&quot;</span>: {
+        <span class="t-str">&quot;2025-01-01&quot;</span>: <span class="t-num">7</span>,
+        <span class="t-str">&quot;2025-01-02&quot;</span>: <span class="t-num">7</span>,
+        <span class="t-str">&quot;2025-01-03&quot;</span>: <span class="t-num">8</span>,
+        <span class="t-str">&quot;2025-01-04&quot;</span>: <span class="t-num">8</span>,
+        <span class="t-str">&quot;2025-01-05&quot;</span>: <span class="t-num">9</span>,
+        <span class="t-str">&quot;2025-01-06&quot;</span>: <span class="t-num">6</span>,
+        <span class="t-str">&quot;2025-01-07&quot;</span>: <span class="t-num">6</span>,
+        <span class="t-str">&quot;2025-01-08&quot;</span>: <span class="t-num">10</span>,
+        <span class="t-str">&quot;2025-01-09&quot;</span>: <span class="t-num">10</span>,
+        <span class="t-str">&quot;2025-01-10&quot;</span>: <span class="t-num">10</span>,
+        <span class="t-str">&quot;2025-01-11&quot;</span>: <span class="t-num">11</span>,
+        <span class="t-str">&quot;2025-01-12&quot;</span>: <span class="t-num">11</span>,
+        <span class="t-str">&quot;2025-01-13&quot;</span>: <span class="t-num">8</span>,
+        <span class="t-str">&quot;2025-01-14&quot;</span>: <span class="t-num">8</span>,
+        <span class="t-str">&quot;2025-01-15&quot;</span>: <span class="t-num">11</span>,
+        <span class="t-str">&quot;2025-01-16&quot;</span>: <span class="t-num">11</span>,
+        <span class="t-str">&quot;2025-01-17&quot;</span>: <span class="t-num">11</span>,
+        <span class="t-str">&quot;2025-01-18&quot;</span>: <span class="t-num">11</span>,
+        <span class="t-str">&quot;2025-01-19&quot;</span>: <span class="t-num">11</span>,
+        <span class="t-str">&quot;2025-01-20&quot;</span>: <span class="t-num">7</span>,
+        <span class="t-str">&quot;2025-01-21&quot;</span>: <span class="t-num">7</span>,
+        <span class="t-str">&quot;2025-01-22&quot;</span>: <span class="t-num">10</span>,
+        <span class="t-str">&quot;2025-01-23&quot;</span>: <span class="t-num">10</span>,
+        <span class="t-str">&quot;2025-01-24&quot;</span>: <span class="t-num">9</span>,
+        <span class="t-str">&quot;2025-01-25&quot;</span>: <span class="t-num">9</span>,
+        <span class="t-str">&quot;2025-01-26&quot;</span>: <span class="t-num">8</span>,
+        <span class="t-str">&quot;2025-01-27&quot;</span>: <span class="t-num">5</span>,
+        <span class="t-str">&quot;2025-01-28&quot;</span>: <span class="t-num">5</span>,
+        <span class="t-str">&quot;2025-01-29&quot;</span>: <span class="t-num">7</span>,
+        <span class="t-str">&quot;2025-01-30&quot;</span>: <span class="t-num">7</span>,
+        <span class="t-str">&quot;2025-01-31&quot;</span>: <span class="t-num">6</span>,
+        <span class="t-str">&quot;2025-02-01&quot;</span>: <span class="t-num">6</span>,
+        <span class="t-str">&quot;2025-02-02&quot;</span>: <span class="t-num">5</span>,
+        <span class="t-str">&quot;2025-02-03&quot;</span>: <span class="t-num">2</span>,
+        <span class="t-str">&quot;2025-02-04&quot;</span>: <span class="t-num">2</span>,
+        <span class="t-str">&quot;2025-02-05&quot;</span>: <span class="t-num">4</span>,
+        <span class="t-str">&quot;2025-02-06&quot;</span>: <span class="t-num">4</span>,
+        <span class="t-str">&quot;2025-02-07&quot;</span>: <span class="t-num">4</span>,
+        <span class="t-str">&quot;2025-02-08&quot;</span>: <span class="t-num">3</span>,
+        <span class="t-str">&quot;2025-02-09&quot;</span>: <span class="t-num">3</span>,
+        <span class="t-str">&quot;2025-02-10&quot;</span>: <span class="t-num">0</span>,
+        <span class="t-str">&quot;2025-02-11&quot;</span>: <span class="t-num">0</span>,
+        <span class="t-str">&quot;2025-02-12&quot;</span>: <span class="t-num">3</span>,
+        <span class="t-str">&quot;2025-02-13&quot;</span>: <span class="t-num">3</span>,
+        <span class="t-str">&quot;2025-02-14&quot;</span>: <span class="t-num">3</span>,
+        <span class="t-str">&quot;2025-02-15&quot;</span>: <span class="t-num">3</span>,
+        <span class="t-str">&quot;2025-02-16&quot;</span>: <span class="t-num">3</span>,
+        <span class="t-str">&quot;2025-02-17&quot;</span>: <span class="t-num">1</span>,
+        <span class="t-str">&quot;2025-02-18&quot;</span>: <span class="t-num">1</span>,
+        <span class="t-str">&quot;2025-02-19&quot;</span>: <span class="t-num">4</span>,
+        <span class="t-str">&quot;2025-02-20&quot;</span>: <span class="t-num">4</span>,
+        <span class="t-str">&quot;2025-02-21&quot;</span>: <span class="t-num">5</span>,
+        <span class="t-str">&quot;2025-02-22&quot;</span>: <span class="t-num">5</span>,
+        <span class="t-str">&quot;2025-02-23&quot;</span>: <span class="t-num">5</span>,
+        <span class="t-str">&quot;2025-02-24&quot;</span>: <span class="t-num">3</span>,
+        <span class="t-str">&quot;2025-02-25&quot;</span>: <span class="t-num">3</span>,
+        <span class="t-str">&quot;2025-02-26&quot;</span>: <span class="t-num">7</span>,
+        <span class="t-str">&quot;2025-02-27&quot;</span>: <span class="t-num">7</span>,
+        <span class="t-str">&quot;2025-02-28&quot;</span>: <span class="t-num">8</span>,
+        <span class="t-str">&quot;2025-03-01&quot;</span>: <span class="t-num">8</span>,
+        <span class="t-str">&quot;2025-03-02&quot;</span>: <span class="t-num">8</span>,
+        <span class="t-str">&quot;2025-03-03&quot;</span>: <span class="t-num">6</span>,
+        <span class="t-str">&quot;2025-03-04&quot;</span>: <span class="t-num">6</span>,
+        <span class="t-str">&quot;2025-03-05&quot;</span>: <span class="t-num">10</span>,
+        <span class="t-str">&quot;2025-03-06&quot;</span>: <span class="t-num">10</span>,
+        <span class="t-str">&quot;2025-03-07&quot;</span>: <span class="t-num">10</span>,
+        <span class="t-str">&quot;2025-03-08&quot;</span>: <span class="t-num">10</span>,
+        <span class="t-str">&quot;2025-03-09&quot;</span>: <span class="t-num">11</span>,
+        <span class="t-str">&quot;2025-03-10&quot;</span>: <span class="t-num">8</span>,
+        <span class="t-str">&quot;2025-03-11&quot;</span>: <span class="t-num">8</span>,
+        <span class="t-str">&quot;2025-03-12&quot;</span>: <span class="t-num">11</span>,
+        <span class="t-str">&quot;2025-03-13&quot;</span>: <span class="t-num">11</span>,
+        <span class="t-str">&quot;2025-03-14&quot;</span>: <span class="t-num">11</span>,
+        <span class="t-str">&quot;2025-03-15&quot;</span>: <span class="t-num">11</span>,
+        <span class="t-str">&quot;2025-03-16&quot;</span>: <span class="t-num">11</span>,
+        <span class="t-str">&quot;2025-03-17&quot;</span>: <span class="t-num">8</span>,
+        <span class="t-str">&quot;2025-03-18&quot;</span>: <span class="t-num">7</span>,
+        <span class="t-str">&quot;2025-03-19&quot;</span>: <span class="t-num">10</span>,
+        <span class="t-str">&quot;2025-03-20&quot;</span>: <span class="t-num">10</span>,
+        <span class="t-str">&quot;2025-03-21&quot;</span>: <span class="t-num">9</span>,
+        <span class="t-str">&quot;2025-03-22&quot;</span>: <span class="t-num">9</span>,
+        <span class="t-str">&quot;2025-03-23&quot;</span>: <span class="t-num">9</span>,
+        <span class="t-str">&quot;2025-03-24&quot;</span>: <span class="t-num">5</span>,
+        <span class="t-str">&quot;2025-03-25&quot;</span>: <span class="t-num">5</span>,
+        <span class="t-str">&quot;2025-03-26&quot;</span>: <span class="t-num">7</span>,
+        <span class="t-str">&quot;2025-03-27&quot;</span>: <span class="t-num">7</span>,
+        <span class="t-str">&quot;2025-03-28&quot;</span>: <span class="t-num">6</span>,
+        <span class="t-str">&quot;2025-03-29&quot;</span>: <span class="t-num">6</span>,
+        <span class="t-str">&quot;2025-03-30&quot;</span>: <span class="t-num">6</span>,
+        <span class="t-str">&quot;2025-03-31&quot;</span>: <span class="t-num">2</span>,
+        <span class="t-str">&quot;2025-04-01&quot;</span>: <span class="t-num">2</span>,
+        <span class="t-str">&quot;2025-04-02&quot;</span>: <span class="t-num">4</span>,
+        <span class="t-str">&quot;2025-04-03&quot;</span>: <span class="t-num">4</span>,
+        <span class="t-str">&quot;2025-04-04&quot;</span>: <span class="t-num">4</span>,
+        <span class="t-str">&quot;2025-04-05&quot;</span>: <span class="t-num">4</span>,
+        <span class="t-str">&quot;2025-04-06&quot;</span>: <span class="t-num">3</span>,
+        <span class="t-str">&quot;2025-04-07&quot;</span>: <span class="t-num">0</span>,
+        <span class="t-str">&quot;2025-04-08&quot;</span>: <span class="t-num">0</span>,
+        <span class="t-str">&quot;2025-04-09&quot;</span>: <span class="t-num">3</span>,
+        <span class="t-str">&quot;2025-04-10&quot;</span>: <span class="t-num">3</span>,
+        <span class="t-str">&quot;2025-04-11&quot;</span>: <span class="t-num">3</span>,
+        <span class="t-str">&quot;2025-04-12&quot;</span>: <span class="t-num">3</span>,
+        <span class="t-str">&quot;2025-04-13&quot;</span>: <span class="t-num">3</span>,
+        <span class="t-str">&quot;2025-04-14&quot;</span>: <span class="t-num">0</span>,
+        <span class="t-str">&quot;2025-04-15&quot;</span>: <span class="t-num">1</span>,
+        <span class="t-str">&quot;2025-04-16&quot;</span>: <span class="t-num">4</span>,
+        <span class="t-str">&quot;2025-04-17&quot;</span>: <span class="t-num">4</span>,
+        <span class="t-str">&quot;2025-04-18&quot;</span>: <span class="t-num">4</span>,
+        <span class="t-str">&quot;2025-04-19&quot;</span>: <span class="t-num">5</span>,
+        <span class="t-str">&quot;2025-04-20&quot;</span>: <span class="t-num">5</span>,
+        <span class="t-str">&quot;2025-04-21&quot;</span>: <span class="t-num">3</span>,
+        <span class="t-str">&quot;2025-04-22&quot;</span>: <span class="t-num">3</span>,
+        <span class="t-str">&quot;2025-04-23&quot;</span>: <span class="t-num">7</span>,
+        <span class="t-str">&quot;2025-04-24&quot;</span>: <span class="t-num">7</span>,
+        <span class="t-str">&quot;2025-04-25&quot;</span>: <span class="t-num">7</span>,
+        <span class="t-str">&quot;2025-04-26&quot;</span>: <span class="t-num">8</span>,
+        <span class="t-str">&quot;2025-04-27&quot;</span>: <span class="t-num">8</span>,
+        <span class="t-str">&quot;2025-04-28&quot;</span>: <span class="t-num">6</span>,
+        <span class="t-str">&quot;2025-04-29&quot;</span>: <span class="t-num">6</span>,
+        <span class="t-str">&quot;2025-04-30&quot;</span>: <span class="t-num">9</span>,
+        <span class="t-str">&quot;2025-05-01&quot;</span>: <span class="t-num">10</span>,
+        <span class="t-str">&quot;2025-05-02&quot;</span>: <span class="t-num">10</span>,
+        <span class="t-str">&quot;2025-05-03&quot;</span>: <span class="t-num">10</span>,
+        <span class="t-str">&quot;2025-05-04&quot;</span>: <span class="t-num">11</span>,
+        <span class="t-str">&quot;2025-05-05&quot;</span>: <span class="t-num">8</span>,
+        <span class="t-str">&quot;2025-05-06&quot;</span>: <span class="t-num">8</span>,
+        <span class="t-str">&quot;2025-05-07&quot;</span>: <span class="t-num">11</span>,
+        <span class="t-str">&quot;2025-05-08&quot;</span>: <span class="t-num">11</span>,
+        <span class="t-str">&quot;2025-05-09&quot;</span>: <span class="t-num">11</span>,
+        <span class="t-str">&quot;2025-05-10&quot;</span>: <span class="t-num">11</span>,
+        <span class="t-str">&quot;2025-05-11&quot;</span>: <span class="t-num">11</span>,
+        <span class="t-str">&quot;2025-05-12&quot;</span>: <span class="t-num">8</span>,
+        <span class="t-str">&quot;2025-05-13&quot;</span>: <span class="t-num">7</span>,
+        <span class="t-str">&quot;2025-05-14&quot;</span>: <span class="t-num">10</span>,
+        <span class="t-str">&quot;2025-05-15&quot;</span>: <span class="t-num">10</span>,
+        <span class="t-str">&quot;2025-05-16&quot;</span>: <span class="t-num">10</span>,
+        <span class="t-str">&quot;2025-05-17&quot;</span>: <span class="t-num">9</span>,
+        <span class="t-str">&quot;2025-05-18&quot;</span>: <span class="t-num">9</span>,
+        <span class="t-str">&quot;2025-05-19&quot;</span>: <span class="t-num">5</span>,
+        <span class="t-str">&quot;2025-05-20&quot;</span>: <span class="t-num">5</span>,
+        <span class="t-str">&quot;2025-05-21&quot;</span>: <span class="t-num">8</span>,
+        <span class="t-str">&quot;2025-05-22&quot;</span>: <span class="t-num">7</span>,
+        <span class="t-str">&quot;2025-05-23&quot;</span>: <span class="t-num">7</span>,
+        <span class="t-str">&quot;2025-05-24&quot;</span>: <span class="t-num">6</span>,
+        <span class="t-str">&quot;2025-05-25&quot;</span>: <span class="t-num">6</span>,
+        <span class="t-str">&quot;2025-05-26&quot;</span>: <span class="t-num">2</span>,
+        <span class="t-str">&quot;2025-05-27&quot;</span>: <span class="t-num">2</span>,
+        <span class="t-str">&quot;2025-05-28&quot;</span>: <span class="t-num">5</span>,
+        <span class="t-str">&quot;2025-05-29&quot;</span>: <span class="t-num">4</span>,
+        <span class="t-str">&quot;2025-05-30&quot;</span>: <span class="t-num">4</span>,
+        <span class="t-str">&quot;2025-05-31&quot;</span>: <span class="t-num">4</span>,
+        <span class="t-str">&quot;2025-06-01&quot;</span>: <span class="t-num">3</span>,
+        <span class="t-str">&quot;2025-06-02&quot;</span>: <span class="t-num">0</span>,
+        <span class="t-str">&quot;2025-06-03&quot;</span>: <span class="t-num">0</span>,
+        <span class="t-str">&quot;2025-06-04&quot;</span>: <span class="t-num">3</span>,
+        <span class="t-str">&quot;2025-06-05&quot;</span>: <span class="t-num">3</span>,
+        <span class="t-str">&quot;2025-06-06&quot;</span>: <span class="t-num">3</span>,
+        <span class="t-str">&quot;2025-06-07&quot;</span>: <span class="t-num">3</span>,
+        <span class="t-str">&quot;2025-06-08&quot;</span>: <span class="t-num">3</span>,
+        <span class="t-str">&quot;2025-06-09&quot;</span>: <span class="t-num">0</span>,
+        <span class="t-str">&quot;2025-06-10&quot;</span>: <span class="t-num">0</span>,
+        <span class="t-str">&quot;2025-06-11&quot;</span>: <span class="t-num">4</span>,
+        <span class="t-str">&quot;2025-06-12&quot;</span>: <span class="t-num">4</span>,
+        <span class="t-str">&quot;2025-06-13&quot;</span>: <span class="t-num">4</span>,
+        <span class="t-str">&quot;2025-06-14&quot;</span>: <span class="t-num">5</span>,
+        <span class="t-str">&quot;2025-06-15&quot;</span>: <span class="t-num">5</span>,
+        <span class="t-str">&quot;2025-06-16&quot;</span>: <span class="t-num">2</span>,
+        <span class="t-str">&quot;2025-06-17&quot;</span>: <span class="t-num">3</span>,
+        <span class="t-str">&quot;2025-06-18&quot;</span>: <span class="t-num">6</span>,
+        <span class="t-str">&quot;2025-06-19&quot;</span>: <span class="t-num">7</span>,
+        <span class="t-str">&quot;2025-06-20&quot;</span>: <span class="t-num">7</span>,
+        <span class="t-str">&quot;2025-06-21&quot;</span>: <span class="t-num">8</span>,
+        <span class="t-str">&quot;2025-06-22&quot;</span>: <span class="t-num">8</span>,
+        <span class="t-str">&quot;2025-06-23&quot;</span>: <span class="t-num">5</span>,
+        <span class="t-str">&quot;2025-06-24&quot;</span>: <span class="t-num">6</span>,
+        <span class="t-str">&quot;2025-06-25&quot;</span>: <span class="t-num">9</span>,
+        <span class="t-str">&quot;2025-06-26&quot;</span>: <span class="t-num">10</span>,
+        <span class="t-str">&quot;2025-06-27&quot;</span>: <span class="t-num">10</span>,
+        <span class="t-str">&quot;2025-06-28&quot;</span>: <span class="t-num">10</span>,
+        <span class="t-str">&quot;2025-06-29&quot;</span>: <span class="t-num">10</span>,
+        <span class="t-str">&quot;2025-06-30&quot;</span>: <span class="t-num">8</span>,
+        <span class="t-str">&quot;2025-07-01&quot;</span>: <span class="t-num">8</span>,
+        <span class="t-str">&quot;2025-07-02&quot;</span>: <span class="t-num">11</span>,
+        <span class="t-str">&quot;2025-07-03&quot;</span>: <span class="t-num">11</span>,
+        <span class="t-str">&quot;2025-07-04&quot;</span>: <span class="t-num">11</span>,
+        <span class="t-str">&quot;2025-07-05&quot;</span>: <span class="t-num">11</span>,
+        <span class="t-str">&quot;2025-07-06&quot;</span>: <span class="t-num">11</span>,
+        <span class="t-str">&quot;2025-07-07&quot;</span>: <span class="t-num">8</span>,
+        <span class="t-str">&quot;2025-07-08&quot;</span>: <span class="t-num">8</span>,
+        <span class="t-str">&quot;2025-07-09&quot;</span>: <span class="t-num">10</span>,
+        <span class="t-str">&quot;2025-07-10&quot;</span>: <span class="t-num">10</span>,
+        <span class="t-str">&quot;2025-07-11&quot;</span>: <span class="t-num">10</span>,
+        <span class="t-str">&quot;2025-07-12&quot;</span>: <span class="t-num">9</span>,
+        <span class="t-str">&quot;2025-07-13&quot;</span>: <span class="t-num">9</span>,
+        <span class="t-str">&quot;2025-07-14&quot;</span>: <span class="t-num">6</span>,
+        <span class="t-str">&quot;2025-07-15&quot;</span>: <span class="t-num">5</span>,
+        <span class="t-str">&quot;2025-07-16&quot;</span>: <span class="t-num">8</span>,
+        <span class="t-str">&quot;2025-07-17&quot;</span>: <span class="t-num">7</span>,
+        <span class="t-str">&quot;2025-07-18&quot;</span>: <span class="t-num">7</span>,
+        <span class="t-str">&quot;2025-07-19&quot;</span>: <span class="t-num">7</span>,
+        <span class="t-str">&quot;2025-07-20&quot;</span>: <span class="t-num">6</span>,
+        <span class="t-str">&quot;2025-07-21&quot;</span>: <span class="t-num">3</span>,
+        <span class="t-str">&quot;2025-07-22&quot;</span>: <span class="t-num">2</span>,
+        <span class="t-str">&quot;2025-07-23&quot;</span>: <span class="t-num">5</span>,
+        <span class="t-str">&quot;2025-07-24&quot;</span>: <span class="t-num">4</span>,
+        <span class="t-str">&quot;2025-07-25&quot;</span>: <span class="t-num">4</span>,
+        <span class="t-str">&quot;2025-07-26&quot;</span>: <span class="t-num">4</span>,
+        <span class="t-str">&quot;2025-07-27&quot;</span>: <span class="t-num">4</span>,
+        <span class="t-str">&quot;2025-07-28&quot;</span>: <span class="t-num">0</span>,
+        <span class="t-str">&quot;2025-07-29&quot;</span>: <span class="t-num">0</span>,
+        <span class="t-str">&quot;2025-07-30&quot;</span>: <span class="t-num">3</span>,
+        <span class="t-str">&quot;2025-07-31&quot;</span>: <span class="t-num">3</span>,
+        <span class="t-str">&quot;2025-08-01&quot;</span>: <span class="t-num">3</span>,
+        <span class="t-str">&quot;2025-08-02&quot;</span>: <span class="t-num">3</span>,
+        <span class="t-str">&quot;2025-08-03&quot;</span>: <span class="t-num">3</span>,
+        <span class="t-str">&quot;2025-08-04&quot;</span>: <span class="t-num">0</span>,
+        <span class="t-str">&quot;2025-08-05&quot;</span>: <span class="t-num">0</span>,
+        <span class="t-str">&quot;2025-08-06&quot;</span>: <span class="t-num">4</span>,
+        <span class="t-str">&quot;2025-08-07&quot;</span>: <span class="t-num">4</span>,
+        <span class="t-str">&quot;2025-08-08&quot;</span>: <span class="t-num">4</span>,
+        <span class="t-str">&quot;2025-08-09&quot;</span>: <span class="t-num">4</span>,
+        <span class="t-str">&quot;2025-08-10&quot;</span>: <span class="t-num">5</span>,
+        <span class="t-str">&quot;2025-08-11&quot;</span>: <span class="t-num">2</span>,
+        <span class="t-str">&quot;2025-08-12&quot;</span>: <span class="t-num">3</span>,
+        <span class="t-str">&quot;2025-08-13&quot;</span>: <span class="t-num">6</span>,
+        <span class="t-str">&quot;2025-08-14&quot;</span>: <span class="t-num">6</span>,
+        <span class="t-str">&quot;2025-08-15&quot;</span>: <span class="t-num">7</span>,
+        <span class="t-str">&quot;2025-08-16&quot;</span>: <span class="t-num">7</span>,
+        <span class="t-str">&quot;2025-08-17&quot;</span>: <span class="t-num">8</span>,
+        <span class="t-str">&quot;2025-08-18&quot;</span>: <span class="t-num">5</span>,
+        <span class="t-str">&quot;2025-08-19&quot;</span>: <span class="t-num">6</span>,
+        <span class="t-str">&quot;2025-08-20&quot;</span>: <span class="t-num">9</span>,
+        <span class="t-str">&quot;2025-08-21&quot;</span>: <span class="t-num">9</span>,
+        <span class="t-str">&quot;2025-08-22&quot;</span>: <span class="t-num">10</span>,
+        <span class="t-str">&quot;2025-08-23&quot;</span>: <span class="t-num">10</span>,
+        <span class="t-str">&quot;2025-08-24&quot;</span>: <span class="t-num">10</span>,
+        <span class="t-str">&quot;2025-08-25&quot;</span>: <span class="t-num">8</span>,
+        <span class="t-str">&quot;2025-08-26&quot;</span>: <span class="t-num">8</span>,
+        <span class="t-str">&quot;2025-08-27&quot;</span>: <span class="t-num">11</span>,
+        <span class="t-str">&quot;2025-08-28&quot;</span>: <span class="t-num">11</span>,
+        <span class="t-str">&quot;2025-08-29&quot;</span>: <span class="t-num">11</span>,
+        <span class="t-str">&quot;2025-08-30&quot;</span>: <span class="t-num">11</span>,
+        <span class="t-str">&quot;2025-08-31&quot;</span>: <span class="t-num">11</span>,
+        <span class="t-str">&quot;2025-09-01&quot;</span>: <span class="t-num">8</span>,
+        <span class="t-str">&quot;2025-09-02&quot;</span>: <span class="t-num">8</span>,
+        <span class="t-str">&quot;2025-09-03&quot;</span>: <span class="t-num">10</span>,
+        <span class="t-str">&quot;2025-09-04&quot;</span>: <span class="t-num">10</span>,
+        <span class="t-str">&quot;2025-09-05&quot;</span>: <span class="t-num">10</span>,
+        <span class="t-str">&quot;2025-09-06&quot;</span>: <span class="t-num">10</span>,
+        <span class="t-str">&quot;2025-09-07&quot;</span>: <span class="t-num">9</span>,
+        <span class="t-str">&quot;2025-09-08&quot;</span>: <span class="t-num">6</span>,
+        <span class="t-str">&quot;2025-09-09&quot;</span>: <span class="t-num">6</span>,
+        <span class="t-str">&quot;2025-09-10&quot;</span>: <span class="t-num">8</span>,
+        <span class="t-str">&quot;2025-09-11&quot;</span>: <span class="t-num">8</span>,
+        <span class="t-str">&quot;2025-09-12&quot;</span>: <span class="t-num">7</span>,
+        <span class="t-str">&quot;2025-09-13&quot;</span>: <span class="t-num">7</span>,
+        <span class="t-str">&quot;2025-09-14&quot;</span>: <span class="t-num">6</span>,
+        <span class="t-str">&quot;2025-09-15&quot;</span>: <span class="t-num">3</span>,
+        <span class="t-str">&quot;2025-09-16&quot;</span>: <span class="t-num">2</span>,
+        <span class="t-str">&quot;2025-09-17&quot;</span>: <span class="t-num">5</span>,
+        <span class="t-str">&quot;2025-09-18&quot;</span>: <span class="t-num">5</span>,
+        <span class="t-str">&quot;2025-09-19&quot;</span>: <span class="t-num">4</span>,
+        <span class="t-str">&quot;2025-09-20&quot;</span>: <span class="t-num">4</span>,
+        <span class="t-str">&quot;2025-09-21&quot;</span>: <span class="t-num">4</span>,
+        <span class="t-str">&quot;2025-09-22&quot;</span>: <span class="t-num">1</span>,
+        <span class="t-str">&quot;2025-09-23&quot;</span>: <span class="t-num">0</span>,
+        <span class="t-str">&quot;2025-09-24&quot;</span>: <span class="t-num">3</span>,
+        <span class="t-str">&quot;2025-09-25&quot;</span>: <span class="t-num">3</span>,
+        <span class="t-str">&quot;2025-09-26&quot;</span>: <span class="t-num">3</span>,
+        <span class="t-str">&quot;2025-09-27&quot;</span>: <span class="t-num">3</span>,
+        <span class="t-str">&quot;2025-09-28&quot;</span>: <span class="t-num">3</span>,
+        <span class="t-str">&quot;2025-09-29&quot;</span>: <span class="t-num">0</span>,
+        <span class="t-str">&quot;2025-09-30&quot;</span>: <span class="t-num">0</span>,
+        <span class="t-str">&quot;2025-10-01&quot;</span>: <span class="t-num">3</span>,
+        <span class="t-str">&quot;2025-10-02&quot;</span>: <span class="t-num">4</span>,
+        <span class="t-str">&quot;2025-10-03&quot;</span>: <span class="t-num">4</span>,
+        <span class="t-str">&quot;2025-10-04&quot;</span>: <span class="t-num">4</span>,
+        <span class="t-str">&quot;2025-10-05&quot;</span>: <span class="t-num">5</span>,
+        <span class="t-str">&quot;2025-10-06&quot;</span>: <span class="t-num">2</span>,
+        <span class="t-str">&quot;2025-10-07&quot;</span>: <span class="t-num">2</span>,
+        <span class="t-str">&quot;2025-10-08&quot;</span>: <span class="t-num">6</span>,
+        <span class="t-str">&quot;2025-10-09&quot;</span>: <span class="t-num">6</span>,
+        <span class="t-str">&quot;2025-10-10&quot;</span>: <span class="t-num">7</span>,
+        <span class="t-str">&quot;2025-10-11&quot;</span>: <span class="t-num">7</span>,
+        <span class="t-str">&quot;2025-10-12&quot;</span>: <span class="t-num">8</span>,
+        <span class="t-str">&quot;2025-10-13&quot;</span>: <span class="t-num">5</span>,
+        <span class="t-str">&quot;2025-10-14&quot;</span>: <span class="t-num">5</span>,
+        <span class="t-str">&quot;2025-10-15&quot;</span>: <span class="t-num">9</span>,
+        <span class="t-str">&quot;2025-10-16&quot;</span>: <span class="t-num">9</span>,
+        <span class="t-str">&quot;2025-10-17&quot;</span>: <span class="t-num">10</span>,
+        <span class="t-str">&quot;2025-10-18&quot;</span>: <span class="t-num">10</span>,
+        <span class="t-str">&quot;2025-10-19&quot;</span>: <span class="t-num">10</span>,
+        <span class="t-str">&quot;2025-10-20&quot;</span>: <span class="t-num">7</span>,
+        <span class="t-str">&quot;2025-10-21&quot;</span>: <span class="t-num">8</span>,
+        <span class="t-str">&quot;2025-10-22&quot;</span>: <span class="t-num">11</span>,
+        <span class="t-str">&quot;2025-10-23&quot;</span>: <span class="t-num">11</span>,
+        <span class="t-str">&quot;2025-10-24&quot;</span>: <span class="t-num">11</span>,
+        <span class="t-str">&quot;2025-10-25&quot;</span>: <span class="t-num">11</span>,
+        <span class="t-str">&quot;2025-10-26&quot;</span>: <span class="t-num">11</span>,
+        <span class="t-str">&quot;2025-10-27&quot;</span>: <span class="t-num">8</span>,
+        <span class="t-str">&quot;2025-10-28&quot;</span>: <span class="t-num">8</span>,
+        <span class="t-str">&quot;2025-10-29&quot;</span>: <span class="t-num">11</span>,
+        <span class="t-str">&quot;2025-10-30&quot;</span>: <span class="t-num">10</span>,
+        <span class="t-str">&quot;2025-10-31&quot;</span>: <span class="t-num">10</span>,
+        <span class="t-str">&quot;2025-11-01&quot;</span>: <span class="t-num">10</span>,
+        <span class="t-str">&quot;2025-11-02&quot;</span>: <span class="t-num">9</span>,
+        <span class="t-str">&quot;2025-11-03&quot;</span>: <span class="t-num">6</span>,
+        <span class="t-str">&quot;2025-11-04&quot;</span>: <span class="t-num">6</span>,
+        <span class="t-str">&quot;2025-11-05&quot;</span>: <span class="t-num">8</span>,
+        <span class="t-str">&quot;2025-11-06&quot;</span>: <span class="t-num">8</span>,
+        <span class="t-str">&quot;2025-11-07&quot;</span>: <span class="t-num">7</span>,
+        <span class="t-str">&quot;2025-11-08&quot;</span>: <span class="t-num">7</span>,
+        <span class="t-str">&quot;2025-11-09&quot;</span>: <span class="t-num">7</span>,
+        <span class="t-str">&quot;2025-11-10&quot;</span>: <span class="t-num">3</span>,
+        <span class="t-str">&quot;2025-11-11&quot;</span>: <span class="t-num">3</span>,
+        <span class="t-str">&quot;2025-11-12&quot;</span>: <span class="t-num">5</span>,
+        <span class="t-str">&quot;2025-11-13&quot;</span>: <span class="t-num">5</span>,
+        <span class="t-str">&quot;2025-11-14&quot;</span>: <span class="t-num">5</span>,
+        <span class="t-str">&quot;2025-11-15&quot;</span>: <span class="t-num">4</span>,
+        <span class="t-str">&quot;2025-11-16&quot;</span>: <span class="t-num">4</span>,
+        <span class="t-str">&quot;2025-11-17&quot;</span>: <span class="t-num">1</span>,
+        <span class="t-str">&quot;2025-11-18&quot;</span>: <span class="t-num">0</span>,
+        <span class="t-str">&quot;2025-11-19&quot;</span>: <span class="t-num">3</span>,
+        <span class="t-str">&quot;2025-11-20&quot;</span>: <span class="t-num">3</span>,
+        <span class="t-str">&quot;2025-11-21&quot;</span>: <span class="t-num">3</span>,
+        <span class="t-str">&quot;2025-11-22&quot;</span>: <span class="t-num">3</span>,
+        <span class="t-str">&quot;2025-11-23&quot;</span>: <span class="t-num">3</span>,
+        <span class="t-str">&quot;2025-11-24&quot;</span>: <span class="t-num">0</span>,
+        <span class="t-str">&quot;2025-11-25&quot;</span>: <span class="t-num">0</span>,
+        <span class="t-str">&quot;2025-11-26&quot;</span>: <span class="t-num">3</span>,
+        <span class="t-str">&quot;2025-11-27&quot;</span>: <span class="t-num">4</span>,
+        <span class="t-str">&quot;2025-11-28&quot;</span>: <span class="t-num">4</span>,
+        <span class="t-str">&quot;2025-11-29&quot;</span>: <span class="t-num">4</span>,
+        <span class="t-str">&quot;2025-11-30&quot;</span>: <span class="t-num">4</span>,
+        <span class="t-str">&quot;2025-12-01&quot;</span>: <span class="t-num">2</span>,
+        <span class="t-str">&quot;2025-12-02&quot;</span>: <span class="t-num">2</span>,
+        <span class="t-str">&quot;2025-12-03&quot;</span>: <span class="t-num">6</span>,
+        <span class="t-str">&quot;2025-12-04&quot;</span>: <span class="t-num">6</span>,
+        <span class="t-str">&quot;2025-12-05&quot;</span>: <span class="t-num">6</span>,
+        <span class="t-str">&quot;2025-12-06&quot;</span>: <span class="t-num">7</span>,
+        <span class="t-str">&quot;2025-12-07&quot;</span>: <span class="t-num">7</span>,
+        <span class="t-str">&quot;2025-12-08&quot;</span>: <span class="t-num">5</span>,
+        <span class="t-str">&quot;2025-12-09&quot;</span>: <span class="t-num">5</span>,
+        <span class="t-str">&quot;2025-12-10&quot;</span>: <span class="t-num">9</span>,
+        <span class="t-str">&quot;2025-12-11&quot;</span>: <span class="t-num">9</span>,
+        <span class="t-str">&quot;2025-12-12&quot;</span>: <span class="t-num">9</span>,
+        <span class="t-str">&quot;2025-12-13&quot;</span>: <span class="t-num">10</span>,
+        <span class="t-str">&quot;2025-12-14&quot;</span>: <span class="t-num">10</span>,
+        <span class="t-str">&quot;2025-12-15&quot;</span>: <span class="t-num">7</span>,
+        <span class="t-str">&quot;2025-12-16&quot;</span>: <span class="t-num">8</span>,
+        <span class="t-str">&quot;2025-12-17&quot;</span>: <span class="t-num">11</span>,
+        <span class="t-str">&quot;2025-12-18&quot;</span>: <span class="t-num">11</span>,
+        <span class="t-str">&quot;2025-12-19&quot;</span>: <span class="t-num">11</span>,
+        <span class="t-str">&quot;2025-12-20&quot;</span>: <span class="t-num">11</span>,
+        <span class="t-str">&quot;2025-12-21&quot;</span>: <span class="t-num">11</span>,
+        <span class="t-str">&quot;2025-12-22&quot;</span>: <span class="t-num">8</span>,
+        <span class="t-str">&quot;2025-12-23&quot;</span>: <span class="t-num">8</span>,
+        <span class="t-str">&quot;2025-12-24&quot;</span>: <span class="t-num">11</span>,
+        <span class="t-str">&quot;2025-12-25&quot;</span>: <span class="t-num">10</span>,
+        <span class="t-str">&quot;2025-12-26&quot;</span>: <span class="t-num">10</span>,
+        <span class="t-str">&quot;2025-12-27&quot;</span>: <span class="t-num">10</span>,
+        <span class="t-str">&quot;2025-12-28&quot;</span>: <span class="t-num">10</span>,
+        <span class="t-str">&quot;2025-12-29&quot;</span>: <span class="t-num">6</span>,
+        <span class="t-str">&quot;2025-12-30&quot;</span>: <span class="t-num">6</span>,
+        <span class="t-str">&quot;2025-12-31&quot;</span>: <span class="t-num">9</span>
+      }
+    }
+  ]
+}</code></pre></div></details>
+<nav class="stations" aria-label="Previous and next"><a href="confusion.html"><small>Previous</small><strong>Confusion matrix</strong></a><a class="next" href="pie.html"><small>Next</small><strong>Pie chart</strong></a></nav></article></div>
+  </main>
+  <footer>
+  <div class="wrap">
+    <div>
+      <a class="brand" href="../index.html"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 22.5h7.5l5.5-9h13" fill="none" stroke="#e23b35" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="13.5" r="5" fill="#fff" stroke="#0e2240" stroke-width="2.4"/></svg><span>rbplot</span></a>
+      <p style="max-width:36ch;margin-top:14px">Charts for Ruby, drawn by Ruby. MIT licensed. Built by <a href="https://pranavgarg.in/" style="display:inline">Pranav Garg</a>. Set in M PLUS 1 (SIL Open Font License).</p>
+    </div>
+    <div><h3>Guides</h3><a href="../guides/rails-dashboards.html">Rails dashboards</a><a href="../guides/rails-emails.html">Charts in emails</a><a href="../guides/pdf-reports.html">PDF reports</a><a href="../guides/maps-and-networks.html">Maps and networks</a><a href="../guides/admin-panels.html">Admin panels</a><a href="../guides/big-data.html">Big data</a></div>
+    <div><h3>Reference</h3><a href="../reference.html">API reference</a><a href="../cookbook/index.html">Cookbook</a><a href="../schemas/spec.v1.json">Chart Spec schema</a><a href="../llms.txt">llms.txt</a><a href="../playground.html">Playground</a></div>
+    <div><h3>Project</h3><a href="https://github.com/pgtgrly/rbplot">GitHub</a><a href="https://github.com/pgtgrly/rbplot/blob/main/CHANGELOG.md">Changelog</a><a href="https://github.com/pgtgrly/rbplot/blob/main/ROADMAP.md">Roadmap</a><a href="https://github.com/pgtgrly/rbplot/blob/main/SECURITY.md">Security</a></div>
+  </div>
+</footer>
+
+</body>
+</html>

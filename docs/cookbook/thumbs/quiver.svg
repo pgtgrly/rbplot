@@ -1,0 +1,202 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="rp37cbd1c5" viewBox="0 0 500 400" role="img" style="width:100%;height:auto;max-width:500px;display:block;">
+  <desc>Data visualization. Contains 1 panel(s) and 1 plotted series.</desc>
+  <defs>
+    <clipPath id="rp37cbd1c5-clip-1"><rect x="100.86" y="26" width="322.28" height="334" /></clipPath>
+  </defs>
+  <rect x="0" y="0" width="500" height="400" fill="#ffffff" />
+  <g class="rp-axes-bg" data-area="0">
+  <rect x="100.86" y="26" width="322.28" height="334" fill="#ffffff" />
+  </g>
+  <g class="rp-grid" data-area="0">
+  <line x1="100.86" y1="350.86" x2="423.14" y2="350.86" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="100.86" y1="271.93" x2="423.14" y2="271.93" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="100.86" y1="193" x2="423.14" y2="193" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="100.86" y1="114.07" x2="423.14" y2="114.07" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="100.86" y1="35.14" x2="423.14" y2="35.14" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="100.86" y1="193" x2="423.14" y2="193" stroke="#4a545c" stroke-width="1" stroke-opacity="0.9" />
+  </g>
+  <g clip-path="url(#rp37cbd1c5-clip-1)">
+  <g class="rp-series" data-series-id="s-0-s0" data-area="0">
+  <line x1="135.71" y1="319.29" x2="153.91" y2="337.49" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="157.73,341.3 149.88,338.55 154.97,333.45" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="135.71" y1="287.71" x2="148.99" y2="305.41" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="152.23,309.73 144.85,305.89 150.61,301.57" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="135.71" y1="256.14" x2="144.31" y2="273.33" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="146.72,278.16 140.15,273.06 146.59,269.84" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="135.71" y1="224.57" x2="139.91" y2="241.35" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="141.22,246.59 135.91,240.19 142.89,238.44" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="135.71" y1="193" x2="135.71" y2="209.62" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="135.71,215.02 132.11,207.52 139.31,207.52" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="135.71" y1="161.43" x2="131.52" y2="178.21" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="130.21,183.45 128.54,175.3 135.52,177.04" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="135.71" y1="129.86" x2="127.12" y2="147.05" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="124.71,151.88 124.84,143.56 131.28,146.78" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="135.71" y1="98.29" x2="122.44" y2="115.98" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="119.2,120.3 120.82,112.14 126.58,116.46" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="135.71" y1="66.71" x2="117.51" y2="84.91" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="113.7,88.73 116.45,80.88 121.55,85.97" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="167.29" y1="319.29" x2="184.98" y2="332.56" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="189.3,335.8 181.14,334.18 185.46,328.42" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="167.29" y1="287.71" x2="179.98" y2="300.41" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="183.8,304.23 175.95,301.47 181.04,296.38" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="167.29" y1="256.14" x2="175.52" y2="268.49" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="178.29,272.66 171.67,268.73 177.22,265.03" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="167.29" y1="224.57" x2="171.4" y2="236.92" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="172.79,241.08 168.09,236.23 173.64,234.38" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="167.29" y1="193" x2="167.29" y2="205.35" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="167.29,209.51 164.51,203.73 170.06,203.73" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="167.29" y1="161.43" x2="163.17" y2="173.78" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="161.78,177.94 160.93,171.24 166.48,173.09" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="167.29" y1="129.86" x2="159.05" y2="142.21" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="156.28,146.37 157.36,138.74 162.9,142.44" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="167.29" y1="98.29" x2="154.59" y2="110.98" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="150.77,114.8 153.53,106.95 158.62,112.04" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="167.29" y1="66.71" x2="149.59" y2="79.99" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="145.27,83.23 149.11,75.85 153.43,81.61" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="198.86" y1="319.29" x2="216.05" y2="327.88" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="220.88,330.29 212.56,330.16 215.78,323.72" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="198.86" y1="287.71" x2="211.21" y2="295.95" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="215.37,298.72 207.74,297.64 211.44,292.1" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="198.86" y1="256.14" x2="207.09" y2="264.38" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="209.87,267.15 204.16,265.15 207.86,261.45" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="198.86" y1="224.57" x2="202.97" y2="232.81" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="204.36,235.58 200.59,232.65 204.28,230.8" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="198.86" y1="193" x2="198.86" y2="201.13" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="198.86,204.01 196.94,200.01 200.78,200.01" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="198.86" y1="161.43" x2="194.74" y2="169.66" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="193.35,172.44 193.43,167.66 197.13,169.51" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="198.86" y1="129.86" x2="190.62" y2="138.09" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="187.85,140.87 189.85,135.16 193.55,138.86" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="198.86" y1="98.29" x2="186.51" y2="106.52" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="182.34,109.29 186.27,102.67 189.97,108.22" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="198.86" y1="66.71" x2="181.67" y2="75.31" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="176.84,77.72 181.94,71.15 185.16,77.59" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="230.43" y1="319.29" x2="247.21" y2="323.48" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="252.45,324.79 244.3,326.46 246.04,319.48" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="230.43" y1="287.71" x2="242.78" y2="291.83" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="246.94,293.22 240.24,294.07 242.09,288.52" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="230.43" y1="256.14" x2="238.66" y2="260.26" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="241.44,261.65 236.66,261.57 238.51,257.87" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="230.43" y1="224.57" x2="233.9" y2="228.04" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="235.93,230.08 231.75,228.61 234.46,225.89" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="230.43" y1="193" x2="230.43" y2="195.62" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="230.43,198.5 228.51,194.5 232.35,194.5" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="230.43" y1="161.43" x2="226.96" y2="164.9" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="224.92,166.93 226.39,162.75 229.11,165.46" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="230.43" y1="129.86" x2="222.19" y2="133.97" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="219.42,135.36 222.35,131.59 224.2,135.28" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="230.43" y1="98.29" x2="218.08" y2="102.4" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="213.92,103.79 218.77,99.09 220.62,104.64" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="230.43" y1="66.71" x2="213.65" y2="70.91" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="208.41,72.22 214.81,66.91 216.56,73.89" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="262" y1="319.29" x2="278.62" y2="319.29" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="284.02,319.29 276.52,322.89 276.52,315.69" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="262" y1="287.71" x2="274.35" y2="287.71" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="278.51,287.71 272.73,290.49 272.73,284.94" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="262" y1="256.14" x2="270.13" y2="256.14" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="273.01,256.14 269.01,258.06 269.01,254.22" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="262" y1="224.57" x2="264.62" y2="224.57" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="267.5,224.57 263.5,226.49 263.5,222.65" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="262" y1="161.43" x2="259.38" y2="161.43" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="256.5,161.43 260.5,159.51 260.5,163.35" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="262" y1="129.86" x2="253.87" y2="129.86" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="250.99,129.86 254.99,127.94 254.99,131.78" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="262" y1="98.29" x2="249.65" y2="98.29" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="245.49,98.29 251.27,95.51 251.27,101.06" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="262" y1="66.71" x2="245.38" y2="66.71" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="239.98,66.71 247.48,63.11 247.48,70.31" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="293.57" y1="319.29" x2="310.35" y2="315.09" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="315.59,313.78 309.19,319.09 307.44,312.11" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="293.57" y1="287.71" x2="305.92" y2="283.6" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="310.08,282.21 305.23,286.91 303.38,281.36" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="293.57" y1="256.14" x2="301.81" y2="252.03" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="304.58,250.64 301.65,254.41 299.8,250.72" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="293.57" y1="224.57" x2="297.04" y2="221.1" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="299.08,219.07 297.61,223.25 294.89,220.54" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="293.57" y1="193" x2="293.57" y2="190.38" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="293.57,187.5 295.49,191.5 291.65,191.5" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="293.57" y1="161.43" x2="290.1" y2="157.96" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="288.07,155.92 292.25,157.39 289.54,160.11" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="293.57" y1="129.86" x2="285.34" y2="125.74" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="282.56,124.35 287.34,124.43 285.49,128.13" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="293.57" y1="98.29" x2="281.22" y2="94.17" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="277.06,92.78 283.76,91.93 281.91,97.48" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="293.57" y1="66.71" x2="276.79" y2="62.52" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="271.55,61.21 279.7,59.54 277.96,66.52" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="325.14" y1="319.29" x2="342.33" y2="310.69" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="347.16,308.28 342.06,314.85 338.84,308.41" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="325.14" y1="287.71" x2="337.49" y2="279.48" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="341.66,276.71 337.73,283.33 334.03,277.78" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="325.14" y1="256.14" x2="333.38" y2="247.91" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="336.15,245.13 334.15,250.84 330.45,247.14" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="325.14" y1="224.57" x2="329.26" y2="216.34" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="330.65,213.56 330.57,218.34 326.87,216.49" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="325.14" y1="193" x2="325.14" y2="184.87" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="325.14,181.99 327.06,185.99 323.22,185.99" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="325.14" y1="161.43" x2="321.03" y2="153.19" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="319.64,150.42 323.41,153.35 319.72,155.2" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="325.14" y1="129.86" x2="316.91" y2="121.62" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="314.13,118.85 319.84,120.85 316.14,124.55" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="325.14" y1="98.29" x2="312.79" y2="90.05" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="308.63,87.28 316.26,88.36 312.56,93.9" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="325.14" y1="66.71" x2="307.95" y2="58.12" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="303.12,55.71 311.44,55.84 308.22,62.28" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="356.71" y1="319.29" x2="374.41" y2="306.01" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="378.73,302.77 374.89,310.15 370.57,304.39" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="356.71" y1="287.71" x2="369.41" y2="275.02" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="373.23,271.2 370.47,279.05 365.38,273.96" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="356.71" y1="256.14" x2="364.95" y2="243.79" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="367.72,239.63 366.64,247.26 361.1,243.56" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="356.71" y1="224.57" x2="360.83" y2="212.22" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="362.22,208.06 363.07,214.76 357.52,212.91" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="356.71" y1="193" x2="356.71" y2="180.65" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="356.71,176.49 359.49,182.27 353.94,182.27" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="356.71" y1="161.43" x2="352.6" y2="149.08" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="351.21,144.92 355.91,149.77 350.36,151.62" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="356.71" y1="129.86" x2="348.48" y2="117.51" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="345.71,113.34 352.33,117.27 346.78,120.97" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="356.71" y1="98.29" x2="344.02" y2="85.59" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="340.2,81.77 348.05,84.53 342.96,89.62" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="356.71" y1="66.71" x2="339.02" y2="53.44" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="334.7,50.2 342.86,51.82 338.54,57.58" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="388.29" y1="319.29" x2="406.49" y2="301.09" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="410.3,297.27 407.55,305.12 402.45,300.03" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="388.29" y1="287.71" x2="401.56" y2="270.02" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="404.8,265.7 403.18,273.86 397.42,269.54" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="388.29" y1="256.14" x2="396.88" y2="238.95" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="399.29,234.12 399.16,242.44 392.72,239.22" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="388.29" y1="224.57" x2="392.48" y2="207.79" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="393.79,202.55 395.46,210.7 388.48,208.96" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="388.29" y1="193" x2="388.29" y2="176.38" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="388.29,170.98 391.89,178.48 384.69,178.48" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="388.29" y1="161.43" x2="384.09" y2="144.65" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="382.78,139.41 388.09,145.81 381.11,147.56" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="388.29" y1="129.86" x2="379.69" y2="112.67" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="377.28,107.84 383.85,112.94 377.41,116.16" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="388.29" y1="98.29" x2="375.01" y2="80.59" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="371.77,76.27 379.15,80.11 373.39,84.43" fill="#0078b0" fill-opacity="0.92" />
+  <line x1="388.29" y1="66.71" x2="370.09" y2="48.51" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />
+  <polygon points="366.27,44.7 374.12,47.45 369.03,52.55" fill="#0078b0" fill-opacity="0.92" />
+  </g>
+  </g>
+  <line x1="100.86" y1="360" x2="423.14" y2="360" stroke="#e3e8ee" stroke-width="0.9" />
+  <g class="rp-xaxis" data-area="0">
+  <line x1="104.14" y1="360" x2="104.14" y2="364" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="104.14" y="376.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">-5</text>
+  <line x1="183.07" y1="360" x2="183.07" y2="364" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="183.07" y="376.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">-2.5</text>
+  <line x1="262" y1="360" x2="262" y2="364" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="262" y="376.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">0</text>
+  <line x1="340.93" y1="360" x2="340.93" y2="364" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="340.93" y="376.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">2.5</text>
+  <line x1="419.86" y1="360" x2="419.86" y2="364" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="419.86" y="376.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">5</text>
+  </g>
+  <g class="rp-yaxis" data-area="0">
+  <text x="92.86" y="350.86" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">-5</text>
+  <text x="92.86" y="271.93" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">-2.5</text>
+  <text x="92.86" y="193" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">0</text>
+  <text x="92.86" y="114.07" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">2.5</text>
+  <text x="92.86" y="35.14" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">5</text>
+  </g>
+</svg>

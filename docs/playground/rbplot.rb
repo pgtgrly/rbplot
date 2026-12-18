@@ -39,12 +39,9 @@ module Rbplot
       def disable
         was = @disabled
         @disabled = true
-        canvas = Raster.instance_variable_get(:@canvas_class)
-        Raster.canvas_class = nil
         yield
       ensure
         @disabled = was
-        Raster.canvas_class = canvas
       end
 
       def load!
@@ -2259,6 +2256,12 @@ module Rbplot
     def width(text, size:, bold: false)
       table = bold ? BOLD : REGULAR
       str = MathText.to_unicode(text.to_s)
+      # Scripts the built-in fonts lack are measured as shaped by the TrueType font that
+      # PNG and PDF output will draw them with (see Fonts).
+      if Fonts.needed?(str) && Fonts.available? && Fonts.covers?(str, bold: bold)
+        return Fonts.layout(str, size: size.to_f, bold: bold).width
+      end
+
       units = 0
       str.each_char do |ch|
         units += table[ch] || (ch.match?(WIDE) ? 1000 : 556)
@@ -2300,6 +2303,890 @@ module Rbplot
   end
 end
 
+# ---- rbplot/fonts/truetype.rb
+
+module Rbplot
+  module Fonts
+    # Reads TrueType (glyf-outline) fonts: character map, metrics and glyph outlines, plus a
+    # glyph subset for embedding. OpenType/CFF fonts (.otf with PostScript outlines) are not
+    # supported; most system TrueType fonts (Noto *.ttf, Liberation, DejaVu, FreeFont) are.
+    class TrueType
+      attr_reader :path, :data, :units_per_em, :ascent, :descent, :num_glyphs, :family, :post_script_name,
+                  :bbox, :italic_angle, :cap_height, :face_index
+
+      # `index` picks the face inside a TrueType collection (.ttc).
+      def self.load(path, index: 0)
+        new(File.binread(path), path: path, index: index)
+      end
+
+      def initialize(data, path: nil, index: 0)
+        @data = data.b
+        @path = path
+        @face_index = 0
+        dir = 0
+        if @data.byteslice(0, 4) == "ttcf"
+          count = u32(8)
+          raise InvalidDataError, "#{path || 'font'} has no face #{index}" if index >= count
+
+          @face_index = index
+          dir = u32(12 + 4 * index)
+        end
+        @tables = read_directory(dir)
+        raise InvalidDataError, "#{path || 'font'} has CFF outlines (.otf); use a TrueType .ttf font" if @tables.key?("CFF ") && !@tables.key?("glyf")
+        raise InvalidDataError, "#{path || 'font'} is not a TrueType font" unless %w[head hhea maxp hmtx loca glyf].all? { |t| @tables.key?(t) }
+
+        read_head
+        read_hhea
+        @num_glyphs = u16(@tables["maxp"][0] + 4)
+        read_hmtx
+        read_cmap
+        read_name
+        read_post_and_os2
+        @glyph_cache = {}
+      rescue NoMethodError, TypeError, ArgumentError, RangeError, FloatDomainError, IndexError => e
+        raise InvalidDataError, "font is malformed (#{e.class})"
+      end
+
+      # Glyph id for a character (0 = .notdef).
+      def glyph_id(char)
+        @cmap[char.ord] || 0
+      end
+
+      def covers?(text)
+        text.each_char.all? { |c| c.match?(/\s/) || @cmap.key?(c.ord) }
+      end
+
+      def advance(gid)
+        @advances[gid] || @advances.last || 0
+      end
+
+      # Width of text in units of the font size (no shaping).
+      def width(text, size)
+        text.each_char.sum { |c| advance(glyph_id(c)) } * size / units_per_em.to_f
+      end
+
+      # Contours of a glyph: [[[x, y, on_curve], ...], ...] in font units (composites resolved).
+      # Points one glyph may expand to (composites can reuse components exponentially).
+      MAX_GLYPH_POINTS = 100_000
+
+      def contours(gid, depth = 0)
+        @glyph_cache[gid] ||= begin
+          @point_budget = MAX_GLYPH_POINTS
+          read_glyph(gid, depth)
+        end
+      rescue NoMethodError, TypeError, ArgumentError, RangeError, FloatDomainError, IndexError => e
+        raise InvalidDataError, "font is malformed (#{e.class})"
+      end
+
+      # Contours flattened to polygons (quadratic curves subdivided), in font units.
+      def polygons(gid, steps: 4)
+        (@polygon_cache ||= {})[[gid, steps]] ||= contours(gid).map { |c| flatten_contour(c, steps) }.freeze
+      rescue NoMethodError, TypeError, ArgumentError, RangeError, FloatDomainError, IndexError => e
+        raise InvalidDataError, "font is malformed (#{e.class})"
+      end
+
+      # The raw `glyf` record of a glyph, and the component glyph ids it references.
+      def glyph_record(gid)
+        start, stop = glyph_range(gid)
+        return ["".b, []] if stop <= start
+
+        rec = @data.byteslice(@tables["glyf"][0] + start, stop - start)
+        n = rec.unpack1("s>")
+        [rec, n.negative? ? composite_components(rec) : []]
+      rescue NoMethodError, TypeError, ArgumentError, RangeError, FloatDomainError, IndexError => e
+        raise InvalidDataError, "font is malformed (#{e.class})"
+      end
+
+      # A copy of the font whose glyph outlines are kept only for `gids` (plus their
+      # components and .notdef). Glyph ids stay the same, so text can use the original ids.
+      def subset(gids)
+        keep = Set.new([0])
+        queue = gids.to_a.dup
+        until queue.empty?
+          g = queue.shift
+          next if keep.include?(g) || g >= @num_glyphs
+
+          keep << g
+          queue.concat(glyph_record(g)[1])
+        end
+        glyf = +"".b
+        offsets = []
+        @num_glyphs.times do |g|
+          offsets << glyf.bytesize
+          next unless keep.include?(g)
+
+          rec, = glyph_record(g)
+          glyf << rec
+          glyf << ("\x00".b * ((4 - rec.bytesize % 4) % 4))
+        end
+        offsets << glyf.bytesize
+        loca = offsets.pack("N*") # long offsets
+        head = @data.byteslice(*@tables["head"]).dup
+        head[50, 2] = [1].pack("n") # indexToLocFormat = long
+        head[8, 4] = [0].pack("N")  # checkSumAdjustment is optional for embedding
+        tables = { "head" => head, "loca" => loca, "glyf" => glyf }
+        # cmap, post and name are not needed by a CIDFontType2 (glyphs are addressed by id).
+        %w[hhea maxp hmtx cvt\  fpgm prep OS/2].each do |t|
+          tables[t] = @data.byteslice(*@tables[t]) if @tables[t] && !tables.key?(t)
+        end
+        build_font(tables)
+      rescue NoMethodError, TypeError, ArgumentError, RangeError, FloatDomainError, IndexError => e
+        raise InvalidDataError, "font is malformed (#{e.class})"
+      end
+
+      private
+
+      def u16(o)
+        a = o >= 0 && @data.getbyte(o)
+        b = o >= 0 && @data.getbyte(o + 1)
+        raise InvalidDataError, "font data is truncated" unless a && b
+
+        a << 8 | b
+      end
+
+      def s16(o) = (v = u16(o)) >= 0x8000 ? v - 0x10000 : v
+
+      def u32(o)
+        bytes = o >= 0 && @data.byteslice(o, 4)
+        raise InvalidDataError, "font data is truncated" unless bytes && bytes.bytesize == 4
+
+        bytes.unpack1("N")
+      end
+
+      def read_directory(base)
+        n = u16(base + 4)
+        (0...n).to_h do |i|
+          rec = base + 12 + 16 * i
+          [@data.byteslice(rec, 4), [u32(rec + 8), u32(rec + 12)]]
+        end
+      end
+
+      def read_head
+        o, len = @tables["head"]
+        raise InvalidDataError, "font head table is truncated" if len < 54 || o + len > @data.bytesize
+        @units_per_em = u16(o + 18)
+        @bbox = [s16(o + 36), s16(o + 38), s16(o + 40), s16(o + 42)]
+        @long_loca = s16(o + 50) == 1
+      end
+
+      def read_hhea
+        o = @tables["hhea"][0]
+        @ascent = s16(o + 4)
+        @descent = s16(o + 6)
+        @num_hmetrics = u16(o + 34)
+      end
+
+      def read_hmtx
+        o = @tables["hmtx"][0]
+        @advances = (0...@num_hmetrics).map { |i| u16(o + 4 * i) }
+      end
+
+      def read_cmap
+        @cmap = {}
+        return unless @tables["cmap"] # subsets made for embedding address glyphs by id only
+
+        o = @tables["cmap"][0]
+        n = u16(o + 2)
+        subtables = (0...n).map { |i| [u16(o + 4 + 8 * i), u16(o + 6 + 8 * i), o + u32(o + 8 + 8 * i)] }
+        best = subtables.find { |p, e, so| p == 3 && e == 10 && u16(so) == 12 } ||
+               subtables.find { |p, _, so| p.zero? && u16(so) == 12 } ||
+               subtables.find { |p, e, so| p == 3 && e == 1 && u16(so) == 4 } ||
+               subtables.find { |p, _, so| p.zero? && u16(so) == 4 }
+        raise InvalidDataError, "font has no Unicode character map" unless best
+
+        so = best[2]
+        @cmap = u16(so) == 12 ? read_cmap12(so) : read_cmap4(so)
+      end
+
+      def read_cmap4(so)
+        segx2 = u16(so + 6)
+        ends = so + 14
+        starts = ends + segx2 + 2
+        deltas = starts + segx2
+        ranges = deltas + segx2
+        map = {}
+        budget = 0x20000 # code points a format-4 table can map; more means a crafted table
+        (segx2 / 2).times do |i|
+          e = u16(ends + 2 * i)
+          s = u16(starts + 2 * i)
+          d = u16(deltas + 2 * i)
+          r = u16(ranges + 2 * i)
+          next if e < s
+
+          budget -= e - s + 1
+          raise InvalidDataError, "font character map is too large" if budget.negative?
+
+          (s..e).each do |c|
+            next if c == 0xFFFF
+
+            g = if r.zero?
+                  (c + d) & 0xFFFF
+                else
+                  gi = u16(ranges + 2 * i + r + 2 * (c - s))
+                  gi.zero? ? 0 : (gi + d) & 0xFFFF
+                end
+            map[c] = g unless g.zero?
+          end
+        end
+        map
+      end
+
+      def read_cmap12(so)
+        n = u32(so + 12)
+        map = {}
+        budget = 0x110000 # every Unicode code point once
+        n.times do |i|
+          g = so + 16 + 12 * i
+          s = u32(g)
+          e = u32(g + 4)
+          next if e < s
+
+          budget -= e - s + 1
+          raise InvalidDataError, "font character map is too large" if budget.negative?
+
+          start_gid = u32(g + 8)
+          (s..e).each { |c| map[c] = start_gid + (c - s) }
+        end
+        map
+      end
+
+      def read_name
+        @family = nil
+        @post_script_name = nil
+        return unless (t = @tables["name"])
+
+        o = t[0]
+        count = u16(o + 2)
+        strings = o + u16(o + 4)
+        count.times do |i|
+          r = o + 6 + 12 * i
+          pid = u16(r)
+          nid = u16(r + 6)
+          len = u16(r + 8)
+          off = u16(r + 10)
+          raw = @data.byteslice(strings + off, len)
+          text = pid == 1 ? raw.force_encoding("MacRoman").encode("UTF-8", invalid: :replace, undef: :replace) : raw.force_encoding("UTF-16BE").encode("UTF-8", invalid: :replace, undef: :replace)
+          @family ||= text if nid == 1
+          @post_script_name ||= text if nid == 6
+        end
+      end
+
+      def read_post_and_os2
+        @italic_angle = 0
+        if (t = @tables["post"])
+          @italic_angle = s16(t[0] + 4)
+        end
+        @cap_height = (@ascent * 0.7).round
+        if (t = @tables["OS/2"]) && t[1] >= 90 && u16(t[0]) >= 2
+          @cap_height = s16(t[0] + 88)
+        end
+      end
+
+      def glyph_range(gid)
+        lo = @tables["loca"][0]
+        if @long_loca
+          [u32(lo + 4 * gid), u32(lo + 4 * gid + 4)]
+        else
+          [u16(lo + 2 * gid) * 2, u16(lo + 2 * gid + 2) * 2]
+        end
+      end
+
+      def read_glyph(gid, depth)
+        return [] if gid >= @num_glyphs || depth > 8
+
+        start, stop = glyph_range(gid)
+        return [] if stop <= start
+
+        o = @tables["glyf"][0] + start
+        n = s16(o)
+        n.negative? ? read_composite(o, depth) : read_simple(o, n)
+      end
+
+      def read_simple(o, ncont)
+        ends = (0...ncont).map { |i| u16(o + 10 + 2 * i) }
+        raise InvalidDataError, "glyph contour ends are not increasing" unless ends.each_cons(2).all? { |a, b| b > a }
+
+        npts = ends.last.to_i + 1
+        @point_budget -= npts + ncont
+        raise InvalidDataError, "glyph is too complex" if @point_budget.negative?
+        p = o + 10 + 2 * ncont
+        p += 2 + u16(p) # instructions
+        flags = []
+        while flags.length < npts
+          f = @data.getbyte(p)
+          p += 1
+          flags << f
+          next unless (f & 8) != 0
+
+          r = @data.getbyte(p)
+          p += 1
+          r.times { flags << f }
+        end
+        xs = []
+        x = 0
+        flags.each do |f|
+          if (f & 2) != 0
+            d = @data.getbyte(p)
+            p += 1
+            x += (f & 16) != 0 ? d : -d
+          elsif (f & 16).zero?
+            x += s16(p)
+            p += 2
+          end
+          xs << x
+        end
+        ys = []
+        y = 0
+        flags.each do |f|
+          if (f & 4) != 0
+            d = @data.getbyte(p)
+            p += 1
+            y += (f & 32) != 0 ? d : -d
+          elsif (f & 32).zero?
+            y += s16(p)
+            p += 2
+          end
+          ys << y
+        end
+        start = 0
+        ends.map do |e|
+          c = (start..e).map { |i| [xs[i], ys[i], (flags[i] & 1) != 0] }
+          start = e + 1
+          c
+        end
+      end
+
+      def read_composite(o, depth)
+        p = o + 10
+        out = []
+        loop do
+          @point_budget -= 64 # each component visited costs work even when it adds no points
+          raise InvalidDataError, "glyph is too complex" if @point_budget.negative?
+
+          flags = u16(p)
+          gid = u16(p + 2)
+          p += 4
+          if (flags & 1) != 0
+            dx = s16(p)
+            dy = s16(p + 2)
+            p += 4
+          else
+            dx = @data.getbyte(p)
+            dy = @data.getbyte(p + 1)
+            dx -= 256 if dx > 127
+            dy -= 256 if dy > 127
+            p += 2
+          end
+          a = 1.0
+          b = 0.0
+          c = 0.0
+          d = 1.0
+          f2 = ->(q) { s16(q) / 16_384.0 }
+          if (flags & 8) != 0
+            a = d = f2.call(p)
+            p += 2
+          elsif (flags & 0x40) != 0
+            a = f2.call(p)
+            d = f2.call(p + 2)
+            p += 4
+          elsif (flags & 0x80) != 0
+            a = f2.call(p)
+            b = f2.call(p + 2)
+            c = f2.call(p + 4)
+            d = f2.call(p + 6)
+            p += 8
+          end
+          read_glyph(gid, depth + 1).each do |contour|
+            @point_budget -= contour.length # copies at every level count too
+            raise InvalidDataError, "glyph is too complex" if @point_budget.negative?
+
+            out << contour.map { |x, y, on| [a * x + c * y + dx, b * x + d * y + dy, on] }
+          end
+          break if (flags & 0x20).zero?
+        end
+        out
+      end
+
+      def composite_components(rec)
+        p = 10
+        out = []
+        loop do
+          flags = rec.byteslice(p, 2).unpack1("n")
+          out << rec.byteslice(p + 2, 2).unpack1("n")
+          p += 4 + ((flags & 1) != 0 ? 4 : 2)
+          p += if (flags & 8) != 0 then 2
+               elsif (flags & 0x40) != 0 then 4
+               elsif (flags & 0x80) != 0 then 8
+               else 0
+               end
+          break if (flags & 0x20).zero?
+        end
+        out
+      end
+
+      # Quadratic B-spline contour to a polygon.
+      def flatten_contour(contour, steps)
+        return [] if contour.empty?
+
+        pts = []
+        n = contour.length
+        start = contour.index { |p| p[2] }
+        if start.nil?
+          a, b = contour[0], contour[1 % n]
+          first = [(a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0, true]
+          ring = [first] + contour.rotate(1) + [first]
+        else
+          ring = contour.rotate(start) + [contour[start]]
+        end
+        pen = ring[0]
+        pts << [pen[0].to_f, pen[1].to_f]
+        i = 1
+        while i < ring.length
+          p = ring[i]
+          if p[2]
+            pts << [p[0].to_f, p[1].to_f]
+            pen = p
+            i += 1
+          else
+            nxt = ring[i + 1] || ring[0]
+            target = nxt[2] ? nxt : [(p[0] + nxt[0]) / 2.0, (p[1] + nxt[1]) / 2.0, true]
+            (1..steps).each do |k|
+              t = k / steps.to_f
+              mt = 1 - t
+              pts << [mt * mt * pen[0] + 2 * mt * t * p[0] + t * t * target[0],
+                      mt * mt * pen[1] + 2 * mt * t * p[1] + t * t * target[1]]
+            end
+            pen = target
+            i += nxt[2] ? 2 : 1
+          end
+        end
+        pts
+      end
+
+      def build_font(tables)
+        tags = tables.keys.sort
+        num = tags.length
+        es = (Math.log2(num)).floor
+        sr = (2**es) * 16
+        out = +[0x00010000, num, sr, es, num * 16 - sr].pack("Nn4").b
+        offset = 12 + 16 * num
+        body = +"".b
+        dir = +"".b
+        tags.each do |tag|
+          t = tables[tag].b
+          padded = t + ("\x00".b * ((4 - t.bytesize % 4) % 4))
+          sum = padded.unpack("N*").sum & 0xFFFFFFFF
+          dir << [tag.ljust(4)].pack("a4") << [sum, offset + body.bytesize, t.bytesize].pack("N3")
+          body << padded
+        end
+        out << dir << body
+      end
+    end
+  end
+end
+
+# ---- rbplot/fonts/shaper.rb
+
+module Rbplot
+  module Fonts
+    # Text shaping through the HarfBuzz C library, loaded with Fiddle when it is installed
+    # (Debian/Ubuntu `libharfbuzz0b`, Homebrew `harfbuzz`). Nothing is compiled: when the
+    # library is missing, `available?` is false and text is laid out character by character.
+    module Shaper
+      LIBRARY_NAMES = [
+        "libharfbuzz.so.0", "libharfbuzz.so", "libharfbuzz.0.dylib", "/opt/homebrew/lib/libharfbuzz.0.dylib",
+        "/usr/local/lib/libharfbuzz.0.dylib", "libharfbuzz-0.dll"
+      ].freeze
+      HB_MEMORY_MODE_READONLY = 1
+      INFO_SIZE = 20     # hb_glyph_info_t: codepoint, mask, cluster, var1, var2
+      POSITION_SIZE = 20 # hb_glyph_position_t: x_advance, y_advance, x_offset, y_offset, var
+
+      @mutex = Mutex.new
+      @fonts = {}
+
+      class << self
+        def available?
+          !functions.nil?
+        end
+
+        # Disables HarfBuzz (tests use this to exercise the fallback path).
+        def disable!
+          @functions = false
+        end
+
+        def enable!
+          @functions = nil
+        end
+
+        # Shapes one single-font run. Returns [[gid, cluster_byte, x_advance, x_offset, y_offset,
+        # first_in_cluster], ...] in font units and visual order, or nil when HarfBuzz is absent.
+        def shape(font, text)
+          fn = functions
+          return nil unless fn
+
+          @mutex.synchronize do
+            hb_font = hb_font_for(font, fn)
+            buf = fn[:buffer_create].call
+            begin
+              bytes = text.encode("UTF-8").b
+              fn[:buffer_add_utf8].call(buf, bytes, bytes.bytesize, 0, bytes.bytesize)
+              fn[:buffer_guess].call(buf)
+              fn[:shape].call(hb_font, buf, nil, 0)
+              n = fn[:buffer_get_length].call(buf)
+              return [] if n.zero?
+
+              len = Fiddle::Pointer.malloc(Fiddle::SIZEOF_INT, Fiddle::RUBY_FREE)
+              infos = fn[:get_infos].call(buf, len).to_str(n * INFO_SIZE).unpack("L5" * n)
+              pos = fn[:get_positions].call(buf, len).to_str(n * POSITION_SIZE).unpack("l5" * n)
+              seen = {}
+              (0...n).map do |i|
+                gid = infos[i * 5]
+                cluster = infos[i * 5 + 2]
+                first = !seen.key?(cluster)
+                seen[cluster] = true
+                [gid, cluster, pos[i * 5], pos[i * 5 + 2], pos[i * 5 + 3], first]
+              end
+            ensure
+              fn[:buffer_destroy].call(buf)
+            end
+          end
+        end
+
+        def version
+          fn = functions
+          return nil unless fn
+
+          fn[:version_string].call.to_s
+        end
+
+        private
+
+        def functions
+          return nil if @functions == false
+          return @functions if @functions
+
+          @mutex.synchronize { @functions ||= load_library || false }
+          @functions || nil
+        end
+
+        def load_library
+          require "fiddle"
+          names = [ENV["RBPLOT_HARFBUZZ"], *LIBRARY_NAMES].compact.reject(&:empty?)
+          lib = names.each do |name|
+            break Fiddle.dlopen(name)
+          rescue Fiddle::DLError
+            next
+          end
+          return nil unless lib.is_a?(Fiddle::Handle)
+
+          vp = Fiddle::TYPE_VOIDP
+          int = Fiddle::TYPE_INT
+          uint = -Fiddle::TYPE_INT
+          f = ->(sym, args, ret) { Fiddle::Function.new(lib[sym], args, ret) }
+          {
+            blob_create: f.call("hb_blob_create", [vp, uint, int, vp, vp], vp),
+            face_create: f.call("hb_face_create", [vp, uint], vp),
+            font_create: f.call("hb_font_create", [vp], vp),
+            font_set_scale: f.call("hb_font_set_scale", [vp, int, int], Fiddle::TYPE_VOID),
+            buffer_create: f.call("hb_buffer_create", [], vp),
+            buffer_destroy: f.call("hb_buffer_destroy", [vp], Fiddle::TYPE_VOID),
+            buffer_add_utf8: f.call("hb_buffer_add_utf8", [vp, vp, int, uint, int], Fiddle::TYPE_VOID),
+            buffer_guess: f.call("hb_buffer_guess_segment_properties", [vp], Fiddle::TYPE_VOID),
+            shape: f.call("hb_shape", [vp, vp, vp, uint], Fiddle::TYPE_VOID),
+            buffer_get_length: f.call("hb_buffer_get_length", [vp], uint),
+            get_infos: f.call("hb_buffer_get_glyph_infos", [vp, vp], vp),
+            get_positions: f.call("hb_buffer_get_glyph_positions", [vp, vp], vp),
+            version_string: f.call("hb_version_string", [], vp)
+          }
+        rescue LoadError, Fiddle::DLError
+          nil
+        end
+
+        # One hb_font per TrueType object; the font bytes are copied to memory HarfBuzz can
+        # keep (the copy lives as long as the process, like the font cache itself).
+        def hb_font_for(font, fn)
+          @fonts[font.object_id] ||= begin
+            data = font.data
+            mem = Fiddle::Pointer.malloc(data.bytesize)
+            mem[0, data.bytesize] = data
+            blob = fn[:blob_create].call(mem, data.bytesize, HB_MEMORY_MODE_READONLY, nil, nil)
+            face = fn[:face_create].call(blob, font.face_index)
+            hb = fn[:font_create].call(face)
+            fn[:font_set_scale].call(hb, font.units_per_em, font.units_per_em)
+            [hb, mem, font]
+          end
+          @fonts[font.object_id][0]
+        end
+      end
+    end
+  end
+end
+
+# ---- rbplot/fonts.rb
+
+require "set"
+
+
+
+module Rbplot
+  # TrueType fonts for text the built-in Helvetica metrics and stroke font cannot draw:
+  # Devanagari, Bengali, Tamil and other Indic scripts, Arabic, Hebrew, Thai, CJK.
+  #
+  #   Rbplot.register_font("Noto Sans Devanagari", "fonts/NotoSansDevanagari-Regular.ttf")
+  #
+  # Registered fonts are tried first, then common system fonts (Noto, FreeSans, DejaVu,
+  # Liberation, Nirmala/Mangal on Windows). When the HarfBuzz shared library is installed
+  # (libharfbuzz; `RBPLOT_HARFBUZZ` may name its path) text is shaped with it, so conjuncts,
+  # matras and Arabic joining come out right; otherwise characters are placed one by one.
+  module Fonts
+    PositionedGlyph = Struct.new(:font, :gid, :x, :y, :text, keyword_init: true)
+    Layout = Struct.new(:glyphs, :width, :size, keyword_init: true)
+
+    # Text routed through TrueType fonts: anything outside Latin, Greek, Cyrillic and the
+    # punctuation/symbol blocks the built-in fonts handle.
+    NEEDS_FONT = /[^\u0000-\u052F\u1E00-\u1FFF\u2000-\u2BFF]/.freeze
+    COMPLEX = /[\u0590-\u08FF\u0900-\u0DFF\u0E00-\u0EFF\u0F00-\u0FFF\u1000-\u109F\u1780-\u17FF\uA8E0-\uA8FF\uFB1D-\uFDFF\uFE70-\uFEFF]/.freeze
+
+    SYSTEM_CANDIDATES = {
+      regular: %w[
+        NotoSans-Regular.ttf NotoSansDevanagari-Regular.ttf NotoSansBengali-Regular.ttf NotoSansTamil-Regular.ttf
+        NotoSansTelugu-Regular.ttf NotoSansKannada-Regular.ttf NotoSansMalayalam-Regular.ttf NotoSansGujarati-Regular.ttf
+        NotoSansGurmukhi-Regular.ttf NotoSansOriya-Regular.ttf NotoSansArabic-Regular.ttf NotoSansHebrew-Regular.ttf
+        NotoSansThai-Regular.ttf LiberationSans-Regular.ttf FreeSans.ttf DejaVuSans.ttf Arial.ttf arial.ttf
+        Nirmala.ttf Mangal.ttf mangal.ttf Lohit-Devanagari.ttf
+        DroidSansFallbackFull.ttf DroidSansFallback.ttf wqy-microhei.ttc wqy-zenhei.ttc msyh.ttc simsun.ttc
+        Arial\ Unicode.ttf
+      ],
+      bold: %w[
+        NotoSans-Bold.ttf NotoSansDevanagari-Bold.ttf NotoSansBengali-Bold.ttf NotoSansTamil-Bold.ttf
+        NotoSansArabic-Bold.ttf NotoSansHebrew-Bold.ttf NotoSansThai-Bold.ttf LiberationSans-Bold.ttf
+        FreeSansBold.ttf DejaVuSans-Bold.ttf Arial\ Bold.ttf arialbd.ttf NirmalaB.ttf
+      ]
+    }.freeze
+
+    FONT_DIRS = [
+      "/usr/share/fonts", "/usr/local/share/fonts", "~/.fonts", "~/.local/share/fonts",
+      "/Library/Fonts", "/System/Library/Fonts", "~/Library/Fonts", "C:/Windows/Fonts"
+    ].freeze
+
+    @registered = { regular: [], bold: [] }
+    @loaded = {}
+    @layout_cache = {}
+    @mutex = Mutex.new
+    @warned = Set.new
+
+    class << self
+      # Adds a TrueType font (.ttf, or the first face of a .ttc) ahead of the system fonts.
+      def register(name, path, bold: nil)
+        raise ArgumentError, "font file not found: #{path}" unless File.file?(path.to_s)
+
+        @mutex.synchronize do
+          @registered[:regular].unshift([name.to_s, File.expand_path(path)])
+          @registered[:bold].unshift([name.to_s, File.expand_path(bold)]) if bold
+          @chain = nil
+          @layout_cache.clear
+        end
+        load_font(File.expand_path(path))
+      end
+
+      def registered
+        @registered.transform_values(&:dup)
+      end
+
+      def reset!
+        @mutex.synchronize do
+          @registered = { regular: [], bold: [] }
+          @chain = nil
+          @system = nil
+          @layout_cache.clear
+        end
+      end
+
+      # Whether `text` needs a TrueType font (it holds characters the built-in fonts lack).
+      def needed?(text)
+        text.to_s.match?(NEEDS_FONT)
+      end
+
+      def complex?(text)
+        text.to_s.match?(COMPLEX)
+      end
+
+      # Fonts tried in order: registered, then installed system fonts.
+      def chain(bold: false)
+        @mutex.synchronize do
+          @chain ||= {}
+          @chain[bold] ||= begin
+            paths = (bold ? @registered[:bold].map(&:last) : []) + @registered[:regular].map(&:last)
+            paths += system_paths(:bold) if bold
+            paths += system_paths(:regular)
+            paths.uniq
+          end
+        end.filter_map { |p| load_font(p) }
+      end
+
+      # The first font that has a glyph for `char`.
+      def font_for(char, bold: false)
+        chain(bold: bold).find { |f| f.glyph_id(char).positive? }
+      end
+
+      # Whether some font covers every non-space character of `text`.
+      def covers?(text, bold: false)
+        fonts = chain(bold: bold)
+        text.to_s.each_char.all? { |c| c.match?(/\s/) || fonts.any? { |f| f.glyph_id(c).positive? } }
+      end
+
+      def available?
+        !chain.empty?
+      end
+
+      # A font able to stand in for Helvetica (metric-compatible when Liberation Sans is installed).
+      def latin_font(bold: false)
+        chain(bold: bold).find { |f| f.family.to_s.match?(/Liberation Sans|Arimo|Arial|Helvetica/i) } || font_for("A", bold: bold)
+      end
+
+      # Shapes `text` at `size` points: glyphs positioned from the start of the baseline (y up).
+      # `font` is tried first; characters it lacks fall back along the chain.
+      def layout(text, size:, bold: false, font: nil)
+        str = text.to_s
+        key = [str, bold, font&.object_id]
+        base = @mutex.synchronize { @layout_cache[key] }
+        unless base
+          base = layout_units(str, bold: bold, font: font)
+          @mutex.synchronize do
+            @layout_cache.shift if @layout_cache.size > 4096
+            @layout_cache[key] = base
+          end
+        end
+        scale = size.to_f
+        Layout.new(
+          glyphs: base[:glyphs].map { |g| PositionedGlyph.new(font: g[0], gid: g[1], x: g[2] * scale, y: g[3] * scale, text: g[4]) },
+          width: base[:width] * scale, size: scale
+        )
+      end
+
+      # Advance width of `text` at `size`, or nil when no installed font covers it.
+      def width(text, size:, bold: false)
+        return nil unless available?
+
+        layout(text, size: size, bold: bold).width
+      end
+
+      # The cached font for a file (loads it on first use).
+      def load_path(path, index: 0)
+        index.zero? ? load_font(path) : (@loaded[[path, index]] ||= TrueType.load(path, index: index))
+      end
+
+      # A document-wide resource name for an embedded font ("TT1", "TT2"...).
+      def resource_name(font)
+        @mutex.synchronize do
+          @names ||= {}
+          @names[font.object_id] ||= "TT#{@names.size + 1}"
+        end
+      end
+
+      def warn_once(key, message)
+        return if @warned.include?(key)
+
+        @warned << key
+        warn "rbplot: #{message}"
+      end
+
+      private
+
+      def load_font(path)
+        return @loaded[path] if @loaded.key?(path)
+
+        @loaded[path] = begin
+          TrueType.load(path)
+        rescue InvalidDataError, StandardError => e
+          warn_once([:font, path], "skipping font #{path}: #{e.message}")
+          nil
+        end
+      end
+
+      def system_index
+        @system ||= begin
+          dirs = FONT_DIRS.map { |d| File.expand_path(d) }
+          dirs += ENV.fetch("RBPLOT_FONT_PATH", "").split(File::PATH_SEPARATOR)
+          index = {}
+          dirs.uniq.each do |dir|
+            next unless File.directory?(dir)
+
+            Dir.glob(File.join(dir, "**", "*.{ttf,ttc,TTF,TTC}")).each { |p| index[File.basename(p)] ||= p }
+          end
+          index
+        end
+      end
+
+      def system_paths(weight)
+        index = system_index
+        SYSTEM_CANDIDATES[weight].filter_map { |name| index[name] }
+      end
+
+      # Layout at size 1, in ems: font runs split where coverage changes, each shaped.
+      def layout_units(str, bold:, font:)
+        fonts = font ? ([font] + chain(bold: bold)).uniq : chain(bold: bold)
+        return { glyphs: [], width: 0.0 } if fonts.empty? || str.empty?
+
+        runs = []
+        str.each_char do |c|
+          f = if c.match?(/\s/) && runs.any? then runs.last[0]
+              else fonts.find { |ft| ft.glyph_id(c).positive? } || runs.last&.first || fonts.first
+              end
+          if runs.any? && runs.last[0].equal?(f)
+            runs.last[1] << c
+          else
+            runs << [f, +c]
+          end
+        end
+        if Shaper.available?
+          rtl = str.match?(/[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/) && !str.match?(/[A-Za-z0-9]/)
+          runs.reverse! if rtl && runs.length > 1
+        elsif complex?(str)
+          warn_once(:no_harfbuzz, "complex-script text is drawn without shaping; install HarfBuzz (libharfbuzz) for correct conjuncts and joining")
+        end
+
+        glyphs = []
+        pen = 0.0
+        runs.each do |f, text|
+          em = f.units_per_em.to_f
+          shaped(f, text).each do |gid, adv, xo, yo, piece|
+            glyphs << [f, gid, pen + xo / em, yo / em, piece]
+            pen += adv / em
+          end
+        end
+        { glyphs: glyphs, width: pen }
+      end
+
+      # Glyphs of one single-font run: [gid, advance, x_offset, y_offset, text] in font units;
+      # `text` is the cluster a glyph belongs to (a conjunct's glyphs all carry the conjunct).
+      def shaped(font, text)
+        if Shaper.available?
+          infos = Shaper.shape(font, text)
+          if infos
+            bytes = text.b
+            starts = infos.map { |i| i[1] }.uniq.sort
+            return infos.map do |gid, cluster, adv, xo, yo, first|
+              nxt = starts.find { |s| s > cluster } || bytes.bytesize
+              _ = first
+              [gid, adv, xo, yo, bytes.byteslice(cluster, nxt - cluster).force_encoding("UTF-8")]
+            end
+          end
+        end
+        text.each_char.map do |c|
+          gid = font.glyph_id(c)
+          [gid, font.advance(gid), 0, 0, c]
+        end
+      end
+    end
+  end
+
+  # Registers a TrueType font for non-Latin text in PNG and PDF output; see Fonts.
+  def self.register_font(name, path, bold: nil)
+    Fonts.register(name, path, bold: bold)
+  end
+end
+
 # ---- rbplot/raster.rb
 
 begin; require "zlib"; rescue LoadError; end
@@ -2337,7 +3224,9 @@ module Rbplot
       attr_writer :canvas_class
 
       def canvas_class
-        @canvas_class || Canvas
+        return @canvas_class if @canvas_class
+
+        Native.enabled? && defined?(Native::Canvas) ? Native::Canvas : Canvas
       end
     end
 
@@ -2661,9 +3550,12 @@ module Rbplot
   #     c.time_zone = "+05:30"   # or seconds, or an ActiveSupport::TimeZone / zone name in Rails
   #     c.worldview = :ind       # disputed borders as a country's official map shows them
   #     c.map_detail = :medium   # needs `rbplot maps install medium`
+  #     c.fiscal_year_start = 4  # April-March fiscal years: "Q1 FY26" ticks
   #   end
   class Config
-    attr_accessor :locale, :currency, :time_zone, :worldview, :map_detail
+    attr_accessor :locale, :currency, :time_zone, :worldview, :map_detail, :fiscal_year_start, :fiscal_year_label,
+                  # Store the Chart Spec inside SVG and PNG output (Rbplot.from_image reads it back).
+                  :embed_spec
 
     def initialize
       reset!
@@ -2675,6 +3567,9 @@ module Rbplot
       @time_zone = nil
       @worldview = nil
       @map_detail = nil
+      @fiscal_year_start = nil
+      @fiscal_year_label = nil
+      @embed_spec = false
       self
     end
   end
@@ -2725,7 +3620,15 @@ module Rbplot
     STYLES = (%i[auto compact grouped thousands si bytes currency percent scientific integer] +
               CURRENCY_STYLES.keys).freeze
 
+    BCP47 = { en: "en-US", in: "en-IN", de: "de-DE", fr: "fr-FR", es: "es-ES", it: "it-IT", pt: "pt-BR", ja: "ja-JP" }.freeze
+
     module_function
+
+    # Browser locale tag for the interactive widgets (Intl / toLocaleString), e.g. "en-IN".
+    def bcp47(locale = nil)
+      key = (locale || Rbplot.config.locale).to_s.downcase.tr("-", "_").split("_").first.to_sym
+      BCP47[key] || "en-US"
+    end
 
     def locale_info(locale)
       LOCALES[(locale || Rbplot.config.locale).to_s.downcase.tr("-", "_").split("_").first.to_sym] ||
@@ -2735,6 +3638,7 @@ module Rbplot
     # Formats `v` with up to `max_decimals` decimals (trailing zeros dropped) and
     # digit grouping when `group` is true.
     def plain(v, max_decimals: 4, group: false, locale: nil, indian: nil)
+      return (v.nan? ? "NaN" : (v.positive? ? "∞" : "−∞")) if v.is_a?(Float) && !v.finite?
       info = locale_info(locale)
       indian = info[:indian] if indian.nil?
       return "0" if v.abs < 1e-12
@@ -2763,6 +3667,7 @@ module Rbplot
     end
 
     def compact(v, locale: nil, indian: nil, decimals: 2)
+      return (v.nan? ? "NaN" : (v.positive? ? "∞" : "−∞")) if v.is_a?(Float) && !v.finite?
       info = locale_info(locale)
       indian = info[:indian] if indian.nil?
       sign = v.negative? ? "-" : ""
@@ -2817,6 +3722,12 @@ module Rbplot
 
     # Entry point used by Ticker.format_number.
     def apply(v, style, locale: nil)
+      if v.is_a?(Float) && !v.finite?
+        return "NaN" if v.nan?
+
+        return v.positive? ? "∞" : "−∞"
+      end
+
       case style
       when :auto, nil
         if v != 0.0 && (v.abs >= 1e6 || v.abs < 1e-3) then compact(v, locale: locale)
@@ -3220,7 +4131,7 @@ module Rbplot
 
     # Computes calendar-aligned ticks (midnights, Mondays, month and year starts) in the
     # given time zone (see TimeZones.resolve) for Unix epoch ranges.
-    def datetime_ticks(tmin, tmax, target_count: 6, tz: nil)
+    def datetime_ticks(tmin, tmax, target_count: 6, tz: nil, fiscal_start: nil)
       tmin, tmax = [tmin.to_f, tmax.to_f].minmax
       span = tmax - tmin
       return [tmin] if span < 1.0
@@ -3231,18 +4142,20 @@ module Rbplot
       DATETIME_STEPS.each do |(unit, mult, secs)|
         next if span / secs > count * 2 + 2
 
-        candidate = calendar_sequence(tmin, tmax, unit, mult, zone)
+        candidate = calendar_sequence(tmin, tmax, unit, mult, zone, fiscal_start: fiscal_start)
         next if candidate.size > count + 1
 
         ticks = candidate
         break
       end
-      ticks ||= calendar_sequence(tmin, tmax, :year, (span / 31_556_952 / count).ceil.clamp(1, 10_000), zone)
+      ticks ||= calendar_sequence(tmin, tmax, :year, (span / 31_556_952 / count).ceil.clamp(1, 10_000), zone,
+                                  fiscal_start: fiscal_start)
       ticks = [tmin, tmax] if ticks.size < 2
       ticks
     end
 
-    def calendar_sequence(tmin, tmax, unit, mult, zone = TimeZones::UTC)
+    # fiscal_start: month (1-12) that quarter, half-year and year steps align to.
+    def calendar_sequence(tmin, tmax, unit, mult, zone = TimeZones::UTC, fiscal_start: nil)
       t0 = zone.at(tmin)
       ticks = []
       case unit
@@ -3268,7 +4181,11 @@ module Rbplot
         end
       when :month
         y = t0.year
-        mo = ((t0.month - 1) / mult) * mult + 1
+        base = fiscal_start && [3, 6, 12].include?(mult) ? fiscal_start : 1
+        idx = ((t0.month - base) % 12) / mult * mult
+        mo = base + idx
+        mo -= 12 if mo > 12
+        y -= 1 if mo > t0.month # the aligned start is in the previous calendar year
         loop do
           v = zone.local(y, mo, 1)
           break if v > tmax + 1e-6 || ticks.size >= 500
@@ -3281,9 +4198,11 @@ module Rbplot
           end
         end
       when :year
+        fm = fiscal_start || 1
         y = (t0.year / mult) * mult
+        y -= mult if zone.local(y, fm, 1) > tmin
         loop do
-          v = zone.local(y, 1, 1)
+          v = zone.local(y, fm, 1)
           break if v > tmax + 1e-6 || ticks.size >= 500
 
           ticks << v if v >= tmin - 1e-6
@@ -3297,12 +4216,16 @@ module Rbplot
     # context (year, month, day) appears once where it changes.
     #   months: "Nov 2024", "Dec", "2025", "Feb"      days: "Jan 6", "13", "20", "Feb 3"
     #   hours:  "Jan 6", "06:00", "12:00", "Jan 7"
-    def datetime_labels(ticks, tz: nil)
+    def datetime_labels(ticks, tz: nil, fiscal_start: nil, fiscal_label: nil)
       zone = TimeZones.resolve(tz)
       times = ticks.map { |t| zone.at(t) }
       return [] if times.empty?
 
       midnight = times.all? { |t| t.hour.zero? && t.min.zero? && t.sec.zero? }
+      if fiscal_start && midnight && times.all? { |t| t.day == 1 && ((t.month - fiscal_start) % 3).zero? }
+        return fiscal_labels(times, fiscal_start, fiscal_label)
+      end
+
       if midnight && times.all? { |t| t.month == 1 && t.day == 1 }
         times.map { |t| t.year.to_s }
       elsif midnight && times.all? { |t| t.day == 1 }
@@ -3332,6 +4255,19 @@ module Rbplot
           else t.strftime(fmt)
           end
         end
+      end
+    end
+
+    # "FY26" for fiscal-year ticks; "Q1 FY26", "Q2", ... for quarter ticks (year shown on Q1
+    # and on the first tick).
+    def fiscal_labels(times, start, label)
+      if times.all? { |t| t.month == start }
+        return times.map { |t| Fiscal.year_label(Fiscal.year_and_quarter(t, start: start, label: label)[0]) }
+      end
+
+      times.each_with_index.map do |t, i|
+        _, q = Fiscal.year_and_quarter(t, start: start, label: label)
+        Fiscal.quarter_label(t, start: start, label: label, with_year: i.zero? || q == 1)
       end
     end
 
@@ -3597,6 +4533,17 @@ module Rbplot
 
       return { x: [], y: [], categories: nil, temporal: false } if xs.empty?
 
+      units = {}
+      if (u = unit_of(ys))
+        units[:y_unit] = u
+        units[:y_raw] = ys
+        ys = convert_units(ys, u)
+      end
+      if (u = unit_of(xs))
+        units[:x_unit] = u
+        units[:x_raw] = xs
+        xs = convert_units(xs, u)
+      end
       numeric_y = ys.map { |v| v.nil? ? Float::NAN : v.to_f }
 
       if xs.all? { |v| Scale::DateTime.temporal?(v) }
@@ -3621,6 +4568,27 @@ module Rbplot
           categories: nil,
           temporal: false
         }
+      end.merge(units)
+    end
+
+    # Unit of the first quantity in values (ruby-units Unit or Unitwise::Measurement), or nil.
+    def unit_of(values)
+      v = values.find { |x| !x.nil? }
+      if v.respond_to?(:scalar) && v.respond_to?(:units) && v.respond_to?(:convert_to)
+        v.units.to_s
+      elsif v.respond_to?(:value) && v.respond_to?(:unit) && v.respond_to?(:convert_to)
+        v.unit.to_s
+      end
+    end
+
+    # Plain floats in `unit` (nil stays nil).
+    def convert_units(values, unit)
+      values.map do |v|
+        next nil if v.nil?
+
+        q = v.convert_to(unit)
+        # ruby-units: #scalar in the unit; Unitwise: #value (its #scalar is in base units).
+        (q.respond_to?(:units) ? q.scalar : q.value).to_f
       end
     end
 
@@ -3647,6 +4615,9 @@ module Rbplot
 
         if xs.any? { |v| v.is_a?(String) || v.is_a?(Symbol) }
           { positions: (0...vals.length).map(&:to_f), values: vals, labels: xs.map(&:to_s) }
+        elsif !xs.empty? && xs.all? { |v| Scale::DateTime.temporal?(v) }
+          # Bars over dates sit on a date axis (monthly revenue, daily orders).
+          { positions: xs.map { |v| Scale::DateTime.to_epoch(v) }, values: vals, labels: nil, temporal: true, raw_x: xs }
         else
           { positions: xs.map(&:to_f), values: vals, labels: nil }
         end
@@ -3773,6 +4744,7 @@ module Rbplot
 
       xs = points.map(&:first)
       ys = points.map(&:last)
+      return points unless (xs + ys).all? { |v| v.is_a?(Numeric) && v.finite? }
       # Require strictly increasing x for monotone Hermite; otherwise fall back cleanly
       return points unless xs.each_cons(2).all? { |a, b| b > a + 1e-12 }
 
@@ -4220,6 +5192,190 @@ module Rbplot
       end
       h
     end
+
+    # ------------------------------------------------------------------ distributions
+
+    # Inverse standard normal CDF (Acklam's rational approximation, |error| < 1.2e-9).
+    def norm_ppf(p)
+      raise InvalidDataError, "probability must be in (0, 1)" unless p.positive? && p < 1
+
+      a = [-3.969683028665376e+01, 2.209460984245205e+02, -2.759285104469687e+02, 1.383577518672690e+02, -3.066479806614716e+01, 2.506628277459239e+00]
+      b = [-5.447609879822406e+01, 1.615858368580409e+02, -1.556989798598866e+02, 6.680131188771972e+01, -1.328068155288572e+01]
+      c = [-7.784894002430293e-03, -3.223964580411365e-01, -2.400758277161838e+00, -2.549732539343734e+00, 4.374664141464968e+00, 2.938163982698783e+00]
+      d = [7.784695709041462e-03, 3.224671290700398e-01, 2.445134137142996e+00, 3.754408661907416e+00]
+      if p < 0.02425
+        q = Math.sqrt(-2 * Math.log(p))
+        (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1)
+      elsif p > 1 - 0.02425
+        -norm_ppf(1 - p)
+      else
+        q = p - 0.5
+        r = q * q
+        (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q /
+          (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1)
+      end
+    end
+
+    # Theoretical normal quantiles (Blom plotting positions) against the sorted sample.
+    def qq(values)
+      ys = values.map(&:to_f).select(&:finite?).sort
+      n = ys.length
+      raise InvalidDataError, "Q-Q plot needs at least 3 values" if n < 3
+
+      xs = (1..n).map { |i| norm_ppf((i - 0.375) / (n + 0.25)) }
+      [xs, ys]
+    end
+
+    # ------------------------------------------------------------------ survival
+
+    # Kaplan-Meier survival curve with Greenwood variance and log-log confidence limits.
+    # Returns [{ time:, survival:, lower:, upper:, at_risk:, events:, censored: }], starting
+    # at time 0 with survival 1.
+    def kaplan_meier(durations, events, level: 0.95)
+      pairs = durations.map(&:to_f).zip(events.map { |e| e == true || e.to_s == "1" || e == 1 })
+      raise InvalidDataError, "kaplan_meier needs durations and events of equal length" unless durations.length == events.length
+
+      z = norm_ppf(0.5 + level / 2.0)
+      at_risk = pairs.length
+      s = 1.0
+      var_sum = 0.0
+      out = [{ time: 0.0, survival: 1.0, lower: 1.0, upper: 1.0, at_risk: at_risk, events: 0, censored: 0 }]
+      pairs.group_by(&:first).sort.each do |t, group|
+        d = group.count(&:last)
+        c = group.length - d
+        if d.positive?
+          s *= (1.0 - d.to_f / at_risk)
+          var_sum += d.to_f / (at_risk * (at_risk - d)) if at_risk > d
+        end
+        lo, hi = loglog_band(s, var_sum, z)
+        out << { time: t, survival: s, lower: lo, upper: hi, at_risk: at_risk, events: d, censored: c }
+        at_risk -= group.length
+      end
+      out
+    end
+
+    def loglog_band(s, var_sum, z)
+      return [s, s] if s <= 0 || s >= 1 || var_sum.zero?
+
+      se = Math.sqrt(var_sum) / Math.log(s).abs
+      [s**Math.exp(z * se), s**Math.exp(-z * se)]
+    end
+
+    # ------------------------------------------------------------------ meta-analysis
+
+    # Inverse-variance fixed-effect pooled estimate from [estimate, standard_error] pairs.
+    def pooled(estimates, ses, level: 0.95)
+      w = ses.map { |se| 1.0 / (se.to_f**2) }
+      est = estimates.each_with_index.sum { |e, i| e.to_f * w[i] } / w.sum
+      se = Math.sqrt(1.0 / w.sum)
+      z = norm_ppf(0.5 + level / 2.0)
+      { estimate: est, lower: est - z * se, upper: est + z * se, weights: w.map { |x| x / w.sum } }
+    end
+
+    # ------------------------------------------------------------------ forecasting
+
+    # Additive Holt-Winters (level, trend, optional season). Parameters are fitted by a
+    # coarse grid search on one-step-ahead squared error unless given. Returns
+    # { forecast:, lower:, upper:, fitted:, alpha:, beta:, gamma:, season:, sigma: }.
+    def holt_winters(values, horizon: 12, season: :auto, alpha: nil, beta: nil, gamma: nil, level: 0.95)
+      y = values.map(&:to_f)
+      raise InvalidDataError, "forecast needs at least 6 finite values" if y.length < 6 || y.any? { |v| !v.finite? }
+
+      m = season == :auto ? detect_season(y) : season&.to_i
+      m = nil if m && (m < 2 || y.length < 2 * m)
+      grid = [0.05, 0.15, 0.3, 0.5, 0.7, 0.9]
+      best = nil
+      (alpha ? [alpha] : grid).each do |a|
+        (beta ? [beta] : [0.0, 0.05, 0.15, 0.3]).each do |b|
+          (m ? (gamma ? [gamma] : [0.05, 0.2, 0.4]) : [0.0]).each do |g|
+            fit = hw_run(y, a, b, g, m)
+            best = fit.merge(alpha: a, beta: b, gamma: g) if best.nil? || fit[:sse] < best[:sse]
+          end
+        end
+      end
+      n_err = [y.length - (m || 1) - 1, 1].max
+      sigma = Math.sqrt(best[:sse] / n_err)
+      z = norm_ppf(0.5 + level / 2.0)
+      lvl, trend, seas = best[:state]
+      forecast = (1..horizon).map { |h| lvl + h * trend + (m ? seas[(y.length + h - 1) % m] : 0.0) }
+      spread = (1..horizon).map { |h| z * sigma * Math.sqrt(1 + (h - 1) * best[:alpha]**2 * (1 + h * best[:beta])**2 / [h, 1].max) }
+      { forecast: forecast, lower: forecast.zip(spread).map { |f, s| f - s }, upper: forecast.zip(spread).map { |f, s| f + s },
+        fitted: best[:fitted], alpha: best[:alpha], beta: best[:beta], gamma: best[:gamma], season: m, sigma: sigma }
+    end
+
+    def hw_run(y, a, b, g, m)
+      if m
+        first = y.first(m)
+        lvl = first.sum / m
+        trend = y.length >= 2 * m ? (y[m, m].sum - first.sum) / (m * m).to_f : 0.0
+        seas = first.map { |v| v - lvl }
+      else
+        lvl = y[0]
+        trend = y[1] - y[0]
+        seas = nil
+      end
+      sse = 0.0
+      fitted = []
+      start = m || 1
+      y.each_with_index do |v, t|
+        s_t = m ? seas[t % m] : 0.0
+        pred = lvl + trend + s_t
+        fitted << (t < start ? v : pred)
+        next if t < start
+
+        sse += (v - pred)**2
+        prev = lvl
+        lvl = a * (v - s_t) + (1 - a) * (lvl + trend)
+        trend = b * (lvl - prev) + (1 - b) * trend
+        seas[t % m] = g * (v - lvl) + (1 - g) * s_t if m
+      end
+      { sse: sse, fitted: fitted, state: [lvl, trend, seas] }
+    end
+
+    # The candidate period (7, 12, 24, 52, 4) with the strongest autocorrelation above 0.3.
+    def detect_season(y)
+      mean = y.sum / y.length
+      denom = y.sum { |v| (v - mean)**2 }
+      return nil if denom.zero?
+
+      diffs = y.each_cons(2).map { |a, b| b - a } # remove trend before looking for cycles
+      dm = diffs.sum / diffs.length
+      dd = diffs.sum { |v| (v - dm)**2 }
+      return nil if dd.zero?
+
+      scored = [4, 7, 12, 24, 52].select { |p| diffs.length > 2 * p }.map do |p|
+        r = (0...(diffs.length - p)).sum { |i| (diffs[i] - dm) * (diffs[i + p] - dm) } / dd
+        [r, p]
+      end
+      r, p = scored.max
+      r && r > 0.3 ? p : nil
+    end
+
+    # Indices of anomalies: each point against a line fitted through its neighbours
+    # (so trends and edges are fine), scaled by the neighbours' median absolute deviation.
+    def anomalies(values, window: 24, threshold: 3.5)
+      y = values.map(&:to_f)
+      half = [window.to_i / 2, 2].max
+      y.each_index.select do |i|
+        lo = [i - half, 0].max
+        hi = [i + half, y.length - 1].min
+        js = (lo..hi).reject { |j| j == i || !y[j].finite? }
+        next false if js.length < 4 || !y[i].finite?
+
+        n = js.length.to_f
+        mx = js.sum / n
+        my = js.sum { |j| y[j] } / n
+        sxx = js.sum { |j| (j - mx)**2 }
+        slope = sxx.zero? ? 0.0 : js.sum { |j| (j - mx) * (y[j] - my) } / sxx
+        resid = js.map { |j| y[j] - (my + slope * (j - mx)) }
+        mad = quantile(resid.map(&:abs).sort, 0.5)
+        scale = mad.zero? ? resid.sum(&:abs) / n : 1.4826 * mad
+        # A perfectly smooth neighbourhood has no spread: compare against a tiny share of the range.
+        floor = 1e-6 * ((y.select(&:finite?).max || 0) - (y.select(&:finite?).min || 0)).abs
+        scale = [scale, floor, 1e-12].max
+        (y[i] - (my + slope * (i - mx))).abs / scale > threshold
+      end
+    end
   end
 end
 
@@ -4431,6 +5587,8 @@ module Rbplot
           idx += 1
         end
         records
+      rescue NoMethodError, TypeError, ArgumentError, RangeError, FloatDomainError => e
+        raise InvalidDataError, "#{File.basename(path.to_s)} is not a valid shapefile (#{e.class})"
       end
 
       def sibling(path, ext)
@@ -4453,7 +5611,13 @@ module Rbplot
         return nil unless POLYGON_TYPES.include?(type)
 
         num_parts, num_points = content[36, 8].unpack("VV")
+        if num_parts.nil? || num_points.nil? || 44 + 4 * num_parts + 16 * num_points > content.bytesize
+          raise InvalidDataError, "shapefile record is truncated"
+        end
         parts = content[44, 4 * num_parts].unpack("V*")
+        unless parts.each_cons(2).all? { |a, b| a <= b } && parts.all? { |q| q < num_points }
+          raise InvalidDataError, "shapefile record has invalid part offsets"
+        end
         coords = content[44 + 4 * num_parts, 16 * num_points].unpack("E*")
         rings = parts.each_with_index.map do |start, i|
           stop = i + 1 < parts.length ? parts[i + 1] : num_points
@@ -4497,6 +5661,7 @@ module Rbplot
           fields << [name, type, size]
           off += 32
         end
+        count = [count, record_len.positive? ? (data.bytesize - header_len) / record_len : 0].min.clamp(0, 10_000_000)
         Array.new(count) do |i|
           rec = data.byteslice(header_len + i * record_len, record_len)
           next {} if rec.nil? || rec.empty?
@@ -4508,6 +5673,8 @@ module Rbplot
             [name, dbf_value(raw, type, encoding)]
           end
         end
+      rescue NoMethodError, TypeError, ArgumentError, RangeError, EncodingError => e
+        raise InvalidDataError, "#{File.basename(path.to_s)} is not a valid dBASE file (#{e.class})"
       end
 
       def dbf_value(raw, type, encoding)
@@ -4564,8 +5731,31 @@ module Rbplot
 
     module_function
 
+    # Runs the block with map sources limited to bundled maps, registered names and inline
+    # GeoJSON: no file paths (Chart Specs from people or models must not read local files).
+    def restrict_sources
+      previous = Thread.current[:rbplot_restricted_maps]
+      Thread.current[:rbplot_restricted_maps] = true
+      yield
+    ensure
+      Thread.current[:rbplot_restricted_maps] = previous
+    end
+
+    def unrestricted
+      previous = Thread.current[:rbplot_restricted_maps]
+      Thread.current[:rbplot_restricted_maps] = false
+      yield
+    ensure
+      Thread.current[:rbplot_restricted_maps] = previous
+    end
+
+    def restricted_sources?
+      Thread.current[:rbplot_restricted_maps] == true
+    end
+
     # Returns an Array of Feature (rings are [[lon, lat], ...] outer rings).
     def features(map, key: nil, worldview: nil, detail: nil)
+      map = map.scrub("\uFFFD") if map.is_a?(String) && !map.valid_encoding?
       name = bundled_name(map)
       if name
         view = normalize_worldview(worldview.nil? ? Rbplot.config.worldview : worldview)
@@ -4573,7 +5763,13 @@ module Rbplot
         return @cache[[name, view, level]] ||= build_bundled(name, view, level)
       end
       if (reg = map.respond_to?(:to_sym) && @registry[map.to_sym])
-        return @cache[[:registered, map.to_sym]] ||= load_source(reg[:source], key || reg[:key])
+        # The app registered this source, so it may be a file even while specs are restricted.
+        return @cache[[:registered, map.to_sym]] ||= unrestricted { load_source(reg[:source], key || reg[:key]) }
+      end
+      if restricted_sources? && map.is_a?(String) && !map.lstrip.start_with?("{")
+        raise InvalidDataError, "map: #{map[0, 60].inspect} is not a bundled or registered map. Chart specs cannot " \
+                                "read files: register it in Ruby with Rbplot::Geo.register(:name, path) and use " \
+                                "map: \"name\", or pass inline GeoJSON"
       end
 
       load_source(map, key)
@@ -4581,7 +5777,7 @@ module Rbplot
 
     def bundled_name(map)
       return map if map.is_a?(Symbol) && BUNDLED.include?(map)
-      return map.to_sym if map.is_a?(String) && BUNDLED.include?(map.to_sym) && !File.exist?(map)
+      return map.to_sym if map.is_a?(String) && BUNDLED.include?(map.to_sym) && (restricted_sources? || !File.exist?(map))
 
       nil
     end
@@ -4807,7 +6003,13 @@ module Rbplot
     def load_geojson(source, key)
       data = case source
              when Hash then source
-             when String then JSON.parse(File.exist?(source) ? File.read(source, encoding: "UTF-8") : source)
+             when String
+               begin
+                 JSON.parse(!restricted_sources? && File.exist?(source) ? File.read(source, encoding: "UTF-8") : source)
+               rescue JSON::ParserError
+                 # Never echo the input: it may be the contents of a file.
+                 raise InvalidDataError, "map: is not valid GeoJSON"
+               end
              else raise InvalidDataError, "map: must be :world, :india, :usa, a registered name, a GeoJSON Hash, JSON string or path, or a .shp path"
              end
       data = deep_stringify(data)
@@ -4827,6 +6029,8 @@ module Rbplot
                .compact.map { |k| k.to_s.downcase }.uniq
         Feature.new(name: name.to_s, keys: keys, rings: polys.map { |p| p.first.map { |lon, lat| [lon.to_f, lat.to_f] } })
       end
+    rescue NoMethodError, TypeError, ArgumentError, FloatDomainError, RangeError => e
+      raise InvalidDataError, "map: GeoJSON is malformed (#{e.class})"
     end
 
     # A single map in rbplot's own compact format (as written by script/build_map_packs.rb).
@@ -4877,6 +6081,7 @@ module Rbplot
     end
 
     def default_projection(map)
+      map = map.scrub("\uFFFD") if map.is_a?(String) && !map.valid_encoding?
       bundled_name(map) == :world ? :equal_earth : :mercator
     end
   end
@@ -4887,8 +6092,9 @@ module Rbplot
       attr_reader :cmap, :vmin, :vmax, :matched, :unmatched
 
       def initialize(features, values, projection:, cmap: :viridis, vmin: nil, vmax: nil, missing_color: nil,
-                     edgecolor: nil, edgewidth: 0.5, label: nil, zorder: 2, alpha: 1.0, format: :auto)
+                     edgecolor: nil, edgewidth: 0.5, label: nil, zorder: 2, alpha: 1.0, format: :auto, basemap: false)
         super(zorder: zorder, alpha: alpha, label: label)
+        @basemap = basemap
         @projection = projection
         @cmap = cmap.to_sym
         @missing_color = missing_color
@@ -4909,12 +6115,13 @@ module Rbplot
         @vmax = (vmax || found.max || 1.0).to_f
       end
 
+      # A basemap (regions drawn under other map layers) has no colour scale.
       def colormapped?
-        true
+        !@basemap
       end
 
       def auto_colorbar?
-        true
+        !@basemap
       end
 
       def data_bounds
@@ -4934,7 +6141,7 @@ module Rbplot
       def interactive_points(transform)
         @features.filter_map do |f|
           ring = f[:rings].max_by(&:length)
-          next unless ring
+          next if ring.nil? || ring.empty?
 
           cx = ring.sum(&:first) / ring.length
           cy = ring.sum(&:last) / ring.length
@@ -5711,7 +6918,7 @@ module Rbplot
           val = @values[i]
           base = @base_offsets[i]
           top_val = base + val
-          next unless val.finite? && base.finite?
+          next unless val.finite? && base.finite? && pos.to_f.finite?
 
           # Log value axes have no zero: bars start at the bottom of the axis instead.
           value_scale = @orientation == :horizontal ? transform.xscale : transform.yscale
@@ -5731,6 +6938,8 @@ module Rbplot
             x0, y0 = transform.data_to_px(pos - half, base)
             x1, y1 = transform.data_to_px(pos + half, top_val)
           end
+
+          next unless x0.finite? && x1.finite? && y0.finite? && y1.finite?
 
           rx = [x0, x1].min
           ry = [y0, y1].min
@@ -5955,9 +7164,35 @@ module Rbplot
     class HistogramSeries < Base
       attr_reader :edges, :counts, :color, :edgecolor
 
+      def finish_counts(raw_counts, total, density, cumulative)
+        if cumulative
+          running = 0
+          raw_counts = raw_counts.map { |c| running += c }
+        end
+        @counts = if density
+                    raw_counts.each_with_index.map do |c, i|
+                      w = @edges[i + 1] - @edges[i]
+                      w > 0 ? c / (total * w) : 0.0
+                    end
+                  else
+                    raw_counts.map(&:to_f)
+                  end
+      end
+      private :finish_counts
+
       def initialize(values, color:, bins: :auto, range: nil, density: false, cumulative: false,
-                     edgecolor: "#ffffff", edgewidth: 1.0, alpha: 0.85, label: nil, zorder: 2, tooltips: true)
+                     edgecolor: "#ffffff", edgewidth: 1.0, alpha: 0.85, label: nil, zorder: 2, tooltips: true,
+                     binned: nil)
         super(zorder: zorder, alpha: alpha, label: label)
+        if binned # counts computed elsewhere (SQL.histogram)
+          @edges = binned[:edges].map(&:to_f)
+          finish_counts(binned[:counts].map(&:to_i), binned[:counts].sum.to_f, density, cumulative)
+          @color = Color.resolve(color)
+          @edgecolor = edgecolor ? Color.resolve(edgecolor) : nil
+          @edgewidth = edgewidth.to_f
+          @tooltips = tooltips
+          return
+        end
         arr = Data.to_array(values).compact.map(&:to_f).select(&:finite?)
         raise InvalidDataError, "Histogram requires at least one finite value" if arr.empty?
 
@@ -5992,20 +7227,7 @@ module Rbplot
           raw_counts[bin_i] += 1
         end
 
-        if cumulative
-          running = 0
-          raw_counts = raw_counts.map { |c| running += c }
-        end
-
-        total = arr.length.to_f
-        @counts = if density
-                    raw_counts.each_with_index.map do |c, i|
-                      w = @edges[i + 1] - @edges[i]
-                      w > 0 ? c / (total * w) : 0.0
-                    end
-                  else
-                    raw_counts.map(&:to_f)
-                  end
+        finish_counts(raw_counts, arr.length.to_f, density, cumulative)
 
         @color = Color.resolve(color)
         @edgecolor = edgecolor ? Color.resolve(edgecolor) : nil
@@ -6175,10 +7397,14 @@ module Rbplot
 
       def initialize(datasets, positions: nil, color:, median_color: "#f59e0b",
                      edgecolor: "#1e293b", width: 0.45, whis: 1.5, alpha: 0.85,
-                     showfliers: true, zorder: 3)
+                     showfliers: true, zorder: 3, stats: nil)
         super(zorder: zorder, alpha: alpha)
-        list = datasets.first.is_a?(Array) ? datasets : [datasets]
-        @stats = list.map { |ds| Data.boxplot_stats(ds, whis: whis) }
+        @stats = if stats # computed elsewhere (SQL.box_stats)
+                   stats
+                 else
+                   list = datasets.first.is_a?(Array) ? datasets : [datasets]
+                   list.map { |ds| Data.boxplot_stats(ds, whis: whis) }
+                 end
         @positions = positions ? positions.map(&:to_f) : (1..@stats.length).map(&:to_f)
         @color = color.is_a?(Array) ? color.map { |c| Color.resolve(c) } : Color.resolve(color)
         @median_color = Color.resolve(median_color)
@@ -6451,6 +7677,10 @@ module Rbplot
         else
           v = Data.to_array(err).map { |x| x.to_f.abs }
           [v, v]
+        end.tap do |lo, hi|
+          unless lo.length == n && hi.length == n
+            raise InvalidDataError, "error bars need one value per point (#{n}), got #{lo.length}"
+          end
         end
       end
     end
@@ -6460,7 +7690,7 @@ module Rbplot
       attr_reader :matrix, :nrows, :ncols, :cmap, :vmin, :vmax, :annotate, :fmt
 
       def initialize(matrix, cmap: :viridis, vmin: nil, vmax: nil,
-                     annotate: false, fmt: "%.2f", alpha: 1.0, zorder: 1)
+                     annotate: false, fmt: :auto, alpha: 1.0, zorder: 1)
         super(zorder: zorder, alpha: alpha)
         @matrix = Data.to_matrix(matrix)
         raise InvalidDataError, "Heatmap requires a non-empty 2D array" if @matrix.empty? || @matrix.first.empty?
@@ -6507,7 +7737,14 @@ module Rbplot
 
             if @annotate
               text_color = Color.accessible_text_on(fill)
-              label_str = @fmt ? format(@fmt, val) : Ticker.trim_float(val, 2)
+              label_str = if @fmt == :auto
+                            whole = @matrix.flatten.compact.all? { |v| v.to_f.finite? && v.to_f == v.to_f.round }
+                            whole ? val.round.to_s : format("%.2f", val)
+                          elsif @fmt
+                            format(@fmt, val)
+                          else
+                            Ticker.trim_float(val, 2)
+                          end
               font_sz = [[rw, rh].min * 0.28, 12.0].min.clamp(8.0, 12.0)
               renderer.draw_text(
                 rx + rw / 2.0, ry + rh / 2.0, label_str,
@@ -7331,9 +8568,13 @@ module Rbplot
     class HexbinSeries < Base
       attr_reader :x, :y, :gridsize, :cmap, :vmin, :vmax, :bins
 
+      # regular: true lays the hexagons out in data units (rows dx * sqrt(3) apart), so they are
+      # regular on equal-aspect axes such as maps; the default fits gridsize hexagons across
+      # the plot whatever the aspect.
       def initialize(x, y, c: nil, gridsize: 16, cmap: :viridis, mincnt: 1,
-                     edgecolor: nil, edgewidth: 0.5, alpha: 0.95, zorder: 2)
+                     edgecolor: nil, edgewidth: 0.5, alpha: 0.95, zorder: 2, regular: false)
         super(zorder: zorder, alpha: alpha)
+        @regular = regular
         @x = Data.to_array(x).map(&:to_f)
         @y = Data.to_array(y).map(&:to_f)
         raise InvalidDataError, "hexbin requires equal-length x and y arrays" unless @x.length == @y.length
@@ -7371,6 +8612,11 @@ module Rbplot
         span = (@vmax - @vmin).abs < 1e-12 ? 1.0 : (@vmax - @vmin)
         # Pixel hex radius so hexagons are perfectly regular on screen
         r_px = box[:width] / (@gridsize * Math.sqrt(3.0))
+        if @regular
+          x0, = transform.data_to_px(0.0, 0.0)
+          x1, = transform.data_to_px(@dx, 0.0)
+          r_px = (x1 - x0).abs / Math.sqrt(3.0)
+        end
         stroke_col = @edgecolor || transform.theme.axes_facecolor
 
         @bins.each_value do |bin|
@@ -7404,7 +8650,8 @@ module Rbplot
         yspan = (ymax - ymin).abs < 1e-12 ? 1.0 : (ymax - ymin)
 
         dx = xspan / @gridsize.to_f
-        dy = yspan / (@gridsize * 0.72).to_f
+        dy = @regular ? dx * Math.sqrt(3.0) : yspan / (@gridsize * 0.72).to_f
+        @dx = dx
 
         @x.each_with_index do |xv, i|
           yv = @y[i]
@@ -7467,6 +8714,9 @@ module Rbplot
           @y = Data.to_array(y).map(&:to_f)
           @u = Data.to_array(u).map(&:to_f)
           @v = Data.to_array(v).map(&:to_f)
+        end
+        unless [@y, @u, @v].all? { |a| a.length == @x.length }
+          raise InvalidDataError, "quiver needs x, y, u and v of the same length (got #{[@x, @y, @u, @v].map(&:length).join(', ')})"
         end
 
         @mags = @u.each_with_index.map { |uv, i| Math.hypot(uv, @v[i]) }
@@ -7664,6 +8914,8 @@ module Rbplot
             cx = group_left + (j + 0.5) * slot_w
             x0, y0 = transform.data_to_px(cx - bar_w / 2.0, 0.0)
             x1, y1 = transform.data_to_px(cx + bar_w / 2.0, val)
+            next unless x0.finite? && x1.finite? && y0.finite? && y1.finite?
+
             rx = [x0, x1].min
             ry = [y0, y1].min
             rw = (x1 - x0).abs
@@ -7844,6 +9096,7 @@ module Rbplot
         end
         @yrange = [yrange[0].to_f, yrange[1].to_f]
         @colors = color.is_a?(Array) ? color.map { |c| Color.resolve(c) } : [Color.resolve(color)]
+        raise InvalidStyleError, "broken_barh color: list is empty" if @colors.empty?
         @edgecolor = edgecolor ? Color.resolve(edgecolor) : nil
         @edgewidth = edgewidth.to_f
         @bar_labels = bar_labels
@@ -8112,8 +9365,10 @@ module Rbplot
 
       attr_reader :cmap, :vmin, :vmax, :weeks, :cells
 
+      attr_reader :holidays
+
       def initialize(date_counts, cmap: :greens, empty_color: nil, gap: 0.14, rx: 2.0,
-                     alpha: 0.96, zorder: 2, tooltips: true)
+                     alpha: 0.96, zorder: 2, tooltips: true, holidays: nil)
         super(zorder: zorder, alpha: alpha)
         raise InvalidDataError, "calendar_heatmap requires a non-empty { Date => value } Hash" unless date_counts.is_a?(Hash) && !date_counts.empty?
 
@@ -8124,6 +9379,7 @@ module Rbplot
         end
 
         min_d, max_d = normalized.keys.minmax
+        @holidays = Fiscal.holidays(holidays, (min_d.year..max_d.year).to_a)
         # Align start to Sunday of first week, end to Saturday of last week
         @start_date = min_d - min_d.wday
         @end_date = max_d + (6 - max_d.wday)
@@ -8193,10 +9449,12 @@ module Rbplot
 
           x0, y0 = transform.data_to_px(cell[:col] - half, cell[:row] - half)
           x1, y1 = transform.data_to_px(cell[:col] + half, cell[:row] + half)
-          tip = @tooltips ? "#{cell[:date].strftime('%b %d, %Y')}: #{Ticker.trim_float(v, 2)}" : nil
+          holiday = @holidays[cell[:date]]
+          tip = @tooltips ? "#{cell[:date].strftime('%b %d, %Y')}#{holiday ? " (#{holiday})" : ''}: #{Ticker.trim_float(v, 2)}" : nil
           renderer.draw_rect(
             [x0, x1].min, [y0, y1].min, (x1 - x0).abs, (y1 - y0).abs,
-            fill: fill, stroke: nil, alpha: @alpha, rx: @rx, tooltip: tip
+            fill: fill, stroke: holiday ? t.text_color : nil, stroke_width: holiday ? 1.4 : 0.0,
+            alpha: @alpha, rx: @rx, tooltip: tip
           )
         end
       end
@@ -8779,11 +10037,16 @@ module Rbplot
 
       def normalize_cohorts(cohorts)
         cohorts.map do |k, v|
-          if v.is_a?(Hash)
-            { label: k.to_s, size: v[:size] || v["size"], values: Array(v[:values] || v["values"]) }
-          else
-            { label: k.to_s, size: nil, values: Array(v) }
+          row = if v.is_a?(Hash)
+                  { label: k.to_s, size: v[:size] || v["size"], values: Array(v[:values] || v["values"]) }
+                else
+                  { label: k.to_s, size: nil, values: Array(v) }
+                end
+          unless row[:values].all? { |x| x.nil? || x.is_a?(Numeric) }
+            raise InvalidDataError, "cohort #{row[:label].inspect}: values must be numbers or nil"
           end
+
+          row
         end
       end
     end
@@ -8878,7 +10141,7 @@ module Rbplot
       private
 
       def normalize_metric(m)
-        actual = (m[:actual] || m["actual"]).to_f
+        actual = (m[:actual] || m["actual"] || m[:value] || m["value"]).to_f
         target = m[:target] || m["target"]
         target_f = target ? target.to_f : nil
         ranges = Array(m[:ranges] || m["ranges"]).map(&:to_f)
@@ -10015,8 +11278,22 @@ module Rbplot
         (x_ticks.length.to_f / max_visible).ceil
       end
 
+      # Integer stride for y-tick labels so dense ones (a 60-row heatmap) never overlap vertically.
+      def compute_ytick_label_stride(y_ticks, plot_height)
+        return 1 if y_ticks.length <= 2
+
+        tick_sz = inset? ? [theme.tick_size * 0.82, 8.5].max : theme.tick_size
+        max_visible = [(plot_height / (tick_sz * 1.35)).floor, 2].max
+        return 1 if y_ticks.length <= max_visible
+
+        (y_ticks.length.to_f / max_visible).ceil
+      end
+
       def apply_aspect_ratio(box, xlim, ylim, aspect)
-        ratio = aspect == :equal ? 1.0 : aspect.to_f
+        ratio = if aspect.to_s == "equal" then 1.0
+                elsif aspect.is_a?(Numeric) then aspect.to_f
+                else return box # :auto and anything else
+                end
         return box if ratio <= 0 || !ratio.finite?
 
         dx = (xlim[1] - xlim[0]).abs
@@ -10069,6 +11346,8 @@ module Rbplot
         max_y = box[:y] + box[:height] - 7.0
         min_gap = 14.5
 
+        max_y = min_y if max_y < min_y # a plot area shorter than two labels
+        anchors = anchors.select { |a| a[:y].finite? }
         items = anchors.map { |a| a.merge(label_y: a[:y].clamp(min_y, max_y)) }.sort_by { |a| a[:label_y] }
 
         14.times do
@@ -10379,7 +11658,7 @@ module Rbplot
 
         Artist::Projection3D::BoxRenderer.draw_cube(
           renderer, t3d,
-          xlabel: @xlabel, ylabel: @ylabel, zlabel: @zlabel,
+          xlabel: display_xlabel, ylabel: display_ylabel, zlabel: @zlabel,
           font_family: active_font_family
         )
 
@@ -10571,7 +11850,7 @@ module Rbplot
 
         renderer.with_group("rp-xaxis") do
           x_stride = compute_xtick_label_stride(x_ticks, transform, box[:width])
-          date_labels = transform.xscale.is_a?(Scale::DateTime) ? Ticker.datetime_labels(x_ticks, tz: @time_zone) : nil
+          date_labels = transform.xscale.is_a?(Scale::DateTime) ? Ticker.datetime_labels(x_ticks, tz: @time_zone, fiscal_start: fiscal_start_month, fiscal_label: @fiscal_year_label) : nil
           x_ticks.each_with_index do |xv, i|
             next unless transform.xscale.valid_value?(xv)
 
@@ -10594,6 +11873,7 @@ module Rbplot
 
         left_vis = @spines[:left][:visible].nil? ? t.spines_visible[:left] : @spines[:left][:visible]
         renderer.with_group("rp-yaxis") do
+          y_stride = compute_ytick_label_stride(y_ticks, box[:height])
           y_ticks.each_with_index do |yv, i|
             next unless transform.yscale.valid_value?(yv)
 
@@ -10603,7 +11883,7 @@ module Rbplot
             if left_vis
               renderer.draw_line(x0 - t.tick_length, py, x0, py, stroke: t.spine_color, stroke_width: 0.9)
             end
-            next if @hide_yticklabels
+            next if @hide_yticklabels || (y_stride > 1 && (i % y_stride) != 0)
 
             lbl = (@custom_yticklabels && @custom_yticklabels[i]) || transform.format_y(yv)
             renderer.draw_text(x0 - t.tick_length - 4.0, py, lbl, color: t.axis_color, size: tick_sz,
@@ -10666,19 +11946,19 @@ module Rbplot
 
       def draw_axis_labels(renderer, box, left_pad = nil)
         t = theme
-        if !@hide_xticklabels && @xlabel && !@xlabel.empty?
+        if !@hide_xticklabels && display_xlabel && !display_xlabel.empty?
           lx = box[:x] + box[:width] / 2.0
           ly = box[:y] + box[:height] + (@xtick_rotation.abs > 10.0 ? 52.0 : 36.0)
-          renderer.draw_text(lx, ly, @xlabel, color: t.text_color, size: t.label_size,
+          renderer.draw_text(lx, ly, display_xlabel, color: t.text_color, size: t.label_size,
                              weight: 500, anchor: :middle, family: active_font_family)
         end
 
-        return unless !@hide_yticklabels && @ylabel && !@ylabel.empty?
+        return unless !@hide_yticklabels && display_ylabel && !display_ylabel.empty?
 
         offset = left_pad ? [left_pad - 14.0, 42.0].max : 48.0
         lx = box[:x] - offset
         ly = box[:y] + box[:height] / 2.0
-        renderer.draw_text(lx, ly, @ylabel, color: t.text_color, size: t.label_size,
+        renderer.draw_text(lx, ly, display_ylabel, color: t.text_color, size: t.label_size,
                            weight: 500, anchor: :middle, rotate: -90, family: active_font_family)
       end
 
@@ -11048,10 +12328,12 @@ module Rbplot
 
       HOWS = %i[log linear eq_hist].freeze
 
-      def initialize(x, y, kind: :points, how: :log, cmap: :viridis, spread: 0, label: nil, zorder: 2, alpha: 1.0)
+      def initialize(x, y, kind: :points, how: :log, cmap: :viridis, spread: 0, label: nil, zorder: 2, alpha: 1.0,
+                     sql: nil)
         super(zorder: zorder, alpha: alpha, label: label)
-        @x = Data.to_array(x).map { |v| v.nil? ? Float::NAN : v.to_f }
-        @y = Data.to_array(y).map { |v| v.nil? ? Float::NAN : v.to_f }
+        @sql = sql # { relation:, x:, y: }: counts come from a GROUP BY at draw time
+        @x = sql ? [] : Data.to_array(x).map { |v| v.nil? ? Float::NAN : v.to_f }
+        @y = sql ? [] : Data.to_array(y).map { |v| v.nil? ? Float::NAN : v.to_f }
         raise InvalidDataError, "datashade needs x and y of equal length" unless @x.length == @y.length
         raise InvalidStyleError, "how must be one of #{HOWS.join(', ')}" unless HOWS.include?(how.to_sym)
 
@@ -11067,8 +12349,8 @@ module Rbplot
       end
 
       def compute_bounds
-        xmin, xmax = Data.finite_minmax(@x)
-        ymin, ymax = Data.finite_minmax(@y)
+        xmin, xmax = @sql ? SQL.minmax(@sql[:relation], @sql[:x]) : Data.finite_minmax(@x)
+        ymin, ymax = @sql ? SQL.minmax(@sql[:relation], @sql[:y]) : Data.finite_minmax(@y)
         return nil if xmin.nil? || ymin.nil?
 
         { xmin: xmin, xmax: xmax, ymin: ymin, ymax: ymax }
@@ -11085,10 +12367,18 @@ module Rbplot
         s = renderer.supports_images? ? renderer.raster_scale.to_f : 1.0
         w = (box[:width] * s).ceil
         h = (box[:height] * s).ceil
-        return if draw_native(renderer, transform, box, s, w, h)
+        return if !@sql && draw_native(renderer, transform, box, s, w, h)
 
-        counts = Array.new(w * h, 0)
-        aggregate(counts, w, h, s, box, transform)
+        if @sql
+          raise InvalidStyleError, "datashade from SQL needs linear axes" unless transform.linear_params
+
+          xlim = transform.xlim.minmax
+          ylim = transform.ylim.minmax
+          counts = SQL.bin2d(@sql[:relation], @sql[:x], @sql[:y], xlim: xlim, ylim: ylim, width: w, height: h)
+        else
+          counts = Array.new(w * h, 0)
+          aggregate(counts, w, h, s, box, transform)
+        end
         spread!(counts, w, h) if @spread.positive?
         image = shade(counts, w, h)
 
@@ -11664,6 +12954,14 @@ module Rbplot
           default_w = polar? ? (2.0 * Math::PI / [norm[:values].length, 1].max * 0.82) : 0.68
           resolved_width = first_present(width, bar_width) || default_w
         end
+        if norm[:temporal] && !polar?
+          # On a date axis width is a fraction of the gap between bars (default 0.8).
+          gaps = positions.sort.each_cons(2).map { |p0, p1| p1 - p0 }.select(&:positive?).sort
+          gap = gaps.empty? ? 86_400.0 : gaps[gaps.length / 2]
+          frac = first_present(width, bar_width)
+          resolved_width = gap * (frac ? frac.to_f.clamp(0.05, 1.0) : 0.8)
+          apply_data_axis_hints!(norm)
+        end
 
         if norm[:labels] && !polar?
           @custom_xticks = positions
@@ -11770,15 +13068,19 @@ module Rbplot
       end
       alias stacked_bar_z! stacked_bar_z
 
+      #   ax.hist(values, bins: 30)
+      #   ax.hist(Order.all, column: :total)   # counted in the database (Rbplot::SQL)
       def hist(values, bins: :auto, range: nil, density: false, cumulative: false,
                color: :default, edgecolor: nil, edgewidth: 1.0,
-               alpha: 0.85, label: nil, zorder: 2, tooltips: true)
+               alpha: 0.85, label: nil, zorder: 2, tooltips: true, column: nil)
         resolved_color = (color == :default || color.nil?) ? next_color : color
         resolved_edge = edgecolor.nil? ? theme.axes_facecolor : edgecolor
+        binned = SQL.histogram(values, column, bins: bins, range: range) if column && SQL.relation?(values)
+        self.xlabel ||= column.to_s.tr("_", " ").capitalize if binned
         artist = Artist::HistogramSeries.new(
           values, color: resolved_color, bins: bins, range: range, density: density,
           cumulative: cumulative, edgecolor: resolved_edge, edgewidth: edgewidth,
-          alpha: alpha, label: label, zorder: zorder, tooltips: tooltips
+          alpha: alpha, label: label, zorder: zorder, tooltips: tooltips, binned: binned
         )
         @series << artist
         artist
@@ -11801,10 +13103,19 @@ module Rbplot
       end
       alias area fill_between
 
+      #   ax.boxplot({ "a" => [...], "b" => [...] })
+      #   ax.boxplot(Order.all, column: :total, by: :plan)   # quantiles in the database
       def boxplot(datasets, labels: nil, positions: nil, color: :default,
                   median_color: "#d97706", edgecolor: nil, width: 0.45,
-                  whis: 1.5, showfliers: true, alpha: 0.85, zorder: 3)
-        if datasets.is_a?(Hash)
+                  whis: 1.5, showfliers: true, alpha: 0.85, zorder: 3, column: nil, by: nil)
+        stats = nil
+        if column && SQL.relation?(datasets)
+          groups = SQL.box_stats(datasets, column, by: by, whis: whis)
+          stats = groups.map(&:last)
+          labels ||= by ? groups.map { |k, _| k.to_s } : nil
+          datasets = []
+          self.ylabel ||= column.to_s.tr("_", " ").capitalize
+        elsif datasets.is_a?(Hash)
           labels ||= datasets.keys.map(&:to_s)
           datasets = datasets.values
         end
@@ -11813,7 +13124,7 @@ module Rbplot
         artist = Artist::BoxPlotSeries.new(
           datasets, positions: positions, color: resolved_color, median_color: median_color,
           edgecolor: resolved_edge, width: width, whis: whis, showfliers: showfliers,
-          alpha: alpha, zorder: zorder
+          alpha: alpha, zorder: zorder, stats: stats
         )
         if labels
           @custom_xticks = artist.positions
@@ -11863,7 +13174,7 @@ module Rbplot
 
       def heatmap(matrix, cmap: :viridis, vmin: nil, vmax: nil,
                   xticklabels: nil, yticklabels: nil,
-                  annotate: false, fmt: "%.2f", colorbar: true,
+                  annotate: false, fmt: :auto, colorbar: true,
                   colorbar_label: nil, alpha: 1.0, zorder: 1)
         artist = Artist::HeatmapSeries.new(
           matrix, cmap: cmap, vmin: vmin, vmax: vmax,
@@ -11991,10 +13302,18 @@ module Rbplot
       #   ax.datashade(xs, ys)                         # millions of points
       #   ax.datashade(ts, values, kind: :line)        # many overlapping series (NaN breaks lines)
       #   how: :log (default) | :linear | :eq_hist
-      def datashade(x_vals, y_vals, kind: :points, how: :log, cmap: :viridis, spread: 0,
-                    colorbar: false, colorbar_label: "Count", label: nil, alpha: 1.0, zorder: 2)
-        artist = Artist::DatashadeSeries.new(x_vals, y_vals, kind: kind, how: how, cmap: cmap,
+      #   ax.datashade(Ride.all, x: :lng, y: :lat)    # binned in the database (Rbplot::SQL)
+      def datashade(x_vals, y_vals = nil, kind: :points, how: :log, cmap: :viridis, spread: 0,
+                    colorbar: false, colorbar_label: "Count", label: nil, alpha: 1.0, zorder: 2, x: nil, y: nil)
+        sql = SQL.relation?(x_vals) && x && y ? { relation: x_vals, x: x, y: y } : nil
+        raise InvalidDataError, "datashade needs x and y values (or a relation with x: and y: columns)" if sql.nil? && y_vals.nil?
+
+        artist = Artist::DatashadeSeries.new(x_vals, y_vals, kind: kind, how: how, cmap: cmap, sql: sql,
                                                              spread: spread, label: label, alpha: alpha, zorder: zorder)
+        if sql
+          self.xlabel ||= x.to_s.tr("_", " ").capitalize
+          self.ylabel ||= y.to_s.tr("_", " ").capitalize
+        end
         @colorbar_config = { visible: true, label: colorbar_label, cmap: artist.cmap, vmin: 0, vmax: 1 } if colorbar
         @series << artist
         artist
@@ -12002,10 +13321,10 @@ module Rbplot
 
       def hexbin(x_vals, y_vals, c: nil, gridsize: 16, cmap: :viridis, mincnt: 1,
                  edgecolor: nil, edgewidth: 0.5, colorbar: true, colorbar_label: nil,
-                 alpha: 0.95, zorder: 2)
+                 alpha: 0.95, zorder: 2, regular: false)
         artist = Artist::HexbinSeries.new(
           x_vals, y_vals, c: c, gridsize: gridsize, cmap: cmap, mincnt: mincnt,
-          edgecolor: edgecolor, edgewidth: edgewidth, alpha: alpha, zorder: zorder
+          edgecolor: edgecolor, edgewidth: edgewidth, alpha: alpha, zorder: zorder, regular: regular
         )
         if colorbar
           @colorbar_config = { visible: true, label: colorbar_label, cmap: artist.cmap,
@@ -12263,11 +13582,13 @@ module Rbplot
         artist
       end
 
+      #   holidays: :in (India's fixed national holidays), { date => "name" } or [dates]: outlined.
       def calendar_heatmap(date_counts, cmap: :greens, empty_color: nil, gap: 0.14, rx: 2.0,
-                           colorbar: true, colorbar_label: nil, alpha: 0.96, zorder: 2, tooltips: true)
+                           colorbar: true, colorbar_label: nil, alpha: 0.96, zorder: 2, tooltips: true,
+                           holidays: nil)
         artist = Artist::CalendarHeatmapSeries.new(
           date_counts, cmap: cmap, empty_color: empty_color, gap: gap, rx: rx,
-          alpha: alpha, zorder: zorder, tooltips: tooltips
+          alpha: alpha, zorder: zorder, tooltips: tooltips, holidays: holidays
         )
         @x_margin = 0.0
         @y_margin = 0.0
@@ -12572,7 +13893,753 @@ module Rbplot
   end
 end
 
+# ---- rbplot/artist/axes/model_plots.rb
+
+module Rbplot
+  class Axes
+    # Plots for models and studies: coefficients, forest plots, partial dependence,
+    # survival curves, Q-Q and Bland-Altman plots, forecasts and anomalies. Each is
+    # composed from the primitive series, so every backend draws it.
+    module ModelPlots
+      # Coefficient plot: estimates with confidence intervals, one row each, first on top.
+      #   ax.coefplot({ "age" => [0.42, 0.08], "income" => { estimate: 1.1, lower: 0.7, upper: 1.5 } })
+      # Values: [estimate, standard_error], [estimate, lower, upper], or a Hash with
+      # :estimate and :se, or :lower and :upper.
+      def coefplot(coefs, level: 0.95, null: 0.0, color: :default, label: nil, sort: false)
+        rows = coef_rows(coefs, level)
+        rows = rows.sort_by { |r| -r[1] } if sort
+        n = rows.length
+        ys = (0...n).map { |i| (n - i).to_f } # rows from 1 up, clear of the zero line
+        resolved = (color == :default || color.nil?) ? next_color : color
+        axvline(null, color: theme.zero_line_color, linestyle: :dashed) if null
+        errorbar(rows.map { |r| r[1] }, ys, xerr: [rows.map { |r| r[1] - r[2] }, rows.map { |r| r[3] - r[1] }],
+                 color: resolved, linestyle: :none, capsize: 0.0, markersize: 5.0, label: label)
+        @custom_yticks = ys
+        @custom_yticklabels = rows.map(&:first)
+        @y_margin = 0.12
+        self.xlabel ||= "Estimate (#{(level * 100).round}% interval)"
+        rows.to_h { |name, est, lo, hi| [name, { estimate: est, lower: lo, upper: hi }] }
+      end
+
+      # Forest plot: study estimates sized by weight, with an inverse-variance pooled
+      # estimate as a diamond underneath. Studies: { name => [estimate, se] }.
+      def forestplot(studies, level: 0.95, null: 0.0, pooled: true, color: :default, pooled_label: "Pooled")
+        names = studies.keys.map(&:to_s)
+        est = studies.values.map { |v| Array(v)[0].to_f }
+        ses = studies.values.map { |v| Array(v)[1].to_f }
+        raise InvalidDataError, "forestplot needs [estimate, standard_error] per study" if ses.any? { |s| s <= 0 }
+
+        pool = Stats.pooled(est, ses, level: level)
+        z = Stats.norm_ppf(0.5 + level / 2.0)
+        n = names.length
+        offset = pooled ? 2.5 : 1.0
+        ys = (0...n).map { |i| (n - 1 - i) + offset }
+        resolved = (color == :default || color.nil?) ? next_color : color
+        axvline(null, color: theme.zero_line_color, linestyle: :dashed) if null
+        errorbar(est, ys, xerr: ses.map { |s| z * s }, color: resolved, linestyle: :none, capsize: 0.0,
+                          marker: :none, elinewidth: 1.4)
+        scatter(est, ys, color: resolved, marker: :solid_square, size: pool[:weights].map { |w| 3.0 + 9.0 * Math.sqrt(w) },
+                         alpha: 0.95, tooltips: false)
+        ticks = ys.dup
+        labels = names.dup
+        if pooled
+          fill([pool[:lower], pool[:estimate], pool[:upper], pool[:estimate]], [1.0, 1.32, 1.0, 0.68],
+               color: theme.text_color, alpha: 0.9)
+          ticks << 1.0
+          labels << pooled_label
+        end
+        @custom_yticks = ticks
+        @custom_yticklabels = labels
+        @y_margin = 0.08
+        pool
+      end
+
+      # Partial dependence of a model's prediction on one feature, averaged over the data,
+      # with optional individual conditional expectation (ICE) lines.
+      #   ax.partial_dependence(model, rows, feature: 2)          # rows: Arrays, feature index
+      #   ax.partial_dependence(model, records, feature: :age)    # rows: Hashes, feature key
+      # The model must answer predict(rows) with one prediction per row.
+      def partial_dependence(model, rows, feature:, grid: 40, ice: false, ice_samples: 40, color: :default, label: nil)
+        data = rows.to_a
+        raise InvalidDataError, "partial_dependence needs rows" if data.empty?
+
+        values = data.map { |r| r[feature].to_f }.select(&:finite?)
+        lo, hi = values.minmax
+        gx = Array.new(grid) { |i| lo + (hi - lo) * i / (grid - 1).to_f }
+        set = ->(r, v) { r.is_a?(Hash) ? r.merge(feature => v) : r.dup.tap { |c| c[feature] = v } }
+        curves = gx.map { |v| Data.to_array(model.predict(data.map { |r| set.call(r, v) })).flatten.map(&:to_f) }
+        resolved = (color == :default || color.nil?) ? next_color : color
+        if ice
+          step = [data.length / ice_samples, 1].max
+          (0...data.length).step(step).first(ice_samples).each do |i|
+            plot(gx, curves.map { |c| c[i] }, color: resolved, alpha: 0.14, linewidth: 1.0)
+          end
+        end
+        mean = curves.map { |c| c.sum / c.length }
+        plot(gx, mean, color: resolved, linewidth: 2.6, label: label || "Partial dependence")
+        rug(values, color: theme.axis_color, alpha: 0.4) if respond_to?(:rug)
+        self.xlabel ||= feature.is_a?(Integer) ? "Feature #{feature}" : feature.to_s.tr("_", " ").capitalize
+        self.ylabel ||= "Prediction"
+        { x: gx, y: mean }
+      end
+
+      # Kaplan-Meier survival curves with log-log confidence bands and censoring ticks.
+      #   ax.kaplan_meier(days, died)                        # one curve
+      #   ax.kaplan_meier(days, died, groups: arm)            # one per group
+      def kaplan_meier(durations, events, groups: nil, ci: true, level: 0.95, censor_marks: true, label: nil)
+        d = Data.to_array(durations)
+        e = Data.to_array(events)
+        g = groups ? Data.to_array(groups).map(&:to_s) : Array.new(d.length, label || "Survival")
+        tables = {}
+        g.each_index.group_by { |i| g[i] }.sort.each do |name, idx|
+          table = Stats.kaplan_meier(idx.map { |i| d[i] }, idx.map { |i| e[i] }, level: level)
+          color = next_color
+          xs, ys, los, his = step_arrays(table)
+          fill_between(xs, his, los, color: color, alpha: 0.14, linewidth: 0) if ci
+          plot(xs, ys, color: color, linewidth: 2.2, label: name)
+          if censor_marks
+            cens = table.select { |r| r[:censored].positive? }
+            scatter(cens.map { |r| r[:time] }, cens.map { |r| r[:survival] }, color: color, marker: :plus, size: 5.0,
+                                                                              tooltips: false)
+          end
+          tables[name] = table
+        end
+        set_ylim(0, 1.02)
+        self.yformatter = :percent
+        self.ylabel ||= "Survival"
+        self.xlabel ||= "Time"
+        tables
+      end
+
+      # Normal Q-Q plot with a reference line through the quartiles.
+      def qqplot(values, color: :default, line: true, label: nil)
+        xs, ys = Stats.qq(Data.to_array(values))
+        resolved = (color == :default || color.nil?) ? next_color : color
+        scatter(xs, ys, color: resolved, size: 3.6, label: label)
+        if line
+          q1x, q3x = Stats.norm_ppf(0.25), Stats.norm_ppf(0.75)
+          q1y, q3y = Stats.quantile(ys, 0.25), Stats.quantile(ys, 0.75)
+          slope = (q3y - q1y) / (q3x - q1x)
+          ends = [xs.first, xs.last]
+          plot(ends, ends.map { |x| q1y + slope * (x - q1x) }, color: theme.axis_color, linestyle: :dashed, linewidth: 1.4)
+        end
+        self.xlabel ||= "Theoretical quantiles"
+        self.ylabel ||= "Sample quantiles"
+        { theoretical: xs, sample: ys }
+      end
+
+      # Bland-Altman agreement plot of two measurement methods: difference against mean,
+      # with the mean difference and 95% limits of agreement.
+      def bland_altman(a, b, color: :default, label: nil)
+        pairs = Data.to_array(a).map(&:to_f).zip(Data.to_array(b).map(&:to_f)).select { |x, y| x.finite? && y.finite? }
+        raise InvalidDataError, "bland_altman needs at least 3 paired values" if pairs.length < 3
+
+        means = pairs.map { |x, y| (x + y) / 2.0 }
+        diffs = pairs.map { |x, y| x - y }
+        bias = diffs.sum / diffs.length
+        sd = Math.sqrt(diffs.sum { |v| (v - bias)**2 } / (diffs.length - 1))
+        lo = bias - 1.96 * sd
+        hi = bias + 1.96 * sd
+        resolved = (color == :default || color.nil?) ? next_color : color
+        scatter(means, diffs, color: resolved, size: 3.8, label: label)
+        axhline(bias, color: theme.text_color, linestyle: :solid, linewidth: 1.2)
+        axhline(lo, color: theme.axis_color, linestyle: :dashed)
+        axhline(hi, color: theme.axis_color, linestyle: :dashed)
+        right = means.max
+        text(right, hi, "+1.96 SD #{Ticker.trim_float(hi, 3)}", size: 9.5, ha: :right)
+        text(right, bias, "Mean #{Ticker.trim_float(bias, 3)}", size: 9.5, ha: :right)
+        text(right, lo, "-1.96 SD #{Ticker.trim_float(lo, 3)}", size: 9.5, ha: :right)
+        self.xlabel ||= "Mean of the two methods"
+        self.ylabel ||= "Difference"
+        { bias: bias, lower: lo, upper: hi, sd: sd }
+      end
+
+      # History plus a Holt-Winters forecast with a prediction band. x may be times or numbers;
+      # future x continues at the median spacing.
+      def forecast(x_vals, y_vals, horizon: 12, season: :auto, level: 0.95, color: :default, label: nil)
+        xs = Data.to_array(x_vals)
+        ys = Data.to_array(y_vals).map(&:to_f)
+        horizon = (horizon || 12).to_f
+        raise InvalidDataError, "forecast horizon must be 1 to 10,000 steps" unless horizon.finite? && horizon.between?(1, 10_000)
+
+        horizon = horizon.round
+        fit = Stats.holt_winters(ys, horizon: horizon, season: season || :auto, level: level || 0.95)
+        times = xs.first.is_a?(Time) || (defined?(::ActiveSupport::TimeWithZone) && xs.first.is_a?(::ActiveSupport::TimeWithZone))
+        num = xs.map { |v| times ? v.to_f : v.to_f }
+        steps = num.each_cons(2).map { |p, q| q - p }.sort
+        dt = steps[steps.length / 2] || 1.0
+        fx = (1..horizon).map { |h| num.last + h * dt }
+        fx = fx.map { |v| Time.at(v).utc } if times
+        resolved = (color == :default || color.nil?) ? next_color : color
+        plot(xs, ys, color: resolved, linewidth: 2.0, label: label || "Actual")
+        fill_between([xs.last] + fx, [ys.last] + fit[:upper], [ys.last] + fit[:lower], color: resolved, alpha: 0.16, linewidth: 0)
+        plot([xs.last] + fx, [ys.last] + fit[:forecast], color: resolved, linewidth: 2.0, linestyle: :dashed,
+                                                         label: "Forecast (#{(level * 100).round}%)")
+        fit.merge(x: fx)
+      end
+
+      # A series with its anomalies circled (robust z-score against a local trend).
+      def anomalies(x_vals, y_vals, window: 24, threshold: 3.5, color: :default, label: nil, anomaly_color: nil)
+        xs = Data.to_array(x_vals)
+        ys = Data.to_array(y_vals).map(&:to_f)
+        idx = Stats.anomalies(ys, window: window, threshold: threshold)
+        resolved = (color == :default || color.nil?) ? next_color : color
+        plot(xs, ys, color: resolved, linewidth: 1.8, label: label)
+        unless idx.empty?
+          scatter(idx.map { |i| xs[i] }, idx.map { |i| ys[i] }, color: anomaly_color || theme.color_at(1),
+                                                                 size: 6.0, label: "Anomaly", zorder: 5)
+        end
+        idx
+      end
+
+      private
+
+      def coef_rows(coefs, level)
+        z = Stats.norm_ppf(0.5 + level / 2.0)
+        coefs.map do |name, v|
+          est, lo, hi =
+            case v
+            when Hash
+              e = (v[:estimate] || v[:coef] || v["estimate"]).to_f
+              if v[:se] || v["se"]
+                se = (v[:se] || v["se"]).to_f
+                [e, e - z * se, e + z * se]
+              else
+                [e, (v[:lower] || v["lower"]).to_f, (v[:upper] || v["upper"]).to_f]
+              end
+            when Array
+              v.length >= 3 ? v.first(3).map(&:to_f) : [v[0].to_f, v[0].to_f - z * v[1].to_f, v[0].to_f + z * v[1].to_f]
+            else
+              [v.to_f, v.to_f, v.to_f]
+            end
+          [name.to_s, est, lo, hi]
+        end
+      end
+
+      # Survival table to step arrays (post-steps), for line and band.
+      def step_arrays(table)
+        xs = []
+        ys = []
+        los = []
+        his = []
+        table.each_with_index do |r, i|
+          if i.positive?
+            xs << r[:time]
+            prev = table[i - 1]
+            ys << prev[:survival]
+            los << prev[:lower]
+            his << prev[:upper]
+          end
+          xs << r[:time]
+          ys << r[:survival]
+          los << r[:lower]
+          his << r[:upper]
+        end
+        [xs, ys, los, his]
+      end
+    end
+  end
+end
+
+# ---- rbplot/artist/map_layers.rb
+
+module Rbplot
+  module Geo
+    module_function
+
+    # Signed shoelace area of a ring in projected units.
+    def ring_area(ring)
+      return 0.0 if ring.length < 3
+
+      sum = 0.0
+      ring.each_with_index do |(x0, y0), i|
+        x1, y1 = ring[(i + 1) % ring.length]
+        sum += x0 * y1 - x1 * y0
+      end
+      sum / 2.0
+    end
+
+    # Area of a feature's projected rings (even-odd: holes subtract).
+    def rings_area(rings)
+      rings.sum { |r| ring_area(r).abs }.then do |total|
+        holes = rings.select { |r| rings.any? { |o| !o.equal?(r) && inside_ring?(r.first, o) } }
+        total - 2 * holes.sum { |r| ring_area(r).abs }
+      end
+    end
+
+    # Area-weighted centroid of the largest ring (the mainland of a multipolygon).
+    def centroid(rings)
+      ring = rings.max_by { |r| ring_area(r).abs }
+      return nil unless ring
+
+      a = ring_area(ring)
+      return [ring.sum(&:first) / ring.length, ring.sum(&:last) / ring.length] if a.abs < 1e-12
+
+      cx = 0.0
+      cy = 0.0
+      ring.each_with_index do |(x0, y0), i|
+        x1, y1 = ring[(i + 1) % ring.length]
+        f = x0 * y1 - x1 * y0
+        cx += (x0 + x1) * f
+        cy += (y0 + y1) * f
+      end
+      [cx / (6 * a), cy / (6 * a)]
+    end
+
+    def inside_ring?(pt, ring)
+      x, y = pt
+      inside = false
+      j = ring.length - 1
+      ring.each_with_index do |(xi, yi), i|
+        xj, yj = ring[j]
+        inside = !inside if ((yi > y) != (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi).to_f + xi)
+        j = i
+      end
+      inside
+    end
+
+    # Even-odd point-in-feature test over all rings (so holes and lakes stay empty).
+    def inside?(pt, rings)
+      rings.count { |r| inside_ring?(pt, r) }.odd?
+    end
+
+    # `count` points spread uniformly at random inside a feature's rings.
+    def random_points(rings, count, rng)
+      outer = rings.map { |r| [r, ring_area(r).abs] }.reject { |_, a| a <= 0 }
+      total = outer.sum(&:last)
+      return [] if total <= 0 || count <= 0
+
+      bboxes = outer.map do |r, a|
+        xs = r.map(&:first)
+        ys = r.map(&:last)
+        [r, a, xs.min, xs.max, ys.min, ys.max]
+      end
+      out = []
+      tries = 0
+      while out.length < count && tries < count * 60
+        tries += 1
+        pick = rng.rand * total
+        _, _, x0, x1, y0, y1 = bboxes.find { |b| (pick -= b[1]) <= 0 } || bboxes.last
+        pt = [x0 + rng.rand * (x1 - x0), y0 + rng.rand * (y1 - y0)]
+        out << pt if inside?(pt, rings)
+      end
+      out
+    end
+
+    # Slippy-map tile servers (web mercator, 256 px tiles). Check each provider's usage policy:
+    # the OpenStreetMap servers are for light use and require the attribution shown.
+    TILE_PROVIDERS = {
+      osm: { url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+             attribution: "© OpenStreetMap contributors", maxzoom: 19 },
+      carto_light: { url: "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
+                     attribution: "© OpenStreetMap contributors © CARTO", maxzoom: 20, subdomains: "abcd" },
+      carto_dark: { url: "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
+                    attribution: "© OpenStreetMap contributors © CARTO", maxzoom: 20, subdomains: "abcd" }
+    }.freeze
+
+    # Tiles covering a mercator view [x0, x1, y0, y1] (degrees, as Geo.project(:mercator) gives)
+    # drawn `px_width` pixels wide: [[z, x, y, left, top, size_deg], ...], or [] when too many.
+    def tiles_for(view, px_width, maxzoom: 19, limit: 256)
+      x0, x1, y0, y1 = view
+      span = (x1 - x0).abs
+      return [] if span <= 0 || px_width <= 0
+
+      ppd = px_width / span
+      z = Math.log2([ppd * 360.0 / 256.0, 1e-9].max).ceil.clamp(0, maxzoom)
+      n = 2**z
+      deg = 360.0 / n
+      tx0 = ((x0 + 180) / deg).floor
+      tx1 = ((x1 + 180) / deg).ceil - 1 # a view ending on a tile edge does not need the next tile
+      ty0 = ((180 - y1) / deg).floor.clamp(0, n - 1)
+      ty1 = (((180 - y0) / deg).ceil - 1).clamp(0, n - 1)
+      return [] if (tx1 - tx0 + 1) * (ty1 - ty0 + 1) > limit
+
+      (ty0..ty1).flat_map do |ty|
+        (tx0..tx1).map { |tx| [z, tx % n, ty, tx * deg - 180, 180 - ty * deg, deg] }
+      end
+    end
+
+    def tile_url(template, z, x, y, subdomains: nil, retina: false)
+      s = subdomains.to_s.empty? ? "" : subdomains[(x + y) % subdomains.length]
+      template.gsub("{z}", z.to_s).gsub("{x}", x.to_s).gsub("{y}", y.to_s).gsub("{s}", s).gsub("{r}", retina ? "@2x" : "")
+    end
+  end
+
+  module Artist
+    # Slippy-map tiles under a mercator map (Axes#tiles). Drawn as images in SVG and in the
+    # interactive HTML/WebGL widgets, which fetch new tiles as you zoom and pan; PNG and PDF
+    # output leave them out (rbplot does not download anything while rendering).
+    class TileLayer < Base
+      attr_reader :template, :attribution, :maxzoom, :subdomains, :alpha
+
+      def initialize(template, attribution:, maxzoom: 19, subdomains: nil, opacity: 1.0, zorder: -1)
+        super(zorder: zorder, alpha: opacity, label: nil)
+        @template = template
+        @attribution = attribution
+        @maxzoom = maxzoom.to_i
+        @subdomains = subdomains
+      end
+
+      def data_bounds
+        nil
+      end
+
+      def legend_entries
+        []
+      end
+
+      def draw(renderer, transform)
+        return unless @visible
+
+        box = transform.plot_box
+        view = [transform.xlim[0], transform.xlim[1], transform.ylim[0], transform.ylim[1]].map(&:to_f)
+        if renderer.respond_to?(:draw_tiles)
+          renderer.draw_tiles(self, box, view, transform)
+        else
+          Fonts.warn_once(:tiles_static, "map tiles appear in SVG, HTML and WebGL output; #{renderer.class.name.split('::').last.sub('Backend', '')} output draws the map without them")
+        end
+        return if @attribution.to_s.empty?
+
+        renderer.draw_text(box[:x] + box[:width] - 4, box[:y] + box[:height] - 4, @attribution,
+                           color: renderer.figure&.theme&.caption_color || "#6b6b6b", size: 7.5, anchor: :end)
+      end
+
+      def options_json
+        { url: @template, maxzoom: @maxzoom, subdomains: @subdomains.to_s, opacity: @alpha.to_f }
+      end
+    end
+
+    # Packed circles (Dorling) or shrunken regions (non-contiguous) sized by value
+    # (Axes#cartogram).
+    class CartogramSeries < Base
+      attr_reader :cmap, :vmin, :vmax, :shapes
+
+      def initialize(features, values, projection:, kind: :dorling, color_values: nil, cmap: :viridis,
+                     fill: 0.55, iterations: 160, labels: true, format: :auto, edgecolor: nil, zorder: 2, alpha: 1.0)
+        super(zorder: zorder, alpha: alpha, label: nil)
+        @kind = kind.to_sym
+        raise InvalidStyleError, "kind must be :dorling or :noncontiguous" unless %i[dorling noncontiguous].include?(@kind)
+
+        @cmap = cmap.to_sym
+        @labels = labels
+        @format = format
+        @edgecolor = edgecolor
+        lookup = values.to_h { |k, v| [k.to_s.downcase, v.to_f] }
+        colors = (color_values || values).to_h { |k, v| [k.to_s.downcase, v.to_f] }
+        @shapes = features.filter_map do |f|
+          key = f.keys.find { |k| lookup.key?(k) }
+          rings = f.rings.map { |r| r.map { |lon, lat| Geo.project(lon, lat, projection) } }
+          base = { name: f.name, rings: rings, value: key ? lookup[key] : nil,
+                   color_value: key ? colors[key] : nil, area: Geo.rings_area(rings), center: Geo.centroid(rings) }
+          base if base[:center]
+        end
+        found = @shapes.filter_map { |s| s[:color_value] }.select(&:finite?)
+        @vmin = (found.min || 0.0).to_f
+        @vmax = (found.max || 1.0).to_f
+        @kind == :dorling ? place_circles(fill, iterations) : shrink_shapes
+      end
+
+      def colormapped?
+        true
+      end
+
+      def auto_colorbar?
+        true
+      end
+
+      def legend_entries
+        []
+      end
+
+      def data_bounds
+        pts = @shapes.flat_map { |s| s[:rings].flatten(1) }
+        xmin, xmax = Data.finite_minmax(pts.map(&:first))
+        ymin, ymax = Data.finite_minmax(pts.map(&:last))
+        return nil unless xmin && ymin
+
+        { xmin: xmin, xmax: xmax, ymin: ymin, ymax: ymax }
+      end
+
+      def interactive_points(transform)
+        @shapes.filter_map do |s|
+          next unless s[:value]
+
+          cx, cy = s[:pos] || s[:center]
+          px, py = transform.data_to_px(cx, cy)
+          [px.round(1), py.round(1), s[:name], Ticker.format_number(s[:value], style: @format)]
+        end
+      end
+
+      def draw(renderer, transform)
+        return unless @visible
+
+        theme = renderer.figure&.theme
+        outline = theme&.grid_color || "#e4e2dc"
+        edge = @edgecolor || theme&.figure_facecolor || "#ffffff"
+        @shapes.each do |s|
+          s[:rings].each do |ring|
+            renderer.draw_polygon(ring.map { |x, y| transform.data_to_px(x, y) }, fill: nil, stroke: outline,
+                                                                                    stroke_width: 0.6, alpha: 1.0)
+          end
+        end
+        ordered = @shapes.select { |s| s[:value] }.sort_by { |s| -(s[:radius] || 0) }
+        ordered.each do |s|
+          color = color_for(s[:color_value])
+          if @kind == :dorling
+            cx, cy = transform.data_to_px(*s[:pos])
+            ex, = transform.data_to_px(s[:pos][0] + s[:radius], s[:pos][1])
+            r = (ex - cx).abs
+            renderer.draw_circle(cx, cy, r, fill: color, stroke: edge, stroke_width: 0.8, alpha: @alpha)
+            label_circle(renderer, s, cx, cy, r, color) if @labels
+          else
+            s[:scaled].each do |ring|
+              renderer.draw_polygon(ring.map { |x, y| transform.data_to_px(x, y) }, fill: color, stroke: edge,
+                                                                                    stroke_width: 0.5, alpha: @alpha)
+            end
+          end
+        end
+      end
+
+      private
+
+      def color_for(value)
+        return "#cccccc" unless value&.finite?
+
+        span = (@vmax - @vmin).abs < 1e-12 ? 1.0 : @vmax - @vmin
+        Color.colormap(@cmap, 0.12 + 0.88 * ((value - @vmin) / span).clamp(0.0, 1.0))
+      end
+
+      def label_circle(renderer, shape, cx, cy, r, color)
+        text = shape[:name].to_s
+        size = (r * 0.42).clamp(0, 11.0)
+        return if size < 6.5 || TextMetrics.width(text, size: size) > r * 1.8
+
+        ink = Color.relative_luminance(color) > 0.4 ? "#1a1a1a" : "#ffffff"
+        renderer.draw_text(cx, cy, text, color: ink, size: size, anchor: :middle, baseline: :central, weight: 600)
+      end
+
+      # Circle areas proportional to value; together they cover `fill` of the regions' area.
+      # Overlaps are pushed apart while each circle is pulled back toward its region.
+      def place_circles(fill, iterations)
+        live = @shapes.select { |s| s[:value]&.positive? }
+        return if live.empty?
+
+        total_area = live.sum { |s| s[:area] }
+        total_value = live.sum { |s| s[:value] }
+        k = Math.sqrt(fill * total_area / (Math::PI * total_value))
+        live.each do |s|
+          s[:radius] = k * Math.sqrt(s[:value])
+          s[:pos] = s[:center].dup
+        end
+        pad = live.map { |s| s[:radius] }.max * 0.02
+        iterations.times do
+          moved = false
+          live.each_with_index do |a, i|
+            live[(i + 1)..].each do |b|
+              dx = b[:pos][0] - a[:pos][0]
+              dy = b[:pos][1] - a[:pos][1]
+              d = Math.sqrt(dx * dx + dy * dy)
+              overlap = a[:radius] + b[:radius] + pad - d
+              next unless overlap.positive?
+
+              moved = true
+              if d < 1e-9
+                dx = 1.0
+                dy = 0.0
+                d = 1.0
+              end
+              wa = b[:radius] / (a[:radius] + b[:radius])
+              ux = dx / d
+              uy = dy / d
+              a[:pos][0] -= ux * overlap * wa
+              a[:pos][1] -= uy * overlap * wa
+              b[:pos][0] += ux * overlap * (1 - wa)
+              b[:pos][1] += uy * overlap * (1 - wa)
+            end
+          end
+          live.each do |s|
+            s[:pos][0] += (s[:center][0] - s[:pos][0]) * 0.04
+            s[:pos][1] += (s[:center][1] - s[:pos][1]) * 0.04
+          end
+          break unless moved
+        end
+      end
+
+      # Each region scaled about its centroid so its area is proportional to its value; the
+      # densest region keeps its size.
+      def shrink_shapes
+        # The reference density is a high percentile, not the maximum, so one dense city-state
+        # does not shrink every other region to a speck; denser regions keep their full size.
+        dens = @shapes.filter_map { |s| s[:value] && s[:area].positive? ? s[:value] / s[:area] : nil }.sort
+        top = dens.empty? ? nil : dens[((dens.length - 1) * 0.85).round]
+        @shapes.each do |s|
+          next s[:scaled] = [] unless s[:value] && top && s[:area].positive?
+
+          f = Math.sqrt((s[:value] / s[:area]) / top).clamp(0.0, 1.0)
+          cx, cy = s[:center]
+          s[:radius] = f * Math.sqrt(s[:area])
+          s[:scaled] = s[:rings].map { |r| r.map { |x, y| [cx + (x - cx) * f, cy + (y - cy) * f] } }
+        end
+      end
+    end
+  end
+end
+
+# ---- rbplot/artist/axes/map_plots.rb
+
+
+module Rbplot
+  class Axes
+    # Maps beyond the choropleth: hexbin and dot-density maps, cartograms and slippy-map
+    # tiles. Projections match Axes#choropleth and Axes#geo_scatter on the same axes.
+    module MapPlots
+      # Points binned into hexagons on a map.
+      #   ax.geo_hexbin(lons, lats)                            # counts, world basemap
+      #   ax.geo_hexbin(lons, lats, c: sales, map: :india)     # mean of c per hexagon
+      def geo_hexbin(lons, lats, c: nil, gridsize: 40, map: :world, basemap: true, projection: :auto,
+                     cmap: :viridis, mincnt: 1, colorbar: true, colorbar_label: nil, worldview: nil, detail: nil,
+                     alpha: 0.9)
+        proj = map_projection(projection, map)
+        draw_basemap(map, proj, worldview, detail) if basemap
+        xs, ys = project_points(lons, lats, proj)
+        artist = hexbin(xs, ys, c: c, gridsize: gridsize, cmap: cmap, mincnt: mincnt, colorbar: colorbar,
+                                colorbar_label: colorbar_label, alpha: alpha, zorder: 3, regular: true)
+        map_axes!
+        artist
+      end
+
+      # One dot per `per` units, scattered at random inside each region (seeded, so the same
+      # data draws the same map).
+      #   ax.dot_density({ "Maharashtra" => 112_000_000, ... }, map: :india, per: 1_000_000)
+      #   ax.dot_density({ "Texas" => { "Urban" => 25e6, "Rural" => 4e6 } }, map: :usa, per: 250_000)
+      def dot_density(values, map: :world, per: :auto, key: nil, projection: :auto, colors: nil, size: 2.2,
+                      seed: 7, worldview: nil, detail: nil, alpha: 0.75, legend: true)
+        proj = map_projection(projection, map)
+        feats = Geo.features(map, key: key, worldview: worldview, detail: detail)
+        draw_basemap(map, proj, worldview, detail, features: feats)
+        rows = values.to_h { |k, v| [k.to_s.downcase, v.is_a?(Hash) ? v.transform_keys(&:to_s) : { nil => v }] }
+        cats = rows.values.flat_map(&:keys).uniq
+        total = rows.values.sum { |h| h.values.sum(&:to_f) }
+        unit = per == :auto ? dot_unit(total) : per.to_f
+        raise InvalidDataError, "per: must be positive" unless unit.positive?
+
+        rng = Random.new(seed)
+        points = Hash.new { |h, k| h[k] = [] }
+        feats.each do |f|
+          row = f.keys.lazy.map { |k| rows[k] }.find(&:itself)
+          next unless row
+
+          rings = f.rings.map { |r| r.map { |lon, lat| Geo.project(lon, lat, proj) } }
+          row.each do |cat, v|
+            n = (v.to_f / unit).round
+            points[cat].concat(Geo.random_points(rings, n, rng)) if n.positive?
+          end
+        end
+        unit_text = Ticker.format_number(unit, style: :compact)
+        artists = cats.each_with_index.map do |cat, i|
+          pts = points[cat]
+          next if pts.empty?
+
+          color = colors.is_a?(Hash) ? colors[cat] : (colors || theme.color_at(i))
+          name = cat ? "#{cat} (1 dot = #{unit_text})" : "1 dot = #{unit_text}"
+          scatter(pts.map(&:first), pts.map(&:last), s: size, color: color, alpha: alpha, label: legend ? name : nil,
+                                                     edgecolor: "none", zorder: 3)
+        end.compact
+        map_axes!
+        legend(loc: :lower_left) if legend && !artists.empty?
+        artists
+      end
+
+      # Regions resized by value.
+      #   ax.cartogram(population, map: :world)                          # Dorling: packed circles
+      #   ax.cartogram(population, map: :india, kind: :noncontiguous)    # each state shrunk in place
+      #   ax.cartogram(gdp, color: growth, cmap: :rdbu)                  # size by one value, colour by another
+      def cartogram(values, map: :world, kind: :dorling, color: nil, key: nil, projection: :auto, cmap: :viridis,
+                    colorbar: true, colorbar_label: nil, labels: true, format: :auto, fill: 0.55, worldview: nil,
+                    detail: nil)
+        proj = map_projection(projection, map, prefer_equal_area: true)
+        feats = Geo.features(map, key: key, worldview: worldview, detail: detail)
+        artist = Artist::CartogramSeries.new(
+          feats, values.is_a?(Hash) ? values : Data.to_rows(values).to_h { |r| [r.values[0], r.values[1]] },
+          projection: proj, kind: kind, color_values: color, cmap: cmap, labels: labels, format: format, fill: fill
+        )
+        @geo_projection = proj
+        map_axes!
+        if colorbar
+          @colorbar_config = { visible: true, label: colorbar_label, cmap: artist.cmap, vmin: artist.vmin, vmax: artist.vmax }
+        end
+        @series << artist
+        artist
+      end
+
+      # Slippy-map tiles under the map, in web mercator (switches the axes to :mercator).
+      #   ax.tiles                                   # OpenStreetMap
+      #   ax.tiles(:carto_light)
+      #   ax.tiles("https://tiles.example.com/{z}/{x}/{y}.png", attribution: "© Example")
+      # Tiles show in SVG and in the HTML/WebGL widgets (to_webgl_html re-tiles as you zoom);
+      # PNG and PDF leave them out. Follow the tile provider's usage policy, and allow its
+      # host in img-src if your page sets a Content-Security-Policy.
+      def tiles(source = :osm, attribution: nil, maxzoom: nil, subdomains: nil, opacity: 1.0)
+        if @geo_projection && @geo_projection != :mercator
+          raise InvalidStyleError, "map tiles need projection: :mercator (this map uses :#{@geo_projection}); add tiles first or pass projection: :mercator"
+        end
+
+        preset = source.is_a?(Symbol) ? Geo::TILE_PROVIDERS.fetch(source) { raise InvalidStyleError, "unknown tile provider :#{source}; use #{Geo::TILE_PROVIDERS.keys.join(', ')} or a URL template" } : {}
+        url = preset[:url] || source.to_s
+        unless url.match?(%r{\Ahttps?://[^\s"'<>]+\z}) && url.include?("{z}") && url.include?("{x}") && url.include?("{y}")
+          raise InvalidStyleError, "tile URL must be an http(s) template with {z}, {x} and {y}"
+        end
+
+        layer = Artist::TileLayer.new(url, attribution: attribution || preset[:attribution].to_s,
+                                           maxzoom: maxzoom || preset[:maxzoom] || 19,
+                                           subdomains: subdomains || preset[:subdomains], opacity: opacity)
+        @geo_projection = :mercator
+        map_axes!
+        @series << layer
+        layer
+      end
+
+      private
+
+      def map_projection(projection, map, prefer_equal_area: false)
+        return @geo_projection if @geo_projection && projection == :auto
+        return projection.to_sym unless projection == :auto
+
+        prefer_equal_area && Geo.bundled_name(map) == :world ? :equal_earth : Geo.default_projection(map)
+      end
+
+      def project_points(lons, lats, proj)
+        pts = Data.to_array(lons).zip(Data.to_array(lats)).map { |lon, lat| Geo.project(lon.to_f, lat.to_f, proj) }
+        @geo_projection ||= proj
+        [pts.map(&:first), pts.map(&:last)]
+      end
+
+      def draw_basemap(map, proj, worldview, detail, features: nil)
+        return if @series.any? { |s| s.is_a?(Artist::ChoroplethSeries) }
+
+        feats = features || Geo.features(map, worldview: worldview, detail: detail)
+        artist = Artist::ChoroplethSeries.new(feats, {}, projection: proj, missing_color: theme.grid_color,
+                                                         edgecolor: theme.figure_facecolor, edgewidth: 0.6, zorder: 1,
+                                                         basemap: true)
+        @geo_projection = proj
+        @series << artist
+      end
+
+      # A round number of units per dot giving roughly 2,500 dots.
+      def dot_unit(total)
+        return 1.0 if total <= 0
+
+        raw = total / 2500.0
+        mag = 10**Math.log10(raw).floor
+        [1, 2, 5, 10].map { |m| m * mag }.find { |v| v >= raw }.to_f
+      end
+    end
+  end
+end
+
 # ---- rbplot/artist/axes.rb
+
+
 
 
 
@@ -12593,6 +14660,8 @@ module Rbplot
   # - `Axes::Renderers`    (Cartesian, Polar, and 3D painter's-algorithm rendering)
   class Axes
     include PlottingDSL
+    include ModelPlots
+    include MapPlots
     include LayoutEngine
     include Renderers
 
@@ -12604,7 +14673,9 @@ module Rbplot
                   :x_margin, :y_margin, :font_family, :direct_labels,
                   :hide_xticklabels, :hide_yticklabels, :inset_bounds,
                   # Time zone for date axes (nil = Rbplot.config.time_zone, else UTC).
-                  :time_zone
+                  :time_zone,
+                  # Fiscal year start month for date axes (nil = Rbplot.config.fiscal_year_start).
+                  :fiscal_year_start, :fiscal_year_label
 
     # Backward-compatible attribute aliases
     alias x_title xlabel
@@ -12721,6 +14792,8 @@ module Rbplot
       @invert_y
     end
 
+    attr_reader :aspect
+
     def set_aspect(aspect)
       @aspect = aspect
       self
@@ -12788,7 +14861,13 @@ module Rbplot
     end
     alias yscale= set_yscale
 
+    # Ticks set with set_xticks/set_yticks (not those plotting methods choose), as given.
+    def explicit_ticks
+      @explicit_ticks ||= {}
+    end
+
     def set_xticks(ticks, labels = nil, rotation: nil)
+      explicit_ticks[:x] = { values: Data.to_array(ticks), labels: labels && Data.to_array(labels).map(&:to_s) }
       @custom_xticks = Data.to_array(ticks).map { |t| Scale::DateTime.temporal?(t) ? Scale::DateTime.to_epoch(t) : t.to_f }
       @custom_xticklabels = labels ? Data.to_array(labels).map(&:to_s) : nil
       @xtick_rotation = rotation.to_f if rotation
@@ -12796,6 +14875,7 @@ module Rbplot
     end
 
     def set_yticks(ticks, labels = nil)
+      explicit_ticks[:y] = { values: Data.to_array(ticks), labels: labels && Data.to_array(labels).map(&:to_s) }
       @custom_yticks = Data.to_array(ticks).map(&:to_f)
       @custom_yticklabels = labels ? Data.to_array(labels).map(&:to_s) : nil
       self
@@ -12957,10 +15037,16 @@ module Rbplot
       elsif scale.is_a?(Scale::Symlog)
         Ticker.symlog_ticks(lo, hi, scale, target_count: target)
       elsif scale.is_a?(Scale::DateTime)
-        Ticker.datetime_ticks(lo, hi, target_count: target, tz: @time_zone)
+        Ticker.datetime_ticks(lo, hi, target_count: target, tz: @time_zone, fiscal_start: fiscal_start_month)
       else
         Ticker.linear_ticks(lo, hi, target_count: target)
       end
+    end
+
+    # Fiscal start month when fiscal years are on (axes or global setting), else nil.
+    def fiscal_start_month
+      m = @fiscal_year_start || Rbplot.config.fiscal_year_start
+      m && Fiscal.start_month(m) != 1 ? Fiscal.start_month(m) : (m ? 1 : nil)
     end
 
     def compute_minor_ticks(axis, major_ticks, limits)
@@ -13083,7 +15169,38 @@ module Rbplot
       end
     end
 
+    # Quantities with units (ruby-units, Unitwise): the first series fixes each axis's unit,
+    # later series are converted into it, and axis labels gain "(unit)".
+    def apply_unit_hints!(norm)
+      { x: [:x_unit, :x_raw], y: [:y_unit, :y_raw] }.each do |axis, (ukey, rkey)|
+        next unless norm[ukey]
+
+        current = axis == :x ? @x_unit : @y_unit
+        if current.nil?
+          axis == :x ? @x_unit = norm[ukey] : @y_unit = norm[ukey]
+        elsif current != norm[ukey]
+          norm[axis].replace(Data.convert_units(norm[rkey], current).map { |v| v.nil? ? Float::NAN : v })
+        end
+      end
+    end
+
+    def display_xlabel
+      label_with_unit(@xlabel, @x_unit)
+    end
+
+    def display_ylabel
+      label_with_unit(@ylabel, @y_unit)
+    end
+
+    def label_with_unit(label, unit)
+      return label if unit.nil? || unit.empty?
+      return unit if label.nil? || label.empty?
+
+      label.include?(unit) ? label : "#{label} (#{unit})"
+    end
+
     def apply_data_axis_hints!(norm)
+      apply_unit_hints!(norm)
       if norm[:temporal]
         @xscale = Scale::DateTime.new
         # ActiveSupport::TimeWithZone values (e.g. groupdate keys) bring their zone along.
@@ -13183,6 +15300,8 @@ module Rbplot
 end
 
 # ---- rbplot/artist/figure.rb
+
+require "stringio"
 
 
 
@@ -13484,10 +15603,21 @@ module Rbplot
     # --- Multi-Backend Rendering & Export ---
 
     # Zero-dependency pure-Ruby SVG 1.1 string.
-    def to_svg
+    # embed_spec: true stores the Chart Spec inside the SVG (see Rbplot.from_image).
+    def to_svg(embed_spec: Rbplot.config.embed_spec)
       backend_instance = Backends.build(:svg, self)
       render_to(backend_instance)
-      backend_instance.to_svg
+      svg = backend_instance.to_svg
+      embed_spec ? ImageSpec.embed_svg(svg, to_spec) : svg
+    end
+
+    # Writes the SVG to an IO while drawing (constant memory for huge vector output).
+    #   File.open("chart.svg", "w") { |f| fig.stream_svg(f) }
+    def stream_svg(io)
+      backend_instance = Backends::StreamingSvgBackend.new(self)
+      backend_instance.io = io
+      render_to(backend_instance)
+      io
     end
 
     # Embeddable HTML snippet (returns html_safe String automatically in Rails).
@@ -13512,28 +15642,58 @@ module Rbplot
     # Interactive widget that draws point and line series with WebGL2 (Canvas 2D where WebGL2
     # is missing): pan and zoom through millions of points with live axes. Same embedding as
     # to_interactive_html; save it with fig.save("chart.html", backend: :webgl).
-    def to_webgl_html(nonce: nil)
+    #
+    # Live updates: pass `live: "orders"` (a stream name) and append points from the server
+    # with Rbplot::Live.broadcast("orders", x: Time.now, y: 42) over Turbo Streams, or in the
+    # page with `document.dispatchEvent(new CustomEvent("rbplot:append", { detail: {...} }))`.
+    # `window:` keeps the last N x-units in view (seconds on a time axis); `max_points:`
+    # drops the oldest points beyond that many per series.
+    #
+    # link: "group" lets Ctrl/Cmd-drag select points and highlights the same rows (by
+    # position in the data) in every WebGL chart of that group on the page.
+    def to_webgl_html(nonce: nil, live: nil, window: nil, max_points: nil, link: nil)
       backend_instance = Backends.build(:webgl, self)
       backend_instance.nonce = nonce
+      backend_instance.link = link&.to_s
+      backend_instance.live = { stream: live.to_s, window: window&.to_f, max_points: max_points&.to_i }.compact if live
       render_to(backend_instance)
       html = backend_instance.to_html
       html.respond_to?(:html_safe) ? html.html_safe : html
     end
 
-    # Zero-dependency pure-Ruby vector PDF 1.4 binary string.
-    def to_pdf
+    # Zero-dependency pure-Ruby vector PDF binary string.
+    #
+    #   fig.to_pdf                       # PDF 1.4, Standard 14 fonts (TrueType embedded only for scripts they lack)
+    #   fig.to_pdf(tagged: true)         # structure tree: a Figure with alt text, /Lang, MarkInfo
+    #   fig.to_pdf(pdfa: true)           # PDF/A-2b: embedded fonts, XMP, sRGB output intent (implies tagged)
+    #   fig.to_pdf(pdfua: true)          # PDF/UA-1: tagged, embedded fonts, alt text (combine with pdfa: true)
+    #   fig.to_pdf(color: :cmyk)         # DeviceCMYK colours and images for print
+    #   fig.to_pdf(embed_fonts: true)    # embed a TrueType stand-in for Helvetica too
+    #
+    # `alt:` overrides the generated alt text; `lang:` sets the document language (default "en").
+    def to_pdf(tagged: false, pdfa: false, pdfua: false, color: :rgb, icc_profile: nil, embed_fonts: false, lang: nil,
+               alt: nil, title: nil)
       backend_instance = Backends.build(:pdf, self)
+      if tagged || pdfa || pdfua || color.to_s != "rgb" || embed_fonts || lang || alt || title
+        tagged ||= pdfa || pdfua
+        backend_instance.options = {
+          tagged: tagged, pdfa: pdfa, pdfua: pdfua, color: color, icc_profile: icc_profile, embed_fonts: embed_fonts,
+          lang: lang, title: title || @suptitle || @axes.filter_map { |a| a.title if a.respond_to?(:title) && a.title.is_a?(String) && !a.title.empty? }.first,
+          alt: alt || (tagged ? Agent::Describe.summarize(self).alt_text : nil)
+        }
+      end
       render_to(backend_instance)
       backend_instance.to_pdf
     end
 
     # Zero-dependency pure-Ruby RGBA PNG binary string (supports `scale: 2` for Retina HiDPI).
-    def to_png(native: :auto, scale: 1)
+    def to_png(native: :auto, scale: 1, embed_spec: Rbplot.config.embed_spec)
       backend_instance = Backends.build(:png, self)
       backend_instance.native = native if backend_instance.respond_to?(:native=)
       backend_instance.scale = scale.to_f if backend_instance.respond_to?(:scale=)
       render_to(backend_instance)
-      backend_instance.to_png
+      png = backend_instance.to_png
+      embed_spec ? ImageSpec.embed_png(png, to_spec) : png
     end
 
     # Base64 PNG data URI — works universally in Gmail, Outlook, Apple Mail, Slack, and `<img src>`.
@@ -13589,6 +15749,33 @@ module Rbplot
     # Deterministic statistical summary & WCAG screen-reader alt-text (`Rbplot::Agent::Describe::Summary`).
     def describe
       Agent::Describe.summarize(self)
+    end
+
+    # Attaches the chart to an ActiveStorage attachment, with its alt text in the blob
+    # metadata:  fig.attach_to(report, :chart)   (format: :png or :svg)
+    def attach_to(record, name, format: :png, filename: nil, scale: 2)
+      data, type = format.to_sym == :svg ? [to_svg, "image/svg+xml"] : [to_png(scale: scale), "image/png"]
+      filename ||= "#{name}.#{format}"
+      record.public_send(name).attach(io: StringIO.new(data), filename: filename, content_type: type,
+                                      metadata: { "alt" => describe.alt_text, "rbplot_cache_key" => cache_key })
+      record.public_send(name)
+    end
+
+    # The chart as seen with a colour-vision deficiency (:deuteranopia, :protanopia,
+    # :tritanopia, :achromatopsia); answers to_svg, to_png and save.
+    def simulate(type)
+      Accessibility.simulate(self, type)
+    end
+
+    # Contrast of text and marks against WCAG, and series that look alike under each
+    # colour-vision deficiency.
+    def contrast_report
+      Accessibility.report(self)
+    end
+
+    # Answers a question from the chart's data ("Which month peaked?"); see Agent::Ask.
+    def ask(question)
+      Agent::Ask.ask(self, question)
     end
 
     # Round-trip Chart Spec v1 Hash representation for storage, patching, and agent workflows.
@@ -13649,16 +15836,16 @@ module Rbplot
     # `.txt` -> Braille terminal art, `.json` -> Vector Scene Graph JSON, other formats -> configured backend.
     # dpi: (Matplotlib compatibility) sets PNG resolution relative to 100 dpi, so
     # dpi: 200 writes a 2x image; vector formats ignore it. scale: sets it directly.
-    def save(path, backend: nil, dpi: nil, scale: nil, **_ignored)
+    def save(path, backend: nil, dpi: nil, scale: nil, embed_spec: Rbplot.config.embed_spec, **pdf_opts)
       target = backend ? normalize_backend(backend) : infer_backend_for_path(path)
       png_scale = (scale || (dpi ? dpi.to_f / 100.0 : 1.0)).to_f.clamp(1.0, 4.0)
       case target
       when :svg
-        File.write(path, to_svg)
+        File.write(path, to_svg(embed_spec: embed_spec))
       when :pdf
-        File.binwrite(path, to_pdf)
+        File.binwrite(path, to_pdf(**pdf_opts.slice(:tagged, :pdfa, :pdfua, :color, :icc_profile, :embed_fonts, :lang, :alt, :title)))
       when :png
-        File.binwrite(path, to_png(scale: png_scale))
+        File.binwrite(path, to_png(scale: png_scale, embed_spec: embed_spec))
       when :html
         backend_instance = Backends.build(:html, self)
         backend_instance.save(path) { render_to(backend_instance) }
@@ -14051,6 +16238,7 @@ end
 # ---- rbplot/backends/svg_backend.rb
 
 require "securerandom"
+require "json"
 
 
 
@@ -14135,6 +16323,26 @@ module Rbplot
       end
 
       def end_figure
+        defs_out = @defs
+        els_out = @elements
+
+        if figure&.theme&.adaptive?
+          defs_out = @defs.map { |d| apply_adaptive_vars(d) }
+          els_out = @elements.map { |e| apply_adaptive_vars(e) }
+        end
+
+        out = [svg_open_tag] + svg_head_lines
+        unless defs_out.empty?
+          out << "  <defs>"
+          defs_out.each { |d| out << "    #{d}" }
+          out << "  </defs>"
+        end
+        els_out.each { |el| out << "  #{el}" }
+        out << "</svg>"
+        @svg = out.join("\n")
+      end
+
+      def svg_open_tag
         attrs = [
           %(xmlns="http://www.w3.org/2000/svg"),
           (@uses_xlink ? %(xmlns:xlink="http://www.w3.org/1999/xlink") : nil),
@@ -14148,30 +16356,15 @@ module Rbplot
           attrs << %(width="#{fmt(@width)}")
           attrs << %(height="#{fmt(@height)}")
         end
+        "<svg #{attrs.join(' ')}>"
+      end
 
-        defs_out = @defs
-        els_out = @elements
-        style_block = nil
-
-        if figure&.theme&.adaptive?
-          style_block = build_adaptive_style_block
-          defs_out = @defs.map { |d| apply_adaptive_vars(d) }
-          els_out = @elements.map { |e| apply_adaptive_vars(e) }
-        end
-
+      def svg_head_lines
         out = []
-        out << "<svg #{attrs.join(' ')}>"
         out << "  <title>#{esc(MathText.to_unicode(@accessible_title))}</title>" if @accessible_title && !@accessible_title.empty?
         out << "  <desc>#{esc(MathText.to_unicode(@accessible_desc))}</desc>" if @accessible_desc && !@accessible_desc.empty?
-        out << "  #{style_block}" if style_block
-        unless defs_out.empty?
-          out << "  <defs>"
-          defs_out.each { |d| out << "    #{d}" }
-          out << "  </defs>"
-        end
-        els_out.each { |el| out << "  #{el}" }
-        out << "</svg>"
-        @svg = out.join("\n")
+        out << "  #{build_adaptive_style_block}" if figure&.theme&.adaptive?
+        out
       end
 
       def build_adaptive_style_block
@@ -14314,6 +16507,29 @@ module Rbplot
         data = [canvas.to_png].pack("m0")
         @elements << %(<image x="#{fmt(x)}" y="#{fmt(y)}" width="#{fmt(width)}" height="#{fmt(height)}" ) +
                      %(preserveAspectRatio="none" xlink:href="data:image/png;base64,#{data}" />)
+        @uses_xlink = true
+      end
+
+      # Map tiles for the current view as <image> elements (see Artist::TileLayer); the
+      # interactive widgets read data-tiles to fetch new ones as the view changes.
+      def draw_tiles(layer, box, view, _transform = nil)
+        span_x = view[1] - view[0]
+        span_y = view[3] - view[2]
+        return if span_x <= 0 || span_y <= 0
+
+        opts = JSON.generate(layer.options_json)
+        opacity = layer.alpha.to_f < 1 ? %( opacity="#{fmt(layer.alpha)}") : ""
+        @elements << %(<g class="rp-tiles" data-area="#{@plot_areas.length - 1}" data-tiles="#{esc(opts)}"#{opacity}>)
+        Geo.tiles_for(view, box[:width], maxzoom: layer.maxzoom).each do |z, x, y, left, top, deg|
+          px = box[:x] + (left - view[0]) / span_x * box[:width]
+          py = box[:y] + box[:height] - (top - view[2]) / span_y * box[:height]
+          w = deg / span_x * box[:width]
+          h = deg / span_y * box[:height]
+          url = Geo.tile_url(layer.template, z, x, y, subdomains: layer.subdomains)
+          @elements << %(<image x="#{fmt(px)}" y="#{fmt(py)}" width="#{fmt(w + 0.4)}" height="#{fmt(h + 0.4)}" ) +
+                       %(preserveAspectRatio="none" xlink:href="#{esc(url)}" />)
+        end
+        @elements << "</g>"
         @uses_xlink = true
       end
 
@@ -15015,6 +17231,8 @@ module Rbplot
 
     # Compiles the declarative Grammar specification into a full `Rbplot::Figure`.
     def to_figure
+      return sql_figure if sql_distribution?
+
       rows = pushdown_rows || Data.to_rows(@data)
       raise InvalidDataError, "Grammar requires non-empty tabular data" if rows.empty?
 
@@ -15070,10 +17288,27 @@ module Rbplot
 
     # True when the chart's aggregation will run in the database.
     def pushdown?
-      !pushdown_plan.nil?
+      !pushdown_plan.nil? || sql_distribution?
     end
 
     private
+
+    # Histograms and box plots of a relation are computed by Rbplot::SQL.
+    def sql_distribution?
+      %i[hist boxplot].include?(@mark) && !@channels[:facet] && SQL.relation?(@data)
+    end
+
+    def sql_figure
+      fig, ax = Figure.subplots(1, 1, width: @width, height: @height, theme: @theme, caption: @caption)
+      ax.title = @title if @title
+      ax.subtitle = @subtitle if @subtitle
+      if @mark == :hist
+        ax.hist(@data, column: @channels[:x] || @channels[:y], **@mark_opts)
+      else
+        ax.boxplot(@data, column: @channels[:y], by: @channels[:x], **@mark_opts)
+      end
+      fig
+    end
 
     # For an ActiveRecord relation with an aggregate encoding, runs the GROUP BY in SQL
     # and returns one row per group, so a billion-row table costs one query.
@@ -15745,9 +17980,608 @@ module Rbplot
   end
 end
 
+# ---- rbplot/pdf_writer.rb
+
+begin; require "zlib"; rescue LoadError; end
+begin; require "digest"; rescue LoadError; end
+require "time"
+
+module Rbplot
+  # Writes PDF files from drawing operators produced by Backends::PdfBackend: one figure
+  # (Figure#to_pdf) or many pages (Report). It handles the Standard 14 fonts, embedded
+  # TrueType subsets (Type0/CIDFontType2 with ToUnicode), transparency, images, and the
+  # optional extras:
+  #
+  # - `tagged: true` - a structure tree (Figure with alt text, headings, paragraphs, tables),
+  #   /Lang and MarkInfo, so screen readers can navigate the file;
+  # - `pdfa: true` - PDF/A-2b: every font embedded, XMP metadata, an sRGB output intent and a
+  #   document ID (tagged as well, which PDF/A-2b allows and archives prefer);
+  # - `pdfua: true` - PDF/UA-1 claim: tagged, every font embedded, a title shown in the window;
+  # - `color: :cmyk` - DeviceCMYK colours and images for print workflows (`icc_profile:` names
+  #   the press profile, which PDF/A with CMYK requires).
+  class PdfWriter
+    STANDARD_FONTS = [%w[F1 Helvetica], %w[F2 Helvetica-Bold], %w[F3 Times-Roman], %w[F4 Times-Bold],
+                      %w[F5 Courier], %w[F6 Courier-Bold]].freeze
+
+    # One piece of content placed on a page: parts from PdfBackend#page_parts, an optional
+    # [scale, x, y] placement with a clip to the parts' own size, and an optional structure tag.
+    # A report's own structure can hold `{slot: key}` placeholders that the tagged piece
+    # with the same `slot` fills, keeping figures in reading order.
+    Piece = Struct.new(:parts, :place, :tag, :alt, :slot, keyword_init: true)
+    Page = Struct.new(:width, :height, :pieces, :artifacts, keyword_init: true)
+
+    attr_reader :options
+
+    def initialize(title: nil, author: nil, subject: nil, lang: nil, pdfa: false, tagged: false, color: :rgb,
+                   icc_profile: nil, pdfua: false)
+      @title = title
+      @author = author
+      @subject = subject
+      @lang = lang
+      @pdfa = pdfa
+      @pdfua = pdfua
+      @tagged = tagged || pdfa || pdfua
+      @cmyk = color.to_s == "cmyk"
+      @icc_profile = icc_profile
+      raise ArgumentError, "color: must be :rgb or :cmyk" unless %w[rgb cmyk].include?(color.to_s)
+      if @pdfa && @cmyk && !icc_profile
+        raise ArgumentError, "PDF/A with color: :cmyk needs the press profile: pass icc_profile: \"path/to/profile.icc\""
+      end
+
+      @pages = []
+    end
+
+    def add_page(width:, height:, pieces:, artifacts: [])
+      @pages << Page.new(width: width.to_f, height: height.to_f, pieces: pieces, artifacts: artifacts)
+      self
+    end
+
+    def to_pdf
+      @objects = []
+      catalog = reserve
+      pages_id = reserve
+      @struct_root = @tagged ? reserve : nil
+      @struct_elems = [] # [id, dict-proc]
+      @parent_tree = []  # [page_index, [elem ids by MCID]]
+      fonts = collect_fonts
+      font_res = font_resources(fonts)
+
+      page_ids = @pages.each_with_index.map { |page, i| write_page(page, i, pages_id, font_res) }
+      set(pages_id, "<< /Type /Pages /Kids [#{page_ids.map { |i| "#{i} 0 R" }.join(' ')}] /Count #{page_ids.length} >>")
+      write_structure(page_ids) if @tagged
+
+      now = timestamp
+      info = add(info_dict(now))
+      extras = +""
+      if @pdfa || @pdfua
+        meta = add(stream("<< /Type /Metadata /Subtype /XML", xmp(now), compress: false))
+        extras << " /Metadata #{meta} 0 R"
+      end
+      extras << " /OutputIntents [#{output_intent} 0 R]" if @pdfa
+      if @tagged
+        extras << " /MarkInfo << /Marked true >> /StructTreeRoot #{@struct_root} 0 R /ViewerPreferences << /DisplayDocTitle true >>"
+      end
+      extras << " /Lang #{text_string(@lang || 'en')}" if @tagged || @lang
+      set(catalog, "<< /Type /Catalog /Pages #{pages_id} 0 R#{extras} >>")
+      serialize(catalog, info)
+    end
+
+    private
+
+    # --- objects -----------------------------------------------------------------
+
+    def reserve
+      @objects << nil
+      @objects.length
+    end
+
+    def add(body)
+      @objects << body
+      @objects.length
+    end
+
+    def set(id, body)
+      @objects[id - 1] = body
+    end
+
+    def stream(dict, data, compress: true)
+      data = data.b
+      if compress
+        data = Zlib::Deflate.deflate(data)
+        dict += " /Filter /FlateDecode"
+      end
+      "#{dict} /Length #{data.bytesize} >>\nstream\n".b + data + "\nendstream".b
+    end
+
+    def serialize(root, info)
+      version = @pdfa || @tagged ? "1.7" : "1.4"
+      buf = +"%PDF-#{version}\n%\xE2\xE3\xCF\xD3\n".b
+      offsets = []
+      @objects.each_with_index do |body, i|
+        offsets << buf.bytesize
+        buf << "#{i + 1} 0 obj\n".b << body.to_s.b << "\nendobj\n".b
+      end
+      id = Digest::MD5.hexdigest(buf)
+      xref = buf.bytesize
+      buf << "xref\n0 #{@objects.length + 1}\n0000000000 65535 f \n".b
+      offsets.each { |off| buf << format("%010d 00000 n \n", off).b }
+      buf << "trailer\n<< /Size #{@objects.length + 1} /Root #{root} 0 R /Info #{info} 0 R /ID [<#{id}> <#{id}>] >>\n".b
+      buf << "startxref\n#{xref}\n%%EOF\n".b
+      buf
+    end
+
+    # --- pages -------------------------------------------------------------------
+
+    def write_page(page, page_index, pages_id, font_res)
+      gs_res = []
+      xobj_res = []
+      ops = []
+      mcid = 0
+      page_struct = []
+      slots = {}
+
+      page.pieces.each_with_index do |piece, pi|
+        prefix = "P#{page_index}_#{pi}_"
+        body, local_struct, used = merge_parts(piece.parts, prefix, gs_res, xobj_res, mcid)
+        mcid += used
+        wrapped = []
+        if piece.place
+          scale, x, y = piece.place
+          w = piece.parts[:width]
+          h = piece.parts[:height]
+          wrapped << "q #{fmt(scale)} 0 0 #{fmt(scale)} #{fmt(x)} #{fmt(y)} cm"
+          wrapped << "0 0 #{fmt(w)} #{fmt(h)} re W n"
+          wrapped.concat(body)
+          wrapped << "Q"
+        else
+          wrapped = body
+        end
+        if @tagged && piece.tag
+          id = mcid
+          mcid += 1
+          bbox = piece_bbox(piece, page)
+          ops << "/#{piece.tag} <</MCID #{id}>> BDC"
+          ops.concat(strip_marks(wrapped))
+          ops << "EMC"
+          node = { tag: piece.tag, mcid: id, alt: piece.alt, bbox: bbox }
+          piece.slot.nil? ? page_struct << node : slots[piece.slot] = node
+        elsif @tagged
+          ops.concat(wrap_artifacts(wrapped))
+          page_struct.concat(local_struct)
+        else
+          ops.concat(strip_marks(wrapped))
+        end
+      end
+      page.artifacts.each_with_index do |parts, ai|
+        body, = merge_parts(parts, "P#{page_index}_A#{ai}_", gs_res, xobj_res, 0)
+        ops << "/Artifact <</Type /Pagination>> BDC" if @tagged
+        ops.concat(balance_marks(body))
+        ops << "EMC" if @tagged
+      end
+      page_struct = fill_slots(page_struct, slots)
+      ops = ops.map { |op| cmyk_op(op) } if @cmyk
+
+      content = add(stream("<<", ops.join("\n")))
+      res = "/Font << #{font_res} >>"
+      res += " /ExtGState << #{gs_res.join(' ')} >>" unless gs_res.empty?
+      res += " /XObject << #{xobj_res.join(' ')} >>" unless xobj_res.empty?
+      extra = @tagged ? " /StructParents #{page_index} /Tabs /S" : ""
+      group = @pdfa && !gs_res.empty? ? " /Group << /S /Transparency /CS /#{@cmyk ? 'DeviceCMYK' : 'DeviceRGB'} >>" : ""
+      page_id = add("<< /Type /Page /Parent #{pages_id} 0 R /MediaBox [0 0 #{fmt(page.width)} #{fmt(page.height)}] " \
+                    "/Resources << #{res} >> /Contents #{content} 0 R#{extra}#{group} >>")
+      @parent_tree << [page_index, page_id, page_struct]
+      page_id
+    end
+
+    def fill_slots(nodes, slots)
+      nodes.filter_map do |n|
+        next slots[n[:slot]] if n.key?(:slot)
+
+        n[:children] ? n.merge(children: fill_slots(n[:children], slots)) : n
+      end
+    end
+
+    # Copies ExtGStates and images into the document under page-unique names and renumbers
+    # marked-content ids; returns [ops, structure, mcids_used].
+    def merge_parts(parts, prefix, gs_res, xobj_res, mcid_base)
+      renames = {}
+      parts[:gstates].each do |(fa, sa), name|
+        renames[name] = "#{prefix}#{name}"
+        gs_res << "/#{prefix}#{name} #{add("<< /Type /ExtGState /ca #{fmt(fa)} /CA #{fmt(sa)} >>")} 0 R"
+      end
+      parts[:images].each do |img|
+        renames[img[:name]] = "#{prefix}#{img[:name]}"
+        xobj_res << "/#{prefix}#{img[:name]} #{image_object(img)} 0 R"
+      end
+      used = parts[:mcids].to_i
+      ops = parts[:ops].map do |op|
+        op = op.gsub(%r{/(GS\d+|Im\d+)\b}) { "/#{renames.fetch(Regexp.last_match(1), Regexp.last_match(1))}" }
+        op.sub(/<<\s*\/MCID (\d+)/) { "<</MCID #{Regexp.last_match(1).to_i + mcid_base}" }
+      end
+      structure = renumber(parts[:structure] || [], mcid_base)
+      [ops, structure, used]
+    end
+
+    def renumber(nodes, base)
+      nodes.map do |n|
+        n = n.dup
+        n[:mcid] += base if n[:mcid]
+        n[:children] = renumber(n[:children], base) if n[:children]
+        n
+      end
+    end
+
+    def image_object(img)
+      smask = add(stream("<< /Type /XObject /Subtype /Image /Width #{img[:w]} /Height #{img[:h]} " \
+                         "/ColorSpace /DeviceGray /BitsPerComponent 8", img[:alpha]))
+      if @cmyk
+        add(stream("<< /Type /XObject /Subtype /Image /Width #{img[:w]} /Height #{img[:h]} /ColorSpace /DeviceCMYK " \
+                   "/BitsPerComponent 8 /SMask #{smask} 0 R", PdfWriter.rgb_bytes_to_cmyk(img[:rgb])))
+      else
+        add(stream("<< /Type /XObject /Subtype /Image /Width #{img[:w]} /Height #{img[:h]} /ColorSpace /DeviceRGB " \
+                   "/BitsPerComponent 8 /SMask #{smask} 0 R", img[:rgb]))
+      end
+    end
+
+    def piece_bbox(piece, page)
+      if piece.place
+        scale, x, y = piece.place
+        [x, y, x + piece.parts[:width] * scale, y + piece.parts[:height] * scale]
+      else
+        [0, 0, page.width, page.height]
+      end
+    end
+
+    # In a tagged file, content outside any structure element is marked as an artifact.
+    def wrap_artifacts(ops)
+      out = []
+      depth = 0 # inside structure (MCID) content
+      run = []
+      run_depth = 0 # other marked content (ActualText spans) inside an artifact run
+      ops.each do |op|
+        if depth.zero? && run_depth.zero? && structural?(op)
+          unless run.empty?
+            out << "/Artifact BMC"
+            out.concat(run)
+            out << "EMC"
+            run = []
+          end
+          depth = 1
+          out << op
+        elsif depth.positive?
+          depth += 1 if op.end_with?(" BDC", " BMC")
+          depth -= 1 if op == "EMC"
+          out << op
+        else
+          run_depth += 1 if op.end_with?(" BDC", " BMC")
+          run_depth -= 1 if op == "EMC"
+          run << op
+        end
+      end
+      unless run.empty?
+        out << "/Artifact BMC"
+        out.concat(run)
+        out << "EMC"
+      end
+      out
+    end
+
+    def structural?(op)
+      op.match?(%r{\A/\w+ <</MCID \d+>> BDC\z})
+    end
+
+    def strip_marks(ops)
+      balance_marks(ops)
+    end
+
+    # Removes structure markers (keeps /Span ActualText) when the content is wrapped whole.
+    def balance_marks(ops)
+      out = []
+      stack = []
+      ops.each do |op|
+        if structural?(op)
+          stack << :drop
+        elsif op.end_with?(" BDC") || op.end_with?(" BMC")
+          stack << :keep
+          out << op
+        elsif op == "EMC"
+          out << op if stack.pop == :keep
+        else
+          out << op
+        end
+      end
+      out
+    end
+
+    # --- structure tree ----------------------------------------------------------
+
+    def write_structure(page_ids)
+      doc = reserve
+      kids = []
+      nums = []
+      @parent_tree.each do |page_index, page_id, nodes, _|
+        by_mcid = {}
+        nodes.each { |n| kids << write_elem(n, doc, page_id, by_mcid) }
+        nums << "#{page_index} [#{by_mcid.keys.sort.map { |m| "#{by_mcid[m]} 0 R" }.join(' ')}]"
+      end
+      _ = page_ids
+      set(doc, "<< /Type /StructElem /S /Document /P #{@struct_root} 0 R /K [#{kids.map { |k| "#{k} 0 R" }.join(' ')}] >>")
+      parent_tree = add("<< /Nums [#{nums.join(' ')}] >>")
+      set(@struct_root, "<< /Type /StructTreeRoot /K #{doc} 0 R /ParentTree #{parent_tree} 0 R " \
+                        "/ParentTreeNextKey #{@parent_tree.length} >>")
+    end
+
+    def write_elem(node, parent, page_id, by_mcid)
+      id = reserve
+      k = if node[:children]
+            node[:children].map { |c| "#{write_elem(c, id, page_id, by_mcid)} 0 R" }.join(" ").then { |s| "[#{s}]" }
+          else
+            by_mcid[node[:mcid]] = id
+            node[:mcid].to_s
+          end
+      dict = +"<< /Type /StructElem /S /#{node[:tag]} /P #{parent} 0 R /Pg #{page_id} 0 R /K #{k}"
+      dict << " /Alt #{text_string(node[:alt])}" if node[:alt]
+      if node[:tag] == "Figure" && node[:bbox]
+        dict << " /A << /O /Layout /BBox [#{node[:bbox].map { |v| fmt(v) }.join(' ')}] >>"
+      end
+      dict << " /A << /O /Table /Scope /Column >>" if node[:tag] == "TH"
+      dict << " >>"
+      set(id, dict)
+      id
+    end
+
+    # --- fonts -------------------------------------------------------------------
+
+    def collect_fonts
+      fonts = {}
+      @pages.each do |page|
+        page.pieces.each do |piece|
+          (piece.parts[:fonts] || {}).each do |name, font|
+            entry = (fonts[name] ||= { font: font, glyphs: {} })
+            piece.parts[:glyphs][name].each { |gid, text| entry[:glyphs][gid] ||= text }
+          end
+        end
+        page.artifacts.each do |parts|
+          (parts[:fonts] || {}).each do |name, font|
+            entry = (fonts[name] ||= { font: font, glyphs: {} })
+            parts[:glyphs][name].each { |gid, text| entry[:glyphs][gid] ||= text }
+          end
+        end
+      end
+      fonts
+    end
+
+    def font_resources(fonts)
+      res = []
+      unless @pdfa
+        STANDARD_FONTS.each do |key, base|
+          res << "/#{key} #{add("<< /Type /Font /Subtype /Type1 /BaseFont /#{base} /Encoding /WinAnsiEncoding >>")} 0 R"
+        end
+      end
+      fonts.each { |name, entry| res << "/#{name} #{embed_font(name, entry[:font], entry[:glyphs])} 0 R" }
+      res.join(" ")
+    end
+
+    def embed_font(name, font, glyphs)
+      gids = glyphs.keys.sort
+      scale = 1000.0 / font.units_per_em
+      tag = Digest::MD5.hexdigest("#{name}#{gids.join(',')}")[0, 6].tr("0-9a-f", "A-P").upcase
+      base = "#{tag}+#{(font.post_script_name || font.family || name).gsub(/[^A-Za-z0-9-]/, '')}"
+      program = font.subset(gids)
+      file = add(stream("<< /Length1 #{program.bytesize}", program))
+      bbox = font.bbox.map { |v| (v * scale).round }
+      flags = 32
+      desc = add("<< /Type /FontDescriptor /FontName /#{base} /Flags #{flags} /FontBBox [#{bbox.join(' ')}] " \
+                 "/ItalicAngle #{font.italic_angle} /Ascent #{(font.ascent * scale).round} " \
+                 "/Descent #{(font.descent * scale).round} /CapHeight #{(font.cap_height * scale).round} " \
+                 "/StemV 80 /FontFile2 #{file} 0 R >>")
+      widths = gids.map { |g| "#{g} [#{(font.advance(g) * scale).round}]" }.join(" ")
+      cid = add("<< /Type /Font /Subtype /CIDFontType2 /BaseFont /#{base} " \
+                "/CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> " \
+                "/FontDescriptor #{desc} 0 R /DW #{(font.advance(0) * scale).round} /W [#{widths}] /CIDToGIDMap /Identity >>")
+      to_unicode = add(stream("<<", to_unicode_cmap(glyphs)))
+      add("<< /Type /Font /Subtype /Type0 /BaseFont /#{base} /Encoding /Identity-H " \
+          "/DescendantFonts [#{cid} 0 R] /ToUnicode #{to_unicode} 0 R >>")
+    end
+
+    def to_unicode_cmap(glyphs)
+      entries = glyphs.reject { |_, t| t.to_s.empty? }.sort_by(&:first)
+      lines = ["/CIDInit /ProcSet findresource begin", "12 dict begin", "begincmap",
+               "/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def",
+               "/CMapName /Adobe-Identity-UCS def", "/CMapType 2 def",
+               "1 begincodespacerange", "<0000> <FFFF>", "endcodespacerange"]
+      entries.each_slice(100) do |slice|
+        lines << "#{slice.length} beginbfchar"
+        slice.each { |gid, text| lines << format("<%04X> <%s>", gid, utf16_hex(text)) }
+        lines << "endbfchar"
+      end
+      lines.push("endcmap", "CMapName currentdict /CMap defineresource pop", "end", "end")
+      lines.join("\n")
+    end
+
+    def utf16_hex(text)
+      text.to_s.encode("UTF-16BE").unpack1("H*").upcase
+    end
+
+    # --- metadata ----------------------------------------------------------------
+
+    def timestamp
+      epoch = ENV["SOURCE_DATE_EPOCH"]
+      epoch ? Time.at(epoch.to_i).utc : Time.now.utc
+    end
+
+    def info_dict(now)
+      d = +"<< /Producer #{text_string("rbplot #{VERSION}")} /Creator (rbplot)"
+      d << " /Title #{text_string(@title)}" if @title
+      d << " /Author #{text_string(@author)}" if @author
+      d << " /Subject #{text_string(@subject)}" if @subject
+      d << " /CreationDate (#{now.strftime('D:%Y%m%d%H%M%SZ')}) /ModDate (#{now.strftime('D:%Y%m%d%H%M%SZ')})" if @pdfa || @pdfua
+      d << " >>"
+    end
+
+    def xmp(now)
+      esc = ->(s) { s.to_s.encode(xml: :text) }
+      iso = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+      body = +<<~XMP
+        <?xpacket begin="\uFEFF" id="W5M0MpCehiHzreSzNTczkc9d"?>
+        <x:xmpmeta xmlns:x="adobe:ns:meta/">
+        <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+        <rdf:Description rdf:about="" xmlns:pdfaid="http://www.aiim.org/pdfa/ns/id/" xmlns:pdfuaid="http://www.aiim.org/pdfua/ns/id/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:xmp="http://ns.adobe.com/xap/1.0/" xmlns:pdf="http://ns.adobe.com/pdf/1.3/">
+      XMP
+      body << "<pdfaid:part>2</pdfaid:part>\n<pdfaid:conformance>B</pdfaid:conformance>\n" if @pdfa
+      body << "<pdfuaid:part>1</pdfuaid:part>\n" if @pdfua
+      body << <<~XMP
+        <pdf:Producer>#{esc.call("rbplot #{VERSION}")}</pdf:Producer>
+        <xmp:CreatorTool>rbplot</xmp:CreatorTool>
+        <xmp:CreateDate>#{iso}</xmp:CreateDate>
+        <xmp:ModifyDate>#{iso}</xmp:ModifyDate>
+      XMP
+      body << "<dc:title><rdf:Alt><rdf:li xml:lang=\"x-default\">#{esc.call(@title)}</rdf:li></rdf:Alt></dc:title>\n" if @title
+      body << "<dc:creator><rdf:Seq><rdf:li>#{esc.call(@author)}</rdf:li></rdf:Seq></dc:creator>\n" if @author
+      body << "<dc:description><rdf:Alt><rdf:li xml:lang=\"x-default\">#{esc.call(@subject)}</rdf:li></rdf:Alt></dc:description>\n" if @subject
+      body << "</rdf:Description>\n"
+      body << PDFUA_EXTENSION if @pdfa && @pdfua
+      body << "</rdf:RDF>\n</x:xmpmeta>\n"
+      body << ("#{' ' * 99}\n" * 20)
+      body << "<?xpacket end=\"w\"?>"
+      body.encode("UTF-8")
+    end
+
+    # PDF/A only knows the schemas it predefines; pdfuaid has to be declared.
+    PDFUA_EXTENSION = <<~XMP
+      <rdf:Description rdf:about="" xmlns:pdfaExtension="http://www.aiim.org/pdfa/ns/extension/" xmlns:pdfaSchema="http://www.aiim.org/pdfa/ns/schema#" xmlns:pdfaProperty="http://www.aiim.org/pdfa/ns/property#">
+      <pdfaExtension:schemas><rdf:Bag><rdf:li rdf:parseType="Resource">
+      <pdfaSchema:schema>PDF/UA Universal Accessibility Schema</pdfaSchema:schema>
+      <pdfaSchema:namespaceURI>http://www.aiim.org/pdfua/ns/id/</pdfaSchema:namespaceURI>
+      <pdfaSchema:prefix>pdfuaid</pdfaSchema:prefix>
+      <pdfaSchema:property><rdf:Seq><rdf:li rdf:parseType="Resource">
+      <pdfaProperty:name>part</pdfaProperty:name>
+      <pdfaProperty:valueType>Integer</pdfaProperty:valueType>
+      <pdfaProperty:category>internal</pdfaProperty:category>
+      <pdfaProperty:description>Part of ISO 14289 the file conforms to</pdfaProperty:description>
+      </rdf:li></rdf:Seq></pdfaSchema:property>
+      </rdf:li></rdf:Bag></pdfaExtension:schemas>
+      </rdf:Description>
+    XMP
+
+    def output_intent
+      if @icc_profile
+        data = File.binread(@icc_profile)
+        n = data.byteslice(16, 4) == "CMYK" ? 4 : 3
+        name = File.basename(@icc_profile, ".*")
+      else
+        data = PdfWriter.srgb_profile
+        n = 3
+        name = "sRGB IEC61966-2.1"
+      end
+      icc = add(stream("<< /N #{n}", data))
+      add("<< /Type /OutputIntent /S /GTS_PDFA1 /OutputConditionIdentifier #{text_string(name)} " \
+          "/Info #{text_string(name)} /DestOutputProfile #{icc} 0 R >>")
+    end
+
+    # --- colour ------------------------------------------------------------------
+
+    COLOR_OP = /(?<![\d.])(\d*\.?\d+) (\d*\.?\d+) (\d*\.?\d+) (rg|RG)(?=\s|\z)/.freeze
+
+    def cmyk_op(op)
+      op.gsub(COLOR_OP) do
+        c, m, y, k = PdfWriter.rgb_to_cmyk(Regexp.last_match(1).to_f, Regexp.last_match(2).to_f, Regexp.last_match(3).to_f)
+        "#{fmt(c)} #{fmt(m)} #{fmt(y)} #{fmt(k)} #{Regexp.last_match(4) == 'rg' ? 'k' : 'K'}"
+      end
+    end
+
+    # --- strings -----------------------------------------------------------------
+
+    # A PDF text string: literal when ASCII, otherwise UTF-16BE with a byte-order mark.
+    def text_string(str)
+      s = str.to_s
+      if s.ascii_only?
+        "(#{s.gsub('\\', '\\\\\\\\').gsub('(', '\\(').gsub(')', '\\)')})"
+      else
+        "<FEFF#{utf16_hex(s)}>"
+      end
+    end
+
+    def fmt(num)
+      v = num.to_f
+      return "0" if !v.finite? || v.abs < 1e-7
+
+      format("%.3f", v).sub(/\.?0+\z/, "")
+    end
+
+    class << self
+      # Naive device conversion (no colour management): K from the darkest channel.
+      def rgb_to_cmyk(r, g, b)
+        k = 1.0 - [r, g, b].max
+        return [0.0, 0.0, 0.0, 1.0] if k >= 0.9999
+
+        [(1 - r - k) / (1 - k), (1 - g - k) / (1 - k), (1 - b - k) / (1 - k), k]
+      end
+
+      def rgb_bytes_to_cmyk(rgb)
+        out = String.new(capacity: rgb.bytesize / 3 * 4, encoding: Encoding::BINARY)
+        rgb.unpack("C*").each_slice(3) do |r, g, b|
+          c, m, y, k = rgb_to_cmyk(r / 255.0, g / 255.0, b / 255.0)
+          out << [(c * 255).round, (m * 255).round, (y * 255).round, (k * 255).round].pack("C4")
+        end
+        out
+      end
+
+      # A compact ICC v2 sRGB display profile (D50 PCS, Bradford-adapted primaries, a
+      # 1024-point sRGB tone curve), used as the PDF/A output intent.
+      def srgb_profile
+        @srgb_profile ||= begin
+          s15 = ->(v) { [(v * 65_536).round].pack("l>") }
+          xyz = ->(x, y, z) { "XYZ \x00\x00\x00\x00".b + s15.call(x) + s15.call(y) + s15.call(z) }
+          curve = (0...1024).map do |i|
+            v = i / 1023.0
+            lin = v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055)**2.4
+            (lin * 65_535).round
+          end
+          curv = "curv\x00\x00\x00\x00".b + [curve.length].pack("N") + curve.pack("n*")
+          desc_text = "sRGB IEC61966-2.1\x00"
+          desc = "desc\x00\x00\x00\x00".b + [desc_text.bytesize].pack("N") + desc_text.b +
+                 [0, 0].pack("NN") + [0].pack("n") + [0].pack("C") + ("\x00" * 67).b
+          cprt = "text\x00\x00\x00\x00No copyright, use freely\x00".b
+          tags = [
+            ["desc", desc], ["cprt", cprt], ["wtpt", xyz.call(0.9642, 1.0, 0.8249)],
+            ["rXYZ", xyz.call(0.4361, 0.2225, 0.0139)], ["gXYZ", xyz.call(0.3851, 0.7169, 0.0971)],
+            ["bXYZ", xyz.call(0.1431, 0.0606, 0.7141)], ["rTRC", curv], ["gTRC", :rTRC], ["bTRC", :rTRC]
+          ]
+          table_size = 4 + 12 * tags.length
+          offset = 128 + table_size
+          data = +"".b
+          entries = []
+          placed = {}
+          tags.each do |sig, body|
+            if body.is_a?(Symbol)
+              entries << [sig, *placed.fetch(body.to_s)]
+              next
+            end
+            data << ("\x00".b * ((4 - data.bytesize % 4) % 4))
+            placed[sig] = [offset + data.bytesize, body.bytesize]
+            entries << [sig, offset + data.bytesize, body.bytesize]
+            data << body
+          end
+          table = [tags.length].pack("N") + entries.map { |sig, off, len| sig.b + [off, len].pack("NN") }.join.b
+          size = 128 + table.bytesize + data.bytesize
+          header = [size].pack("N") + "\x00\x00\x00\x00".b + [0x02100000].pack("N") + "mntrRGB XYZ ".b +
+                   [2026, 1, 1, 0, 0, 0].pack("n6") + "acsp".b + ("\x00".b * 24) + [0].pack("N") +
+                   s15.call(0.9642) + s15.call(1.0) + s15.call(0.8249) + ("\x00".b * 48)
+          raise "ICC header size" unless header.bytesize == 128
+
+          header + table + data
+        end
+      end
+    end
+  end
+end
+
 # ---- rbplot/backends/pdf_backend.rb
 
 begin; require "zlib"; rescue LoadError; end
+
+
 
 
 
@@ -15780,11 +18614,17 @@ module Rbplot
 
       KAPPA = 0.5522847498
 
-      def initialize(figure)
-        super
+      # PDF output options (see Figure#to_pdf): embed_fonts, tagged, pdfa, color, icc_profile,
+      # lang, title, alt.
+      attr_accessor :options
+
+      def initialize(figure, **options)
+        super(figure)
+        @options = options
         @ops = []
         @gstates = {}
         @pdf = nil
+        reset_fonts
       end
 
       def begin_figure(width:, height:, background:, **_opts)
@@ -15793,6 +18633,7 @@ module Rbplot
         @ops = ["1 J 1 j"] # round line cap & join
         @gstates = {}
         @images = []
+        reset_fonts
 
         if background && background != "none" && background != "transparent"
           draw_rect(0.0, 0.0, @width, @height, fill: background, stroke: nil)
@@ -15806,7 +18647,49 @@ module Rbplot
       # Raw page content for multi-page documents (Rbplot::Report): drawing operators,
       # ExtGState alpha table and embedded images, as produced by the last render.
       def page_parts
-        { ops: @ops.dup, gstates: @gstates.dup, images: (@images || []).dup, width: @width, height: @height }
+        { ops: @ops.dup, gstates: @gstates.dup, images: (@images || []).dup, width: @width, height: @height,
+          fonts: @fonts.dup, glyphs: @glyphs.transform_values(&:dup), structure: @structure.dup, mcids: @mcid }
+      end
+
+      # Wraps what the block draws in a structure element (H1, P, TD...) for tagged output.
+      # Nested calls build a tree (`mark("Table") { mark("TR") { mark("TD") { ... } } }`);
+      # only the innermost elements own content.
+      def mark(tag, alt: nil)
+        begin_mark(tag, alt: alt)
+        yield
+      ensure
+        end_mark
+      end
+
+      def begin_mark(tag, alt: nil)
+        node = { tag: tag.to_s }
+        node[:alt] = alt if alt
+        parent = @mark_stack.last&.first
+        (parent ? (parent[:children] ||= []) : @structure) << node
+        @mark_stack << [node, @ops.length]
+        node
+      end
+
+      def end_mark
+        node, start = @mark_stack.pop
+        return unless node
+        return if node[:children]
+
+        node[:mcid] = @mcid
+        @ops.insert(start, "/#{node[:tag]} <</MCID #{@mcid}>> BDC")
+        @ops << "EMC"
+        @mcid += 1
+      end
+
+      # Tags of the structure elements still open, outermost first.
+      def open_marks
+        @mark_stack.map { |node, _| [node[:tag], node[:alt]] }
+      end
+
+      # A structure placeholder that a later piece (an embedded figure) fills; see PdfWriter.
+      def slot(key)
+        parent = @mark_stack.last&.first
+        (parent ? (parent[:children] ||= []) : @structure) << { slot: key }
       end
 
       def supports_images?
@@ -16074,12 +18957,19 @@ module Rbplot
                     rotate: 0.0, family: nil, alpha: 1.0, tabular_nums: false, letter_spacing: nil)
         _ = tabular_nums
         _ = letter_spacing
-        str = sanitize_pdf_text(MathText.to_unicode(text))
-        return if str.empty?
+        unicode = MathText.to_unicode(text).to_s
+        return if unicode.empty?
 
+        bold = weight.to_i >= 600
+        if truetype_text?(unicode, family, bold)
+          return draw_truetype_text(x, y, unicode, color: color, size: size, bold: bold, anchor: anchor,
+                                                   baseline: baseline, rotate: rotate, alpha: alpha)
+        end
+
+        str = sanitize_pdf_text(unicode)
         font_key = resolve_font_key(family, weight)
         sz = size.to_f
-        est_w = estimate_text_width(str, sz, weight.to_i >= 600)
+        est_w = estimate_text_width(str, sz, bold)
         dx = case anchor.to_sym
              when :middle then -est_w * 0.5
              when :end then -est_w
@@ -16105,7 +18995,81 @@ module Rbplot
         @ops << "Q"
       end
 
+      # Assembles a one-page PDF of what was drawn (Figure#to_pdf).
+      def assemble_pdf
+        o = @options
+        alt = o[:alt]
+        writer = PdfWriter.new(title: o[:title] || (o[:pdfua] ? "Chart" : nil), subject: alt, lang: o[:lang],
+                               pdfa: o[:pdfa], pdfua: o[:pdfua], tagged: o[:tagged], color: o[:color] || :rgb,
+                               icc_profile: o[:icc_profile])
+        tag = writer_tagged? ? "Figure" : nil
+        writer.add_page(width: @width, height: @height,
+                        pieces: [PdfWriter::Piece.new(parts: page_parts, tag: tag, alt: alt)])
+        writer.to_pdf
+      end
+
       private
+
+      def reset_fonts
+        @fonts = {}
+        @glyphs = {}
+        @structure = []
+        @mark_stack = []
+        @mcid = 0
+      end
+
+      def writer_tagged?
+        @options[:tagged] || @options[:pdfa] || @options[:pdfua]
+      end
+
+      # Text goes through an embedded TrueType font when the Standard 14 fonts cannot show
+      # it (Devanagari, Arabic, CJK...) or when every font must be embedded (PDF/A).
+      def truetype_text?(str, family, bold)
+        embed_all = @options[:embed_fonts] || @options[:pdfa] || @options[:pdfua]
+        return false unless embed_all || Fonts.needed?(str)
+
+        if embed_all && !Fonts.available?
+          raise BackendUnavailableError, "PDF/A and embed_fonts: need a TrueType font: install Liberation Sans or Noto Sans, or call Rbplot.register_font"
+        end
+        _ = family
+        Fonts.available? && (embed_all || Fonts.covers?(str, bold: bold))
+      end
+
+      def draw_truetype_text(x, y, str, color:, size:, bold:, anchor:, baseline:, rotate:, alpha:)
+        sz = size.to_f
+        font = Fonts.needed?(str) ? nil : Fonts.latin_font(bold: bold)
+        layout = Fonts.layout(str, size: sz, bold: bold, font: font)
+        dx = case anchor.to_sym
+             when :middle then -layout.width * 0.5
+             when :end then -layout.width
+             else 0.0
+             end
+        dy = baseline.to_sym == :central ? (-sz * 0.33) : 0.0
+        rad = -rotate.to_f * Math::PI / 180.0
+        c = Math.cos(rad)
+        s = Math.sin(rad)
+        @ops << "q"
+        emit_alpha(alpha, 1.0)
+        emit_fill_color(color)
+        @ops << "#{f(c)} #{f(s)} #{f(-s)} #{f(c)} #{f(x.to_f)} #{f(py(y))} cm"
+        @ops << "/Span <</ActualText <FEFF#{str.encode('UTF-16BE').unpack1('H*').upcase}>>> BDC"
+        current = nil
+        text_ops = +"BT"
+        layout.glyphs.each do |g|
+          name = Fonts.resource_name(g.font)
+          @fonts[name] ||= g.font
+          (@glyphs[name] ||= {})[g.gid] ||= g.text
+          if current != name
+            text_ops << " /#{name} #{f(sz)} Tf"
+            current = name
+          end
+          text_ops << " 1 0 0 1 #{f(dx + g.x)} #{f(dy + g.y)} Tm <#{format('%04X', g.gid)}> Tj"
+        end
+        text_ops << " ET"
+        @ops << text_ops
+        @ops << "EMC"
+        @ops << "Q"
+      end
 
       def py(y)
         @height - y.to_f
@@ -16195,87 +19159,6 @@ module Rbplot
       def escape_pdf_string(str)
         str.b.gsub("\\".b, "\\\\".b).gsub("(".b, "\\(".b).gsub(")".b, "\\)".b)
       end
-
-      def assemble_pdf
-        stream_data = Zlib::Deflate.deflate(@ops.join("\n"))
-        objects = []
-
-        # Object 1: Catalog
-        objects << "<< /Type /Catalog /Pages 2 0 R >>"
-        # Object 2: Pages
-        objects << "<< /Type /Pages /Kids [3 0 R] /Count 1 >>"
-
-        # Pre-calculate font & ExtGState object IDs
-        # 3: Page, 4: Content stream, 5..10: Standard 14 Type1 Fonts, 11..: ExtGStates
-        font_defs = [
-          ["F1", "Helvetica"],
-          ["F2", "Helvetica-Bold"],
-          ["F3", "Times-Roman"],
-          ["F4", "Times-Bold"],
-          ["F5", "Courier"],
-          ["F6", "Courier-Bold"]
-        ]
-        font_res = font_defs.each_with_index.map { |(k, _), i| "/#{k} #{5 + i} 0 R" }.join(" ")
-
-        gs_entries = @gstates.to_a
-        gs_res = gs_entries.each_with_index.map { |(_, name), i| "/#{name} #{11 + i} 0 R" }.join(" ")
-        gs_dict = gs_entries.empty? ? "" : " /ExtGState << #{gs_res} >>"
-
-        images = @images || []
-        first_image_id = 11 + gs_entries.length
-        xobj_res = images.each_with_index.map { |img, i| "/#{img[:name]} #{first_image_id + i * 2} 0 R" }.join(" ")
-        gs_dict += " /XObject << #{xobj_res} >>" unless images.empty?
-
-        # Object 3: Page
-        objects << "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 #{f(@width)} #{f(@height)}] " \
-                   "/Resources << /Font << #{font_res} >>#{gs_dict} >> /Contents 4 0 R >>"
-
-        # Object 4: FlateDecode compressed content stream
-        objects << "<< /Length #{stream_data.bytesize} /Filter /FlateDecode >>\nstream\n".b +
-                   stream_data.b + "\nendstream".b
-
-        # Objects 5..10: Fonts
-        font_defs.each do |_, base_font|
-          objects << "<< /Type /Font /Subtype /Type1 /BaseFont /#{base_font} /Encoding /WinAnsiEncoding >>"
-        end
-
-        # Objects 11..N: ExtGState transparency dictionaries
-        gs_entries.each do |(fa, sa), _|
-          objects << "<< /Type /ExtGState /ca #{f(fa)} /CA #{f(sa)} >>"
-        end
-
-        # Image XObjects, each followed by its DeviceGray soft mask
-        images.each_with_index do |img, i|
-          smask_id = first_image_id + i * 2 + 1
-          color = Zlib::Deflate.deflate(img[:rgb])
-          mask = Zlib::Deflate.deflate(img[:alpha])
-          objects << "<< /Type /XObject /Subtype /Image /Width #{img[:w]} /Height #{img[:h]} " \
-                     "/ColorSpace /DeviceRGB /BitsPerComponent 8 /SMask #{smask_id} 0 R " \
-                     "/Filter /FlateDecode /Length #{color.bytesize} >>\nstream\n".b + color + "\nendstream".b
-          objects << "<< /Type /XObject /Subtype /Image /Width #{img[:w]} /Height #{img[:h]} " \
-                     "/ColorSpace /DeviceGray /BitsPerComponent 8 " \
-                     "/Filter /FlateDecode /Length #{mask.bytesize} >>\nstream\n".b + mask + "\nendstream".b
-        end
-
-        buf = +"%PDF-1.4\n%\xE2\xE3\xCF\xD3\n".b
-        offsets = [0]
-        objects.each_with_index do |body, idx|
-          offsets << buf.bytesize
-          buf << "#{idx + 1} 0 obj\n".b
-          buf << body.b
-          buf << "\nendobj\n".b
-        end
-
-        xref_offset = buf.bytesize
-        buf << "xref\n0 #{objects.length + 1}\n".b
-        buf << "0000000000 65535 f \n".b
-        offsets[1..].each do |off|
-          buf << format("%010d 00000 n \n", off).b
-        end
-        buf << "trailer\n<< /Size #{objects.length + 1} /Root 1 0 R >>\n".b
-        buf << "startxref\n#{xref_offset}\n%%EOF\n".b
-        buf
-      end
     end
 
     register(:pdf, PdfBackend)
@@ -16304,8 +19187,21 @@ module Rbplot
 
     attr_reader :pages
 
+    # Output options match Figure#to_pdf: `tagged:` (headings, paragraphs, tables and figures
+    # with alt text in a structure tree), `pdfa:` (PDF/A-2b), `pdfua:` (PDF/UA-1),
+    # `color: :cmyk`, `icc_profile:`, `embed_fonts:` and `lang:`.
+    #
+    # `parallel: 4` (or `true` for one per CPU) renders the figures in forked worker processes
+    # when the PDF is written, so add figures in their final state. Processes rather than
+    # Ractors: figures, themes and caches are ordinary mutable Ruby objects, which Ractors
+    # cannot share without deep-freezing everything. Where fork is unavailable (Windows,
+    # JRuby) figures render one after another.
     def initialize(size: :a4, margin: 54, title: nil, subtitle: nil, author: nil, theme: :impeccable,
-                   footer: true)
+                   footer: true, tagged: false, pdfa: false, pdfua: false, color: :rgb, icc_profile: nil,
+                   embed_fonts: false, lang: nil, parallel: nil)
+      @parallel = parallel == true ? Report.processor_count : parallel.to_i
+      @output = { tagged: tagged || pdfa || pdfua, pdfa: pdfa, pdfua: pdfua, color: color, icc_profile: icc_profile,
+                  embed_fonts: embed_fonts, lang: lang }
       @page_w, @page_h = size.is_a?(Array) ? size.map(&:to_f) : SIZES.fetch(size.to_sym)
       @margin = margin.to_f
       @theme = Theme.resolve(theme)
@@ -16331,10 +19227,12 @@ module Rbplot
       space(level.zero? ? 0 : 10)
       lines = TextMetrics.wrap(str.to_s, size: size, bold: true, max_width: content_width, max_lines: 4)
       ensure_room(lines.length * size * 1.25 + size * 2.5)
-      lines.each do |line|
-        @cursor += size * 1.05
-        @backend.draw_text(@margin, @cursor, line, color: @theme.title_color, size: size, weight: 700)
-        @cursor += size * 0.2
+      @backend.mark("H#{[level, 0].max + 1}") do
+        lines.each do |line|
+          @cursor += size * 1.05
+          @backend.draw_text(@margin, @cursor, line, color: @theme.title_color, size: size, weight: 700)
+          @cursor += size * 0.2
+        end
       end
       @cursor += size * 0.45
       self
@@ -16345,11 +19243,13 @@ module Rbplot
 
       str.to_s.split(/\n{2,}/).each do |para|
         lines = TextMetrics.wrap(para.gsub(/\s+/, " ").strip, size: size, max_width: content_width, max_lines: 10_000)
+        @backend.begin_mark("P")
         lines.each do |line|
           ensure_room(size * leading)
           @cursor += size * leading
           @backend.draw_text(@margin, @cursor - size * (leading - 1) / 2, line, color: color || @theme.text_color, size: size)
         end
+        @backend.end_mark
         @cursor += size * 0.7
       end
       self
@@ -16366,8 +19266,8 @@ module Rbplot
         h = usable_height
       end
       ensure_room(h + (caption ? 22 : 8))
-      parts = render_parts(fig)
-      embed(parts, @margin + (content_width - w) / 2.0, @cursor, scale)
+      parts = @parallel > 1 ? { deferred: fig } : render_parts(fig)
+      embed(parts, @margin + (content_width - w) / 2.0, @cursor, scale, alt: Agent::Describe.summarize(fig).alt_text)
       @cursor += h + 6
       text(caption, size: 9, color: @theme.caption_color) if caption
       @cursor += 6
@@ -16386,18 +19286,24 @@ module Rbplot
         ensure_room(row_h)
         x = @margin
         base = @cursor + row_h * 0.66
+        @backend.begin_mark("TR")
         cells.each_with_index do |cell, i|
           numeric = cell.match?(/\A[-+$€£₹¥]?[\d,.\s]+[%KMBkGT]?\z/) && !bold
           tx = numeric ? x + widths[i] - 6 : x + 6
-          @backend.draw_text(tx, base, cell, color: bold ? @theme.title_color : @theme.text_color, size: size,
-                                             weight: bold ? 700 : 400, anchor: numeric ? :end : :start)
+          @backend.mark(bold ? "TH" : "TD") do
+            @backend.draw_text(tx, base, cell, color: bold ? @theme.title_color : @theme.text_color, size: size,
+                                               weight: bold ? 700 : 400, anchor: numeric ? :end : :start)
+          end
           x += widths[i]
         end
+        @backend.end_mark
         @cursor += row_h
         @backend.draw_line(@margin, @cursor, @margin + widths.sum, @cursor,
                            stroke: bold ? @theme.spine_color : @theme.grid_color, stroke_width: bold ? 0.9 : 0.6)
       end
+      @backend.begin_mark("Table")
       strings.each_with_index { |cells, i| draw_row.call(cells, header && i.zero?) }
+      @backend.end_mark
       @cursor += 12
       self
     end
@@ -16428,11 +19334,14 @@ module Rbplot
     end
 
     def new_page
+      open = @backend ? @backend.open_marks : []
+      open.length.times { @backend.end_mark }
       finish_page
-      @backend = Backends::PdfBackend.new(nil)
+      @backend = Backends::PdfBackend.new(nil, **@output)
       @backend.begin_figure(width: @page_w, height: @page_h, background: "#ffffff")
       @embeds = []
       @cursor = @margin
+      open.each { |tag, alt| @backend.begin_mark(tag, alt: alt) }
     end
 
     def finish_page
@@ -16457,120 +19366,123 @@ module Rbplot
     end
 
     def render_parts(fig)
-      backend = Backends::PdfBackend.new(fig)
+      backend = Backends::PdfBackend.new(fig, **@output)
       fig.render_to(backend)
       backend.page_parts
     end
 
-    def embed(parts, x, top, scale)
-      @embeds << { parts: parts, x: x, top: top, scale: scale }
+    def embed(parts, x, top, scale, alt: nil)
+      key = "figure#{@embeds.length}"
+      @backend.slot(key)
+      @embeds << { parts: parts, x: x, top: top, scale: scale, alt: alt, slot: key }
     end
 
     # --- PDF assembly ---------------------------------------------------------
 
-    FONTS = [%w[F1 Helvetica], %w[F2 Helvetica-Bold], %w[F3 Times-Roman], %w[F4 Times-Bold],
-             %w[F5 Courier], %w[F6 Courier-Bold]].freeze
-
     def assemble
       finish_page if @backend
+      render_deferred
       pages = @pages.dup
       @pages.pop(pages.length)
       new_page # keep the report appendable after to_pdf
-      objects = []
-      add = ->(body) { objects << body; objects.length }
-
-      catalog = add.call(nil)
-      pages_id = add.call(nil)
-      font_ids = FONTS.map { |_, base| add.call("<< /Type /Font /Subtype /Type1 /BaseFont /#{base} /Encoding /WinAnsiEncoding >>") }
-      font_res = FONTS.each_with_index.map { |(k, _), i| "/#{k} #{font_ids[i]} 0 R" }.join(" ")
-
-      page_ids = []
+      writer = PdfWriter.new(title: @title || (@output[:pdfua] ? "Report" : nil), author: @author, lang: @output[:lang],
+                             tagged: @output[:tagged], pdfa: @output[:pdfa], pdfua: @output[:pdfua],
+                             color: @output[:color], icc_profile: @output[:icc_profile])
       pages.each_with_index do |page, page_no|
-        gs_res = []
-        xobj_res = []
-        ops = []
-        merge = lambda do |parts, prefix|
-          renames = {}
-          parts[:gstates].each do |(fa, sa), name|
-            new_name = "#{prefix}#{name}"
-            renames[name] = new_name
-            gs_res << "/#{new_name} #{add.call("<< /Type /ExtGState /ca #{fmt(fa)} /CA #{fmt(sa)} >>")} 0 R"
-          end
-          parts[:images].each do |img|
-            smask = add.call(image_object(img[:w], img[:h], "/DeviceGray", img[:alpha], nil))
-            id = add.call(image_object(img[:w], img[:h], "/DeviceRGB", img[:rgb], smask))
-            new_name = "#{prefix}#{img[:name]}"
-            renames[img[:name]] = new_name
-            xobj_res << "/#{new_name} #{id} 0 R"
-          end
-          parts[:ops].map { |op| op.gsub(%r{/(GS\d+|Im\d+)\b}) { "/#{renames.fetch(Regexp.last_match(1), Regexp.last_match(1))}" } }
+        pieces = [PdfWriter::Piece.new(parts: page[:parts])]
+        page[:embeds].each do |emb|
+          h = emb[:parts][:height] * emb[:scale]
+          pieces << PdfWriter::Piece.new(parts: emb[:parts], place: [emb[:scale], emb[:x], @page_h - emb[:top] - h],
+                                         tag: "Figure", alt: emb[:alt], slot: emb[:slot])
         end
-
-        ops.concat(merge.call(page[:parts], "P#{page_no}_"))
-        page[:embeds].each_with_index do |emb, ei|
-          parts = emb[:parts]
-          h = parts[:height] * emb[:scale]
-          y = @page_h - emb[:top] - h
-          ops << "q #{fmt(emb[:scale])} 0 0 #{fmt(emb[:scale])} #{fmt(emb[:x])} #{fmt(y)} cm"
-          ops << "0 0 #{fmt(parts[:width])} #{fmt(parts[:height])} re W n"
-          ops.concat(merge.call(parts, "P#{page_no}E#{ei}_"))
-          ops << "Q"
-        end
-        ops.concat(footer_ops(page_no + 1, pages.length)) if @footer
-
-        stream = Zlib::Deflate.deflate(ops.join("\n"))
-        content = add.call("<< /Length #{stream.bytesize} /Filter /FlateDecode >>\nstream\n".b + stream + "\nendstream".b)
-        res = "/Font << #{font_res} >>"
-        res += " /ExtGState << #{gs_res.join(' ')} >>" unless gs_res.empty?
-        res += " /XObject << #{xobj_res.join(' ')} >>" unless xobj_res.empty?
-        page_ids << add.call("<< /Type /Page /Parent #{pages_id} 0 R /MediaBox [0 0 #{fmt(@page_w)} #{fmt(@page_h)}] " \
-                             "/Resources << #{res} >> /Contents #{content} 0 R >>")
+        artifacts = @footer ? [footer_parts(page_no + 1, pages.length)] : []
+        writer.add_page(width: @page_w, height: @page_h, pieces: pieces, artifacts: artifacts)
       end
-
-      objects[catalog - 1] = "<< /Type /Catalog /Pages #{pages_id} 0 R >>"
-      objects[pages_id - 1] = "<< /Type /Pages /Kids [#{page_ids.map { |i| "#{i} 0 R" }.join(' ')}] /Count #{page_ids.length} >>"
-      info = add.call("<< /Producer (rbplot #{VERSION})#{@title ? " /Title (#{pdf_string(@title)})" : ''}" \
-                      "#{@author ? " /Author (#{pdf_string(@author)})" : ''} >>")
-      write(objects, catalog, info)
+      writer.to_pdf
     end
 
-    def footer_ops(number, total)
-      pdf = Backends::PdfBackend.new(nil)
+    def self.processor_count
+      require "etc"
+      Etc.nprocessors
+    rescue StandardError
+      2
+    end
+
+    # Renders figures added with `parallel:` - in forked workers when there are several.
+    def render_deferred
+      pending = @pages.flat_map { |page| page[:embeds] }.select { |e| e[:parts].key?(:deferred) }
+      return if pending.empty?
+
+      figures = pending.map { |e| e[:parts][:deferred] }
+      results = if figures.length > 1 && Process.respond_to?(:fork) && RUBY_ENGINE == "ruby"
+                  render_in_workers(figures)
+                else
+                  figures.map { |fig| render_parts(fig) }
+                end
+      pending.zip(results) { |e, parts| e[:parts] = parts }
+    end
+
+    def render_in_workers(figures)
+      slices = figures.each_with_index.group_by { |_, i| i % [@parallel, figures.length].min }.values
+      workers = slices.map do |slice|
+        reader, writer = IO.pipe
+        reader.binmode
+        writer.binmode
+        pid = fork do
+          reader.close
+          payload = begin
+            [:ok, slice.map { |fig, i| [i, portable_parts(render_parts(fig))] }]
+          rescue Exception => e # rubocop:disable Lint/RescueException
+            [:error, e.class.name, e.message, e.backtrace&.first(5)]
+          end
+          writer.write(Marshal.dump(payload))
+          writer.close
+          exit!(0)
+        end
+        writer.close
+        [pid, reader]
+      end
+      results = Array.new(figures.length)
+      workers.each do |pid, reader|
+        data = reader.read
+        reader.close
+        Process.wait(pid)
+        status, *rest = Marshal.load(data) # rubocop:disable Security/MarshalLoad -- our own child process
+        raise Error, "figure rendering failed in a worker: #{rest[0]}: #{rest[1]}\n#{Array(rest[2]).join("\n")}" unless status == :ok
+
+        rest[0].each { |i, parts| results[i] = adopt_parts(parts) }
+      end
+      results
+    end
+
+    # Fonts travel between processes by file path; the parent gives them its own resource names.
+    def portable_parts(parts)
+      parts.merge(fonts: parts[:fonts].transform_values { |font| [font.path, font.face_index] })
+    end
+
+    def adopt_parts(parts)
+      renames = {}
+      fonts = {}
+      parts[:fonts].each do |name, (path, index)|
+        font = Fonts.load_path(path, index: index)
+        new_name = Fonts.resource_name(font)
+        renames[name] = new_name
+        fonts[new_name] = font
+      end
+      return parts.merge(fonts: fonts) if renames.empty?
+
+      ops = parts[:ops].map { |op| op.gsub(%r{/(TT\d+) }) { "/#{renames.fetch(Regexp.last_match(1), Regexp.last_match(1))} " } }
+      glyphs = parts[:glyphs].to_h { |name, g| [renames.fetch(name, name), g] }
+      parts.merge(ops: ops, fonts: fonts, glyphs: glyphs)
+    end
+
+    def footer_parts(number, total)
+      pdf = Backends::PdfBackend.new(nil, **@output)
       pdf.begin_figure(width: @page_w, height: @page_h, background: "none")
       label = "#{number} / #{total}"
       pdf.draw_text(@page_w - @margin, @page_h - @margin / 2, label, color: @theme.caption_color, size: 8.5, anchor: :end)
       pdf.draw_text(@margin, @page_h - @margin / 2, @title.to_s, color: @theme.caption_color, size: 8.5) if @title && number > 1
-      pdf.page_parts[:ops].drop(1)
-    end
-
-    def image_object(w, h, colorspace, data, smask)
-      body = Zlib::Deflate.deflate(data)
-      "<< /Type /XObject /Subtype /Image /Width #{w} /Height #{h} /ColorSpace #{colorspace} /BitsPerComponent 8 " \
-        "#{smask ? "/SMask #{smask} 0 R " : ''}/Filter /FlateDecode /Length #{body.bytesize} >>\nstream\n".b + body + "\nendstream".b
-    end
-
-    def write(objects, root, info)
-      buf = +"%PDF-1.4\n%\xE2\xE3\xCF\xD3\n".b
-      offsets = []
-      objects.each_with_index do |body, i|
-        offsets << buf.bytesize
-        buf << "#{i + 1} 0 obj\n".b << body.to_s.b << "\nendobj\n".b
-      end
-      xref = buf.bytesize
-      buf << "xref\n0 #{objects.length + 1}\n0000000000 65535 f \n".b
-      offsets.each { |off| buf << format("%010d 00000 n \n", off).b }
-      buf << "trailer\n<< /Size #{objects.length + 1} /Root #{root} 0 R /Info #{info} 0 R >>\nstartxref\n#{xref}\n%%EOF\n".b
-      buf
-    end
-
-    def pdf_string(str)
-      str.to_s.encode("Windows-1252", invalid: :replace, undef: :replace, replace: "?").b
-         .gsub("\\".b, "\\\\\\\\".b).gsub("(".b, "\\(".b).gsub(")".b, "\\)".b)
-    end
-
-    def fmt(num)
-      v = num.to_f.round(3)
-      v == v.to_i ? v.to_i.to_s : v.to_s
+      pdf.page_parts
     end
   end
 
@@ -16727,7 +19639,10 @@ module Rbplot
         "í" => "i", "ì" => "i", "î" => "i", "ï" => "i",
         "ó" => "o", "ò" => "o", "ô" => "o", "ö" => "o", "õ" => "o",
         "ú" => "u", "ù" => "u", "û" => "u", "ü" => "u",
-        "ñ" => "n", "ç" => "c", "ÿ" => "y"
+        "ñ" => "n", "ç" => "c", "ÿ" => "y",
+        "ā" => "a", "ē" => "e", "ī" => "i", "ō" => "o", "ū" => "u", "ă" => "a", "ą" => "a", "ę" => "e",
+        "ł" => "l", "ś" => "s", "ź" => "z", "ż" => "z", "ć" => "c", "ń" => "n", "š" => "s", "č" => "c",
+        "ž" => "z", "ř" => "r", "ě" => "e", "ů" => "u", "ő" => "o", "ű" => "u", "ğ" => "g", "ş" => "s", "ı" => "i"
       }.freeze
 
       DEFAULT_GLYPH = [3.6, [[[0.5, 0.8], [3.1, 0.8], [3.1, 5.5], [0.5, 5.5], [0.5, 0.8]]]].freeze
@@ -17060,6 +19975,11 @@ module Rbplot
         sx = x.to_f * @scale
         sy = y.to_f * @scale
         rgb = Color.hex_to_rgb(color)
+        if Fonts.needed?(str) && Fonts.available? && Fonts.covers?(str, bold: weight.to_i >= 600)
+          return draw_truetype_text(sx, sy, str, rgb, size.to_f * @scale, weight.to_i >= 600, anchor, baseline,
+                                    rotate.to_f, alpha.to_f)
+        end
+
         sz = [size.to_f, 7.5].max * @scale
         scale = sz / 6.2
         bold = weight.to_i >= 600
@@ -17110,6 +20030,110 @@ module Rbplot
       end
 
       private
+
+      # Shaped TrueType text (Indic, Arabic, CJK...): glyph outlines filled with anti-aliasing.
+      def draw_truetype_text(sx, sy, str, rgb, sz, bold, anchor, baseline, rotate, alpha)
+        layout = Fonts.layout(str, size: sz, bold: bold)
+        dx = case anchor.to_sym
+             when :middle then -layout.width * 0.5
+             when :end then -layout.width
+             else 0.0
+             end
+        dy = baseline.to_sym == :central ? sz * 0.33 : 0.0
+        rad = rotate * Math::PI / 180.0
+        cos_r = Math.cos(rad)
+        sin_r = Math.sin(rad)
+        polys = []
+        layout.glyphs.each do |g|
+          k = sz / g.font.units_per_em
+          g.font.polygons(g.gid).each do |poly|
+            next if poly.length < 3
+
+            polys << poly.map do |fx, fy|
+              lx = dx + g.x + fx * k
+              ly = dy - g.y - fy * k
+              [sx + lx * cos_r - ly * sin_r, sy + lx * sin_r + ly * cos_r]
+            end
+          end
+        end
+        fill_nonzero_aa(polys, rgb, alpha)
+      end
+
+      # Fills polygons with the nonzero winding rule, 4 sub-scanlines per pixel row and exact
+      # horizontal coverage, so overlapping glyph contours and holes come out right.
+      def fill_nonzero_aa(polys, rgb, alpha)
+        edges = []
+        polys.each do |pts|
+          n = pts.length
+          n.times do |i|
+            ax, ay = pts[i]
+            bx, by = pts[(i + 1) % n]
+            next if ay == by || !ax.finite? || !bx.finite?
+
+            edges << (ay < by ? [ax, ay, bx, by, 1] : [bx, by, ax, ay, -1])
+          end
+        end
+        return if edges.empty?
+
+        clip = @clip_stack.last
+        y0 = [edges.map { |e| e[1] }.min.floor, clip[1]].max
+        y1 = [edges.map { |e| e[3] }.max.ceil - 1, clip[3]].min
+        xs_all = edges.flat_map { |e| [e[0], e[2]] }
+        x0 = [xs_all.min.floor, clip[0]].max
+        x1 = [xs_all.max.ceil, clip[2]].min
+        return if y0 > y1 || x0 > x1
+
+        width = x1 - x0 + 1
+        sub = 4
+        (y0..y1).each do |py|
+          row = edges.select { |e| e[1] < py + 1 && e[3] > py }
+          next if row.empty?
+
+          cov = Array.new(width, 0.0)
+          sub.times do |s|
+            sy = py + (s + 0.5) / sub
+            crossings = []
+            row.each do |ex0, ey0, ex1, ey1, d|
+              next if sy < ey0 || sy >= ey1
+
+              crossings << [ex0 + (sy - ey0) * (ex1 - ex0) / (ey1 - ey0), d]
+            end
+            next if crossings.empty?
+
+            crossings.sort_by!(&:first)
+            wind = 0
+            start = nil
+            crossings.each do |cx, d|
+              before = wind
+              wind += d
+              if before.zero? && !wind.zero?
+                start = cx
+              elsif !before.zero? && wind.zero?
+                add_coverage(cov, start - x0, cx - x0, 1.0 / sub)
+              end
+            end
+          end
+          cov.each_with_index do |c, i|
+            blend_pixel(x0 + i, py, rgb, alpha * (c > 1.0 ? 1.0 : c)) if c > 0.004
+          end
+        end
+      end
+
+      def add_coverage(cov, a, b, weight)
+        a = a.clamp(0.0, cov.length.to_f)
+        b = b.clamp(0.0, cov.length.to_f)
+        return if b <= a
+
+        ia = a.floor
+        ib = b.floor
+        if ia == ib
+          cov[ia] += (b - a) * weight if ia < cov.length
+          return
+        end
+        cov[ia] += (ia + 1 - a) * weight
+        (ia + 1...ib).each { |i| cov[i] += weight }
+        cov[ib] += (b - ib) * weight if ib < cov.length
+      end
 
       def scale_dasharray(dasharray)
         return dasharray if dasharray.nil? || dasharray == :none || (@scale - 1.0).abs < 1e-6
@@ -18038,7 +21062,7 @@ end
 module Rbplot
   module Backends
     # Tick generation shared by the interactive HTML and WebGL widgets (browser-side
-    # re-ticking after zoom). Expects a MONTHS array in scope.
+    # re-ticking after zoom). Expects MONTHS and RP_LOCALE (a BCP 47 tag) in scope.
     TICK_JS = <<~'JS'
       function niceStep(raw) {
         var mag = Math.pow(10, Math.floor(Math.log10(raw)));
@@ -18050,12 +21074,12 @@ module Rbplot
         if (Math.abs(v) < step * 1e-9) v = 0;
         if (Math.abs(v) >= 1e6) return Number((v / 1e6).toPrecision(3)) + "M";
         var dec = Math.max(0, -Math.floor(Math.log10(step) + 1e-9) + (String(step / Math.pow(10, Math.floor(Math.log10(step)))).indexOf(".") >= 0 ? 1 : 0));
-        return v.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec, useGrouping: Math.abs(v) >= 10000 });
+        return v.toLocaleString(RP_LOCALE, { minimumFractionDigits: dec, maximumFractionDigits: dec, useGrouping: Math.abs(v) >= 10000 });
       }
       function numberTicks(d0, d1, scale) {
         if (scale === "log" && d0 > 0 && Math.log10(d1 / d0) >= 1.5) {
           var out = [];
-          for (var e = Math.ceil(Math.log10(d0)); e <= Math.floor(Math.log10(d1)); e++) out.push([Math.pow(10, e), Math.pow(10, e).toLocaleString("en-US")]);
+          for (var e = Math.ceil(Math.log10(d0)); e <= Math.floor(Math.log10(d1)); e++) out.push([Math.pow(10, e), Math.pow(10, e).toLocaleString(RP_LOCALE)]);
           return out;
         }
         var step = niceStep((d1 - d0) / 5);
@@ -18263,6 +21287,7 @@ module Rbplot
               var listenBtn = wrap.querySelector(".rp-listen");
               var NS = "http://www.w3.org/2000/svg";
               var MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+              var RP_LOCALE = "#{NumberFormat.bcp47}";
 
               // --- Data-space zoom: series move, markers and text keep their size, ticks are recomputed.
               function frac(v, lim, scale) {
@@ -18316,6 +21341,9 @@ module Rbplot
                 var k = 1 / (f1 - f0);
                 var tx = a.x - (a.x + f0 * a.width) * k;
                 zoomState[ai] = { k: k, tx: tx, d0: d0, d1: d1 };
+                // Map tiles cannot stretch with a horizontal zoom: hide them until reset
+                // (to_webgl_html re-tiles as you zoom and pan).
+                svg.querySelectorAll('.rp-tiles[data-area="' + ai + '"]').forEach(function(g){ g.style.display = "none"; });
                 svg.querySelectorAll('.rp-series[data-area="' + ai + '"]').forEach(function(g){
                   g.setAttribute("transform", "matrix(" + k + ",0,0,1," + tx + ",0)");
                   g.querySelectorAll("circle, text").forEach(function(el){
@@ -18332,6 +21360,7 @@ module Rbplot
               }
               function resetZoom(fromLink) {
                 Object.keys(zoomState).forEach(function(ai){
+                  svg.querySelectorAll('.rp-tiles[data-area="' + ai + '"]').forEach(function(g){ g.style.display = ""; });
                   svg.querySelectorAll('.rp-series[data-area="' + ai + '"]').forEach(function(g){
                     g.removeAttribute("transform");
                     g.querySelectorAll("circle, text").forEach(function(el){ el.removeAttribute("transform"); });
@@ -18783,6 +21812,11 @@ module Rbplot
       SQUARE_MARKERS = %i[solid_square square].freeze
 
       attr_accessor :nonce
+      # Live updates: { stream: "orders", window: 3600, max_points: 200_000 } (see Rbplot::Live).
+      attr_accessor :live
+      # Linked brushing group: Ctrl/Cmd-drag selects points, and widgets in the same group
+      # highlight the same source rows.
+      attr_accessor :link
 
       def begin_figure(width:, height:, background:, **rest)
         @page_background = background
@@ -18821,6 +21855,16 @@ module Rbplot
         return if @layers.length > before || @layers.any? { |l| l[:area] == area }
 
         (@below ||= []) << [area, mark, @elements.length, @clip_id]
+      end
+
+      # Map tiles make their plot area zoomable even without GPU layers, so the widget re-tiles.
+      def draw_tiles(layer, box, view, transform = nil)
+        super
+        return unless transform.instance_of?(Axes::Transform)
+
+        idx = @plot_areas.length - 1
+        area = @plot_areas[idx]
+        @gl_areas[idx] ||= area_info(transform) if area && same_box?(area, transform.plot_box)
       end
 
       def capture_gpu(series, transform)
@@ -18961,6 +22005,7 @@ module Rbplot
         return if n.zero?
 
         layer = { area: area, kind: "points", label: s.label&.to_s, n: n, xy: b64(flat.pack("e*")),
+                  rows: @link ? b64(idx.pack("L<*")) : nil,
                   color: Color.resolve(s.color), alpha: s.alpha.to_f,
                   shape: SQUARE_MARKERS.include?(s.marker) ? "square" : "circle",
                   edge: s.edgecolor, edgew: s.edgecolor ? s.instance_variable_get(:@edgewidth).to_f : 0.0 }
@@ -19048,14 +22093,15 @@ module Rbplot
             l[:edge_dark] = ADAPTIVE_COLOR_MAP.dig(l[:edge].to_s.downcase, 2) if l[:edge]
           end
         end
-        payload = { width: @width, height: @height, adaptive: t.adaptive?, areas: areas, layers: @layers }
+        payload = { width: @width, height: @height, adaptive: t.adaptive?, areas: areas, layers: @layers.map(&:compact),
+                    live: @live, link: @link }
         nonce_attr = @nonce ? %( nonce="#{esc(@nonce)}") : ""
         dark = Color.relative_luminance(t.figure_facecolor) < 0.25
         pill_bg = dark ? "rgba(15,17,23,0.96)" : "rgba(24,24,27,0.95)"
         label = figure.accessible_title || figure.suptitle || figure.axes.first&.title || "Interactive chart"
         bg = t.adaptive? ? "transparent" : (@page_background || t.figure_facecolor)
         <<~HTML
-          <div class="rp-gl" id="#{@uid}-wrap" tabindex="0" role="application" aria-roledescription="zoomable chart" aria-label="#{esc(label)}. Scroll or press plus and minus to zoom, drag or use arrow keys to pan, 0 to reset." style="position:relative;display:block;width:100%;max-width:#{fmt(@width)}px;background:#{esc(bg)};font-family:#{esc(t.font_family)};outline-offset:3px;touch-action:none;user-select:none;">
+          <div class="rp-gl" id="#{@uid}-wrap"#{@live ? %( data-rbplot-live="#{esc(@live[:stream])}") : ""} tabindex="0" role="application" aria-roledescription="zoomable chart" aria-label="#{esc(label)}. Scroll or press plus and minus to zoom, drag or use arrow keys to pan, 0 to reset." style="position:relative;display:block;width:100%;max-width:#{fmt(@width)}px;background:#{esc(bg)};font-family:#{esc(t.font_family)};outline-offset:3px;touch-action:none;user-select:none;">
             <style#{nonce_attr}>
               ##{@uid}-wrap svg{display:block;width:100%;height:auto;}
               ##{@uid}-wrap svg.rp-over{position:absolute;left:0;top:0;z-index:2;}
@@ -19077,6 +22123,7 @@ module Rbplot
               var wrap = document.getElementById("#{@uid}-wrap");
               if (!wrap) return;
               var P = #{Rbplot.script_json(payload)};
+              var RP_LOCALE = "#{NumberFormat.bcp47}";
               #{WEBGL_JS}
             })();
             </script>
@@ -19101,6 +22148,7 @@ module Rbplot
         var areas = P.areas.map(function(a) {
           a.base = a.view.slice();
           a.cur = a.view.slice();
+          a.follow = !!P.live;
           a.layers = [];
           var c = document.createElement("canvas");
           c.style.left = (a.x / P.width * 100) + "%";
@@ -19156,19 +22204,19 @@ module Rbplot
 
         // ---------------------------------------------------------------- WebGL2
         var VS_POINTS = "#version 300 es\n" +
-          "in vec2 a_pos; in vec4 a_rgba; in float a_size;\n" +
+          "in vec2 a_pos; in vec4 a_rgba; in float a_size; in float a_sel;\n" +
           "uniform vec4 u_view; uniform float u_dpr; uniform float u_size; uniform float u_usesize; uniform float u_usecolor; uniform vec3 u_rgb;\n" +
-          "out vec3 v_rgb; out float v_px; out float v_r;\n" +
+          "out vec3 v_rgb; out float v_px; out float v_r; out float v_sel;\n" +
           "void main(){ vec2 n = vec2((a_pos.x - u_view.x) / (u_view.y - u_view.x), (a_pos.y - u_view.z) / (u_view.w - u_view.z));\n" +
           " gl_Position = vec4(n * 2.0 - 1.0, 0.0, 1.0); float r = (u_usesize > 0.5 ? a_size : u_size) * u_dpr;\n" +
-          " v_r = r; v_px = 2.0 * r + 2.0; gl_PointSize = v_px; v_rgb = u_usecolor > 0.5 ? a_rgba.rgb : u_rgb; }";
+          " v_r = r; v_px = 2.0 * r + 2.0; gl_PointSize = v_px; v_rgb = u_usecolor > 0.5 ? a_rgba.rgb : u_rgb; v_sel = a_sel; }";
         var FS_POINTS = "#version 300 es\nprecision highp float;\n" +
-          "in vec3 v_rgb; in float v_px; in float v_r; uniform float u_alpha; uniform float u_square; uniform vec3 u_edge; uniform float u_edgew;\n" +
+          "in vec3 v_rgb; in float v_px; in float v_r; in float v_sel; uniform float u_alpha; uniform float u_square; uniform vec3 u_edge; uniform float u_edgew;\n" +
           "out vec4 o;\n" +
           "void main(){ vec2 p = (gl_PointCoord - 0.5) * v_px; float d = u_square > 0.5 ? max(abs(p.x), abs(p.y)) : length(p);\n" +
           " float cov = clamp(v_r - d + 0.5, 0.0, 1.0); if (cov <= 0.0) discard; vec3 c = v_rgb;\n" +
           " if (u_edgew > 0.0) c = mix(c, u_edge, clamp(d - (v_r - u_edgew) + 0.5, 0.0, 1.0));\n" +
-          " float a = cov * u_alpha; o = vec4(c * a, a); }";
+          " float a = cov * u_alpha * (v_sel > 0.5 ? 1.0 : 0.12); if (v_sel > 1.5) a = cov * max(u_alpha, 0.85); o = vec4(c * a, a); }";
         var VS_LINES = "#version 300 es\n" +
           "in vec2 a_corner; in vec2 a_p0; in vec2 a_p1;\n" +
           "uniform vec4 u_view; uniform vec2 u_res; uniform float u_width; out float v_d;\n" +
@@ -19265,7 +22313,15 @@ module Rbplot
               var e = L.edgeRgb || [0, 0, 0];
               gl.uniform3f(p.u.u_edge, e[0], e[1], e[2]);
               gl.uniform1f(p.u.u_edgew, (L.edgew || 0) * dpr * a.scale);
-              var ap = p.a("a_pos"), ar = p.a("a_rgba"), as = p.a("a_size");
+              var ap = p.a("a_pos"), ar = p.a("a_rgba"), as = p.a("a_size"), asel = p.a("a_sel");
+              if (asel >= 0) {
+                if (L.selArr) {
+                  if (!L.selBuf || L.selDirty) { L.selBuf = L.selBuf || gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, L.selBuf); gl.bufferData(gl.ARRAY_BUFFER, L.selArr.subarray(0, L.n), gl.DYNAMIC_DRAW); L.selDirty = false; }
+                  gl.bindBuffer(gl.ARRAY_BUFFER, L.selBuf); gl.enableVertexAttribArray(asel); gl.vertexAttribPointer(asel, 1, gl.UNSIGNED_BYTE, false, 0, 0);
+                } else {
+                  gl.disableVertexAttribArray(asel); gl.vertexAttrib1f(asel, 1.0);
+                }
+              }
               gl.bindBuffer(gl.ARRAY_BUFFER, L.buf); gl.enableVertexAttribArray(ap); gl.vertexAttribPointer(ap, 2, gl.FLOAT, false, 0, 0);
               if (L.cbuf && ar >= 0) { gl.bindBuffer(gl.ARRAY_BUFFER, L.cbuf); gl.enableVertexAttribArray(ar); gl.vertexAttribPointer(ar, 4, gl.UNSIGNED_BYTE, true, 0, 0); }
               if (L.sbuf && as >= 0) { gl.bindBuffer(gl.ARRAY_BUFFER, L.sbuf); gl.enableVertexAttribArray(as); gl.vertexAttribPointer(as, 1, gl.FLOAT, false, 0, 0); }
@@ -19273,6 +22329,7 @@ module Rbplot
               gl.disableVertexAttribArray(ap);
               if (ar >= 0) gl.disableVertexAttribArray(ar);
               if (as >= 0) gl.disableVertexAttribArray(as);
+              if (asel >= 0) gl.disableVertexAttribArray(asel);
             }
           });
         }
@@ -19302,6 +22359,7 @@ module Rbplot
                 var x = (xy[2 * i] - v[0]) * sx, y = H - (xy[2 * i + 1] - v[2]) * sy;
                 if (x < -20 || y < -20 || x > W + 20 || y > H + 20) continue;
                 var r = (L.sizeArr ? L.sizeArr[i] : L.size) * dpr * a.scale;
+                ctx.globalAlpha = L.selArr ? (L.selArr[i] === 2 ? Math.max(L.alpha, 0.85) : L.selArr[i] ? L.alpha : L.alpha * 0.12) : L.alpha;
                 ctx.fillStyle = L.rgbaArr ? "rgb(" + L.rgbaArr[4 * i] + "," + L.rgbaArr[4 * i + 1] + "," + L.rgbaArr[4 * i + 2] + ")" : L.cur;
                 if (L.shape === "square") ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
                 else { ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill(); }
@@ -19401,9 +22459,46 @@ module Rbplot
           var tx0 = a.x + (b[0] - c[0]) / (c[1] - c[0]) * a.width - kx * a.x;
           var ty0 = (a.y + a.height) * (1 - ky) - (b[2] - c[2]) / (c[3] - c[2]) * a.height;
           wrap.querySelectorAll('.rp-series[data-area="' + ai + '"]').forEach(function(g) {
-            if (!g.firstElementChild) return;
+            if (!g.firstElementChild || g.querySelector(".rp-tiles")) return;
             g.setAttribute("transform", "matrix(" + kx + ",0,0," + ky + "," + tx0 + "," + ty0 + ")");
             g.style.vectorEffect = "non-scaling-stroke";
+          });
+        }
+
+        // Slippy-map tiles (Axes#tiles): web mercator, so the view in degrees maps straight to
+        // tile numbers. Tiles still in view are kept; new ones are added and old ones dropped.
+        var XLINK = "http://www.w3.org/1999/xlink";
+        function retile(a) {
+          wrap.querySelectorAll('.rp-tiles[data-area="' + a.index + '"]').forEach(function(g) {
+            var o; try { o = JSON.parse(g.getAttribute("data-tiles")); } catch (e) { return; }
+            var c = a.cur, sx = c[1] - c[0], sy = c[3] - c[2];
+            if (!(sx > 0 && sy > 0)) return;
+            var ppd = a.width * (a.scale || 1) * dpr / sx;
+            var z = Math.max(0, Math.min(o.maxzoom, Math.ceil(Math.log(ppd * 360 / 256) / Math.LN2)));
+            var n = Math.pow(2, z), deg = 360 / n;
+            var tx0 = Math.floor((c[0] + 180) / deg), tx1 = Math.ceil((c[1] + 180) / deg) - 1;
+            var ty0 = Math.max(0, Math.floor((180 - c[3]) / deg)), ty1 = Math.min(n - 1, Math.ceil((180 - c[2]) / deg) - 1);
+            if ((tx1 - tx0 + 1) * (ty1 - ty0 + 1) > 256) return;
+            var old = {};
+            g.querySelectorAll("image").forEach(function(im) { old[im.getAttributeNS(XLINK, "href") || im.getAttribute("href")] = im; });
+            for (var ty = ty0; ty <= ty1; ty++) {
+              for (var tx = tx0; tx <= tx1; tx++) {
+                var x = ((tx % n) + n) % n, sub = o.subdomains ? o.subdomains.charAt((x + ty) % o.subdomains.length) : "";
+                var url = o.url.replace("{z}", z).replace("{x}", x).replace("{y}", ty).replace("{s}", sub).replace("{r}", dpr > 1 ? "@2x" : "");
+                var im = old[url];
+                if (im) { delete old[url]; } else {
+                  im = document.createElementNS(NS, "image");
+                  im.setAttribute("preserveAspectRatio", "none");
+                  im.setAttributeNS(XLINK, "xlink:href", url);
+                  g.appendChild(im);
+                }
+                im.setAttribute("x", a.x + (tx * deg - 180 - c[0]) / sx * a.width);
+                im.setAttribute("y", a.y + a.height - (180 - ty * deg - c[2]) / sy * a.height);
+                im.setAttribute("width", deg / sx * a.width + 0.4);
+                im.setAttribute("height", deg / sy * a.height + 0.4);
+              }
+            }
+            Object.keys(old).forEach(function(k) { old[k].remove(); });
           });
         }
         function clearSeriesTransforms(a) {
@@ -19427,6 +22522,7 @@ module Rbplot
         function changed(a) {
           var b = a.base, c = a.cur, moved = b[0] !== c[0] || b[1] !== c[1] || b[2] !== c[2] || b[3] !== c[3];
           redrawAxes(a);
+          retile(a);
           if (!moved) clearSeriesTransforms(a);
           resetBtn.style.display = areas.some(function(x) { return x.base.join() !== x.cur.join(); }) ? "inline-block" : "none";
           schedule();
@@ -19455,12 +22551,13 @@ module Rbplot
           a.cur = [d[0] + (c[0] - d[0]) * fx, d[0] + (c[1] - d[0]) * fx, d[1] + (c[2] - d[1]) * fy, d[1] + (c[3] - d[1]) * fy];
           changed(a);
         }
-        function reset(a) { (a ? [a] : areas).forEach(function(x) { x.cur = x.base.slice(); changed(x); }); }
+        function reset(a) { (a ? [a] : areas).forEach(function(x) { x.follow = !!P.live; x.cur = x.base.slice(); changed(x); }); }
 
         wrap.addEventListener("wheel", function(ev) {
           var p = svgPoint(ev), a = areaAt(p);
           if (!a) return;
           ev.preventDefault();
+          a.follow = false;
           var f = Math.exp(ev.deltaY * 0.0015);
           zoomAt(a, toData(a, p), ev.altKey ? 1 : f, ev.shiftKey ? 1 : f);
           hideTip();
@@ -19470,7 +22567,8 @@ module Rbplot
         wrap.addEventListener("pointerdown", function(ev) {
           var p = svgPoint(ev), a = areaAt(p);
           if (!a || ev.button !== 0) return;
-          drag = { a: a, p0: p, cur0: a.cur.slice(), box: ev.shiftKey };
+          drag = { a: a, p0: p, cur0: a.cur.slice(), box: ev.shiftKey || ev.ctrlKey || ev.metaKey, select: ev.ctrlKey || ev.metaKey };
+          a.follow = false;
           wrap.setPointerCapture(ev.pointerId);
           hideTip();
         });
@@ -19496,7 +22594,9 @@ module Rbplot
         wrap.addEventListener("pointerup", function(ev) {
           if (!drag) return;
           var p = svgPoint(ev), a = drag.a;
-          if (drag.box && Math.abs(p[0] - drag.p0[0]) > 4 && Math.abs(p[1] - drag.p0[1]) > 4) {
+          if (drag.select && Math.abs(p[0] - drag.p0[0]) > 4 && Math.abs(p[1] - drag.p0[1]) > 4) {
+            brushSelect(a, toData(a, drag.p0), toData(a, p));
+          } else if (drag.box && Math.abs(p[0] - drag.p0[0]) > 4 && Math.abs(p[1] - drag.p0[1]) > 4) {
             var d0 = toData(a, drag.p0), d1 = toData(a, p);
             var c = a.cur;
             a.cur = [c[0] < c[1] ? Math.min(d0[0], d1[0]) : Math.max(d0[0], d1[0]), c[0] < c[1] ? Math.max(d0[0], d1[0]) : Math.min(d0[0], d1[0]),
@@ -19507,13 +22607,15 @@ module Rbplot
           drag = null;
         });
         wrap.addEventListener("pointerleave", function() { if (!drag) hideTip(); });
-        wrap.addEventListener("dblclick", function(ev) { reset(areaAt(svgPoint(ev))); });
-        resetBtn.addEventListener("click", function() { reset(null); });
+        wrap.addEventListener("dblclick", function(ev) { clearSelection(true); reset(areaAt(svgPoint(ev))); });
+        resetBtn.addEventListener("click", function() { clearSelection(true); reset(null); });
         wrap.addEventListener("keydown", function(ev) {
           var a = areas[0];
           if (!a) return;
           var c = a.cur, mid = [(c[0] + c[1]) / 2, (c[2] + c[3]) / 2], sx = (c[1] - c[0]) * 0.1, sy = (c[3] - c[2]) * 0.1;
           var k = ev.key;
+          if (k === "Escape") { clearSelection(true); ev.preventDefault(); return; }
+          if (k !== "0") a.follow = false;
           if (k === "+" || k === "=") zoomAt(a, mid, 0.8, 0.8);
           else if (k === "-" || k === "_") zoomAt(a, mid, 1.25, 1.25);
           else if (k === "0") reset(null);
@@ -19567,7 +22669,7 @@ module Rbplot
         function fmtVal(scale, base, t) {
           var v = inv(scale, base, t);
           if (scale === "datetime") return new Date(v * 1000).toISOString().replace("T", " ").replace(/:00\.000Z$|\.000Z$/, "").replace(/ 00:00$/, "");
-          var s = Math.abs(v) >= 1e6 || (Math.abs(v) < 1e-3 && v !== 0) ? v.toExponential(3) : Number(v.toPrecision(6)).toLocaleString("en-US", { maximumFractionDigits: 6 });
+          var s = Math.abs(v) >= 1e6 || (Math.abs(v) < 1e-3 && v !== 0) ? v.toExponential(3) : Number(v.toPrecision(6)).toLocaleString(RP_LOCALE, { maximumFractionDigits: 6 });
           return s;
         }
         function esc(s) { return String(s).replace(/[&<>"]/g, function(ch) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]; }); }
@@ -19591,11 +22693,238 @@ module Rbplot
           tip.style.left = left + "px"; tip.style.top = Math.max(0, top) + "px";
         }
 
-        wrap.rbplot = { areas: areas, render: render, reset: function() { reset(null); }, zoom: function(i, view) { var a = areas[i]; a.cur = view.slice(); changed(a); } };
+        // ---------------------------------------------------------------- linked brushing
+        var selection = null; // Set of source row indices, or null
+        function rowsOf(L) {
+          if (!L.rowsArr) L.rowsArr = L.rows ? new Uint32Array(bytes(L.rows).buffer) : null;
+          return L.rowsArr;
+        }
+        function applySelection(rows, brushed) {
+          selection = rows ? new Set(rows) : null;
+          var count = 0;
+          areas.forEach(function(a) {
+            a.layers.forEach(function(L) {
+              if (L.kind !== "points") return;
+              if (!selection) { L.selArr = null; return; }
+              var r = rowsOf(L);
+              L.selArr = L.selArr && L.selArr.length >= L.n ? L.selArr : new Uint8Array(L.n);
+              for (var i = 0; i < L.n; i++) {
+                var hit = selection.has(r ? r[i] : i);
+                L.selArr[i] = hit ? (brushed ? 1 : 2) : 0;
+                if (hit) count++;
+              }
+              L.selDirty = true;
+            });
+          });
+          read.style.display = selection ? "inline-block" : "none";
+          if (selection) read.textContent = count.toLocaleString(RP_LOCALE) + " selected";
+          resetBtn.style.display = selection || areas.some(function(x) { return x.base.join() !== x.cur.join(); }) ? "inline-block" : "none";
+          schedule();
+          return count;
+        }
+        function brushSelect(a, d0, d1) {
+          var x0 = Math.min(d0[0], d1[0]) - a.origin[0], x1 = Math.max(d0[0], d1[0]) - a.origin[0];
+          var y0 = Math.min(d0[1], d1[1]) - a.origin[1], y1 = Math.max(d0[1], d1[1]) - a.origin[1];
+          var rows = [];
+          a.layers.forEach(function(L) {
+            if (L.kind !== "points") return;
+            var r = rowsOf(L), xy = L.xyArr;
+            for (var i = 0; i < L.n; i++) {
+              var x = xy[2 * i], y = xy[2 * i + 1];
+              if (x >= x0 && x <= x1 && y >= y0 && y <= y1) rows.push(r ? r[i] : i);
+            }
+          });
+          applySelection(rows, true);
+          if (P.link) document.dispatchEvent(new CustomEvent("rbplot:select", { detail: { group: P.link, source: wrap.id, rows: rows } }));
+          wrap.dispatchEvent(new CustomEvent("rbplot:brush", { bubbles: true, detail: { rows: rows } }));
+          return rows.length;
+        }
+        function clearSelection(broadcast) {
+          if (!selection) return;
+          applySelection(null);
+          if (broadcast && P.link) document.dispatchEvent(new CustomEvent("rbplot:select", { detail: { group: P.link, source: wrap.id, rows: null } }));
+        }
+        if (P.link) {
+          document.addEventListener("rbplot:select", function(ev) {
+            var d = ev.detail || {};
+            if (d.group !== P.link || d.source === wrap.id) return;
+            applySelection(d.rows, false);
+          });
+        }
+
+        // ---------------------------------------------------------------- live data
+        function toAxis(scale, base, v) {
+          if (scale === "datetime" && typeof v === "string") v = Date.parse(v) / 1000;
+          else if (v instanceof Date) v = v.getTime() / 1000;
+          return scale === "log" ? Math.log(v) / Math.log(base) : +v;
+        }
+        function grow(arr, need, Ctor) {
+          if (arr.length >= need) return arr;
+          var next = new Ctor(Math.max(need, arr.length * 2, 64));
+          next.set(arr);
+          return next;
+        }
+        function findLayer(sel) {
+          var all = [];
+          areas.forEach(function(a) { a.layers.forEach(function(L) { all.push([a, L]); }); });
+          if (typeof sel === "string") return all.find(function(p) { return p[1].label === sel; }) || null;
+          return all[sel || 0] || null;
+        }
+        function refit(a) {
+          var live = P.live || {}, xmax = -Infinity, xmin = Infinity;
+          a.layers.forEach(function(L) {
+            for (var i = 0; i < L.n; i++) { var x = L.xyArr[2 * i]; if (x > xmax) xmax = x; if (x < xmin) xmin = x; }
+          });
+          if (!isFinite(xmax)) return;
+          var x1 = xmax + a.origin[0], x0 = live.window ? x1 - live.window : xmin + a.origin[0];
+          if (x1 - x0 <= 0) x0 = x1 - 1;
+          var lo = Infinity, hi = -Infinity;
+          a.layers.forEach(function(L) {
+            for (var i = 0; i < L.n; i++) {
+              var x = L.xyArr[2 * i] + a.origin[0];
+              if (x < x0 || x > x1) continue;
+              var y = L.xyArr[2 * i + 1] + a.origin[1];
+              if (y < lo) lo = y; if (y > hi) hi = y;
+            }
+          });
+          if (!isFinite(lo)) { lo = a.cur[2]; hi = a.cur[3]; }
+          var pad = (hi - lo) * 0.06 || Math.abs(hi) * 0.1 || 1;
+          a.base = [x0, x1, lo - pad, hi + pad];
+          if (a.follow) { a.cur = a.base.slice(); changed(a); } else { schedule(); }
+        }
+        function append(d) {
+          var hit = findLayer(d.series);
+          if (!hit) return 0;
+          var a = hit[0], L = hit[1];
+          var xs = [].concat(d.x), ys = [].concat(d.y), add = Math.min(xs.length, ys.length), cap = (P.live && P.live.max_points) || 0;
+          L.xyArr = grow(L.xyArr, 2 * (L.n + add), Float32Array);
+          if (L.rgbaArr) L.rgbaArr = grow(L.rgbaArr, 4 * (L.n + add), Uint8Array);
+          if (L.sizeArr) L.sizeArr = grow(L.sizeArr, L.n + add, Float32Array);
+          var n0 = L.n;
+          for (var i = 0; i < add; i++) {
+            var k = L.n++;
+            L.xyArr[2 * k] = toAxis(a.xscale, a.xbase, xs[i]) - a.origin[0];
+            L.xyArr[2 * k + 1] = toAxis(a.yscale, a.ybase, ys[i]) - a.origin[1];
+            if (L.rgbaArr) { var c = L.rgb; L.rgbaArr.set([c[0] * 255, c[1] * 255, c[2] * 255, 255], 4 * k); }
+            if (L.sizeArr) L.sizeArr[k] = L.size;
+          }
+          if (L.kind === "line") {
+            var last = L.segs[L.segs.length - 1];
+            if (last && last[0] + last[1] === n0) last[1] += add; else L.segs.push([n0, add]);
+          }
+          if (cap && L.n > cap) {
+            var drop = L.n - cap;
+            L.xyArr.copyWithin(0, 2 * drop, 2 * L.n);
+            if (L.rgbaArr) L.rgbaArr.copyWithin(0, 4 * drop, 4 * L.n);
+            if (L.sizeArr) L.sizeArr.copyWithin(0, drop, L.n);
+            L.n = cap;
+            if (L.segs) L.segs = L.segs.map(function(sg) { return [sg[0] - drop, sg[1]]; }).filter(function(sg) { return sg[0] + sg[1] > 0; })
+              .map(function(sg) { return sg[0] < 0 ? [0, sg[1] + sg[0]] : sg; });
+          }
+          L.index = null;
+          if (a.gl) {
+            var gl = a.gl;
+            gl.bindBuffer(gl.ARRAY_BUFFER, L.buf); gl.bufferData(gl.ARRAY_BUFFER, L.xyArr.subarray(0, 2 * L.n), gl.DYNAMIC_DRAW);
+            if (L.cbuf) { gl.bindBuffer(gl.ARRAY_BUFFER, L.cbuf); gl.bufferData(gl.ARRAY_BUFFER, L.rgbaArr.subarray(0, 4 * L.n), gl.DYNAMIC_DRAW); }
+            if (L.sbuf) { gl.bindBuffer(gl.ARRAY_BUFFER, L.sbuf); gl.bufferData(gl.ARRAY_BUFFER, L.sizeArr.subarray(0, L.n), gl.DYNAMIC_DRAW); }
+          }
+          refit(a);
+          return add;
+        }
+        if (P.live) {
+          document.addEventListener("rbplot:append", function(ev) {
+            var d = ev.detail || {};
+            if (d.stream === P.live.stream) append(d);
+          });
+          // Turbo Streams: <turbo-stream action="rbplot_append" target="stream"><template>{...}</template></turbo-stream>
+          var registerTurbo = function() {
+            var T = window.Turbo;
+            if (!T || !T.StreamActions || T.StreamActions.rbplot_append) return;
+            T.StreamActions.rbplot_append = function() {
+              var tpl = this.templateContent || (this.querySelector("template") || {}).content;
+              var data = JSON.parse(tpl ? tpl.textContent : this.textContent);
+              data.stream = data.stream || this.getAttribute("target");
+              document.dispatchEvent(new CustomEvent("rbplot:append", { detail: data }));
+            };
+          };
+          registerTurbo();
+          document.addEventListener("turbo:load", registerTurbo);
+          window.addEventListener("load", registerTurbo);
+        }
+
+        wrap.rbplot = { areas: areas, render: render, append: append, select: function(i, d0, d1) { return brushSelect(areas[i], d0, d1); },
+                        selected: function() { return selection ? Array.from(selection) : null; }, clearSelection: function() { clearSelection(true); }, reset: function() { reset(null); }, zoom: function(i, view) { var a = areas[i]; a.cur = view.slice(); changed(a); } };
       JS
     end
 
     register(:webgl, WebglBackend)
+  end
+end
+
+# ---- rbplot/backends/streaming_svg_backend.rb
+
+
+module Rbplot
+  module Backends
+    # SVG written to an IO as it is drawn, so very large vector output never sits in memory
+    # as one string:  File.open("big.svg", "w") { |f| fig.stream_svg(f) }
+    #
+    # Definitions (clip paths, gradients) are written where they occur, which SVG allows.
+    # xlink attributes are declared up front.
+    class StreamingSvgBackend < SvgBackend
+      # Appends write through to the IO instead of collecting.
+      class Sink
+        attr_reader :length
+
+        def initialize(io, &transform)
+          @io = io
+          @transform = transform
+          @length = 0
+        end
+
+        def <<(fragment)
+          @io.write("  ", @transform.call(fragment), "\n")
+          @length += 1
+          self
+        end
+
+        def concat(list)
+          list.each { |f| self << f }
+          self
+        end
+
+        def empty?
+          @length.zero?
+        end
+      end
+
+      attr_accessor :io
+
+      def begin_figure(**opts)
+        super
+        raise ArgumentError, "StreamingSvgBackend needs an io" unless @io
+
+        @uses_xlink = true
+        @io.write(svg_open_tag, "\n")
+        svg_head_lines.each { |l| @io.write(l, "\n") }
+        adaptive = figure&.theme&.adaptive?
+        prep = ->(f) { adaptive ? apply_adaptive_vars(f) : f }
+        pending_elements = @elements
+        pending_defs = @defs
+        @defs = Sink.new(@io) { |f| "<defs>#{prep.call(f)}</defs>" }.concat(pending_defs)
+        @elements = Sink.new(@io) { |f| prep.call(f) }.concat(pending_elements) # e.g. the background
+      end
+
+      def end_figure
+        @io.write("</svg>\n")
+        @io.flush if @io.respond_to?(:flush)
+        @svg = nil
+      end
+
+      def to_svg
+        raise InvalidStyleError, "A streamed SVG was written to its IO; there is no string to return"
+      end
+    end
   end
 end
 
@@ -21203,7 +24532,10 @@ module Rbplot
         stats = basic_stats(vals)
         cats = ax.instance_variable_get(:@custom_xticklabels)
         ranked = valid.each_with_index.map do |(pos, v), i|
-          label = (cats && cats[i]) ? cats[i].to_s : pos.round(2).to_s
+          label = if cats && cats[i] then cats[i].to_s
+                  elsif ax.xscale.is_a?(Scale::DateTime) then Time.at(pos).utc.strftime(pos % 86_400 == 0 ? "%-d %b %Y" : "%-d %b %Y %H:%M")
+                  else pos.round(2).to_s
+                  end
           { category: label, value: v.round(4) }
         end.sort_by { |h| -h[:value] }
 
@@ -21324,9 +24656,11 @@ module Rbplot
 
         sxx = st[:sxx]
         syy = st[:syy]
+        return nil unless sxx.finite? && syy.finite? && st[:sxy].finite?
         return nil if sxx < 1e-12 || syy < 1e-12
 
-        (st[:sxy] / Math.sqrt(sxx * syy)).clamp(-1.0, 1.0)
+        r = st[:sxy] / Math.sqrt(sxx * syy)
+        r.finite? ? r.clamp(-1.0, 1.0) : nil
       end
 
       def detect_outliers(vals)
@@ -21371,6 +24705,622 @@ module Rbplot
   end
 end
 
+# ---- rbplot/agent/ask.rb
+
+module Rbplot
+  module Agent
+    # Answers questions about a chart from its data, never from pixels:
+    #
+    #   fig.ask("Which month peaked?")            # => "Revenue peaked in Nov at 66,000."
+    #   fig.ask("What was signups in March?")
+    #   fig.ask("How much did revenue grow from Jan to Jun?")
+    #   fig.ask("Which series is higher overall?")
+    #
+    # Understands peaks and lows, totals, averages, trends, a value at a point, the change
+    # between two points, counts and comparisons between series. Anything else gets an
+    # honest "can't answer" rather than a guess. The answer carries the evidence used.
+    module Ask
+      Answer = Struct.new(:text, :value, :intent, :evidence, keyword_init: true) do
+        def answered?
+          !value.nil?
+        end
+
+        def to_s
+          text
+        end
+
+        def to_h
+          { text: text, value: value, intent: intent, evidence: evidence }
+        end
+      end
+
+      Point = Struct.new(:label, :x, :y)
+      Series = Struct.new(:name, :points)
+
+      HELP = "I can answer about the highest and lowest values, totals, averages, trends, " \
+             "a value at a point, the change between two points, and comparisons between series."
+
+      module_function
+
+      MONTHS = %w[january february march april may june july august september october november december].freeze
+
+      def ask(fig, question)
+        answer = answer_for(fig, question)
+        answer.text = answer.text.sub(/\A[a-z]/, &:upcase)
+        answer
+      end
+
+      def answer_for(fig, question)
+        q = question.to_s.downcase.strip.gsub(/\b(#{MONTHS.join('|')})\b/) { Regexp.last_match(1)[0, 3] }
+        all = series_of(fig)
+        return Answer.new(text: "This chart has no data series I can read.", intent: :none) if all.empty?
+
+        words = q.scan(/[[:alnum:]]+/).map { |w| w.chomp("s") }
+        chosen = all.select do |s|
+          next false unless s.name
+
+          name = s.name.downcase
+          q.include?(name) || name.scan(/[[:alnum:]]+/).map { |w| w.chomp("s") }.all? { |w| words.include?(w) }
+        end
+        list = chosen.empty? ? all : chosen
+
+        intent = detect_intent(q, list)
+        send("answer_#{intent}", q, list, all)
+      end
+
+      def detect_intent(q, list)
+        return :change if q.match?(/\bfrom\b.+\bto\b|\bbetween\b.+\band\b/) && point_mentions(q, list).length >= 2
+        if list.length > 1 && q.match?(/\bwhich\b.*\b(higher|bigger|larger|greater|more|ahead|lead)|\bcompare|\bversus\b|\bvs\.?\s|\bhigher overall\b/)
+          return :compare
+        end
+        return :max if q.match?(/highest|peak|maximum|\bmax\b|\bmost\b|largest|biggest|\bbest\b|\btop\b/)
+        return :min if q.match?(/lowest|minimum|\bmin\b|\bleast\b|smallest|\bworst\b|\bbottom\b|trough/)
+        return :total if q.match?(/\btotal|\bsum\b|altogether|combined|overall/)
+        return :mean if q.match?(/average|\bmean\b|typical/)
+        return :trend if q.match?(/trend|increas|decreas|\bgrow|declin|\brise|\brising|\bfall|going (up|down)|direction/)
+        return :count if q.match?(/how many/)
+        return :value if point_mentions(q, list).any?
+
+        :unknown
+      end
+
+      # ------------------------------------------------------------------ answers
+
+      def answer_max(_q, list, _all)
+        s, p = list.flat_map { |ser| ser.points.map { |pt| [ser, pt] } }.max_by { |_, pt| pt.y }
+        Answer.new(text: "#{name_of(s, list)} peaked at #{fmt(p.y)}#{at(p)}.", value: p.y, intent: :max,
+                   evidence: { series: s.name, x: p.label, y: p.y })
+      end
+
+      def answer_min(_q, list, _all)
+        s, p = list.flat_map { |ser| ser.points.map { |pt| [ser, pt] } }.min_by { |_, pt| pt.y }
+        Answer.new(text: "#{name_of(s, list)} was lowest at #{fmt(p.y)}#{at(p)}.", value: p.y, intent: :min,
+                   evidence: { series: s.name, x: p.label, y: p.y })
+      end
+
+      def answer_total(_q, list, _all)
+        totals = list.to_h { |s| [s.name, s.points.sum(&:y)] }
+        value = totals.values.sum
+        detail = list.length > 1 ? " (#{totals.map { |n, v| "#{n || 'series'} #{fmt(v)}" }.join(', ')})" : ""
+        Answer.new(text: "The total is #{fmt(value)}#{detail}.", value: value, intent: :total, evidence: { totals: totals })
+      end
+
+      def answer_mean(_q, list, _all)
+        pts = list.flat_map(&:points)
+        value = pts.sum(&:y) / pts.length
+        Answer.new(text: "The average is #{fmt(value)} across #{pts.length} values.", value: value, intent: :mean,
+                   evidence: { n: pts.length })
+      end
+
+      def answer_trend(_q, list, _all)
+        s = list.first
+        pts = s.points
+        return Answer.new(text: "There are too few points to call a trend.", intent: :trend) if pts.length < 3
+
+        xs = (0...pts.length).map(&:to_f)
+        fit = Stats.linear_fit(xs, pts.map(&:y))
+        first = pts.first
+        last = pts.last
+        pct = first.y.abs > 1e-12 ? (last.y - first.y) / first.y.abs * 100 : nil
+        direction = if fit[:r_squared] < 0.15 then "no clear trend"
+                    elsif fit[:slope].positive? then "an upward trend"
+                    else "a downward trend"
+                    end
+        change = pct ? ", #{pct >= 0 ? 'up' : 'down'} #{pct.abs.round(1)}% from #{first.label} to #{last.label}" : ""
+        Answer.new(text: "#{name_of(s, list).capitalize} shows #{direction}#{change} (R² #{fit[:r_squared].round(2)}).",
+                   value: fit[:slope], intent: :trend, evidence: { series: s.name, r2: fit[:r_squared], pct_change: pct })
+      end
+
+      def answer_value(q, list, _all)
+        label = point_mentions(q, list).first
+        hits = list.filter_map { |s| (p = s.points.find { |pt| pt.label.downcase == label }) && [s, p] }
+        return unknown if hits.empty?
+
+        text = hits.map { |s, p| "#{name_of(s, list)} was #{fmt(p.y)}#{at(p)}" }.join("; ")
+        Answer.new(text: "#{text}.", value: hits.first[1].y, intent: :value,
+                   evidence: hits.map { |s, p| { series: s.name, x: p.label, y: p.y } })
+      end
+
+      def answer_change(q, list, _all)
+        a, b = point_mentions(q, list).first(2)
+        s = list.find { |ser| [a, b].all? { |l| ser.points.any? { |pt| pt.label.downcase == l } } } or return unknown
+        pa = s.points.find { |pt| pt.label.downcase == a }
+        pb = s.points.find { |pt| pt.label.downcase == b }
+        pa, pb = pb, pa if pa.x > pb.x
+        diff = pb.y - pa.y
+        pct = pa.y.abs > 1e-12 ? " (#{diff >= 0 ? '+' : '-'}#{(diff / pa.y.abs * 100).abs.round(1)}%)" : ""
+        verb = diff >= 0 ? "rose" : "fell"
+        Answer.new(text: "#{name_of(s, list).capitalize} #{verb} by #{fmt(diff.abs)}#{pct}, from #{fmt(pa.y)} in #{pa.label} to #{fmt(pb.y)} in #{pb.label}.",
+                   value: diff, intent: :change, evidence: { series: s.name, from: [pa.label, pa.y], to: [pb.label, pb.y] })
+      end
+
+      def answer_compare(q, list, _all)
+        label = point_mentions(q, list).first
+        scores = list.to_h do |s|
+          v = label ? s.points.find { |pt| pt.label.downcase == label }&.y : s.points.sum(&:y)
+          [s.name || "series", v]
+        end.compact
+        return unknown if scores.empty?
+
+        winner, value = scores.max_by { |_, v| v }
+        shown = label && list.flat_map(&:points).find { |pt| pt.label.downcase == label }&.label
+        where = shown ? (at(Point.new(shown, 0, 0)).sub(" for ", " at ")) : " in total"
+        others = scores.reject { |n, _| n == winner }.map { |n, v| "#{n} #{fmt(v)}" }.join(", ")
+        Answer.new(text: "#{winner} is highest#{where} at #{fmt(value)} (#{others}).", value: value, intent: :compare,
+                   evidence: { scores: scores, at: label })
+      end
+
+      def answer_count(_q, list, _all)
+        n = list.sum { |s| s.points.length }
+        Answer.new(text: "The chart has #{n} data points in #{list.length} series.", value: n, intent: :count,
+                   evidence: { series: list.map(&:name) })
+      end
+
+      def answer_unknown(_q, _list, _all)
+        unknown
+      end
+
+      def unknown
+        Answer.new(text: "I can't answer that from this chart's data. #{HELP}", value: nil, intent: :unknown)
+      end
+
+      # ------------------------------------------------------------------ reading the figure
+
+      def series_of(fig)
+        fig.axes.flat_map do |ax|
+          ax.series.filter_map { |s| read_series(ax, s) }
+        end.reject { |s| s.points.empty? }
+      end
+
+      def read_series(ax, s)
+        if s.is_a?(Artist::PieSeries)
+          labels = Array(s.labels).map(&:to_s)
+          return Series.new(s.label&.to_s, s.values.each_with_index.map { |v, i| Point.new(labels[i] || "slice #{i + 1}", i.to_f, v.to_f) })
+        end
+
+        xs, ys = if s.respond_to?(:positions) && s.respond_to?(:values) && s.values.is_a?(Array) then [s.positions, s.values]
+                 elsif s.respond_to?(:x) && s.respond_to?(:y) && s.x.is_a?(Array) && s.y.is_a?(Array) then [s.x, s.y]
+                 end
+        return nil unless xs
+
+        ticks = ax.instance_variable_get(:@custom_xticks)
+        tick_labels = ax.instance_variable_get(:@custom_xticklabels)
+        lookup = ticks && tick_labels ? ticks.map(&:to_f).zip(tick_labels).to_h : {}
+        monthly = ax.xscale.is_a?(Scale::DateTime) && xs.all? { |x| (t = Time.at(x.to_f).utc) && t.day == 1 && t.hour.zero? && t.min.zero? }
+        pts = xs.each_with_index.filter_map do |x, i|
+          y = ys[i]
+          next unless y.is_a?(Numeric) && y.to_f.finite?
+
+          xf = x.respond_to?(:to_f) ? x.to_f : i.to_f
+          label = monthly ? Time.at(xf).utc.strftime("%b %Y") : x_label(ax, xf, lookup)
+          Point.new(label, xf, y.to_f)
+        end
+        Series.new(s.label&.to_s, pts)
+      end
+
+      def x_label(ax, x, lookup)
+        return lookup[x] if lookup.key?(x)
+        return Time.at(x).utc.strftime(x % 86_400 == 0 ? "%b %-d, %Y" : "%b %-d, %Y %H:%M") if ax.xscale.is_a?(Scale::DateTime)
+
+        Ticker.trim_float(x, 4)
+      end
+
+      # x labels the question mentions, longest first (so "march 2025" beats "march").
+      def point_mentions(q, list)
+        labels = list.flat_map { |s| s.points.map { |p| p.label.downcase } }.uniq
+        dated = labels.flat_map { |l| [l, l.sub(/,? \d{4}.*/, "")] }.uniq
+        found = dated.select { |l| l.length > 1 && q.match?(/(?<![\w])#{Regexp.escape(l)}(?![\w])/) }
+        found = found.reject { |l| found.any? { |o| o != l && o.include?(l) } } # "mar 2025" wins over "mar"
+        found.sort_by { |l| q.index(l) }.map do |l|
+          labels.find { |full| full == l || full.start_with?("#{l},", "#{l} ") } || l
+        end.uniq
+      end
+
+      def name_of(series, list)
+        series.name || (list.length == 1 ? "the series" : "a series")
+      end
+
+      def at(point)
+        point.label.match?(/\b\d{4}\b|\A[A-Z][a-z]{2} \d/) ? " in #{point.label}" : " for #{point.label}"
+      end
+
+      def fmt(v)
+        digits = if v.abs >= 1000 || v == v.round then 0
+                 elsif v.abs >= 10 then 1
+                 else 3
+                 end
+        Ticker.format_number(v.round(digits))
+      end
+    end
+  end
+end
+
+# ---- rbplot/agent/image_spec.rb
+
+require "json"
+begin; require "zlib"; rescue LoadError; end
+
+module Rbplot
+  # Chart Spec carried inside rendered images, so a chart can be rebuilt from the file:
+  #
+  #   fig.to_svg(embed_spec: true)        # or Rbplot.configure { |c| c.embed_spec = true }
+  #   fig.save("q4.png", embed_spec: true)
+  #   Rbplot.from_image("q4.png")         # => the original Figure, exactly
+  #
+  # SVG gets <metadata id="rbplot-spec">, PNG a tEXt chunk keyed "rbplot-spec"; both hold
+  # base64 of zlib-compressed spec JSON. Images without one can be read by a vision model
+  # (see Rbplot::Vision) when `vision: true`.
+  module ImageSpec
+    KEY = "rbplot-spec"
+    PNG_SIGNATURE = "\x89PNG\r\n\x1A\n".b
+
+    module_function
+
+    def pack(spec)
+      [Zlib::Deflate.deflate(JSON.generate(spec))].pack("m0")
+    end
+
+    def unpack(text)
+      JSON.parse(Zlib::Inflate.inflate(text.unpack1("m0")))
+    end
+
+    def embed_svg(svg, spec)
+      meta = %(<metadata id="#{KEY}" data-format="rbplot.spec.v1+zlib+base64">#{pack(spec)}</metadata>)
+      svg.sub(/(<svg\b[^>]*>)/) { "#{Regexp.last_match(1)}\n  #{meta}" }
+    end
+
+    def embed_png(png, spec)
+      png = png.b
+      iend = png.rindex("IEND".b) or raise InvalidDataError, "not a PNG"
+      chunk = Raster.png_chunk("tEXt", "#{KEY}\x00#{pack(spec)}")
+      png.byteslice(0, iend - 4) + chunk + png.byteslice(iend - 4, png.bytesize)
+    end
+
+    # The embedded spec (a Hash) from SVG text or PNG bytes, or nil.
+    def extract(data)
+      bytes = data.b
+      if bytes.start_with?(PNG_SIGNATURE)
+        png_text(bytes)[KEY]&.then { |t| unpack(t) }
+      elsif (m = data.to_s.force_encoding("UTF-8").scrub.match(%r{<metadata id="#{KEY}"[^>]*>([A-Za-z0-9+/=\s]+)</metadata>}))
+        unpack(m[1].delete(" \n\t"))
+      end
+    rescue Zlib::Error, JSON::ParserError, ArgumentError
+      nil
+    end
+
+    def png_text(bytes)
+      out = {}
+      pos = 8
+      while pos + 8 <= bytes.bytesize
+        len = bytes.byteslice(pos, 4).unpack1("N")
+        type = bytes.byteslice(pos + 4, 4)
+        if type == "tEXt"
+          keyword, text = bytes.byteslice(pos + 8, len).split("\x00".b, 2)
+          out[keyword.force_encoding("ISO-8859-1").encode("UTF-8")] = text
+        end
+        break if type == "IEND"
+
+        pos += 12 + len
+      end
+      out
+    end
+
+    def media_type(bytes)
+      b = bytes.b
+      if b.start_with?(PNG_SIGNATURE) then "image/png"
+      elsif b.start_with?("\xFF\xD8".b) then "image/jpeg"
+      elsif b.start_with?("GIF8".b) then "image/gif"
+      elsif b.byteslice(0, 4) == "RIFF".b && b.byteslice(8, 4) == "WEBP".b then "image/webp"
+      elsif b.lstrip.start_with?("<svg".b, "<?xml".b) then "image/svg+xml"
+      end
+    end
+  end
+
+  # Rebuilds a Figure from an image: exactly when rbplot embedded its spec, otherwise
+  # (with vision: true) by asking a vision model to read the chart.
+  def self.from_image(source, vision: false, **vision_opts)
+    bytes = source.is_a?(String) && !source.include?("\x00") && source.length < 4096 && File.file?(source) ? File.binread(source) : source.to_s.b
+    if (spec = ImageSpec.extract(bytes))
+      return from_spec(spec)
+    end
+    raise InvalidDataError, "No embedded rbplot spec in this image; pass vision: true to read it with a model" unless vision
+
+    Vision.figure_from_image(bytes, **vision_opts)
+  end
+end
+
+# ---- rbplot/agent/vision.rb
+
+require "json"
+
+module Rbplot
+  # Reads a chart image with Claude and returns an rbplot Figure (via Chart Spec v1), for
+  # old reports, screenshots and other people's charts. Images that rbplot made with
+  # embed_spec need none of this: Rbplot.from_image reads their spec back exactly.
+  #
+  #   fig = Rbplot.from_image("old_q3_report.png", vision: true)
+  #   fig.to_spec                       # values are read off the image, so approximate
+  #
+  # Needs the `anthropic` gem (an optional dependency) and credentials it can find:
+  # `ant auth login`, or ANTHROPIC_API_KEY. Pass `client:` to reuse a configured
+  # Anthropic::Client. Each call is one API request (two if the first spec is invalid).
+  module Vision
+    DEFAULT_MODEL = "claude-opus-5-5"
+    FALLBACK_BETA = "server-side-fallback-2026-07-01"
+
+    # Structured output: the spec travels as a JSON string, which rbplot then validates
+    # against the full Chart Spec schema (richer than structured outputs accept).
+    REPLY_SCHEMA = {
+      type: "object",
+      properties: {
+        spec_json: { type: "string", description: "The Chart Spec v1 document, as a JSON string" },
+        notes: { type: "string", description: "What was uncertain: estimated values, unreadable labels" }
+      },
+      required: %w[spec_json notes],
+      additionalProperties: false
+    }.freeze
+
+    MEDIA_TYPES = %w[image/png image/jpeg image/gif image/webp].freeze
+
+    Result = Struct.new(:figure, :spec, :notes, :model, keyword_init: true)
+
+    module_function
+
+    def figure_from_image(bytes, **opts)
+      read(bytes, **opts).figure
+    end
+
+    # Returns a Result with the figure, the spec Hash and the model's notes.
+    def read(bytes, client: nil, model: DEFAULT_MODEL, effort: :high, hint: nil, max_tokens: 16_000)
+      media = ImageSpec.media_type(bytes)
+      unless MEDIA_TYPES.include?(media)
+        raise InvalidDataError, "Vision reads PNG, JPEG, GIF or WebP images (got #{media || 'unknown data'}); render SVG to PNG first"
+      end
+
+      client ||= default_client
+      messages = [{
+        role: "user",
+        content: [
+          { type: "image", source: { type: "base64", media_type: media, data: [bytes].pack("m0") } },
+          { type: "text", text: request_text(hint) }
+        ]
+      }]
+      2.times do |attempt|
+        message = client.beta.messages.create(
+          model: model.to_sym,
+          max_tokens: max_tokens,
+          system_: [{ type: "text", text: system_prompt, cache_control: { type: "ephemeral" } }],
+          output_config: { effort: effort, format: { type: :json_schema, schema: REPLY_SCHEMA } },
+          messages: messages,
+          betas: [FALLBACK_BETA],
+          fallbacks: :default
+        )
+        if message.stop_reason == :refusal
+          category = message.respond_to?(:stop_details) && message.stop_details ? message.stop_details.category : nil
+          raise InvalidDataError, "The model declined to read this image#{category ? " (#{category})" : ''}"
+        end
+        raise InvalidDataError, "The reply was cut off (max_tokens); raise max_tokens:" if message.stop_reason == :max_tokens
+
+        text = message.content.select { |b| b.type == :text }.map(&:text).join
+        reply = JSON.parse(text)
+        spec = JSON.parse(reply.fetch("spec_json"))
+        problems = Rbplot.validate_spec(spec)
+        if problems.empty? || attempt == 1
+          fig = Rbplot.from_spec(spec)
+          return Result.new(figure: fig, spec: spec, notes: reply["notes"].to_s, model: message.model.to_s)
+        end
+
+        # One correction round: send the reply back unchanged (thinking blocks included).
+        messages += [
+          { role: "assistant", content: message.content },
+          { role: "user", content: "That spec is invalid: #{problems.map { |p| p.is_a?(Hash) ? "#{p[:path]}: #{p[:message]}" : p.to_s }.join('; ')}. Return a corrected spec." }
+        ]
+      rescue JSON::ParserError => e
+        raise InvalidDataError, "The model's reply was not valid JSON (#{e.message[0, 80]})" if attempt == 1
+      end
+      raise InvalidDataError, "Could not read a valid chart spec from the image"
+    end
+
+    def default_client
+      require "anthropic"
+      Anthropic::Client.new
+    rescue LoadError
+      raise BackendUnavailableError, "Reading images needs the anthropic gem: add `gem \"anthropic\"` to your Gemfile"
+    end
+
+    def request_text(hint)
+      text = +"Rebuild this chart as an rbplot Chart Spec v1 document."
+      text << " Context from the user: #{hint}" if hint
+      text
+    end
+
+    def system_prompt
+      @system_prompt ||= <<~PROMPT
+        You turn images of charts into rbplot Chart Spec v1 JSON documents so the chart can be redrawn.
+
+        Rules:
+        - Use only properties from the schema below. Top level: "schema": "rbplot.spec.v1", then title, subtitle, xlabel, ylabel, and "series" (or "axes" for several panels).
+        - Each series is a plotting call: "type" plus the Ruby method's own parameter names (for a line: "x", "y", "label").
+        - Copy every visible text exactly: title, axis labels, category names, legend labels.
+        - Read values as precisely as the gridlines allow. Dates go in ISO 8601 ("2025-03-01").
+        - Keep the chart type, the number of series and their order. Use "color" only when a series has a distinct, deliberate colour.
+        - Put anything you had to estimate or could not read in "notes".
+
+        Chart Spec v1 JSON Schema:
+        #{JSON.generate(Agent::Spec.schema)}
+      PROMPT
+    end
+  end
+end
+
+# ---- rbplot/agent/accessibility.rb
+
+module Rbplot
+  # How a chart reads for people with colour-vision deficiencies or low vision.
+  #
+  #   fig.simulate(:deuteranopia).save("as_deuteranope.png")   # also :protanopia, :tritanopia, :achromatopsia
+  #   report = fig.contrast_report
+  #   report.failures           # text and marks below WCAG contrast
+  #   report.confusable         # series pairs that look alike under each deficiency
+  #   puts report.to_markdown
+  module Accessibility
+    TYPES = %i[deuteranopia protanopia tritanopia achromatopsia].freeze
+    # Below this OKLab distance two series colours are hard to tell apart.
+    CONFUSABLE_DELTA_E = 0.055
+
+    Check = Struct.new(:role, :label, :color, :background, :ratio, :required, keyword_init: true) do
+      def passes?
+        ratio >= required
+      end
+
+      def to_h
+        { role: role, label: label, color: color, background: background, ratio: ratio.round(2), required: required, passes: passes? }
+      end
+    end
+
+    Report = Struct.new(:checks, :confusable, keyword_init: true) do
+      def failures
+        checks.reject(&:passes?)
+      end
+
+      def passed?
+        failures.empty? && confusable.values.all?(&:empty?)
+      end
+
+      def to_h
+        { checks: checks.map(&:to_h), confusable: confusable, passed: passed? }
+      end
+
+      def to_markdown
+        lines = ["| Element | Colour | Contrast | Needs | |", "|---|---|---:|---:|---|"]
+        checks.each do |c|
+          lines << "| #{c.role}#{c.label ? " (#{c.label})" : ''} | #{c.color} on #{c.background} | #{c.ratio.round(2)}:1 | #{c.required}:1 | #{c.passes? ? 'pass' : 'FAIL'} |"
+        end
+        confusable.each do |type, pairs|
+          pairs.each { |a, b, d| lines << "\n#{type}: #{a} and #{b} look alike (ΔE #{d.round(3)})" }
+        end
+        lines.join("\n")
+      end
+    end
+
+    # The rendered chart as seen with a colour-vision deficiency.
+    Simulation = Struct.new(:figure, :type) do
+      def to_svg
+        Accessibility.recolor_svg(figure.to_svg, type)
+      end
+
+      def to_png(scale: 1)
+        backend = Backends.build(:png, figure)
+        backend.native = false if backend.respond_to?(:native=)
+        backend.scale = scale.to_f if backend.respond_to?(:scale=)
+        figure.render_to(backend)
+        w = backend.instance_variable_get(:@width)
+        h = backend.instance_variable_get(:@height)
+        Raster.encode_png(w, h, Accessibility.recolor_rgba(backend.rgba_buffer, type))
+      end
+
+      def save(path)
+        File.extname(path).casecmp(".png").zero? ? File.binwrite(path, to_png) : File.write(path, to_svg)
+        path
+      end
+    end
+
+    module_function
+
+    def simulate(figure, type)
+      t = type.to_sym
+      raise InvalidStyleError, "type must be one of #{TYPES.join(', ')}" unless TYPES.include?(t)
+
+      Simulation.new(figure, t)
+    end
+
+    def convert(hex, type)
+      return grey(hex) if type == :achromatopsia
+
+      Color.simulate_cvd(hex, type)
+    end
+
+    def grey(hex)
+      v = (Color.relative_luminance(hex)**(1 / 2.2) * 255).round.clamp(0, 255)
+      Color.rgb_to_hex(v, v, v)
+    end
+
+    def recolor_svg(svg, type)
+      cache = {}
+      svg.gsub(/#[0-9a-fA-F]{6}\b/) { |hex| cache[hex] ||= convert(hex.downcase, type) }
+    end
+
+    def recolor_rgba(rgba, type)
+      cache = {}
+      out = rgba.b.dup
+      (0...(out.bytesize / 4)).each do |i|
+        px = out.byteslice(4 * i, 3)
+        mapped = cache[px] ||= begin
+          r, g, b = px.unpack("C3")
+          Color.hex_to_rgb(convert(Color.rgb_to_hex(r, g, b), type)).pack("C3")
+        end
+        out[4 * i, 3] = mapped
+      end
+      out
+    end
+
+    def report(figure)
+      t = figure.theme
+      bg = Color.resolve(t.figure_facecolor)
+      plot_bg = t.axes_facecolor.to_s == "none" ? bg : Color.resolve(t.axes_facecolor)
+      checks = []
+      { title: t.title_color, text: t.text_color, "tick labels": t.axis_color, subtitle: t.subtitle_color }.each do |role, color|
+        next unless color
+
+        hex = Color.resolve(color)
+        checks << Check.new(role: role, color: hex, background: bg, ratio: Color.contrast_ratio(hex, bg), required: 4.5)
+      end
+      series_colors = []
+      figure.axes.each do |ax|
+        ax.series.each do |s|
+          next unless s.respond_to?(:color) && s.color.is_a?(String) && s.color.start_with?("#")
+
+          hex = Color.resolve(s.color)
+          series_colors << [s.label&.to_s || "series", hex]
+          # WCAG 1.4.11: graphical objects need 3:1 against what they sit on.
+          checks << Check.new(role: :series, label: s.label&.to_s, color: hex, background: plot_bg,
+                              ratio: Color.contrast_ratio(hex, plot_bg), required: 3.0)
+        end
+      end
+      distinct = series_colors.uniq { |_, hex| hex }
+      confusable = TYPES.to_h do |type|
+        mapped = distinct.map { |name, hex| [name, convert(hex, type)] }
+        pairs = mapped.combination(2).filter_map do |(n1, c1), (n2, c2)|
+          d = Color.delta_e(c1, c2)
+          [n1, n2, d] if d < CONFUSABLE_DELTA_E
+        end
+        [type, pairs]
+      end
+      Report.new(checks: checks, confusable: confusable)
+    end
+  end
+end
+
 # ---- rbplot/agent/calls.rb
 
 require "time"
@@ -21399,11 +25349,13 @@ module Rbplot
         regplot: "regplot", broken_barh: "broken_barh", waterfall: "waterfall",
         calendar_heatmap: "calendar_heatmap", funnel: "funnel", sankey: "sankey", treemap: "treemap",
         cohort_heatmap: "cohort_heatmap", datashade: "datashade", smooth: "smooth", residplot: "residplot",
-        choropleth: "choropleth", geo_scatter: "geo_scatter", network: "network", bullet: "bullet", fan_chart: "fan_chart",
+        choropleth: "choropleth", geo_scatter: "geo_scatter", geo_hexbin: "geo_hexbin", dot_density: "dot_density", cartogram: "cartogram", tiles: "tiles", network: "network", bullet: "bullet", fan_chart: "fan_chart",
         confusion_matrix: "confusion_matrix", roc_curve: "roc_curve", pr_curve: "pr_curve",
         plot3d: "plot3d", scatter3d: "scatter3d", plot_surface: "surface3d",
         plot_wireframe: "wireframe3d", axhline: "axhline", axvline: "axvline",
-        axhspan: "axhspan", axvspan: "axvspan", text: "text", annotate: "annotate"
+        axhspan: "axhspan", axvspan: "axvspan", text: "text", annotate: "annotate",
+        coefplot: "coefplot", forestplot: "forestplot", kaplan_meier: "kaplan_meier", qqplot: "qqplot",
+        bland_altman: "bland_altman", forecast: "forecast", anomalies: "anomalies"
       }.freeze
 
       METHODS = TYPES.invert.freeze
@@ -21435,9 +25387,11 @@ module Rbplot
         TYPES.keys
       end
 
+      # The plotting method itself (not the recorder's *args wrapper).
       def dsl_method(name)
-        Axes::PlottingDSL.instance_method(name)
-      rescue NameError
+        [Axes::PlottingDSL, Axes::ModelPlots, Axes::MapPlots].each do |mod|
+          return mod.instance_method(name) if mod.method_defined?(name) || mod.private_method_defined?(name)
+        end
         Axes.instance_method(name)
       end
 
@@ -21666,7 +25620,7 @@ module Rbplot
         xlabel ylabel zlabel xscale yscale xformatter yformatter
         xlim ylim zlim xtick_rotation direct_labels minor_ticks grid
         aspect view_init legend colorbar series hlines vlines hspans vspans annotations
-        twinx twiny
+        twinx twiny xticks yticks insets bounds fiscal_year_start fiscal_year_label
       ].freeze
 
       ALLOWED_TOP_KEYS = (ALLOWED_AXES_KEYS + %i[
@@ -21695,7 +25649,7 @@ module Rbplot
       module_function
 
       # Compiles a JSON string or Ruby Hash into a full `Rbplot::Figure`.
-      def from_spec(input, validate: true)
+      def from_spec(input, validate: true, allow_files: false)
         raw = parse_input(input)
         spec = deep_symbolize(raw)
         if validate
@@ -21706,8 +25660,31 @@ module Rbplot
           end
         end
 
-        build_figure(spec)
+        allow_files ? build_figure(spec) : Geo.restrict_sources { build_figure(spec) }
+      rescue *MALFORMED => e
+        raise SpecError.new("Invalid Rbplot spec: could not build the chart (#{e.class}: #{e.message.to_s[0, 160]})",
+                            diagnostics: [{ path: "$", message: e.message.to_s[0, 160], suggestion: "Check value types against the schema" }])
       end
+
+      # Series fields that hold one value per point (matrices such as z live elsewhere).
+      SCALAR_ARRAY_KEYS = %i[x y y2 yerr xerr s size c open high low close labels categories].freeze
+
+      # Counts and sizes a spec may ask for: generous for real charts, but a model (or an
+      # attacker) asking for 1e308 forecast steps or bins gets a diagnostic, not a hung process.
+      SERIES_LIMITS = {
+        bins: 1..10_000, gridsize: 1..2_000, levels: 1..500, iterations: 0..20_000, n_boot: 0..20_000,
+        horizon: 1..10_000, season: 1..10_000, window: 1..1_000_000, order: 0..10, overlap: 0..20,
+        density: 0..20, width: 0..1_000_000, linewidth: 0..200, s: 0..10_000, size: 0..10_000, markersize: 0..500,
+        capsize: 0..200, node_width: 0..2_000, node_pad: 0..2_000, gap: 0..2_000, spread: 0..50, per: 1e-300..1e300
+      }.freeze
+
+      # Bounds that keep layout arithmetic finite (a spec could otherwise ask for a 1e308 gap).
+      NUMERIC_LIMITS = { width: 100..8192, height: 80..8192, wspace: 0..2, hspace: 0..2, nrows: 1..24, ncols: 1..24 }.freeze
+
+      # Errors that mean the input was malformed rather than that rbplot failed: a spec that
+      # validates but carries, say, a string where numbers belong surfaces as a SpecError.
+      MALFORMED = [NoMethodError, TypeError, ArgumentError, EncodingError, FloatDomainError, ZeroDivisionError,
+                   RangeError, KeyError, IndexError, Math::DomainError].freeze
 
       # Validates a spec Hash/JSON and returns an Array of structured diagnostic hashes (`[]` when valid).
       def validate(input)
@@ -21731,7 +25708,8 @@ module Rbplot
 
         axes_list = figure.subplots_list
         axes_specs = axes_list.map { |ax| export_axes(ax) }
-        if axes_specs.length == 1
+        figure_text = %i[title subtitle caption].any? { |k| spec.key?(k) }
+        if axes_specs.length == 1 && !figure_text
           spec.merge!(axes_specs.first)
         else
           gridspec = axes_list.first&.subplot_spec&.gridspec
@@ -21860,6 +25838,16 @@ module Rbplot
             "direct_labels" => { "type" => "boolean" },
             "grid" => { "type" => "boolean" },
             "legend" => { "type" => %w[boolean string object] },
+            "aspect" => { "type" => %w[string number], "description" => "\"equal\" for maps and geometry, or a y/x ratio." },
+            "xticks" => { "type" => "object", "description" => "Explicit tick positions and optional labels.", "properties" => { "values" => { "type" => "array" }, "labels" => { "type" => "array", "items" => { "type" => "string" } } }, "required" => ["values"] },
+            "yticks" => { "type" => "object", "description" => "Explicit tick positions and optional labels.", "properties" => { "values" => { "type" => "array" }, "labels" => { "type" => "array", "items" => { "type" => "string" } } }, "required" => ["values"] },
+            "fiscal_year_start" => { "type" => "integer", "minimum" => 1, "maximum" => 12, "description" => "First month of the fiscal year for date axes (4 = April)." },
+            "fiscal_year_label" => { "type" => "string", "enum" => %w[end start], "description" => "Name fiscal years by the calendar year they end (FY26) or start in." },
+            "insets" => {
+              "type" => "array",
+              "description" => "Inset axes: bounds [x, y, width, height] as fractions of the parent, plus any axes keys.",
+              "items" => { "type" => "object", "properties" => { "bounds" => { "type" => "array", "items" => { "type" => "number" }, "minItems" => 4, "maxItems" => 4 } }, "required" => ["bounds"] }
+            },
             "series" => {
               "type" => "array",
               "description" => "Series list for single-panel figures.",
@@ -21958,6 +25946,19 @@ module Rbplot
           diags << { path: "$.height", message: "height must be a number >= 80", suggestion: "Use e.g. 450" }
         end
 
+        NUMERIC_LIMITS.each do |key, range|
+          next unless spec.key?(key) && !spec[key].nil?
+
+          v = spec[key]
+          next if v.is_a?(Numeric) && v.finite? && range.cover?(v)
+
+          diags << { path: "$.#{key}", message: "#{key} must be a number from #{range.min} to #{range.max}", suggestion: nil }
+        end
+        if spec.key?(:figsize) && !(spec[:figsize].is_a?(Array) && spec[:figsize].length == 2 &&
+                                     spec[:figsize].all? { |v| v.is_a?(Numeric) && v.finite? && v.between?(1, 80) })
+          diags << { path: "$.figsize", message: "figsize must be [width, height] in inches, each 1 to 80", suggestion: "Use e.g. [8, 5]" }
+        end
+
         if spec[:data] && (spec[:mark] || spec[:encode])
           validate_grammar_spec(spec, diags)
         elsif spec[:axes].is_a?(Array)
@@ -22005,6 +26006,14 @@ module Rbplot
         end
 
         check_unknown_keys(ax, ALLOWED_AXES_KEYS, path, diags) unless path == "$"
+        %i[title subtitle caption xlabel ylabel zlabel].each do |k|
+          next unless ax.key?(k) && !ax[k].nil? && !ax[k].is_a?(String)
+
+          diags << { path: "#{path}.#{k}", message: "#{k} must be a string", suggestion: nil }
+        end
+        if ax.key?(:aspect) && !(ax[:aspect].is_a?(Numeric) || %w[equal auto].include?(ax[:aspect].to_s))
+          diags << { path: "#{path}.aspect", message: "aspect must be \"equal\", \"auto\" or a number", suggestion: "Use \"equal\" for maps" }
+        end
 
         %i[xscale yscale].each do |k|
           diags << enum_diag("#{path}.#{k}", ax[k], VALID_SCALES) if ax[k] && !VALID_SCALES.include?(ax[k].to_s)
@@ -22016,6 +26025,11 @@ module Rbplot
           diags << enum_diag("#{path}.projection", ax[:projection], VALID_PROJECTIONS)
         end
 
+        %i[twinx twiny].each { |k| validate_axes_spec(ax[k], "#{path}.#{k}", diags) if ax[k].is_a?(Hash) }
+        Array(ax[:insets]).each_with_index do |ins, i|
+          validate_axes_spec(ins, "#{path}.insets[#{i}]", diags) if ins.is_a?(Hash)
+        end
+
         series = ax[:series]
         unless series.is_a?(Array) && !series.empty?
           diags << { path: "#{path}.series", message: "series must be a non-empty array", suggestion: "Add at least one series object" }
@@ -22024,6 +26038,23 @@ module Rbplot
 
         series.each_with_index do |s, idx|
           sp = "#{path}.series[#{idx}]"
+          if s.is_a?(Hash)
+            SERIES_LIMITS.each do |k, range|
+              v = s[k]
+              next unless v.is_a?(Numeric) && !(v.finite? && range.cover?(v))
+
+              diags << { path: "#{sp}.#{k}", message: "#{k} must be between #{range.min} and #{range.max}", suggestion: nil }
+            end
+            if s.key?(:where) && !%w[pre post mid].include?(s[:where].to_s)
+              diags << enum_diag("#{sp}.where", s[:where], %w[pre post mid])
+            end
+            SCALAR_ARRAY_KEYS.each do |k|
+              v = s[k]
+              next unless v.is_a?(Array) && !v.all? { |e| e.nil? || e.is_a?(Numeric) || e.is_a?(String) || e == true || e == false }
+
+              diags << { path: "#{sp}.#{k}", message: "#{k} must be a list of numbers, strings or nulls", suggestion: nil }
+            end
+          end
           unless s.is_a?(Hash)
             diags << { path: sp, message: "Series item must be an object", suggestion: nil }
             next
@@ -22042,7 +26073,8 @@ module Rbplot
             diags << enum_diag("#{sp}.cmap", s[:cmap], VALID_COLORMAPS)
           end
 
-          if s[:color] && !Color.valid?(s[:color])
+          # A colour, or one per point/bar (bar, barh and scatter take lists).
+          if s[:color] && !(s[:color].is_a?(Array) ? s[:color].all? { |c| Color.valid?(c) } : Color.valid?(s[:color]))
             diags << { path: "#{sp}.color", message: "Invalid color #{s[:color].inspect}", suggestion: "Use hex like '#0f766e' or a named color" }
           end
         end
@@ -22197,6 +26229,17 @@ module Rbplot
         end
 
         (spec[:series] || []).each { |s| add_series(ax, s) }
+        ax.fiscal_year_start = spec[:fiscal_year_start].to_i if spec[:fiscal_year_start]
+        ax.fiscal_year_label = spec[:fiscal_year_label].to_sym if spec[:fiscal_year_label]
+        if spec[:xticks].is_a?(Hash)
+          ax.set_xticks(Array(spec[:xticks][:values]).map { |v| coerce_scalar(v) }, spec[:xticks][:labels])
+        end
+        ax.set_yticks(Array(spec[:yticks][:values]), spec[:yticks][:labels]) if spec[:yticks].is_a?(Hash)
+        Array(spec[:insets]).each do |ins|
+          next unless ins.is_a?(Hash) && ins[:bounds].is_a?(Array)
+
+          populate_axes(ax.inset_axes(ins[:bounds].map(&:to_f), projection: (ins[:projection] || :rectilinear).to_sym), ins)
+        end
         populate_axes(ax.twinx, spec[:twinx]) if spec[:twinx].is_a?(Hash)
         populate_axes(ax.twiny, spec[:twiny]) if spec[:twiny].is_a?(Hash)
 
@@ -22398,10 +26441,25 @@ module Rbplot
         end
         grid = ax.instance_variable_get(:@grid_override)
         h[:grid] = !!grid[:visible] if grid
+        h[:aspect] = Calls.json_value(ax.aspect) if ax.aspect
+        h[:fiscal_year_start] = ax.fiscal_year_start if ax.fiscal_year_start
+        h[:fiscal_year_label] = ax.fiscal_year_label.to_s if ax.fiscal_year_label
         h[:twinx] = export_axes(ax.twin_axes) if ax.twin_axes
         h[:twiny] = export_axes(ax.twin_x_axes) if ax.twin_x_axes
         recorded_notes = ax.annotations.select { |a| a.respond_to?(:source_call) && a.source_call }
         h[:series] = (ax.series + recorded_notes).filter_map { |s| export_series(s) }
+        %i[x y].each do |axis|
+          ticks = ax.explicit_ticks[axis]
+          next unless ticks
+
+          h[:"#{axis}ticks"] = { values: Calls.json_value(ticks[:values]), labels: ticks[:labels] }.compact
+        end
+        unless ax.insets.empty?
+          h[:insets] = ax.insets.map do |child|
+            { bounds: child.inset_bounds }.merge(export_axes(child))
+                                         .merge(child.projection == :rectilinear ? {} : { projection: child.projection.to_s })
+          end
+        end
         h
       end
 
@@ -22442,8 +26500,12 @@ module Rbplot
       def parse_input(input)
         case input
         when String
+          unless input.dup.force_encoding(Encoding::UTF_8).valid_encoding?
+            raise SpecError.new("Spec JSON must be valid UTF-8", diagnostics: [{ path: "$", message: "invalid UTF-8", suggestion: "Send UTF-8 text" }])
+          end
+
           begin
-            JSON.parse(input)
+            JSON.parse(input.dup.force_encoding(Encoding::UTF_8))
           rescue JSON::ParserError => e
             raise SpecError.new("Invalid JSON: #{e.message}", diagnostics: [{ path: "$", message: e.message, suggestion: "Provide valid JSON" }])
           end
@@ -22457,12 +26519,19 @@ module Rbplot
       def deep_symbolize(obj)
         case obj
         when Hash
-          obj.each_with_object({}) { |(k, v), h| h[k.to_sym] = deep_symbolize(v) }
+          obj.each_with_object({}) { |(k, v), h| h[scrub(k.to_s).to_sym] = deep_symbolize(v) }
         when Array
           obj.map { |v| deep_symbolize(v) }
+        when String
+          scrub(obj)
         else
           obj
         end
+      end
+
+      # Strings from outside may carry invalid UTF-8; replace bad bytes instead of failing later.
+      def scrub(str)
+        str.valid_encoding? ? str : str.scrub("\uFFFD")
       end
 
       def stringify_keys(hash)
@@ -23504,6 +27573,9 @@ module Rbplot
         ax.subtitle = subtitle if subtitle
         render_view(ax, spec, "$")
         fig
+      rescue *Spec::MALFORMED => e
+        raise SpecError.new("Invalid Vega-Lite spec: #{e.class}: #{e.message.to_s[0, 160]}",
+                            diagnostics: [{ path: "$", message: e.message.to_s[0, 160], suggestion: nil }])
       end
 
       def render_view(ax, spec, path)
@@ -23657,9 +27729,10 @@ module Rbplot
 
       def stringify(obj)
         case obj
-        when Hash then obj.to_h { |k, v| [k.to_s, stringify(v)] }
+        when Hash then obj.to_h { |k, v| [Spec.scrub(k.to_s), stringify(v)] }
         when Array then obj.map { |v| stringify(v) }
         when Symbol then obj.to_s
+        when String then Spec.scrub(obj)
         else obj
         end
       end
@@ -24316,6 +28389,36 @@ module Rbplot
           }
         },
         {
+          name: "rbplot_ask",
+          description: "Answer a question about a chart from its data (peaks, lows, totals, averages, trends, a value at a point, change between points, comparisons). Returns text plus the evidence used, or says it cannot answer.",
+          input_schema: {
+            "type" => "object",
+            "properties" => {
+              "question" => { "type" => "string" },
+              "spec" => { "type" => "object" },
+              "figure_id" => { "type" => "string" }
+            },
+            "required" => ["question"]
+          }
+        },
+        {
+          name: "rbplot_app_charts",
+          description: "List the named charts this application offers (registered with Rbplot.register_chart), with their parameters.",
+          input_schema: { "type" => "object", "properties" => {} }
+        },
+        {
+          name: "rbplot_app_chart",
+          description: "Render one of the application's named charts with live data. Returns the SVG, its Chart Spec and a description.",
+          input_schema: {
+            "type" => "object",
+            "properties" => {
+              "name" => { "type" => "string" },
+              "params" => { "type" => "object" }
+            },
+            "required" => ["name"]
+          }
+        },
+        {
           name: "rbplot_diff",
           description: "Deterministically compare two session figures (`figure_a`, `figure_b`) or Chart Specs structurally via SceneGraph and optionally pixel-by-pixel via RGBA buffers.",
           input_schema: {
@@ -24428,6 +28531,15 @@ module Rbplot
           run_describe(args, store)
         when "rbplot_diff"
           run_diff(args, store)
+        when "rbplot_ask"
+          fig = resolve_target_figure(args, store)
+          { ok: true, data: Ask.ask(fig, args["question"].to_s).to_h }
+        when "rbplot_app_charts"
+          { ok: true, data: { charts: Catalog.entries.map(&:to_h) } }
+        when "rbplot_app_chart"
+          fig = Catalog.render(args["name"].to_s, args["params"] || {})
+          id = store.respond_to?(:store) ? store.store(fig) : nil
+          { ok: true, data: { figure_id: id, svg: fig.to_svg, spec: fig.to_spec, description: Describe.summarize(fig).alt_text }.compact }
         when "rbplot_spec_schema"
           {
             ok: true,
@@ -24597,7 +28709,23 @@ module Rbplot
         end
       end
 
+      # Files written for a tool call stay inside the working directory (or RBPLOT_MCP_OUTPUT_DIR):
+      # tool arguments come from a model, which may be following instructions planted in data.
+      def safe_output_path(path)
+        return nil if path.nil? || path.to_s.empty?
+
+        root = File.realpath(ENV.fetch("RBPLOT_MCP_OUTPUT_DIR", Dir.pwd))
+        full = File.expand_path(path.to_s, root)
+        parent = File.realpath(File.dirname(full)) rescue nil # rubocop:disable Style/RescueModifier
+        unless parent && (parent == root || parent.start_with?("#{root}#{File::SEPARATOR}")) && !File.symlink?(full)
+          raise InvalidDataError, "output_path must be inside #{root} (set RBPLOT_MCP_OUTPUT_DIR to choose another folder)"
+        end
+
+        full
+      end
+
       def package_figure_output(fig, format:, output_path:, include_audit:, include_description:, scale: 1.0, extra: {})
+        output_path = safe_output_path(output_path)
         payload = { format: format, width: fig.width, height: fig.height }.merge(extra)
         image_base64 = nil
         app_svg = nil
@@ -24753,6 +28881,59 @@ module Rbplot
     end
   end
 end
+
+# ---- rbplot/integrations/dataframe.rb
+
+module Rbplot
+  # Charts straight from a data frame:
+  #
+  #   df.rbplot.line(x: "date", y: "mrr", color: "plan", title: "MRR")
+  #   df.rbplot.hist(x: "latency_ms")
+  #   df.rbplot.scatter(x: "height", y: "weight").to_svg
+  #
+  # Added to Polars::DataFrame and Daru::DataFrame if they are loaded before rbplot (Rails
+  # apps get it at boot); after loading them later in a script, call Rbplot::FrameAccessor.install!.
+  # Each method returns a Figure; the grammar does the grouping and aggregation.
+  class FrameAccessor
+    MARKS = { line: :line, area: :area, bar: :bar, barh: :barh, scatter: :scatter, hist: :hist, kde: :kde,
+              box: :boxplot, violin: :violin, reg: :regplot, pie: :pie }.freeze
+    GRAMMAR_OPTS = %i[title subtitle caption theme width height].freeze
+
+    def initialize(frame)
+      @frame = frame
+    end
+
+    MARKS.each do |name, mark|
+      define_method(name) do |**opts|
+        chart(mark, **opts)
+      end
+    end
+
+    # chart(:line, x:, y:, color:, size:, facet:, aggregate:, title:, ...) with any grammar
+    # channel; unknown keys go to the mark.
+    def chart(mark, **opts)
+      g_opts = opts.slice(*GRAMMAR_OPTS)
+      channels = opts.slice(:x, :y, :color, :hue, :size, :label, :facet, :aggregate, :sort, :xformatter, :yformatter)
+      mark_opts = opts.reject { |k, _| GRAMMAR_OPTS.include?(k) || channels.key?(k) }
+      channels = channels.transform_values { |v| v.is_a?(Symbol) ? v.to_s : v }
+      Rbplot.grammar(@frame, **g_opts).mark(mark, **mark_opts).encode(**channels).to_figure
+    end
+
+    module Hook
+      def rbplot
+        Rbplot::FrameAccessor.new(self)
+      end
+    end
+
+    def self.install!
+      [defined?(::Polars::DataFrame) && ::Polars::DataFrame, defined?(::Daru::DataFrame) && ::Daru::DataFrame].each do |klass|
+        klass.include(Hook) if klass && !(klass < Hook)
+      end
+    end
+  end
+end
+
+Rbplot::FrameAccessor.install!
 
 # ---- rbplot/mcp/app_view.rb
 
@@ -25050,7 +29231,10 @@ module Rbplot
                 "mimeType" => AppView::MIME_TYPE,
                 "_meta" => { "ui" => { "prefersBorder" => true } }
               }
-            ]
+            ] + Catalog.entries.map do |e|
+              { "uri" => "rbplot://charts/#{e.name}", "name" => e.name.to_s, "description" => e.description,
+                "mimeType" => "image/svg+xml" }
+            end
           })
         when "resources/read"
           handle_resource_read(id, params)
@@ -25134,6 +29318,14 @@ module Rbplot
         when "rbplot://schema.json"
           ok_response(id, {
             "contents" => [{ "uri" => uri, "mimeType" => "application/schema+json", "text" => JSON.pretty_generate(Agent::Spec.schema) }]
+          })
+        when %r{\Arbplot://charts/([\w.-]+)\z}
+          fig = Catalog.render(Regexp.last_match(1))
+          ok_response(id, {
+            "contents" => [
+              { "uri" => uri, "mimeType" => "image/svg+xml", "text" => fig.to_svg },
+              { "uri" => "#{uri}#spec", "mimeType" => "application/json", "text" => JSON.generate(fig.to_spec) }
+            ]
           })
         when AppView::RESOURCE_URI
           ok_response(id, {
@@ -25512,7 +29704,817 @@ module Rbplot
   end
 end
 
+# ---- rbplot/live.rb
+
+require "json"
+
+module Rbplot
+  # Server side of live charts: append points to a chart that is already on the page.
+  #
+  #   # view (Rails): a WebGL chart subscribed to a Turbo Stream
+  #   <%= rbplot_live_chart(stream: "orders", window: 3600) { |fig, ax| ax.plot(@times, @counts, label: "orders") } %>
+  #
+  #   # anywhere on the server (a job, a model callback):
+  #   Rbplot::Live.broadcast("orders", series: "orders", x: Time.current, y: Order.count)
+  #
+  # Without Turbo, send Rbplot::Live.payload(...) as JSON over any channel and dispatch it
+  # in the page: document.dispatchEvent(new CustomEvent("rbplot:append", { detail: payload })).
+  module Live
+    module_function
+
+    # The append message: { stream:, series:, x: [...], y: [...] }. `series` is a label or a
+    # layer index; x accepts Time, Date and numbers (times become epoch seconds).
+    def payload(stream, x:, y:, series: 0)
+      xs = Array(x).map { |v| time_like?(v) ? epoch(v) : v }
+      ys = Array(y).map { |v| v.nil? ? nil : v.to_f }
+      raise InvalidDataError, "x and y need the same length (#{xs.length} vs #{ys.length})" unless xs.length == ys.length
+
+      { stream: stream.to_s, series: series.is_a?(Integer) ? series : series.to_s, x: xs, y: ys }
+    end
+
+    # A <turbo-stream action="rbplot_append"> element carrying the payload.
+    def turbo_stream(stream, **data)
+      json = Rbplot.script_json(payload(stream, **data))
+      %(<turbo-stream action="rbplot_append" target="#{escape(stream)}"><template>#{json}</template></turbo-stream>)
+    end
+
+    # Broadcasts with turbo-rails (Turbo::StreamsChannel) to subscribers of `channel`
+    # (the stream name unless given).
+    def broadcast(stream, channel: stream, **data)
+      unless defined?(::Turbo::StreamsChannel)
+        raise BackendUnavailableError, "Rbplot::Live.broadcast needs turbo-rails; use Rbplot::Live.payload with your own channel"
+      end
+
+      ::Turbo::StreamsChannel.broadcast_stream_to(channel, content: turbo_stream(stream, **data))
+    end
+
+    def time_like?(v)
+      v.is_a?(::Time) || v.is_a?(::Date) || (defined?(::ActiveSupport::TimeWithZone) && v.is_a?(::ActiveSupport::TimeWithZone))
+    end
+
+    def epoch(v)
+      v.is_a?(::Date) && !v.is_a?(::DateTime) ? ::Time.utc(v.year, v.month, v.day).to_f : v.to_time.to_f
+    end
+
+    def escape(s)
+      s.to_s.gsub("&", "&amp;").gsub("<", "&lt;").gsub(">", "&gt;").gsub('"', "&quot;")
+    end
+  end
+end
+
+# ---- rbplot/sql.rb
+
+module Rbplot
+  # Aggregation in the database for ActiveRecord relations, so big tables chart without
+  # loading rows:
+  #
+  #   ax.hist(Order.all, column: :total, bins: 40)                 # one GROUP BY
+  #   ax.boxplot(Order.all, column: :total, by: :plan)              # quantiles per plan
+  #   ax.datashade(Ride.all, x: :pickup_lng, y: :pickup_lat)        # 2-D bins at pixel size
+  #
+  # Column names must exist on the model (or be Arel.sql expressions you wrote), so user
+  # input never reaches SQL unquoted. Works on PostgreSQL, MySQL and SQLite; PostgreSQL
+  # uses percentile_cont for quantiles, others a portable ORDER BY ... OFFSET query.
+  module SQL
+    module_function
+
+    def relation?(obj)
+      !obj.is_a?(Array) && !obj.is_a?(Hash) && obj.respond_to?(:to_sql) && obj.respond_to?(:connection) &&
+        obj.respond_to?(:where) && obj.respond_to?(:pluck)
+    end
+
+    def column(rel, name)
+      return name.to_s if defined?(::Arel::Nodes::SqlLiteral) && name.is_a?(::Arel::Nodes::SqlLiteral)
+
+      n = name.to_s
+      unless rel.klass.column_names.include?(n)
+        raise InvalidDataError, "#{rel.klass.name} has no column #{n.inspect} (pass Arel.sql(\"...\") for an expression)"
+      end
+
+      conn = rel.connection
+      "#{conn.quote_table_name(rel.klass.table_name)}.#{conn.quote_column_name(n)}"
+    end
+
+    def adapter(rel)
+      rel.connection.adapter_name.to_s.downcase
+    end
+
+    def sql(text)
+      defined?(::Arel) ? ::Arel.sql(text) : text
+    end
+
+    def num(v)
+      f = v.to_f
+      raise InvalidDataError, "non-finite bound #{v.inspect}" unless f.finite?
+
+      format("%.17g", f)
+    end
+
+    # floor() for a non-negative expression on every adapter (SQLite's CAST truncates).
+    def floor(rel, expr)
+      adapter(rel).include?("sqlite") ? "CAST((#{expr}) AS INTEGER)" : "FLOOR(#{expr})"
+    end
+
+    def non_null(rel, *cols)
+      cols.reduce(rel) { |r, c| r.where(sql("#{c} IS NOT NULL")) }
+    end
+
+    def minmax(rel, name)
+      c = column(rel, name)
+      lo, hi = non_null(rel, c).pick(sql("MIN(#{c})"), sql("MAX(#{c})"))
+      [lo&.to_f, hi&.to_f]
+    end
+
+    # { edges: [...], counts: [...] } with the same binning as Axes#hist.
+    def histogram(rel, name, bins: :auto, range: nil)
+      c = column(rel, name)
+      lo, hi = range ? range.map(&:to_f) : minmax(rel, name)
+      raise InvalidDataError, "Histogram requires at least one value in #{name}" if lo.nil?
+
+      if (hi - lo).abs < 1e-12
+        lo -= 0.5
+        hi += 0.5
+      end
+      scoped = non_null(rel, c).where(sql("#{c} >= #{num(lo)} AND #{c} <= #{num(hi)}"))
+      nbins = if bins == :auto
+                [(Math.log2([scoped.count, 1].max).ceil + 1), 5].max.clamp(5, 40)
+              else
+                [bins.to_i, 1].max
+              end
+      width = (hi - lo) / nbins.to_f
+      edges = (0..nbins).map { |i| lo + i * width }
+      expr = "CASE WHEN #{c} >= #{num(hi)} THEN #{nbins - 1} ELSE #{floor(rel, "(#{c} - #{num(lo)}) / #{num(width)}")} END"
+      counts = Array.new(nbins, 0)
+      scoped.group(sql(expr)).pluck(sql(expr), sql("COUNT(*)")).each do |b, n|
+        i = b.to_i.clamp(0, nbins - 1)
+        counts[i] += n.to_i
+      end
+      { edges: edges, counts: counts }
+    end
+
+    # Counts on a w x h pixel grid over the given limits (row 0 at the top), as datashade uses.
+    def bin2d(rel, x, y, xlim:, ylim:, width:, height:)
+      cx = column(rel, x)
+      cy = column(rel, y)
+      x0, x1 = xlim.map(&:to_f)
+      y0, y1 = ylim.map(&:to_f)
+      bx = floor(rel, "(#{cx} - #{num(x0)}) / #{num((x1 - x0) / width)}")
+      by = floor(rel, "(#{num(y1)} - #{cy}) / #{num((y1 - y0) / height)}")
+      scoped = non_null(rel, cx, cy).where(sql("#{cx} >= #{num(x0)} AND #{cx} < #{num(x1)} AND #{cy} > #{num(y0)} AND #{cy} <= #{num(y1)}"))
+      counts = Array.new(width * height, 0)
+      scoped.group(sql(bx), sql(by)).pluck(sql(bx), sql(by), sql("COUNT(*)")).each do |i, j, n|
+        i = i.to_i
+        j = j.to_i
+        counts[j * width + i] += n.to_i if i >= 0 && j >= 0 && i < width && j < height
+      end
+      counts
+    end
+
+    # Box-plot statistics like Data.boxplot_stats, per group of `by` (or one group).
+    def box_stats(rel, name, by: nil, whis: 1.5, max_groups: 50, max_outliers: 1000)
+      c = column(rel, name)
+      base = non_null(rel, c)
+      return [[nil, one_box(base, c, whis, max_outliers)]] unless by
+
+      g = column(rel, by)
+      groups = base.where(sql("#{g} IS NOT NULL")).distinct.order(sql(g)).limit(max_groups + 1).pluck(sql(g))
+      raise InvalidDataError, "More than #{max_groups} groups in #{by}; filter the relation first" if groups.length > max_groups
+
+      groups.map { |key| [key, one_box(base.where(sql("#{g} = #{rel.connection.quote(key)}")), c, whis, max_outliers)] }
+    end
+
+    def one_box(rel, c, whis, max_outliers)
+      n = rel.count
+      raise InvalidDataError, "Boxplot requires at least one value" if n.zero?
+
+      q1, med, q3 = quantiles(rel, c, [0.25, 0.5, 0.75], n)
+      iqr = q3 - q1
+      lf = q1 - whis * iqr
+      hf = q3 + whis * iqr
+      mn, mx = rel.pick(sql("MIN(#{c})"), sql("MAX(#{c})")).map(&:to_f)
+      wl = rel.where(sql("#{c} >= #{num(lf)}")).pick(sql("MIN(#{c})"))&.to_f || mn
+      wh = rel.where(sql("#{c} <= #{num(hf)}")).pick(sql("MAX(#{c})"))&.to_f || mx
+      outliers = rel.where(sql("#{c} < #{num(lf)} OR #{c} > #{num(hf)}")).order(sql(c)).limit(max_outliers).pluck(sql(c)).map(&:to_f)
+      { q1: q1, median: med, q3: q3, whisker_low: wl, whisker_high: wh, outliers: outliers, min: mn, max: mx }
+    end
+
+    # Linear-interpolated quantiles (the definition Data.percentile and percentile_cont share).
+    def quantiles(rel, c, probs, n = nil)
+      if adapter(rel).include?("postgres")
+        list = probs.map { |p| num(p) }.join(",")
+        return rel.pick(sql("percentile_cont(ARRAY[#{list}]) WITHIN GROUP (ORDER BY #{c})")).map(&:to_f)
+      end
+
+      n ||= rel.count
+      ordered = rel.reorder(sql(c))
+      probs.map do |p|
+        rank = p * (n - 1)
+        lo = rank.floor
+        hi = rank.ceil
+        a = ordered.offset(lo).limit(1).pluck(sql(c)).first.to_f
+        next a if lo == hi
+
+        b = ordered.offset(hi).limit(1).pluck(sql(c)).first.to_f
+        a + (b - a) * (rank - lo)
+      end
+    end
+  end
+end
+
+# ---- rbplot/fiscal.rb
+
+require "date"
+
+module Rbplot
+  # Fiscal years and quarters.
+  #
+  #   Rbplot.configure { |c| c.fiscal_year_start = 4 }   # April to March (India, UK, Japan)
+  #   ax.fiscal_year_start = 10                           # or per axes (US federal)
+  #
+  # Date axes then put quarter and year ticks on fiscal boundaries and label them
+  # "Q1 FY26" and "FY26". A fiscal year is named after the calendar year it ends in
+  # (April 2025 to March 2026 is FY26), unless `fiscal_year_label = :start`.
+  module Fiscal
+    # Fixed-date national holidays in India. Movable ones (Diwali, Holi, Eid...) change every
+    # year: pass them yourself, e.g. holidays: { Date.new(2026, 11, 8) => "Diwali" }.
+    INDIA_HOLIDAYS = { [1, 26] => "Republic Day", [8, 15] => "Independence Day", [10, 2] => "Gandhi Jayanti" }.freeze
+
+    module_function
+
+    def start_month(axes_value = nil)
+      m = (axes_value || Rbplot.config.fiscal_year_start || 1).to_i
+      raise InvalidStyleError, "fiscal_year_start must be a month number 1-12" unless m.between?(1, 12)
+
+      m
+    end
+
+    def label_mode(axes_value = nil)
+      (axes_value || Rbplot.config.fiscal_year_label || :end).to_sym
+    end
+
+    # [fiscal_year, quarter] for a date or time; the year follows label_mode.
+    def year_and_quarter(date, start: nil, label: nil)
+      d = date.respond_to?(:to_date) ? date.to_date : date
+      s = start_month(start)
+      months_in = (d.month - s) % 12
+      begins = d.month >= s ? d.year : d.year - 1
+      year = label_mode(label) == :start || s == 1 ? begins : begins + 1
+      [year, months_in / 3 + 1]
+    end
+
+    def year_label(year)
+      "FY#{format('%02d', year % 100)}"
+    end
+
+    def quarter_label(date, start: nil, label: nil, with_year: true)
+      y, q = year_and_quarter(date, start: start, label: label)
+      with_year ? "Q#{q} #{year_label(y)}" : "Q#{q}"
+    end
+
+    # Sums (or another aggregate) per fiscal quarter, in order: { "Q1 FY26" => 12.0, ... }.
+    def quarterly(date_values, start: nil, label: nil, agg: :sum)
+      groups = Hash.new { |h, k| h[k] = [] }
+      date_values.each do |d, v|
+        y, q = year_and_quarter(d, start: start, label: label)
+        groups[[y, q]] << v.to_f
+      end
+      groups.sort.to_h do |(y, q), vals|
+        value = case agg
+                when :sum then vals.sum
+                when :mean then vals.sum / vals.length
+                when :count then vals.length.to_f
+                when :max then vals.max
+                when :min then vals.min
+                else raise InvalidStyleError, "agg must be :sum, :mean, :count, :max or :min"
+                end
+        ["Q#{q} #{year_label(y)}", value]
+      end
+    end
+
+    def yearly(date_values, start: nil, label: nil)
+      out = Hash.new(0.0)
+      date_values.sort_by(&:first).each { |d, v| out[year_label(year_and_quarter(d, start: start, label: label)[0])] += v.to_f }
+      out
+    end
+
+    # { Date => name } for a holiday option: :in (fixed Indian national holidays), a Hash, or
+    # an Array of dates. Years come from the dates being plotted.
+    def holidays(spec, years)
+      case spec
+      when nil, false then {}
+      when :in, :india, "in"
+        years.flat_map { |y| INDIA_HOLIDAYS.map { |(m, d), name| [Date.new(y, m, d), name] } }.to_h
+      when Hash then spec.to_h { |k, v| [k.respond_to?(:to_date) ? k.to_date : Date.parse(k.to_s), v.to_s] }
+      when Array then spec.to_h { |k| [k.respond_to?(:to_date) ? k.to_date : Date.parse(k.to_s), "Holiday"] }
+      else raise InvalidStyleError, "holidays: must be :in, a Hash of date => name or an Array of dates"
+      end
+    end
+  end
+end
+
+# ---- rbplot/catalog.rb
+
+module Rbplot
+  # Named charts an app offers to people and agents. Register them once, for example in
+  # config/initializers/rbplot_charts.rb (or a file passed to `rbplot mcp --require`):
+  #
+  #   Rbplot.register_chart(:weekly_signups, description: "Signups per week, last 12 weeks",
+  #                         params: { weeks: { type: "integer", default: 12 } }) do |weeks: 12|
+  #     fig, ax = Rbplot.subplots
+  #     ax.plot(User.group_by_week(:created_at, last: weeks).count)
+  #     fig
+  #   end
+  #
+  # `rbplot mcp --rails` then lists them as MCP resources (rbplot://charts/weekly_signups)
+  # and tools (rbplot_app_charts, rbplot_app_chart), so an assistant can fetch live charts.
+  module Catalog
+    Entry = Struct.new(:name, :description, :params, :builder, keyword_init: true) do
+      def to_h
+        { name: name.to_s, description: description, params: params, uri: "rbplot://charts/#{name}" }
+      end
+    end
+
+    @entries = {}
+
+    class << self
+      def register(name, description: "", params: {}, &builder)
+        raise ArgumentError, "register_chart needs a block that returns a Figure" unless builder
+
+        key = name.to_sym
+        @entries[key] = Entry.new(name: key, description: description.to_s, params: params, builder: builder)
+      end
+
+      def entries
+        @entries.values
+      end
+
+      def fetch(name)
+        @entries[name.to_sym] or raise InvalidDataError, "No chart named #{name.inspect}. Registered: #{@entries.keys.join(', ')}"
+      end
+
+      # Builds the figure; params are matched to the block's keyword arguments.
+      def render(name, params = {})
+        entry = fetch(name)
+        accepted = entry.builder.parameters.select { |k, _| %i[key keyreq].include?(k) }.map(&:last)
+        keyrest = entry.builder.parameters.any? { |k, _| k == :keyrest }
+        given = params.to_h.transform_keys(&:to_sym)
+        given = given.slice(*accepted) unless keyrest
+        fig = entry.builder.call(**given)
+        raise InvalidDataError, "Chart #{name} did not return a Figure" unless fig.respond_to?(:to_svg)
+
+        fig
+      end
+
+      def clear!
+        @entries = {}
+      end
+    end
+  end
+
+  def self.register_chart(name, **opts, &block)
+    Catalog.register(name, **opts, &block)
+  end
+end
+
+# ---- rbplot/share.rb
+
+require "json"
+
+module Rbplot
+  # Posts a chart to a chat channel as a PNG with its alt text.
+  #
+  #   Rbplot::Share.slack(fig, channel: "C0123ABC", token: ENV["SLACK_BOT_TOKEN"], comment: "Weekly signups")
+  #   Rbplot::Share.teams(fig, webhook_url: ENV["TEAMS_WEBHOOK_URL"], title: "Weekly signups")
+  #
+  # Slack uses the external upload flow (files.getUploadURLExternal, then
+  # files.completeUploadExternal; the bot needs files:write). Teams uses a Workflows
+  # webhook with an Adaptive Card; the image travels inline, so keep it small (scale: 1).
+  module Share
+    SLACK_API = "https://slack.com/api"
+
+    module_function
+
+    # net/http is loaded on first use, so rbplot also loads where sockets do not exist (ruby.wasm).
+    def load_http
+      require "net/http"
+      require "uri"
+    end
+
+    def slack(fig, channel:, token:, comment: nil, title: nil, filename: "chart.png", scale: 2, api: SLACK_API)
+      load_http
+      png = fig.to_png(scale: scale)
+      alt = fig.describe.alt_text
+      start = form_post("#{api}/files.getUploadURLExternal", { filename: filename, length: png.bytesize, alt_txt: alt[0, 1000] }, token)
+      upload = URI(start.fetch("upload_url"))
+      res = request(upload, Net::HTTP::Post.new(upload).tap { |r| r.body = png; r["Content-Type"] = "application/octet-stream" })
+      raise ShareError, "Slack upload failed: HTTP #{res.code}" unless res.is_a?(Net::HTTPSuccess)
+
+      body = { files: [{ id: start.fetch("file_id"), title: title || fig.axes.first&.title || "Chart" }], channel_id: channel }
+      body[:initial_comment] = comment if comment
+      json_post("#{api}/files.completeUploadExternal", body, token)
+    end
+
+    def teams(fig, webhook_url:, title: nil, scale: 1)
+      load_http
+      png = fig.to_png(scale: scale)
+      alt = fig.describe.alt_text
+      card = {
+        type: "AdaptiveCard", version: "1.4", "$schema" => "http://adaptivecards.io/schemas/adaptive-card.json",
+        body: [
+          ({ type: "TextBlock", text: title, weight: "Bolder", size: "Medium", wrap: true } if title),
+          { type: "Image", url: "data:image/png;base64,#{[png].pack('m0')}", altText: alt[0, 400] },
+          { type: "TextBlock", text: alt, isSubtle: true, wrap: true, size: "Small" }
+        ].compact
+      }
+      payload = { type: "message", attachments: [{ contentType: "application/vnd.microsoft.card.adaptive", content: card }] }
+      uri = URI(webhook_url)
+      req = Net::HTTP::Post.new(uri)
+      req["Content-Type"] = "application/json"
+      req.body = JSON.generate(payload)
+      res = request(uri, req)
+      raise ShareError, "Teams webhook failed: HTTP #{res.code} #{res.body.to_s[0, 200]}" unless res.is_a?(Net::HTTPSuccess)
+
+      true
+    end
+
+    class ShareError < Rbplot::Error; end
+
+    def form_post(url, params, token)
+      uri = URI(url)
+      req = Net::HTTP::Post.new(uri)
+      req["Authorization"] = "Bearer #{token}"
+      req.set_form_data(params.transform_values(&:to_s))
+      slack_result(request(uri, req))
+    end
+
+    def json_post(url, body, token)
+      uri = URI(url)
+      req = Net::HTTP::Post.new(uri)
+      req["Authorization"] = "Bearer #{token}"
+      req["Content-Type"] = "application/json; charset=utf-8"
+      req.body = JSON.generate(body)
+      slack_result(request(uri, req))
+    end
+
+    def slack_result(res)
+      data = JSON.parse(res.body.to_s)
+      raise ShareError, "Slack error: #{data['error'] || res.code}" unless res.is_a?(Net::HTTPSuccess) && data["ok"]
+
+      data
+    rescue JSON::ParserError
+      raise ShareError, "Slack returned HTTP #{res.code}"
+    end
+
+    def request(uri, req)
+      Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == "https", open_timeout: 10, read_timeout: 30) { |h| h.request(req) }
+    end
+  end
+end
+
+# ---- rbplot/design_tokens.rb
+
+require "json"
+
+module Rbplot
+  # Themes from an app's design tokens, so charts match the rest of the product.
+  #
+  #   Rbplot::Theme.from_tailwind("app/assets/tailwind/application.css")   # v4 @theme, or tailwind.config.js
+  #   Rbplot::Theme.from_css("app/assets/stylesheets/tokens.css", dark: true)  # :root / .dark custom properties
+  #   Rbplot::Theme.from_tokens("design/tokens.json")                       # W3C Design Tokens / Tokens Studio
+  #
+  # Recognised names: primary/brand/accent (the first series colour), background/surface,
+  # foreground/text, muted, border, and chart-1..chart-N (shadcn/ui), which become the
+  # palette as given. Anything missing is derived from the primary colour (Theme.from_brand).
+  module DesignTokens
+    module_function
+
+    # name => hex from CSS custom properties. dark: true reads `.dark` / [data-theme=dark]
+    # blocks over :root, as a dark scheme would.
+    def from_css_text(css, dark: false)
+      tokens = {}
+      blocks = css.scan(/([^{}]+)\{([^{}]*)\}/m)
+      blocks.each do |selector, body|
+        sel = selector.strip
+        is_dark = sel.match?(/\.dark\b|data-theme=["']?dark|prefers-color-scheme:\s*dark/)
+        next if is_dark && !dark
+
+        body.scan(/--([\w-]+)\s*:\s*([^;]+);/).each do |name, value|
+          hex = parse_color(value.strip, tokens)
+          tokens[name.sub(/\Acolor-/, "")] = hex if hex
+        end
+      end
+      tokens
+    end
+
+    # name => hex from a Tailwind v3 config (colors under theme / theme.extend).
+    def from_js_text(js)
+      tokens = {}
+      stack = []
+      js.scan(/(['"]?[\w-]+['"]?)\s*:\s*(\{|['"][^'"]+['"])|(\})/) do |key, value, close|
+        if close
+          stack.pop
+          next
+        end
+        name = key.delete("'\"")
+        if value == "{"
+          stack << name
+        else
+          hex = parse_color(value.delete("'\""), tokens)
+          next unless hex
+
+          path = (stack.drop_while { |s| !%w[colors color].include?(s) }.drop(1) + [name]).reject { |s| s == "DEFAULT" }
+          tokens[path.join("-")] = hex
+        end
+      end
+      tokens
+    end
+
+    # name => hex from W3C Design Tokens JSON ($value/$type) or Tokens Studio (value/type),
+    # with {group.token} references resolved.
+    def from_json(data)
+      flat = {}
+      walk = lambda do |node, path|
+        next unless node.is_a?(Hash)
+
+        if node.key?("$value") || (node.key?("value") && !node["value"].is_a?(Hash))
+          type = node["$type"] || node["type"]
+          flat[path.join(".")] = node["$value"] || node["value"] if type.nil? || type.to_s == "color"
+        else
+          node.each do |k, v|
+            next if k.to_s.start_with?("$")
+
+            # Plain { "background" => "#0e2240" } maps work as well as W3C $value tokens.
+            v.is_a?(String) ? flat[(path + [k.to_s]).join(".")] = v : walk.call(v, path + [k.to_s])
+          end
+        end
+      end
+      walk.call(data, [])
+      resolved = {}
+      resolve = lambda do |v, depth = 0|
+        if v.is_a?(String) && (m = v.match(/\A\{([^}]+)\}\z/)) && depth < 10
+          resolve.call(flat[m[1]], depth + 1)
+        else
+          v
+        end
+      end
+      flat.each do |k, v|
+        hex = parse_color(resolve.call(v).to_s, {})
+        resolved[k.tr(".", "-").sub(/\Acolors?-/, "")] = hex if hex
+      end
+      resolved
+    end
+
+    # hex for a CSS colour: #rgb, #rrggbb(aa), rgb(), hsl(), oklch(), bare "H S% L%"
+    # (shadcn) or var(--name) of an already-read token.
+    def parse_color(value, tokens)
+      v = value.strip.downcase.sub(/\s*!important\z/, "")
+      if (m = v.match(/\Avar\(--(?:color-)?([\w-]+)\)\z/)) then tokens[m[1]]
+      elsif v.match?(/\A#\h{3}\z/) then "##{v[1] * 2}#{v[2] * 2}#{v[3] * 2}"
+      elsif v.match?(/\A#\h{6}(\h{2})?\z/) then v[0, 7]
+      elsif (m = v.match(/\Argba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)/)) then Color.rgb_to_hex(*m.captures.map(&:to_f))
+      elsif (m = v.match(/\Aoklch\(\s*([\d.]+)(%?)\s+([\d.]+)\s+([\d.]+)/))
+        l = m[1].to_f / (m[2] == "%" ? 100.0 : 1.0)
+        Color.oklch(l, m[3].to_f, m[4].to_f)
+      elsif (m = v.match(/\A(?:hsla?\()?\s*([\d.]+)(?:deg)?[\s,]+([\d.]+)%[\s,]+([\d.]+)%/)) then hsl(*m.captures.map(&:to_f))
+      elsif Color::CSS4.key?(v) then Color::CSS4[v]
+      end
+    end
+
+    def hsl(h, s, l)
+      s /= 100.0
+      l /= 100.0
+      c = (1 - (2 * l - 1).abs) * s
+      x = c * (1 - ((h / 60.0) % 2 - 1).abs)
+      m = l - c / 2
+      r, g, b = case (h % 360) / 60
+                when 0...1 then [c, x, 0]
+                when 1...2 then [x, c, 0]
+                when 2...3 then [0, c, x]
+                when 3...4 then [0, x, c]
+                when 4...5 then [x, 0, c]
+                else [c, 0, x]
+                end
+      Color.rgb_to_hex((r + m) * 255, (g + m) * 255, (b + m) * 255)
+    end
+
+    def pick(tokens, *patterns)
+      patterns.each do |pat|
+        hit = tokens.keys.select { |k| k.match?(pat) }
+        next if hit.empty?
+
+        best = hit.min_by { |k| [k.match?(/-\d+\z/) ? (k.match?(/-(500|600)\z/) ? 1 : 2) : 0, k.length] }
+        return tokens[best]
+      end
+      nil
+    end
+
+    def build_theme(tokens, name:, dark: nil)
+      raise InvalidStyleError, "No colours found in the design tokens" if tokens.empty?
+
+      primary = pick(tokens, /\A(primary|brand)(-\d+)?\z/, /\A(primary|brand)/, /accent/) || tokens.values.first
+      bg = pick(tokens, /\A(background|bg)\z/, /\A(surface|canvas|base)\z/, /background/)
+      dark = bg ? Color.relative_luminance(bg) < 0.25 : false if dark.nil?
+      theme = Theme.from_brand(primary, dark: dark)
+      fg = pick(tokens, /\A(foreground|text|ink|fg)\z/, /\A(text|foreground)-?(primary|default)?\z/)
+      muted = pick(tokens, /\Amuted-foreground\z/, /\A(muted|subtle|secondary)(-foreground|-text)?\z/)
+      border = pick(tokens, /\A(border|line|divider)\z/, /border/)
+      charts = tokens.select { |k, _| k.match?(/\Achart-\d+\z/) }.sort_by { |k, _| k[/\d+/].to_i }.map(&:last)
+      overrides = {}
+      overrides.merge!(figure_facecolor: bg, axes_facecolor: bg, legend_facecolor: bg) if bg
+      overrides.merge!(text_color: fg, title_color: fg) if fg
+      overrides.merge!(subtitle_color: muted, caption_color: muted, axis_color: muted) if muted
+      overrides.merge!(grid_color: border, minor_grid_color: border, spine_color: border, legend_edgecolor: border) if border
+      overrides[:palette] = charts if charts.length >= 2
+      theme = theme.with(**overrides) if theme.respond_to?(:with)
+      Theme.register(name, theme) if name
+      theme
+    end
+  end
+
+  class Theme
+    class << self
+      def from_tokens(source, name: nil, dark: nil)
+        data = source.is_a?(Hash) ? source : JSON.parse(File.exist?(source.to_s) ? File.read(source) : source)
+        DesignTokens.build_theme(DesignTokens.from_json(data), name: name, dark: dark)
+      end
+
+      def from_css(source, name: nil, dark: false)
+        css = File.exist?(source.to_s) ? File.read(source) : source.to_s
+        DesignTokens.build_theme(DesignTokens.from_css_text(css, dark: dark), name: name, dark: dark ? true : nil)
+      end
+
+      # Tailwind v4 CSS (@theme / :root custom properties) or a v3 tailwind.config.js.
+      def from_tailwind(source, name: nil, dark: false)
+        text = File.exist?(source.to_s) ? File.read(source) : source.to_s
+        tokens = if source.to_s.match?(/\.(c|m)?js\z/) || text.match?(/module\.exports|export default/)
+                   DesignTokens.from_js_text(text)
+                 else
+                   DesignTokens.from_css_text(text, dark: dark)
+                 end
+        DesignTokens.build_theme(tokens, name: name, dark: dark ? true : nil)
+      end
+    end
+  end
+end
+
+# ---- rbplot/story.rb
+
+module Rbplot
+  # Scrollytelling: a sequence of charts that changes as the reader scrolls past the text.
+  #
+  #   story = Rbplot.story(title: "How signups recovered") do |s|
+  #     s.step("In March, signups fell by a third.", fig_march)
+  #     s.step("The new onboarding shipped on April 2.", fig_april, note: "Annotated launch day")
+  #     s.step("By June they were above the old peak.", fig_june)
+  #   end
+  #   File.write("story.html", story.to_document)    # or story.to_html inside a page
+  #
+  # The chart stays pinned while the steps scroll by; each step crossfades to its figure
+  # (instantly when the reader prefers reduced motion). Arrow keys move between steps.
+  # On narrow screens every step shows its own chart inline. No external JavaScript.
+  class Story
+    Step = Struct.new(:text, :figure, :note, keyword_init: true)
+
+    attr_reader :title, :subtitle, :steps
+
+    def initialize(title: nil, subtitle: nil, theme: nil)
+      @title = title
+      @subtitle = subtitle
+      @theme = theme
+      @steps = []
+    end
+
+    def step(text, figure, note: nil)
+      raise InvalidDataError, "a story step needs a Figure" unless figure.respond_to?(:to_svg)
+
+      @steps << Step.new(text: text.to_s, figure: figure, note: note)
+      self
+    end
+
+    def to_html(nonce: nil)
+      raise InvalidDataError, "a story needs at least one step" if @steps.empty?
+
+      uid = "rps#{SecureRandom.hex(4)}"
+      nonce_attr = nonce ? %( nonce="#{esc(nonce)}") : ""
+      svgs = @steps.map(&:figure).map(&:to_svg)
+      t = Theme.resolve(@theme || @steps.first.figure.theme)
+      steps_html = @steps.each_with_index.map do |st, i|
+        <<~HTML
+          <section class="rps-step" data-step="#{i}" tabindex="-1">
+            <p>#{esc(st.text)}</p>
+            #{st.note ? %(<p class="rps-note">#{esc(st.note)}</p>) : ''}
+            <figure class="rps-inline" aria-hidden="true">#{svgs[i]}</figure>
+          </section>
+        HTML
+      end.join
+      frames = svgs.each_with_index.map do |svg, i|
+        %(<figure class="rps-frame#{i.zero? ? ' rps-on' : ''}" data-frame="#{i}" role="img" aria-label="#{esc(@steps[i].figure.describe.alt_text)}">#{svg}</figure>)
+      end.join
+      <<~HTML
+        <div class="rps" id="#{uid}">
+          <style#{nonce_attr}>
+            ##{uid}{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:clamp(24px,4vw,64px);align-items:start;color:#{t.text_color};font-family:#{t.font_family};}
+            ##{uid} .rps-steps{padding:30vh 0 40vh;}
+            ##{uid} .rps-step{min-height:70vh;display:flex;flex-direction:column;justify-content:center;opacity:.35;transition:opacity 240ms cubic-bezier(.22,1,.36,1);}
+            ##{uid} .rps-step.rps-active{opacity:1;}
+            ##{uid} .rps-step p{font-size:1.15rem;line-height:1.6;max-width:36ch;margin:0 0 .6em;}
+            ##{uid} .rps-step .rps-note{font-size:.9rem;color:#{t.subtitle_color};}
+            ##{uid} .rps-stage{position:sticky;top:10vh;height:80vh;display:grid;place-items:center;}
+            ##{uid} .rps-frame{grid-area:1/1;margin:0;width:100%;opacity:0;transition:opacity 420ms cubic-bezier(.22,1,.36,1);}
+            ##{uid} .rps-frame.rps-on{opacity:1;}
+            ##{uid} .rps-inline{display:none;margin:16px 0 0;}
+            @media (prefers-reduced-motion: reduce){##{uid} .rps-frame,##{uid} .rps-step{transition:none;}}
+            @media (max-width:760px){##{uid}{display:block;}##{uid} .rps-stage{display:none;}##{uid} .rps-steps{padding:0;}
+              ##{uid} .rps-step{min-height:auto;opacity:1;margin:0 0 48px;}##{uid} .rps-inline{display:block;}}
+          </style>
+          <div class="rps-steps">
+            #{@title ? %(<header class="rps-head"><h2>#{esc(@title)}</h2>#{@subtitle ? %(<p>#{esc(@subtitle)}</p>) : ''}</header>) : ''}
+            #{steps_html}
+          </div>
+          <div class="rps-stage" aria-live="polite">#{frames}</div>
+          <script#{nonce_attr}>
+          (function(){
+            var root = document.getElementById("#{uid}");
+            if (!root) return;
+            var steps = Array.prototype.slice.call(root.querySelectorAll(".rps-step"));
+            var frames = root.querySelectorAll(".rps-frame");
+            var current = -1;
+            function show(i) {
+              if (i === current || i < 0 || i >= steps.length) return;
+              current = i;
+              steps.forEach(function(s, k) { s.classList.toggle("rps-active", k === i); });
+              frames.forEach(function(f, k) { f.classList.toggle("rps-on", k === i); });
+              root.dispatchEvent(new CustomEvent("rbplot:step", { detail: { step: i } }));
+            }
+            if ("IntersectionObserver" in window) {
+              var io = new IntersectionObserver(function(entries) {
+                entries.forEach(function(e) { if (e.isIntersecting) show(+e.target.getAttribute("data-step")); });
+              }, { rootMargin: "-45% 0px -45% 0px" });
+              steps.forEach(function(s) { io.observe(s); });
+            }
+            document.addEventListener("keydown", function(e) {
+              if (e.target && /input|textarea|select/i.test(e.target.tagName)) return;
+              var r = root.getBoundingClientRect();
+              if (r.bottom < 0 || r.top > window.innerHeight) return;
+              var next = e.key === "ArrowDown" || e.key === "PageDown" ? current + 1 : e.key === "ArrowUp" || e.key === "PageUp" ? current - 1 : null;
+              if (next === null || next < 0 || next >= steps.length) return;
+              e.preventDefault();
+              steps[next].scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+              show(next);
+            });
+            root.rbplotStory = { show: show, get current() { return current; } };
+            show(0);
+          })();
+          </script>
+        </div>
+      HTML
+    end
+
+    def to_document(nonce: nil)
+      t = Theme.resolve(@theme || @steps.first&.figure&.theme)
+      <<~HTML
+        <!DOCTYPE html>
+        <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>#{esc(@title || 'Story')}</title>
+        <style>body{margin:0;padding:0 clamp(16px,5vw,72px);background:#{t.figure_facecolor};}</style></head>
+        <body>#{to_html(nonce: nonce)}</body></html>
+      HTML
+    end
+
+    def save(path)
+      File.write(path, to_document)
+      path
+    end
+
+    private
+
+    def esc(s)
+      s.to_s.gsub("&", "&amp;").gsub("<", "&lt;").gsub(">", "&gt;").gsub('"', "&quot;")
+    end
+  end
+
+  def self.story(**opts)
+    s = Story.new(**opts)
+    yield s if block_given?
+    s
+  end
+end
+
 # ---- rbplot.rb
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -25634,8 +30636,12 @@ module Rbplot
   # --- SOTA Agent-Native APIs ---
 
   # Compiles a declarative Chart Spec v1 (Hash or JSON string) into a full `Rbplot::Figure`.
-  def self.from_spec(spec, validate: true)
-    Agent::Spec.from_spec(spec, validate: validate)
+  #
+  # Specs often come from people or language models, so by default a spec cannot make rbplot
+  # read local files: maps must be bundled names, names your app registered with
+  # Rbplot::Geo.register, or inline GeoJSON. Pass `allow_files: true` for specs you wrote.
+  def self.from_spec(spec, validate: true, allow_files: false)
+    Agent::Spec.from_spec(spec, validate: validate, allow_files: allow_files)
   end
 
   # Validates a Chart Spec v1 Hash/JSON and returns structured diagnostics with DidYouMean suggestions.

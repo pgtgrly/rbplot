@@ -242,7 +242,10 @@ module Rbplot
         stats = basic_stats(vals)
         cats = ax.instance_variable_get(:@custom_xticklabels)
         ranked = valid.each_with_index.map do |(pos, v), i|
-          label = (cats && cats[i]) ? cats[i].to_s : pos.round(2).to_s
+          label = if cats && cats[i] then cats[i].to_s
+                  elsif ax.xscale.is_a?(Scale::DateTime) then Time.at(pos).utc.strftime(pos % 86_400 == 0 ? "%-d %b %Y" : "%-d %b %Y %H:%M")
+                  else pos.round(2).to_s
+                  end
           { category: label, value: v.round(4) }
         end.sort_by { |h| -h[:value] }
 

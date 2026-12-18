@@ -353,6 +353,83 @@
         "object"
       ]
     },
+    "aspect": {
+      "type": [
+        "string",
+        "number"
+      ],
+      "description": "\"equal\" for maps and geometry, or a y/x ratio."
+    },
+    "xticks": {
+      "type": "object",
+      "description": "Explicit tick positions and optional labels.",
+      "properties": {
+        "values": {
+          "type": "array"
+        },
+        "labels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "values"
+      ]
+    },
+    "yticks": {
+      "type": "object",
+      "description": "Explicit tick positions and optional labels.",
+      "properties": {
+        "values": {
+          "type": "array"
+        },
+        "labels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "values"
+      ]
+    },
+    "fiscal_year_start": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 12,
+      "description": "First month of the fiscal year for date axes (4 = April)."
+    },
+    "fiscal_year_label": {
+      "type": "string",
+      "enum": [
+        "end",
+        "start"
+      ],
+      "description": "Name fiscal years by the calendar year they end (FY26) or start in."
+    },
+    "insets": {
+      "type": "array",
+      "description": "Inset axes: bounds [x, y, width, height] as fractions of the parent, plus any axes keys.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "bounds": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 4,
+            "maxItems": 4
+          }
+        },
+        "required": [
+          "bounds"
+        ]
+      }
+    },
     "series": {
       "type": "array",
       "description": "Series list for single-panel figures.",
@@ -416,13 +493,24 @@
               "residplot",
               "choropleth",
               "geo_scatter",
+              "geo_hexbin",
+              "dot_density",
+              "cartogram",
+              "tiles",
               "network",
               "axhline",
               "axvline",
               "axhspan",
               "axvspan",
               "text",
-              "annotate"
+              "annotate",
+              "coefplot",
+              "forestplot",
+              "kaplan_meier",
+              "qqplot",
+              "bland_altman",
+              "forecast",
+              "anomalies"
             ],
             "description": "Plot type. Every type also accepts the keyword options of the matching Ruby Axes method (e.g. `line` -> Axes#plot), so any Ruby chart round-trips via fig.to_spec."
           },
@@ -717,13 +805,24 @@
                     "residplot",
                     "choropleth",
                     "geo_scatter",
+                    "geo_hexbin",
+                    "dot_density",
+                    "cartogram",
+                    "tiles",
                     "network",
                     "axhline",
                     "axvline",
                     "axhspan",
                     "axvspan",
                     "text",
-                    "annotate"
+                    "annotate",
+                    "coefplot",
+                    "forestplot",
+                    "kaplan_meier",
+                    "qqplot",
+                    "bland_altman",
+                    "forecast",
+                    "anomalies"
                   ],
                   "description": "Plot type. Every type also accepts the keyword options of the matching Ruby Axes method (e.g. `line` -> Axes#plot), so any Ruby chart round-trips via fig.to_spec."
                 },

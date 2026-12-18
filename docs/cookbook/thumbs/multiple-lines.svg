@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="rp34c9d76a" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
+  <title>Signups by platform (thousands)</title>
+  <desc>Signups by platform (thousands). Web increased by 100.0% (from 12 to 24), peaking at 24. iOS increased by 112.5% (from 8 to 17), peaking at 17.</desc>
+  <defs>
+    <clipPath id="rp34c9d76a-clip-1"><rect x="56" y="65.5" width="512" height="244.5" /></clipPath>
+  </defs>
+  <rect x="0" y="0" width="600" height="350" fill="#ffffff" />
+  <text x="22" y="31.18" fill="#142033" font-size="15.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="700" letter-spacing="-0.02em">Signups by platform (thousands)</text>
+  <g class="rp-legend-item" data-series-id="s-0-web" data-legend-label="Web">
+  <line x1="22" y1="48.5" x2="38" y2="48.5" stroke="#0078b0" stroke-width="2.2" />
+  <text x="44" y="48.5" fill="#142033" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="500" dominant-baseline="central">Web</text>
+  </g>
+  <g class="rp-legend-item" data-series-id="s-1-ios" data-legend-label="iOS">
+  <line x1="81.59" y1="48.5" x2="97.59" y2="48.5" stroke="#d4561c" stroke-width="2.2" />
+  <text x="103.59" y="48.5" fill="#142033" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="500" dominant-baseline="central">iOS</text>
+  </g>
+  <g class="rp-legend-item" data-series-id="s-2-android" data-legend-label="Android">
+  <line x1="137.09" y1="48.5" x2="153.09" y2="48.5" stroke="#3a8a25" stroke-width="2.2" />
+  <text x="159.09" y="48.5" fill="#142033" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="500" dominant-baseline="central">Android</text>
+  </g>
+  <g class="rp-axes-bg" data-area="0">
+  <rect x="56" y="65.5" width="512" height="244.5" fill="#ffffff" />
+  </g>
+  <g class="rp-grid" data-area="0">
+  <line x1="56" y1="294.99" x2="568" y2="294.99" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="56" y1="238.55" x2="568" y2="238.55" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="56" y1="182.11" x2="568" y2="182.11" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="56" y1="125.67" x2="568" y2="125.67" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="56" y1="69.23" x2="568" y2="69.23" stroke="#e3e8ee" stroke-width="0.75" />
+  </g>
+  <g clip-path="url(#rp34c9d76a-clip-1)">
+  <g class="rp-series" data-series-id="s-0-web" data-area="0" data-series-label="Web" data-series-color="#0078b0">
+  <path d="M79.27,215.97 L172.36,182.11 L265.45,193.39 L358.55,148.24 L451.64,114.38 L544.73,80.51" fill="none" stroke="#0078b0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g class="rp-series" data-series-id="s-1-ios" data-area="0" data-series-label="iOS" data-series-color="#d4561c">
+  <path d="M79.27,261.12 L172.36,249.83 L265.45,215.97 L358.55,204.68 L451.64,204.68 L544.73,159.53" fill="none" stroke="#d4561c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g class="rp-series" data-series-id="s-2-android" data-area="0" data-series-label="Android" data-series-color="#3a8a25">
+  <path d="M79.27,294.99 L172.36,272.41 L265.45,272.41 L358.55,249.83 L451.64,215.97 L544.73,215.97" fill="none" stroke="#3a8a25" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  </g>
+  <line x1="56" y1="310" x2="568" y2="310" stroke="#e3e8ee" stroke-width="0.9" />
+  <g class="rp-xaxis" data-area="0">
+  <line x1="79.27" y1="310" x2="79.27" y2="314" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="79.27" y="326.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">Jan</text>
+  <line x1="172.36" y1="310" x2="172.36" y2="314" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="172.36" y="326.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">Feb</text>
+  <line x1="265.45" y1="310" x2="265.45" y2="314" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="265.45" y="326.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">Mar</text>
+  <line x1="358.55" y1="310" x2="358.55" y2="314" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="358.55" y="326.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">Apr</text>
+  <line x1="451.64" y1="310" x2="451.64" y2="314" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="451.64" y="326.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">May</text>
+  <line x1="544.73" y1="310" x2="544.73" y2="314" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="544.73" y="326.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">Jun</text>
+  </g>
+  <g class="rp-yaxis" data-area="0">
+  <text x="48" y="294.99" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">5</text>
+  <text x="48" y="238.55" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">10</text>
+  <text x="48" y="182.11" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">15</text>
+  <text x="48" y="125.67" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">20</text>
+  <text x="48" y="69.23" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">25</text>
+  </g>
+</svg>

@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="rp2d31e8e0" viewBox="0 0 600 400" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
+  <title>Hazard ratio</title>
+  <desc>Hazard ratio. Scatter shows a weak negative correlation (r = -0.02, n = 4).</desc>
+  <defs>
+    <clipPath id="rp2d31e8e0-clip-1"><rect x="58.69" y="41.5" width="509.31" height="318.5" /></clipPath>
+  </defs>
+  <rect x="0" y="0" width="600" height="400" fill="#ffffff" />
+  <text x="22" y="31.18" fill="#142033" font-size="15.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="700" letter-spacing="-0.02em">Hazard ratio</text>
+  <g class="rp-axes-bg" data-area="0">
+  <rect x="58.69" y="41.5" width="509.31" height="318.5" fill="#ffffff" />
+  </g>
+  <g class="rp-grid" data-area="0">
+  <line x1="58.69" y1="63.47" x2="568" y2="63.47" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="58.69" y1="120.43" x2="568" y2="120.43" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="58.69" y1="177.39" x2="568" y2="177.39" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="58.69" y1="234.36" x2="568" y2="234.36" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="58.69" y1="319.81" x2="568" y2="319.81" stroke="#e3e8ee" stroke-width="0.75" />
+  </g>
+  <g clip-path="url(#rp2d31e8e0-clip-1)">
+  <g class="rp-series" data-series-id="s-0-s0" data-area="0">
+  <line x1="489" y1="41.5" x2="489" y2="360" stroke="#4a545c" stroke-width="1.3" stroke-dasharray="6,4" stroke-opacity="0.85" />
+  </g>
+  <g class="rp-series" data-series-id="s-3-s3" data-area="0" data-series-color="#142033">
+  <polygon points="314.61,319.81 389.48,301.58 464.35,319.81 389.48,338.03" fill="#142033" fill-opacity="0.9" />
+  <path d="M314.61,319.81 L389.48,301.58 L464.35,319.81 L389.48,338.03 L314.61,319.81" fill="none" stroke="#142033" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.95" />
+  </g>
+  <g class="rp-series" data-series-id="s-1-s1" data-area="0" data-series-color="#0078b0">
+  <line x1="183.85" y1="63.47" x2="529.56" y2="63.47" stroke="#0078b0" stroke-width="1.4" />
+  <line x1="307.61" y1="120.43" x2="538.09" y2="120.43" stroke="#0078b0" stroke-width="1.4" />
+  <line x1="81.84" y1="177.39" x2="513.98" y2="177.39" stroke="#0078b0" stroke-width="1.4" />
+  <line x1="256.75" y1="234.36" x2="544.85" y2="234.36" stroke="#0078b0" stroke-width="1.4" />
+  </g>
+  <g class="rp-series" data-series-id="s-2-s2" data-area="0" data-series-color="#0078b0">
+  <rect x="349.81" y="56.57" width="13.8" height="13.8" fill="#0078b0" opacity="0.95" />
+  <rect x="414" y="111.58" width="17.69" height="17.69" fill="#0078b0" opacity="0.95" />
+  <rect x="291.79" y="171.28" width="12.24" height="12.24" fill="#0078b0" opacity="0.95" />
+  <rect x="393.12" y="226.68" width="15.36" height="15.36" fill="#0078b0" opacity="0.95" />
+  </g>
+  </g>
+  <line x1="58.69" y1="360" x2="568" y2="360" stroke="#e3e8ee" stroke-width="0.9" />
+  <g class="rp-xaxis" data-area="0">
+  <line x1="121.52" y1="360" x2="121.52" y2="364" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="121.52" y="376.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">0.5</text>
+  <line x1="195.02" y1="360" x2="195.02" y2="364" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="195.02" y="376.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">0.6</text>
+  <line x1="268.51" y1="360" x2="268.51" y2="364" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="268.51" y="376.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">0.7</text>
+  <line x1="342.01" y1="360" x2="342.01" y2="364" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="342.01" y="376.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">0.8</text>
+  <line x1="415.5" y1="360" x2="415.5" y2="364" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="415.5" y="376.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">0.9</text>
+  <line x1="489" y1="360" x2="489" y2="364" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="489" y="376.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">1</text>
+  <line x1="562.49" y1="360" x2="562.49" y2="364" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="562.49" y="376.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">1.1</text>
+  </g>
+  <g class="rp-yaxis" data-area="0">
+  <text x="50.69" y="63.47" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">Trial A</text>
+  <text x="50.69" y="120.43" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">Trial B</text>
+  <text x="50.69" y="177.39" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">Trial C</text>
+  <text x="50.69" y="234.36" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">Trial D</text>
+  <text x="50.69" y="319.81" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">Pooled</text>
+  </g>
+</svg>

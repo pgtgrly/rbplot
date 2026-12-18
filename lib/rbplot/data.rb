@@ -241,6 +241,9 @@ module Rbplot
 
         if xs.any? { |v| v.is_a?(String) || v.is_a?(Symbol) }
           { positions: (0...vals.length).map(&:to_f), values: vals, labels: xs.map(&:to_s) }
+        elsif !xs.empty? && xs.all? { |v| Scale::DateTime.temporal?(v) }
+          # Bars over dates sit on a date axis (monthly revenue, daily orders).
+          { positions: xs.map { |v| Scale::DateTime.to_epoch(v) }, values: vals, labels: nil, temporal: true, raw_x: xs }
         else
           { positions: xs.map(&:to_f), values: vals, labels: nil }
         end

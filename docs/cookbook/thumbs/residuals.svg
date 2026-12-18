@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="rp64f8bd75" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
+  <desc>Data visualization. Residuals shows a weak positive correlation (r = 0.0, n = 40).</desc>
+  <defs>
+    <clipPath id="rp64f8bd75-clip-1"><rect x="56" y="42" width="512" height="268" /></clipPath>
+  </defs>
+  <rect x="0" y="0" width="600" height="350" fill="#ffffff" />
+  <g class="rp-legend-item" data-series-id="s-1-residuals" data-legend-label="Residuals">
+  <circle cx="30" cy="25" r="4.2" fill="#0078b0" />
+  <text x="44" y="25" fill="#142033" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="500" dominant-baseline="central">Residuals</text>
+  </g>
+  <g class="rp-axes-bg" data-area="0">
+  <rect x="56" y="42" width="512" height="268" fill="#ffffff" />
+  </g>
+  <g class="rp-grid" data-area="0">
+  <line x1="56" y1="304.06" x2="568" y2="304.06" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="56" y1="273.13" x2="568" y2="273.13" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="56" y1="242.2" x2="568" y2="242.2" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="56" y1="211.26" x2="568" y2="211.26" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="56" y1="180.33" x2="568" y2="180.33" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="56" y1="149.4" x2="568" y2="149.4" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="56" y1="118.47" x2="568" y2="118.47" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="56" y1="87.53" x2="568" y2="87.53" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="56" y1="56.6" x2="568" y2="56.6" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="56" y1="211.26" x2="568" y2="211.26" stroke="#4a545c" stroke-width="1" stroke-opacity="0.9" />
+  </g>
+  <g clip-path="url(#rp64f8bd75-clip-1)">
+  <g class="rp-series" data-series-id="s-0-s0" data-area="0">
+  <line x1="56" y1="211.26" x2="568" y2="211.26" stroke="#4a545c" stroke-width="1.3" stroke-dasharray="6,4" stroke-opacity="0.85" />
+  </g>
+  <g class="rp-series" data-series-id="s-1-residuals" data-area="0" data-series-label="Residuals" data-series-color="#0078b0">
+  <circle cx="79.27" cy="58.46" r="4.2" fill="#0078b0" opacity="0.88"><title>Residuals: (1, 12.35)</title></circle>
+  <circle cx="91.21" cy="81.96" r="4.2" fill="#0078b0" opacity="0.88"><title>Residuals: (2, 10.45)</title></circle>
+  <circle cx="103.14" cy="104.24" r="4.2" fill="#0078b0" opacity="0.88"><title>Residuals: (3, 8.65)</title></circle>
+  <circle cx="115.08" cy="125.27" r="4.2" fill="#0078b0" opacity="0.88"><title>Residuals: (4, 6.95)</title></circle>
+  <circle cx="127.01" cy="145.07" r="4.2" fill="#0078b0" opacity="0.88"><title>Residuals: (5, 5.35)</title></circle>
+  <circle cx="138.95" cy="163.63" r="4.2" fill="#0078b0" opacity="0.88"><title>Residuals: (6, 3.85)</title></circle>
+  <circle cx="150.88" cy="180.95" r="4.2" fill="#0078b0" opacity="0.88"><title>Residuals: (7, 2.45)</title></circle>
+  <circle cx="162.82" cy="197.03" r="4.2" fill="#0078b0" opacity="0.88"><title>Residuals: (8, 1.15)</title></circle>
+  <circle cx="174.75" cy="211.88" r="4.2" fill="#0078b0" opacity="0.88"><title>Residuals: (9, -0.05)</title></circle>
+  <circle cx="186.69" cy="225.49" r="4.2" fill="#0078b0" opacity="0.88"><title>Residuals: (10, -1.15)</title></circle>
+  <circle cx="198.62" cy="237.87" r="4.2" fill="#0078b0" opacity="0.88"><title>Residuals: (11, -2.15)</title></circle>
+  <circle cx="210.55" cy="249" r="4.2" fill="#0078b0" opacity="0.88"><title>Residuals: (12, -3.05)</title></circle>
+  <circle cx="222.49" cy="258.9" r="4.2" fill="#0078b0" opacity="0.88"><title>Residuals: (13, -3.85)</title></circle>
+  <circle cx="234.42" cy="267.56" r="4.2" fill="#0078b0" opacity="0.88"><title>Residuals: (14, -4.55)</title></circle>
+  <circle cx="246.36" cy="274.98" r="4.2" fill="#0078b0" opacity="0.88"><title>Residuals: (15, -5.15)</title></circle>
+  <circle cx="258.29" cy="281.17" r="4.2" fill="#0078b0" opacity="0.88"><title>Residuals: (16, -5.65)</title></circle>
+  <circle cx="270.23" cy="286.12" r="4.2" fill="#0078b0" opacity="0.88"><title>Residuals: (17, -6.05)</title></circle>
+  <circle cx="282.16" cy="289.83" r="4.2" fill="#0078b0" opacity="0.88"><title>Residuals: (18, -6.35)</title></circle>
+  <circle cx="294.1" cy="292.31" r="4.2" fill="#0078b0" opacity="0.88"><title>Residuals: (19, -6.55)</title></circle>
+  <circle cx="306.03" cy="293.54" r="4.2" fill="#0078b0" opacity="0.88"><title>Residuals: (20, -6.65)</title></circle>
+  <circle cx="317.97" cy="293.54" r="4.2" fill="#0078b0" opacity="0.88"><title>Residuals: (21, -6.65)</title></circle>
+  <circle cx="329.9" cy="292.31" r="4.2" fill="#0078b0" opacity="0.88"><title>Residuals: (22, -6.55)</title></circle>
+  <circle cx="341.84" cy="289.83" r="4.2" fill="#0078b0" opacity="0.88"><title>Residuals: (23, -6.35)</title></circle>
+  <circle cx="353.77" cy="286.12" r="4.2" fill="#0078b0" opacity="0.88"><title>Residuals: (24, -6.05)</title></circle>
+  <circle cx="365.71" cy="281.17" r="4.2" fill="#0078b0" opacity="0.88"><title>Residuals: (25, -5.65)</title></circle>
+  <circle cx="377.64" cy="274.98" r="4.2" fill="#0078b0" opacity="0.88"><title>Residuals: (26, -5.15)</title></circle>
+  <circle cx="389.58" cy="267.56" r="4.2" fill="#0078b0" opacity="0.88"><title>Residuals: (27, -4.55)</title></circle>
+  <circle cx="401.51" cy="258.9" r="4.2" fill="#0078b0" opacity="0.88"><title>Residuals: (28, -3.85)</title></circle>
+  <circle cx="413.45" cy="249" r="4.2" fill="#0078b0" opacity="0.88"><title>Residuals: (29, -3.05)</title></circle>
+  <circle cx="425.38" cy="237.87" r="4.2" fill="#0078b0" opacity="0.88"><title>Residuals: (30, -2.15)</title></circle>
+  <circle cx="437.31" cy="225.49" r="4.2" fill="#0078b0" opacity="0.88"><title>Residuals: (31, -1.15)</title></circle>
+  <circle cx="449.25" cy="211.88" r="4.2" fill="#0078b0" opacity="0.88"><title>Residuals: (32, -0.05)</title></circle>
+  <circle cx="461.18" cy="197.03" r="4.2" fill="#0078b0" opacity="0.88"><title>Residuals: (33, 1.15)</title></circle>
+  <circle cx="473.12" cy="180.95" r="4.2" fill="#0078b0" opacity="0.88"><title>Residuals: (34, 2.45)</title></circle>
+  <circle cx="485.05" cy="163.63" r="4.2" fill="#0078b0" opacity="0.88"><title>Residuals: (35, 3.85)</title></circle>
+  <circle cx="496.99" cy="145.07" r="4.2" fill="#0078b0" opacity="0.88"><title>Residuals: (36, 5.35)</title></circle>
+  <circle cx="508.92" cy="125.27" r="4.2" fill="#0078b0" opacity="0.88"><title>Residuals: (37, 6.95)</title></circle>
+  <circle cx="520.86" cy="104.24" r="4.2" fill="#0078b0" opacity="0.88"><title>Residuals: (38, 8.65)</title></circle>
+  <circle cx="532.79" cy="81.96" r="4.2" fill="#0078b0" opacity="0.88"><title>Residuals: (39, 10.45)</title></circle>
+  <circle cx="544.73" cy="58.46" r="4.2" fill="#0078b0" opacity="0.88"><title>Residuals: (40, 12.35)</title></circle>
+  </g>
+  </g>
+  <line x1="56" y1="310" x2="568" y2="310" stroke="#e3e8ee" stroke-width="0.9" />
+  <g class="rp-xaxis" data-area="0">
+  <line x1="67.34" y1="310" x2="67.34" y2="314" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="67.34" y="326.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">0</text>
+  <line x1="186.69" y1="310" x2="186.69" y2="314" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="186.69" y="326.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">10</text>
+  <line x1="306.03" y1="310" x2="306.03" y2="314" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="306.03" y="326.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">20</text>
+  <line x1="425.38" y1="310" x2="425.38" y2="314" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="425.38" y="326.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">30</text>
+  <line x1="544.73" y1="310" x2="544.73" y2="314" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="544.73" y="326.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">40</text>
+  </g>
+  <g class="rp-yaxis" data-area="0">
+  <text x="48" y="304.06" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">-7.5</text>
+  <text x="48" y="273.13" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">-5</text>
+  <text x="48" y="242.2" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">-2.5</text>
+  <text x="48" y="211.26" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">0</text>
+  <text x="48" y="180.33" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">2.5</text>
+  <text x="48" y="149.4" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">5</text>
+  <text x="48" y="118.47" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">7.5</text>
+  <text x="48" y="87.53" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">10</text>
+  <text x="48" y="56.6" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">12.5</text>
+  </g>
+</svg>

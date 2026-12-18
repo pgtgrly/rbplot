@@ -44,7 +44,7 @@ const TYPES = { ".html": "text/html", ".css": "text/css", ".js": "application/ja
   const status = await page.textContent("#status");
   assert.match(status, /Rendered/, "first preset renders: " + status);
 
-  await page.selectOption("#preset", "Map of India");
+  await page.selectOption("#preset", "Indian states");
   await page.click("#run");
   await page.waitForFunction(
     () => /Rendered/.test(document.querySelector("#status").textContent) && document.querySelectorAll("#out svg polygon").length > 30,

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="rp63a8f908" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
+  <title>Monthly demand, next year forecast</title>
+  <desc>Monthly demand, next year forecast. Actual increased by 64.0% (from 100 to 164), peaking at 166.39. Series increased by 24.5% (from 164 to 204.17), peaking at 204.17.</desc>
+  <defs>
+    <clipPath id="rp63a8f908-clip-1"><rect x="56" y="65.5" width="512" height="244.5" /></clipPath>
+  </defs>
+  <rect x="0" y="0" width="600" height="350" fill="#ffffff" />
+  <text x="22" y="31.18" fill="#142033" font-size="15.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="700" letter-spacing="-0.02em">Monthly demand, next year forecast</text>
+  <g class="rp-legend-item" data-series-id="s-0-actual" data-legend-label="Actual">
+  <line x1="22" y1="48.5" x2="38" y2="48.5" stroke="#0078b0" stroke-width="2.2" />
+  <text x="44" y="48.5" fill="#142033" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="500" dominant-baseline="central">Actual</text>
+  </g>
+  <g class="rp-legend-item" data-series-id="s-2-forecast-95-" data-legend-label="Forecast (95%)">
+  <line x1="89.18" y1="48.5" x2="105.18" y2="48.5" stroke="#0078b0" stroke-width="2.2" stroke-dasharray="6,4" />
+  <text x="111.18" y="48.5" fill="#142033" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="500" dominant-baseline="central">Forecast (95%)</text>
+  </g>
+  <g class="rp-axes-bg" data-area="0">
+  <rect x="56" y="65.5" width="512" height="244.5" fill="#ffffff" />
+  </g>
+  <g class="rp-grid" data-area="0">
+  <line x1="56" y1="294.99" x2="568" y2="294.99" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="56" y1="243.52" x2="568" y2="243.52" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="56" y1="192.05" x2="568" y2="192.05" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="56" y1="140.58" x2="568" y2="140.58" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="56" y1="89.11" x2="568" y2="89.11" stroke="#e3e8ee" stroke-width="0.75" />
+  </g>
+  <g clip-path="url(#rp63a8f908-clip-1)">
+  <g class="rp-series" data-series-id="s-1-s1" data-area="0" data-series-color="#0078b0">
+  <polygon points="425.89,163.22 435.79,152.79 445.69,136.58 455.6,120.94 465.5,109.81 475.4,104.91 485.31,105.63 495.21,109.65 505.11,113.68 515.02,114.41 524.92,109.43 534.82,97.83 544.73,80.51 544.73,145 534.82,162.23 524.92,173.73 515.02,178.59 505.11,177.7 495.21,173.48 485.31,169.2 475.4,168.1 465.5,172.45 455.6,182.63 445.69,196.34 435.79,206.35 425.89,163.22" fill="#0078b0" fill-opacity="0.16" />
+  </g>
+  <g class="rp-series" data-series-id="s-0-actual" data-area="0" data-series-label="Actual" data-series-color="#0078b0">
+  <path d="M79.27,294.99 L89.18,278.52 L99.08,265.36 L108.98,257.93 L118.89,257.12 L128.79,262.05 L138.69,270.28 L148.6,278.52 L158.5,283.44 L168.4,282.63 L178.31,275.21 L188.21,262.05 L198.11,245.58 L208.02,229.11 L217.92,215.95 L227.82,208.52 L237.73,207.71 L247.63,212.64 L257.53,220.87 L267.44,229.11 L277.34,234.03 L287.24,233.22 L297.15,225.8 L307.05,212.64 L316.95,196.17 L326.85,179.69 L336.76,166.53 L346.66,159.11 L356.56,158.3 L366.47,163.22 L376.37,171.46 L386.27,179.69 L396.18,184.62 L406.08,183.81 L415.98,176.38 L425.89,163.22" fill="none" stroke="#0078b0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g class="rp-series" data-series-id="s-2-forecast-95-" data-area="0" data-series-label="Forecast (95%)" data-series-color="#0078b0">
+  <path d="M425.89,163.22 L435.79,179.57 L445.69,166.46 L455.6,151.79 L465.5,141.13 L475.4,136.5 L485.31,137.41 L495.21,141.56 L505.11,145.69 L515.02,146.5 L524.92,141.58 L534.82,130.03 L544.73,112.75" fill="none" stroke="#0078b0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6,4" />
+  </g>
+  </g>
+  <line x1="56" y1="310" x2="568" y2="310" stroke="#e3e8ee" stroke-width="0.9" />
+  <g class="rp-xaxis" data-area="0">
+  <line x1="69.37" y1="310" x2="69.37" y2="314" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="69.37" y="326.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">0</text>
+  <line x1="168.4" y1="310" x2="168.4" y2="314" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="168.4" y="326.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">10</text>
+  <line x1="267.44" y1="310" x2="267.44" y2="314" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="267.44" y="326.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">20</text>
+  <line x1="366.47" y1="310" x2="366.47" y2="314" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="366.47" y="326.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">30</text>
+  <line x1="465.5" y1="310" x2="465.5" y2="314" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="465.5" y="326.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">40</text>
+  <line x1="564.53" y1="310" x2="564.53" y2="314" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="564.53" y="326.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">50</text>
+  </g>
+  <g class="rp-yaxis" data-area="0">
+  <text x="48" y="294.99" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">100</text>
+  <text x="48" y="243.52" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">125</text>
+  <text x="48" y="192.05" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">150</text>
+  <text x="48" y="140.58" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">175</text>
+  <text x="48" y="89.11" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">200</text>
+  </g>
+</svg>

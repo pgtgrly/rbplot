@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="rp47a216ba" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
+  <desc>Data visualization. Series increased by 58.4% (from 202 to 320), peaking at 320.</desc>
+  <defs>
+    <clipPath id="rp47a216ba-clip-1"><rect x="56" y="42" width="512" height="268" /></clipPath>
+  </defs>
+  <rect x="0" y="0" width="600" height="350" fill="#ffffff" />
+  <g class="rp-legend-item" data-series-id="s-1-diwali-sale" data-legend-label="Diwali sale">
+  <rect x="24" y="20.5" width="12" height="9" fill="#bae6fd" rx="2" />
+  <text x="44" y="25" fill="#142033" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="500" dominant-baseline="central">Diwali sale</text>
+  </g>
+  <g class="rp-legend-item" data-series-id="s-2-price-change" data-legend-label="Price change">
+  <line x1="110.17" y1="25" x2="126.17" y2="25" stroke="#64748b" stroke-width="2.2" stroke-dasharray="6,4" />
+  <text x="132.17" y="25" fill="#142033" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="500" dominant-baseline="central">Price change</text>
+  </g>
+  <g class="rp-axes-bg" data-area="0">
+  <rect x="56" y="42" width="512" height="268" fill="#ffffff" />
+  </g>
+  <g class="rp-grid" data-area="0">
+  <line x1="56" y1="297.53" x2="568" y2="297.53" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="56" y1="247.72" x2="568" y2="247.72" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="56" y1="197.91" x2="568" y2="197.91" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="56" y1="148.11" x2="568" y2="148.11" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="56" y1="98.3" x2="568" y2="98.3" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="56" y1="48.49" x2="568" y2="48.49" stroke="#e3e8ee" stroke-width="0.75" />
+  </g>
+  <g clip-path="url(#rp47a216ba-clip-1)">
+  <g class="rp-series" data-series-id="s-1-diwali-sale" data-area="0" data-series-label="Diwali sale">
+  <rect x="229.16" y="42" width="55.22" height="268" fill="#bae6fd" fill-opacity="0.15" />
+  </g>
+  <g class="rp-series" data-series-id="s-2-price-change" data-area="0" data-series-label="Price change">
+  <line x1="426.39" y1="42" x2="426.39" y2="310" stroke="#64748b" stroke-width="1.3" stroke-dasharray="6,4" stroke-opacity="0.85" />
+  </g>
+  <g class="rp-series" data-series-id="s-0-s0" data-area="0" data-series-color="#0078b0">
+  <path d="M79.27,293.54 L87.16,289.56 L95.05,285.57 L102.94,281.59 L110.83,277.61 L118.72,273.62 L126.61,269.64 L134.5,265.65 L142.39,261.67 L150.27,257.68 L158.16,253.7 L166.05,249.71 L173.94,245.73 L181.83,241.74 L189.72,237.76 L197.61,233.78 L205.5,229.79 L213.39,225.81 L221.28,221.82 L229.16,98.3 L237.05,94.32 L244.94,90.33 L252.83,86.35 L260.72,82.36 L268.61,78.38 L276.5,74.39 L284.39,70.41 L292.28,185.96 L300.17,181.98 L308.06,177.99 L315.94,174.01 L323.83,170.02 L331.72,166.04 L339.61,162.05 L347.5,158.07 L355.39,154.09 L363.28,150.1 L371.17,146.12 L379.06,142.13 L386.95,138.15 L394.84,134.16 L402.72,130.18 L410.61,126.19 L418.5,122.21 L426.39,118.22 L434.28,114.24 L442.17,110.26 L450.06,106.27 L457.95,102.29 L465.84,98.3 L473.73,94.32 L481.61,90.33 L489.5,86.35 L497.39,82.36 L505.28,78.38 L513.17,74.39 L521.06,70.41 L528.95,66.43 L536.84,62.44 L544.73,58.46" fill="none" stroke="#0078b0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  </g>
+  <line x1="56" y1="310" x2="568" y2="310" stroke="#e3e8ee" stroke-width="0.9" />
+  <g class="rp-xaxis" data-area="0">
+  <line x1="71.38" y1="310" x2="71.38" y2="314" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="71.38" y="326.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">0</text>
+  <line x1="150.27" y1="310" x2="150.27" y2="314" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="150.27" y="326.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">10</text>
+  <line x1="229.16" y1="310" x2="229.16" y2="314" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="229.16" y="326.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">20</text>
+  <line x1="308.06" y1="310" x2="308.06" y2="314" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="308.06" y="326.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">30</text>
+  <line x1="386.95" y1="310" x2="386.95" y2="314" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="386.95" y="326.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">40</text>
+  <line x1="465.84" y1="310" x2="465.84" y2="314" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="465.84" y="326.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">50</text>
+  <line x1="544.73" y1="310" x2="544.73" y2="314" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="544.73" y="326.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">60</text>
+  </g>
+  <g class="rp-yaxis" data-area="0">
+  <text x="48" y="297.53" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">200</text>
+  <text x="48" y="247.72" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">225</text>
+  <text x="48" y="197.91" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">250</text>
+  <text x="48" y="148.11" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">275</text>
+  <text x="48" y="98.3" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">300</text>
+  <text x="48" y="48.49" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">325</text>
+  </g>
+</svg>

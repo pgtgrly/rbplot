@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="rp159f758d" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
+  <desc>Data visualization. Contains 1 panel(s) and 1 plotted series.</desc>
+  <defs>
+    <clipPath id="rp159f758d-clip-1"><rect x="56" y="26" width="512" height="284" /></clipPath>
+  </defs>
+  <rect x="0" y="0" width="600" height="350" fill="#ffffff" />
+  <g class="rp-axes-bg" data-area="0">
+  <rect x="56" y="26" width="512" height="284" fill="#ffffff" />
+  </g>
+  <g class="rp-grid" data-area="0">
+  <line x1="56" y1="286.83" x2="568" y2="286.83" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="56" y1="229.56" x2="568" y2="229.56" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="56" y1="172.3" x2="568" y2="172.3" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="56" y1="115.03" x2="568" y2="115.03" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="56" y1="57.76" x2="568" y2="57.76" stroke="#e3e8ee" stroke-width="0.75" />
+  </g>
+  <g clip-path="url(#rp159f758d-clip-1)">
+  <g class="rp-series" data-series-id="s-0-s0" data-area="0" data-series-color="#0078b0">
+  <path d="M90.1,283.97 L198.34,232.43 L306.59,166.57 L414.83,120.75 L523.08,54.89" fill="none" stroke="#0078b0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <line x1="90.1" y1="292.56" x2="90.1" y2="275.38" stroke="#0078b0" stroke-width="1.3" />
+  <line x1="87.1" y1="292.56" x2="93.1" y2="292.56" stroke="#0078b0" stroke-width="1.3" />
+  <line x1="87.1" y1="275.38" x2="93.1" y2="275.38" stroke="#0078b0" stroke-width="1.3" />
+  <line x1="79.27" y1="283.97" x2="100.92" y2="283.97" stroke="#0078b0" stroke-width="1.3" />
+  <line x1="79.27" y1="280.97" x2="79.27" y2="286.97" stroke="#0078b0" stroke-width="1.3" />
+  <line x1="100.92" y1="280.97" x2="100.92" y2="286.97" stroke="#0078b0" stroke-width="1.3" />
+  <circle cx="90.1" cy="283.97" r="4.5" fill="none" stroke="#0078b0" stroke-width="1.58" />
+  <line x1="198.34" y1="243.88" x2="198.34" y2="220.97" stroke="#0078b0" stroke-width="1.3" />
+  <line x1="195.34" y1="243.88" x2="201.34" y2="243.88" stroke="#0078b0" stroke-width="1.3" />
+  <line x1="195.34" y1="220.97" x2="201.34" y2="220.97" stroke="#0078b0" stroke-width="1.3" />
+  <line x1="187.52" y1="232.43" x2="209.17" y2="232.43" stroke="#0078b0" stroke-width="1.3" />
+  <line x1="187.52" y1="229.43" x2="187.52" y2="235.43" stroke="#0078b0" stroke-width="1.3" />
+  <line x1="209.17" y1="229.43" x2="209.17" y2="235.43" stroke="#0078b0" stroke-width="1.3" />
+  <circle cx="198.34" cy="232.43" r="4.5" fill="none" stroke="#0078b0" stroke-width="1.58" />
+  <line x1="306.59" y1="175.16" x2="306.59" y2="157.98" stroke="#0078b0" stroke-width="1.3" />
+  <line x1="303.59" y1="175.16" x2="309.59" y2="175.16" stroke="#0078b0" stroke-width="1.3" />
+  <line x1="303.59" y1="157.98" x2="309.59" y2="157.98" stroke="#0078b0" stroke-width="1.3" />
+  <line x1="284.94" y1="166.57" x2="328.24" y2="166.57" stroke="#0078b0" stroke-width="1.3" />
+  <line x1="284.94" y1="163.57" x2="284.94" y2="169.57" stroke="#0078b0" stroke-width="1.3" />
+  <line x1="328.24" y1="163.57" x2="328.24" y2="169.57" stroke="#0078b0" stroke-width="1.3" />
+  <circle cx="306.59" cy="166.57" r="4.5" fill="none" stroke="#0078b0" stroke-width="1.58" />
+  <line x1="414.83" y1="135.07" x2="414.83" y2="106.44" stroke="#0078b0" stroke-width="1.3" />
+  <line x1="411.83" y1="135.07" x2="417.83" y2="135.07" stroke="#0078b0" stroke-width="1.3" />
+  <line x1="411.83" y1="106.44" x2="417.83" y2="106.44" stroke="#0078b0" stroke-width="1.3" />
+  <line x1="404.01" y1="120.75" x2="425.66" y2="120.75" stroke="#0078b0" stroke-width="1.3" />
+  <line x1="404.01" y1="117.75" x2="404.01" y2="123.75" stroke="#0078b0" stroke-width="1.3" />
+  <line x1="425.66" y1="117.75" x2="425.66" y2="123.75" stroke="#0078b0" stroke-width="1.3" />
+  <circle cx="414.83" cy="120.75" r="4.5" fill="none" stroke="#0078b0" stroke-width="1.58" />
+  <line x1="523.08" y1="66.35" x2="523.08" y2="43.44" stroke="#0078b0" stroke-width="1.3" />
+  <line x1="520.08" y1="66.35" x2="526.08" y2="66.35" stroke="#0078b0" stroke-width="1.3" />
+  <line x1="520.08" y1="43.44" x2="526.08" y2="43.44" stroke="#0078b0" stroke-width="1.3" />
+  <line x1="501.43" y1="54.89" x2="544.73" y2="54.89" stroke="#0078b0" stroke-width="1.3" />
+  <line x1="501.43" y1="51.89" x2="501.43" y2="57.89" stroke="#0078b0" stroke-width="1.3" />
+  <line x1="544.73" y1="51.89" x2="544.73" y2="57.89" stroke="#0078b0" stroke-width="1.3" />
+  <circle cx="523.08" cy="54.89" r="4.5" fill="none" stroke="#0078b0" stroke-width="1.58" />
+  </g>
+  </g>
+  <line x1="56" y1="310" x2="568" y2="310" stroke="#e3e8ee" stroke-width="0.9" />
+  <g class="rp-xaxis" data-area="0">
+  <line x1="90.1" y1="310" x2="90.1" y2="314" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="90.1" y="326.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">1</text>
+  <line x1="198.34" y1="310" x2="198.34" y2="314" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="198.34" y="326.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">2</text>
+  <line x1="306.59" y1="310" x2="306.59" y2="314" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="306.59" y="326.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">3</text>
+  <line x1="414.83" y1="310" x2="414.83" y2="314" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="414.83" y="326.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">4</text>
+  <line x1="523.08" y1="310" x2="523.08" y2="314" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="523.08" y="326.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">5</text>
+  </g>
+  <g class="rp-yaxis" data-area="0">
+  <text x="48" y="286.83" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">2</text>
+  <text x="48" y="229.56" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">4</text>
+  <text x="48" y="172.3" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">6</text>
+  <text x="48" y="115.03" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">8</text>
+  <text x="48" y="57.76" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">10</text>
+  </g>
+</svg>

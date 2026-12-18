@@ -1,0 +1,200 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="rpa937be8c" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
+  <title>Two clusters</title>
+  <desc>Two clusters. Contains 1 panel(s) and 1 plotted series.</desc>
+  <defs>
+    <clipPath id="rpa937be8c-clip-1"><rect x="56" y="41.5" width="512" height="268.5" /></clipPath>
+    <linearGradient id="rpa937be8c-areagrad-2" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#0078b0" stop-opacity="0.22" /><stop offset="100%" stop-color="#0078b0" stop-opacity="0.02" /></linearGradient>
+  </defs>
+  <rect x="0" y="0" width="600" height="350" fill="#ffffff" />
+  <text x="22" y="31.18" fill="#142033" font-size="15.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="700" letter-spacing="-0.02em">Two clusters</text>
+  <g class="rp-axes-bg" data-area="0">
+  <rect x="56" y="41.5" width="512" height="268.5" fill="#ffffff" />
+  </g>
+  <g class="rp-grid" data-area="0">
+  <line x1="56" y1="310" x2="568" y2="310" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="56" y1="269" x2="568" y2="269" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="56" y1="227.99" x2="568" y2="227.99" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="56" y1="186.99" x2="568" y2="186.99" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="56" y1="145.99" x2="568" y2="145.99" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="56" y1="104.98" x2="568" y2="104.98" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="56" y1="63.98" x2="568" y2="63.98" stroke="#e3e8ee" stroke-width="0.75" />
+  </g>
+  <g clip-path="url(#rpa937be8c-clip-1)">
+  <g class="rp-series" data-series-id="s-0-s0" data-area="0" data-series-color="#0078b0">
+  <polygon points="79.27,305.5 84.5,303.65 89.73,301.21 94.96,298.05 100.19,294.02 105.42,289 110.65,282.88 115.88,275.54 121.11,266.91 126.34,256.98 131.57,245.76 136.8,233.34 142.03,219.83 147.26,205.45 152.49,190.43 157.72,175.06 162.95,159.65 168.18,144.55 173.41,130.09 178.64,116.61 183.87,104.41 189.1,93.78 194.33,84.96 199.56,78.15 204.79,73.5 210.02,71.1 215.25,71.01 220.48,73.24 225.71,77.74 230.94,84.4 236.17,93.09 241.4,103.6 246.63,115.72 251.86,129.15 257.09,143.6 262.32,158.71 267.55,174.15 272.78,189.55 278.01,204.57 283.24,218.88 288.47,232.19 293.7,244.24 298.93,254.82 304.16,263.77 309.39,270.97 314.61,276.32 319.84,279.78 325.07,281.33 330.3,280.98 335.53,278.77 340.76,274.75 345.99,269.05 351.22,261.8 356.45,253.2 361.68,243.49 366.91,232.99 372.14,222.01 377.37,210.94 382.6,200.14 387.83,189.98 393.06,180.79 398.29,172.86 403.52,166.4 408.75,161.54 413.98,158.36 419.21,156.87 424.44,157.01 429.67,158.69 434.9,161.8 440.13,166.22 445.36,171.81 450.59,178.44 455.82,185.97 461.05,194.27 466.28,203.18 471.51,212.54 476.74,222.17 481.97,231.88 487.2,241.47 492.43,250.76 497.66,259.57 502.89,267.75 508.12,275.19 513.35,281.8 518.58,287.56 523.81,292.46 529.04,296.54 534.27,299.86 539.5,302.51 544.73,304.57 544.73,310 79.27,310" fill="url(#rpa937be8c-areagrad-2)" />
+  <path d="M79.27,305.5 L84.5,303.65 L89.73,301.21 L94.96,298.05 L100.19,294.02 L105.42,289 L110.65,282.88 L115.88,275.54 L121.11,266.91 L126.34,256.98 L131.57,245.76 L136.8,233.34 L142.03,219.83 L147.26,205.45 L152.49,190.43 L157.72,175.06 L162.95,159.65 L168.18,144.55 L173.41,130.09 L178.64,116.61 L183.87,104.41 L189.1,93.78 L194.33,84.96 L199.56,78.15 L204.79,73.5 L210.02,71.1 L215.25,71.01 L220.48,73.24 L225.71,77.74 L230.94,84.4 L236.17,93.09 L241.4,103.6 L246.63,115.72 L251.86,129.15 L257.09,143.6 L262.32,158.71 L267.55,174.15 L272.78,189.55 L278.01,204.57 L283.24,218.88 L288.47,232.19 L293.7,244.24 L298.93,254.82 L304.16,263.77 L309.39,270.97 L314.61,276.32 L319.84,279.78 L325.07,281.33 L330.3,280.98 L335.53,278.77 L340.76,274.75 L345.99,269.05 L351.22,261.8 L356.45,253.2 L361.68,243.49 L366.91,232.99 L372.14,222.01 L377.37,210.94 L382.6,200.14 L387.83,189.98 L393.06,180.79 L398.29,172.86 L403.52,166.4 L408.75,161.54 L413.98,158.36 L419.21,156.87 L424.44,157.01 L429.67,158.69 L434.9,161.8 L440.13,166.22 L445.36,171.81 L450.59,178.44 L455.82,185.97 L461.05,194.27 L466.28,203.18 L471.51,212.54 L476.74,222.17 L481.97,231.88 L487.2,241.47 L492.43,250.76 L497.66,259.57 L502.89,267.75 L508.12,275.19 L513.35,281.8 L518.58,287.56 L523.81,292.46 L529.04,296.54 L534.27,299.86 L539.5,302.51 L544.73,304.57" fill="none" stroke="#0078b0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+  <line x1="237.34" y1="310" x2="237.34" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="212.97" y1="310" x2="212.97" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="258.45" y1="310" x2="258.45" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="389.13" y1="310" x2="389.13" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="398.32" y1="310" x2="398.32" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="221.52" y1="310" x2="221.52" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="461.71" y1="310" x2="461.71" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="211.49" y1="310" x2="211.49" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="207.26" y1="310" x2="207.26" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="400.41" y1="310" x2="400.41" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="388.01" y1="310" x2="388.01" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="163.66" y1="310" x2="163.66" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="229.24" y1="310" x2="229.24" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="246.33" y1="310" x2="246.33" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="236.52" y1="310" x2="236.52" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="415.19" y1="310" x2="415.19" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="265.46" y1="310" x2="265.46" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="470.36" y1="310" x2="470.36" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="459.26" y1="310" x2="459.26" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="203.24" y1="310" x2="203.24" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="267.47" y1="310" x2="267.47" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="263.63" y1="310" x2="263.63" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="200.02" y1="310" x2="200.02" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="194.07" y1="310" x2="194.07" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="154.08" y1="310" x2="154.08" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="236.45" y1="310" x2="236.45" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="388.64" y1="310" x2="388.64" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="176.01" y1="310" x2="176.01" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="211.73" y1="310" x2="211.73" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="155.62" y1="310" x2="155.62" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="244.84" y1="310" x2="244.84" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="182.66" y1="310" x2="182.66" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="429.82" y1="310" x2="429.82" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="204.43" y1="310" x2="204.43" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="439.83" y1="310" x2="439.83" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="425.49" y1="310" x2="425.49" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="254.87" y1="310" x2="254.87" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="261.5" y1="310" x2="261.5" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="220.23" y1="310" x2="220.23" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="228.51" y1="310" x2="228.51" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="462.57" y1="310" x2="462.57" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="425.65" y1="310" x2="425.65" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="468.05" y1="310" x2="468.05" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="414.75" y1="310" x2="414.75" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="184.35" y1="310" x2="184.35" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="422.13" y1="310" x2="422.13" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="462.11" y1="310" x2="462.11" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="386.46" y1="310" x2="386.46" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="467.66" y1="310" x2="467.66" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="225.87" y1="310" x2="225.87" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="220.3" y1="310" x2="220.3" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="439.29" y1="310" x2="439.29" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="158.18" y1="310" x2="158.18" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="466.91" y1="310" x2="466.91" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="174.8" y1="310" x2="174.8" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="197.51" y1="310" x2="197.51" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="404.08" y1="310" x2="404.08" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="226.46" y1="310" x2="226.46" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="189.36" y1="310" x2="189.36" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="398.17" y1="310" x2="398.17" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="197.48" y1="310" x2="197.48" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="408.65" y1="310" x2="408.65" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="259.86" y1="310" x2="259.86" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="221.39" y1="310" x2="221.39" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="223.93" y1="310" x2="223.93" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="392.17" y1="310" x2="392.17" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="189.47" y1="310" x2="189.47" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="150.87" y1="310" x2="150.87" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="220.5" y1="310" x2="220.5" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="187.21" y1="310" x2="187.21" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="463.56" y1="310" x2="463.56" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="401.22" y1="310" x2="401.22" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="178.49" y1="310" x2="178.49" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="214.18" y1="310" x2="214.18" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="237.62" y1="310" x2="237.62" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="444.58" y1="310" x2="444.58" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="238.11" y1="310" x2="238.11" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="412.59" y1="310" x2="412.59" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="266.7" y1="310" x2="266.7" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="190.5" y1="310" x2="190.5" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="440.95" y1="310" x2="440.95" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="217.78" y1="310" x2="217.78" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="470.32" y1="310" x2="470.32" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="396.46" y1="310" x2="396.46" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="199.41" y1="310" x2="199.41" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="394.63" y1="310" x2="394.63" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="187.96" y1="310" x2="187.96" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="472.03" y1="310" x2="472.03" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="432.03" y1="310" x2="432.03" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="262.07" y1="310" x2="262.07" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="464.36" y1="310" x2="464.36" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="241.46" y1="310" x2="241.46" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="256.87" y1="310" x2="256.87" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="266.64" y1="310" x2="266.64" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="224.33" y1="310" x2="224.33" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="409.19" y1="310" x2="409.19" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="459.41" y1="310" x2="459.41" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="200.07" y1="310" x2="200.07" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="261.67" y1="310" x2="261.67" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="445.61" y1="310" x2="445.61" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="473.13" y1="310" x2="473.13" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="153.03" y1="310" x2="153.03" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="440.79" y1="310" x2="440.79" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="211.57" y1="310" x2="211.57" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="183.67" y1="310" x2="183.67" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="171.23" y1="310" x2="171.23" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="168.11" y1="310" x2="168.11" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="462.25" y1="310" x2="462.25" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="409.66" y1="310" x2="409.66" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="210.52" y1="310" x2="210.52" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="214.37" y1="310" x2="214.37" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="412.72" y1="310" x2="412.72" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="243.04" y1="310" x2="243.04" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="389.86" y1="310" x2="389.86" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="397.52" y1="310" x2="397.52" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="184.36" y1="310" x2="184.36" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="394.79" y1="310" x2="394.79" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="416.47" y1="310" x2="416.47" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="203.98" y1="310" x2="203.98" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="237.36" y1="310" x2="237.36" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="189.33" y1="310" x2="189.33" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="171.91" y1="310" x2="171.91" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="163.23" y1="310" x2="163.23" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="259.96" y1="310" x2="259.96" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="171.24" y1="310" x2="171.24" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="444.7" y1="310" x2="444.7" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="397.14" y1="310" x2="397.14" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="205.81" y1="310" x2="205.81" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="176.14" y1="310" x2="176.14" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="166.8" y1="310" x2="166.8" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="397.07" y1="310" x2="397.07" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="196.19" y1="310" x2="196.19" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="168.24" y1="310" x2="168.24" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="240.92" y1="310" x2="240.92" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="238.18" y1="310" x2="238.18" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="228.03" y1="310" x2="228.03" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="406.81" y1="310" x2="406.81" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="229.84" y1="310" x2="229.84" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="440.09" y1="310" x2="440.09" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="256.88" y1="310" x2="256.88" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="402" y1="310" x2="402" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="257.14" y1="310" x2="257.14" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="201.11" y1="310" x2="201.11" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="400.42" y1="310" x2="400.42" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="387.4" y1="310" x2="387.4" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="194.33" y1="310" x2="194.33" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="210.48" y1="310" x2="210.48" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="225.72" y1="310" x2="225.72" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="247.96" y1="310" x2="247.96" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  <line x1="170.13" y1="310" x2="170.13" y2="297.92" stroke="#0078b0" stroke-width="1" stroke-opacity="0.55" />
+  </g>
+  </g>
+  <line x1="56" y1="310" x2="568" y2="310" stroke="#e3e8ee" stroke-width="0.9" />
+  <g class="rp-xaxis" data-area="0">
+  <line x1="90.87" y1="310" x2="90.87" y2="314" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="90.87" y="326.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">2</text>
+  <line x1="208.99" y1="310" x2="208.99" y2="314" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="208.99" y="326.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">4</text>
+  <line x1="327.11" y1="310" x2="327.11" y2="314" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="327.11" y="326.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">6</text>
+  <line x1="445.23" y1="310" x2="445.23" y2="314" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="445.23" y="326.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">8</text>
+  <line x1="563.35" y1="310" x2="563.35" y2="314" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="563.35" y="326.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">10</text>
+  </g>
+  <g class="rp-yaxis" data-area="0">
+  <text x="48" y="310" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">0</text>
+  <text x="48" y="269" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">0.05</text>
+  <text x="48" y="227.99" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">0.1</text>
+  <text x="48" y="186.99" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">0.15</text>
+  <text x="48" y="145.99" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">0.2</text>
+  <text x="48" y="104.98" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">0.25</text>
+  <text x="48" y="63.98" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">0.3</text>
+  </g>
+</svg>

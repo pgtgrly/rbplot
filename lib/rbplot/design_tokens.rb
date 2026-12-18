@@ -67,7 +67,12 @@ module Rbplot
           type = node["$type"] || node["type"]
           flat[path.join(".")] = node["$value"] || node["value"] if type.nil? || type.to_s == "color"
         else
-          node.each { |k, v| walk.call(v, path + [k]) unless k.start_with?("$") }
+          node.each do |k, v|
+            next if k.to_s.start_with?("$")
+
+            # Plain { "background" => "#0e2240" } maps work as well as W3C $value tokens.
+            v.is_a?(String) ? flat[(path + [k.to_s]).join(".")] = v : walk.call(v, path + [k.to_s])
+          end
         end
       end
       walk.call(data, [])

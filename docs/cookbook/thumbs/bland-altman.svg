@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="rp3991a364" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
+  <desc>Data visualization. Scatter shows a weak positive correlation (r = 0.11, n = 60).</desc>
+  <defs>
+    <clipPath id="rp3991a364-clip-1"><rect x="74" y="26" width="494" height="268" /></clipPath>
+  </defs>
+  <rect x="0" y="0" width="600" height="350" fill="#ffffff" />
+  <g class="rp-axes-bg" data-area="0">
+  <rect x="74" y="26" width="494" height="268" fill="#ffffff" />
+  </g>
+  <g class="rp-grid" data-area="0">
+  <line x1="74" y1="277.7" x2="568" y2="277.7" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="74" y1="238.28" x2="568" y2="238.28" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="74" y1="198.85" x2="568" y2="198.85" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="74" y1="159.43" x2="568" y2="159.43" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="74" y1="120" x2="568" y2="120" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="74" y1="80.58" x2="568" y2="80.58" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="74" y1="41.15" x2="568" y2="41.15" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="74" y1="120" x2="568" y2="120" stroke="#4a545c" stroke-width="1" stroke-opacity="0.9" />
+  </g>
+  <g clip-path="url(#rp3991a364-clip-1)">
+  <g class="rp-series" data-series-id="s-1-s1" data-area="0">
+  <line x1="74" y1="166.19" x2="568" y2="166.19" stroke="#142033" stroke-width="1.2" stroke-opacity="0.85" />
+  </g>
+  <g class="rp-series" data-series-id="s-2-s2" data-area="0">
+  <line x1="74" y1="304.41" x2="568" y2="304.41" stroke="#46556b" stroke-width="1.3" stroke-dasharray="6,4" stroke-opacity="0.85" />
+  </g>
+  <g class="rp-series" data-series-id="s-3-s3" data-area="0">
+  <line x1="74" y1="27.97" x2="568" y2="27.97" stroke="#46556b" stroke-width="1.3" stroke-dasharray="6,4" stroke-opacity="0.85" />
+  </g>
+  <g class="rp-series" data-series-id="s-0-s0" data-area="0" data-series-color="#0078b0">
+  <circle cx="203.64" cy="256.78" r="3.8" fill="#0078b0" opacity="0.88"><title>(94.2422, -3.4692)</title></circle>
+  <circle cx="307.37" cy="61.56" r="3.8" fill="#0078b0" opacity="0.88"><title>(108.1596, 1.4825)</title></circle>
+  <circle cx="285.13" cy="115.45" r="3.8" fill="#0078b0" opacity="0.88"><title>(105.1745, 0.1156)</title></circle>
+  <circle cx="479.16" cy="92.99" r="3.8" fill="#0078b0" opacity="0.88"><title>(131.2083, 0.6852)</title></circle>
+  <circle cx="183.05" cy="215.41" r="3.8" fill="#0078b0" opacity="0.88"><title>(91.4797, -2.42)</title></circle>
+  <circle cx="260.1" cy="237.15" r="3.8" fill="#0078b0" opacity="0.88"><title>(101.8175, -2.9712)</title></circle>
+  <circle cx="227.67" cy="217.28" r="3.8" fill="#0078b0" opacity="0.88"><title>(97.4657, -2.4674)</title></circle>
+  <circle cx="403.04" cy="83.15" r="3.8" fill="#0078b0" opacity="0.88"><title>(120.9951, 0.9348)</title></circle>
+  <circle cx="207.8" cy="244.22" r="3.8" fill="#0078b0" opacity="0.88"><title>(94.7996, -3.1507)</title></circle>
+  <circle cx="453.27" cy="42.46" r="3.8" fill="#0078b0" opacity="0.88"><title>(127.7336, 1.9669)</title></circle>
+  <circle cx="102.74" cy="125.75" r="3.8" fill="#0078b0" opacity="0.88"><title>(80.7045, -0.1459)</title></circle>
+  <circle cx="362.32" cy="266.62" r="3.8" fill="#0078b0" opacity="0.88"><title>(115.5317, -3.7189)</title></circle>
+  <circle cx="474.99" cy="263.93" r="3.8" fill="#0078b0" opacity="0.88"><title>(130.6489, -3.6507)</title></circle>
+  <circle cx="423.76" cy="46.6" r="3.8" fill="#0078b0" opacity="0.88"><title>(123.7752, 1.8617)</title></circle>
+  <circle cx="189.66" cy="200.36" r="3.8" fill="#0078b0" opacity="0.88"><title>(92.3657, -2.0381)</title></circle>
+  <circle cx="96.45" cy="79.97" r="3.8" fill="#0078b0" opacity="0.88"><title>(79.8608, 1.0153)</title></circle>
+  <circle cx="448" cy="175.55" r="3.8" fill="#0078b0" opacity="0.88"><title>(127.027, -1.4088)</title></circle>
+  <circle cx="523.79" cy="98.43" r="3.8" fill="#0078b0" opacity="0.88"><title>(137.1963, 0.5473)</title></circle>
+  <circle cx="407.47" cy="78.49" r="3.8" fill="#0078b0" opacity="0.88"><title>(121.5898, 1.0529)</title></circle>
+  <circle cx="234.38" cy="160.27" r="3.8" fill="#0078b0" opacity="0.88"><title>(98.3654, -1.0214)</title></circle>
+  <circle cx="446.27" cy="176.41" r="3.8" fill="#0078b0" opacity="0.88"><title>(126.7949, -1.4308)</title></circle>
+  <circle cx="408.32" cy="152.32" r="3.8" fill="#0078b0" opacity="0.88"><title>(121.703, -0.8197)</title></circle>
+  <circle cx="274.55" cy="161.36" r="3.8" fill="#0078b0" opacity="0.88"><title>(103.7555, -1.049)</title></circle>
+  <circle cx="372.4" cy="117.74" r="3.8" fill="#0078b0" opacity="0.88"><title>(116.8836, 0.0575)</title></circle>
+  <circle cx="301.06" cy="250.86" r="3.8" fill="#0078b0" opacity="0.88"><title>(107.3128, -3.319)</title></circle>
+  <circle cx="356.96" cy="100.72" r="3.8" fill="#0078b0" opacity="0.88"><title>(114.8129, 0.489)</title></circle>
+  <circle cx="423.53" cy="245.08" r="3.8" fill="#0078b0" opacity="0.88"><title>(123.7444, -3.1725)</title></circle>
+  <circle cx="154.28" cy="191.41" r="3.8" fill="#0078b0" opacity="0.88"><title>(87.6193, -1.8112)</title></circle>
+  <circle cx="518.51" cy="206.08" r="3.8" fill="#0078b0" opacity="0.88"><title>(136.4879, -2.1833)</title></circle>
+  <circle cx="532.95" cy="48.36" r="3.8" fill="#0078b0" opacity="0.88"><title>(138.4245, 1.8173)</title></circle>
+  <circle cx="407.67" cy="196.64" r="3.8" fill="#0078b0" opacity="0.88"><title>(121.6166, -1.9439)</title></circle>
+  <circle cx="467.98" cy="277.54" r="3.8" fill="#0078b0" opacity="0.88"><title>(129.7079, -3.9959)</title></circle>
+  <circle cx="114.37" cy="160.98" r="3.8" fill="#0078b0" opacity="0.88"><title>(82.2642, -1.0393)</title></circle>
+  <circle cx="190.39" cy="261.77" r="3.8" fill="#0078b0" opacity="0.88"><title>(92.4635, -3.5959)</title></circle>
+  <circle cx="491.16" cy="145.42" r="3.8" fill="#0078b0" opacity="0.88"><title>(132.8181, -0.6448)</title></circle>
+  <circle cx="427.64" cy="88.47" r="3.8" fill="#0078b0" opacity="0.88"><title>(124.296, 0.7998)</title></circle>
+  <circle cx="335.23" cy="231.31" r="3.8" fill="#0078b0" opacity="0.88"><title>(111.897, -2.8231)</title></circle>
+  <circle cx="165.49" cy="232.21" r="3.8" fill="#0078b0" opacity="0.88"><title>(89.1231, -2.846)</title></circle>
+  <circle cx="307.91" cy="54.86" r="3.8" fill="#0078b0" opacity="0.88"><title>(108.2309, 1.6523)</title></circle>
+  <circle cx="338.36" cy="228.1" r="3.8" fill="#0078b0" opacity="0.88"><title>(112.3173, -2.7418)</title></circle>
+  <circle cx="239.3" cy="147.61" r="3.8" fill="#0078b0" opacity="0.88"><title>(99.026, -0.7003)</title></circle>
+  <circle cx="129.49" cy="242.51" r="3.8" fill="#0078b0" opacity="0.88"><title>(84.2933, -3.1073)</title></circle>
+  <circle cx="293.87" cy="126.88" r="3.8" fill="#0078b0" opacity="0.88"><title>(106.3481, -0.1745)</title></circle>
+  <circle cx="137.44" cy="89.04" r="3.8" fill="#0078b0" opacity="0.88"><title>(85.3604, 0.7854)</title></circle>
+  <circle cx="129.76" cy="247.47" r="3.8" fill="#0078b0" opacity="0.88"><title>(84.3292, -3.2331)</title></circle>
+  <circle cx="409.77" cy="183.72" r="3.8" fill="#0078b0" opacity="0.88"><title>(121.8978, -1.6162)</title></circle>
+  <circle cx="488.4" cy="237.93" r="3.8" fill="#0078b0" opacity="0.88"><title>(132.447, -2.9911)</title></circle>
+  <circle cx="146.67" cy="47.95" r="3.8" fill="#0078b0" opacity="0.88"><title>(86.5986, 1.8276)</title></circle>
+  <circle cx="163.5" cy="207.75" r="3.8" fill="#0078b0" opacity="0.88"><title>(88.8567, -2.2258)</title></circle>
+  <circle cx="318.65" cy="221.64" r="3.8" fill="#0078b0" opacity="0.88"><title>(109.6726, -2.578)</title></circle>
+  <circle cx="187.24" cy="134.81" r="3.8" fill="#0078b0" opacity="0.88"><title>(92.0413, -0.3756)</title></circle>
+  <circle cx="443.91" cy="86.91" r="3.8" fill="#0078b0" opacity="0.88"><title>(126.4777, 0.8394)</title></circle>
+  <circle cx="365.45" cy="81.11" r="3.8" fill="#0078b0" opacity="0.88"><title>(115.9516, 0.9865)</title></circle>
+  <circle cx="308.26" cy="251.56" r="3.8" fill="#0078b0" opacity="0.88"><title>(108.2785, -3.337)</title></circle>
+  <circle cx="545.55" cy="214.06" r="3.8" fill="#0078b0" opacity="0.88"><title>(140.1146, -2.3857)</title></circle>
+  <circle cx="426.92" cy="251.02" r="3.8" fill="#0078b0" opacity="0.88"><title>(124.1989, -3.3232)</title></circle>
+  <circle cx="193.83" cy="104.32" r="3.8" fill="#0078b0" opacity="0.88"><title>(92.925, 0.3977)</title></circle>
+  <circle cx="179.78" cy="198.18" r="3.8" fill="#0078b0" opacity="0.88"><title>(91.0408, -1.9829)</title></circle>
+  <circle cx="340.7" cy="144.05" r="3.8" fill="#0078b0" opacity="0.88"><title>(112.6309, -0.6099)</title></circle>
+  <circle cx="241.71" cy="162.9" r="3.8" fill="#0078b0" opacity="0.88"><title>(99.3493, -1.088)</title></circle>
+  </g>
+  </g>
+  <line x1="74" y1="294" x2="568" y2="294" stroke="#e3e8ee" stroke-width="0.9" />
+  <g class="rp-xaxis" data-area="0">
+  <line x1="97.49" y1="294" x2="97.49" y2="298" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="97.49" y="310.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">80</text>
+  <line x1="172.03" y1="294" x2="172.03" y2="298" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="172.03" y="310.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">90</text>
+  <line x1="246.56" y1="294" x2="246.56" y2="298" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="246.56" y="310.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">100</text>
+  <line x1="321.09" y1="294" x2="321.09" y2="298" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="321.09" y="310.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">110</text>
+  <line x1="395.63" y1="294" x2="395.63" y2="298" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="395.63" y="310.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">120</text>
+  <line x1="470.16" y1="294" x2="470.16" y2="298" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="470.16" y="310.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">130</text>
+  <line x1="544.69" y1="294" x2="544.69" y2="298" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="544.69" y="310.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">140</text>
+  </g>
+  <g class="rp-yaxis" data-area="0">
+  <text x="66" y="277.7" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">-4</text>
+  <text x="66" y="238.28" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">-3</text>
+  <text x="66" y="198.85" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">-2</text>
+  <text x="66" y="159.43" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">-1</text>
+  <text x="66" y="120" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">0</text>
+  <text x="66" y="80.58" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">1</text>
+  <text x="66" y="41.15" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">2</text>
+  </g>
+  <text x="321" y="330" fill="#142033" font-size="11.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="500">Mean of the two methods</text>
+  <text x="24" y="160" fill="#142033" font-size="11.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="500" transform="rotate(-90,24,160)">Difference</text>
+  <text x="521.43" y="37.25" fill="#142033" font-size="9.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="500" dominant-baseline="central">+1.96 SD 2.334</text>
+  <text x="529.7" y="179.03" fill="#142033" font-size="9.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="500" dominant-baseline="central">Mean -1.172</text>
+  <line x1="545.55" y1="297.21" x2="545.55" y2="291.5" stroke="#142033" stroke-width="1.1" stroke-opacity="0.72" />
+  <text x="518.68" y="282.75" fill="#142033" font-size="9.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="500" dominant-baseline="central">-1.96 SD -4.677</text>
+</svg>

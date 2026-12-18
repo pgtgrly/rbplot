@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="rpe260eb3c" viewBox="0 0 500 350" role="img" style="width:100%;height:auto;max-width:500px;display:block;">
+  <desc>Data visualization. damped decreased by 100.5% (from 1 to -0.01), peaking at 1. damped contains 3 statistical outlier(s) (|z| &gt; 2.5).</desc>
+  <defs>
+    <clipPath id="rpe260eb3c-clip-1"><rect x="74" y="26" width="394" height="268" /></clipPath>
+  </defs>
+  <rect x="0" y="0" width="500" height="350" fill="#ffffff" />
+  <g class="rp-axes-bg" data-area="0">
+  <rect x="74" y="26" width="394" height="268" fill="#ffffff" />
+  </g>
+  <g class="rp-grid" data-area="0">
+  </g>
+  <g clip-path="url(#rpe260eb3c-clip-1)">
+  <g class="rp-series" data-series-id="s-0-damped" data-area="0" data-series-label="damped" data-series-color="#0072b2">
+  <path d="M91.91,42.46 L99.07,65.76 L106.24,98.2 L113.4,135.2 L120.56,172.6 L127.73,206.98 L134.89,235.79 L142.05,257.45 L149.22,271.31 L156.38,277.54 L163.55,276.96 L170.71,270.86 L177.87,260.79 L185.04,248.37 L192.2,235.14 L199.36,222.44 L206.53,211.32 L213.69,202.49 L220.85,196.32 L228.02,192.9 L235.18,192.02 L242.35,193.31 L249.51,196.26 L256.67,200.3 L263.84,204.87 L271,209.47 L278.16,213.67 L285.33,217.17 L292.49,219.79 L299.65,221.44 L306.82,222.16 L313.98,222.04 L321.15,221.26 L328.31,220 L335.47,218.46 L342.64,216.83 L349.8,215.27 L356.96,213.92 L364.13,212.84 L371.29,212.1 L378.45,211.7 L385.62,211.61 L392.78,211.78 L399.95,212.15 L407.11,212.66 L414.27,213.22 L421.44,213.79 L428.6,214.3 L435.76,214.73 L442.93,215.04 L450.09,215.24" fill="none" stroke="#0072b2" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  </g>
+  <line x1="74" y1="294" x2="468" y2="294" stroke="#18181b" stroke-width="0.85" />
+  <line x1="74" y1="26" x2="74" y2="294" stroke="#18181b" stroke-width="0.85" />
+  <g class="rp-xaxis" data-area="0">
+  <line x1="91.91" y1="294" x2="91.91" y2="298" stroke="#18181b" stroke-width="0.9" />
+  <text x="91.91" y="310.5" fill="#18181b" font-size="10" font-family="&#39;Source Serif 4&#39;, Georgia, &#39;Times New Roman&#39;, Times, serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">0</text>
+  <line x1="163.55" y1="294" x2="163.55" y2="298" stroke="#18181b" stroke-width="0.9" />
+  <text x="163.55" y="310.5" fill="#18181b" font-size="10" font-family="&#39;Source Serif 4&#39;, Georgia, &#39;Times New Roman&#39;, Times, serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">1</text>
+  <line x1="235.18" y1="294" x2="235.18" y2="298" stroke="#18181b" stroke-width="0.9" />
+  <text x="235.18" y="310.5" fill="#18181b" font-size="10" font-family="&#39;Source Serif 4&#39;, Georgia, &#39;Times New Roman&#39;, Times, serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">2</text>
+  <line x1="306.82" y1="294" x2="306.82" y2="298" stroke="#18181b" stroke-width="0.9" />
+  <text x="306.82" y="310.5" fill="#18181b" font-size="10" font-family="&#39;Source Serif 4&#39;, Georgia, &#39;Times New Roman&#39;, Times, serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">3</text>
+  <line x1="378.45" y1="294" x2="378.45" y2="298" stroke="#18181b" stroke-width="0.9" />
+  <text x="378.45" y="310.5" fill="#18181b" font-size="10" font-family="&#39;Source Serif 4&#39;, Georgia, &#39;Times New Roman&#39;, Times, serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">4</text>
+  <line x1="450.09" y1="294" x2="450.09" y2="298" stroke="#18181b" stroke-width="0.9" />
+  <text x="450.09" y="310.5" fill="#18181b" font-size="10" font-family="&#39;Source Serif 4&#39;, Georgia, &#39;Times New Roman&#39;, Times, serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">5</text>
+  </g>
+  <g class="rp-yaxis" data-area="0">
+  <line x1="70" y1="283.12" x2="74" y2="283.12" stroke="#18181b" stroke-width="0.9" />
+  <text x="66" y="283.12" fill="#18181b" font-size="10" font-family="&#39;Source Serif 4&#39;, Georgia, &#39;Times New Roman&#39;, Times, serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">-0.4</text>
+  <line x1="70" y1="248.74" x2="74" y2="248.74" stroke="#18181b" stroke-width="0.9" />
+  <text x="66" y="248.74" fill="#18181b" font-size="10" font-family="&#39;Source Serif 4&#39;, Georgia, &#39;Times New Roman&#39;, Times, serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">-0.2</text>
+  <line x1="70" y1="214.36" x2="74" y2="214.36" stroke="#18181b" stroke-width="0.9" />
+  <text x="66" y="214.36" fill="#18181b" font-size="10" font-family="&#39;Source Serif 4&#39;, Georgia, &#39;Times New Roman&#39;, Times, serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">0</text>
+  <line x1="70" y1="179.98" x2="74" y2="179.98" stroke="#18181b" stroke-width="0.9" />
+  <text x="66" y="179.98" fill="#18181b" font-size="10" font-family="&#39;Source Serif 4&#39;, Georgia, &#39;Times New Roman&#39;, Times, serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">0.2</text>
+  <line x1="70" y1="145.6" x2="74" y2="145.6" stroke="#18181b" stroke-width="0.9" />
+  <text x="66" y="145.6" fill="#18181b" font-size="10" font-family="&#39;Source Serif 4&#39;, Georgia, &#39;Times New Roman&#39;, Times, serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">0.4</text>
+  <line x1="70" y1="111.22" x2="74" y2="111.22" stroke="#18181b" stroke-width="0.9" />
+  <text x="66" y="111.22" fill="#18181b" font-size="10" font-family="&#39;Source Serif 4&#39;, Georgia, &#39;Times New Roman&#39;, Times, serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">0.6</text>
+  <line x1="70" y1="76.84" x2="74" y2="76.84" stroke="#18181b" stroke-width="0.9" />
+  <text x="66" y="76.84" fill="#18181b" font-size="10" font-family="&#39;Source Serif 4&#39;, Georgia, &#39;Times New Roman&#39;, Times, serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">0.8</text>
+  <line x1="70" y1="42.46" x2="74" y2="42.46" stroke="#18181b" stroke-width="0.9" />
+  <text x="66" y="42.46" fill="#18181b" font-size="10" font-family="&#39;Source Serif 4&#39;, Georgia, &#39;Times New Roman&#39;, Times, serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">1</text>
+  </g>
+  <text x="271" y="330" fill="#18181b" font-size="11.5" font-family="&#39;Source Serif 4&#39;, Georgia, &#39;Times New Roman&#39;, Times, serif" text-anchor="middle" font-weight="500">time (s)</text>
+  <text x="24" y="160" fill="#18181b" font-size="11.5" font-family="&#39;Source Serif 4&#39;, Georgia, &#39;Times New Roman&#39;, Times, serif" text-anchor="middle" font-weight="500" transform="rotate(-90,24,160)">amplitude</text>
+  <rect x="375.59" y="36" width="82.41" height="34" fill="#ffffff" rx="4" stroke="#18181b" stroke-width="0.9" />
+  <g class="rp-legend-item" data-series-id="s-0-damped" data-legend-label="damped">
+  <line x1="385.59" y1="53" x2="403.59" y2="53" stroke="#0072b2" stroke-width="2.2" />
+  <text x="410.59" y="53" fill="#18181b" font-size="9.8" font-family="&#39;Source Serif 4&#39;, Georgia, &#39;Times New Roman&#39;, Times, serif" text-anchor="start" dominant-baseline="central">damped</text>
+  </g>
+</svg>

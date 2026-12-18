@@ -301,309 +301,6 @@ MIT. Built by [Pranav Garg](https://pranavgarg.in/).
 
 ---
 
-# Charts in admin panels
-
-rbplot plugs into the admin and BI tools Rails teams already run. Each adapter is defined
-at boot when its gem is present; nothing else to configure.
-
-## The shared core
-
-Everything below goes through `Rbplot::Admin.chart`, which accepts anything SQL-shaped and
-picks a chart the way Blazer does:
-
-| Columns | Chart |
-|---|---|
-| time, number(s) | line per number column |
-| time, text, number | one line per text value |
-| text, number(s) | bars (grouped for several numbers) |
-| text, text, number | grouped bars |
-| text, number named `pie` | pie |
-| number, number | scatter |
-| latitude and longitude columns | points on a world map |
-
-```ruby
-Rbplot::Admin.chart(Order.group_by_week(:created_at).sum(:total), title: "Revenue")
-Rbplot::Admin.chart(ActiveRecord::Base.connection.select_all(sql))
-Rbplot::Admin.chart(Signup.group(:plan).group_by_day(:created_at).count)   # line per plan
-```
-
-Inputs: groupdate Hashes (`{ day => n }` and `{ [day, plan] => n }`), `ActiveRecord::Result`,
-relations, Blazer results, arrays of hashes or rows. Results with more than 20,000 points
-switch to the WebGL widget; pass `interactive: false` for static SVG.
-
-## ActiveAdmin
-
-ActiveAdmin views are Arbre, and rbplot adds an `rbplot` component:
-
-```ruby
-ActiveAdmin.register_page "Dashboard" do
-  content do
-    columns do
-      column do
-        panel "Orders" do
-          rbplot Order.group_by_day(:created_at, last: 30).count, title: "Orders per day"
-        end
-      end
-      column do
-        panel "Revenue by plan" do
-          rbplot Subscription.group(:plan).sum(:mrr), title: "MRR", yformatter: :currency
-        end
-      end
-    end
-  end
-end
-```
-
-It works in sidebars and `show` pages too, anywhere Arbre runs.
-
-## Avo
-
-A field type, `rbplot_chart`. Show pages get the chart, index pages a sparkline, and forms
-leave it out:
-
-```ruby
-class Avo::Resources::Shop < Avo::BaseResource
-  def fields
-    field :name, as: :text
-    field :sales, as: :rbplot_chart, chart: :bar, title: "Sales by month" do
-      record.orders.group_by_month(:created_at, last: 12).sum(:total)
-    end
-  end
-end
-```
-
-## Administrate
-
-A field class, `Administrate::Field::RbplotChart`, with show, index (sparkline) and form
-partials included in the gem:
-
-```ruby
-class ShopDashboard < Administrate::BaseDashboard
-  ATTRIBUTE_TYPES = {
-    name: Field::String,
-    sales: Field::RbplotChart.with_options(
-      title: "Sales by month",
-      getter: ->(field) { field.resource.orders.group_by_month(:created_at).sum(:total) }
-    )
-  }.freeze
-
-  SHOW_PAGE_ATTRIBUTES = %i[name sales].freeze
-  COLLECTION_ATTRIBUTES = %i[name sales].freeze
-end
-```
-
-## Blazer
-
-Blazer draws its own charts in the browser. rbplot charts the same queries where Blazer
-can't reach: emails, PDF reports, Slack images, your own pages.
-
-```ruby
-query = Blazer::Query.find_by!(name: "Weekly signups")
-fig = Rbplot::Admin::Blazer.figure(query)            # runs it on its data source
-SignupMailer.with(png: fig.to_png).weekly.deliver_later
-
-Rbplot::Admin::Blazer.chart("SELECT city, latitude, longitude FROM stores")   # map
-Rbplot.report(title: "Weekly") { |r| r.figure(fig) }.save("weekly.pdf")
-```
-
-
----
-
-# Big data: millions of points
-
-rbplot has three tools for large data, and you can combine them.
-
-## 1. Static output that stays small
-
-Line series over 2,500 points are downsampled with LTTB (or `downsample: :minmax` for an
-exact per-pixel envelope). Scatter layers over 4,000 points become one embedded image.
-`ax.datashade` bins every point into pixels and colours the counts, so a million points
-render in about a second and the file size does not grow with the data.
-
-```ruby
-ax.datashade(xs, ys, how: :eq_hist)       # or :log, :linear; kind: :line for many series
-ax.plot(t, v, downsample: :minmax)        # spikes are never lost
-```
-
-## 2. Interactive: WebGL
-
-`fig.to_webgl_html` keeps every point and draws point and line series on the GPU. Axes,
-labels and legends stay crisp SVG and re-tick as you zoom.
-
-```ruby
-fig, ax = Rbplot.subplots
-ax.scatter(xs, ys, alpha: 0.15, size: 1.5)
-ax.plot(t, v, linewidth: 1.2)
-File.write("explore.html", fig.to_webgl_html)        # or fig.save("explore.html", backend: :webgl)
-```
-
-In the browser: scroll to zoom (Shift for x only, Alt for y only), drag to pan, Shift+drag
-to zoom to a box, double-click or `0` to reset, arrow keys and `+`/`-` from the keyboard.
-Hover shows the nearest point. Browsers without WebGL2 get the same picture from Canvas 2D.
-
-Data travels as Float32 relative to the centre of the view: about 8 bytes per point,
-so a million points is roughly a 12 MB page (compress it; it gzips well). In Rails:
-
-```erb
-<%= rbplot_chart(interactive: :webgl) { |fig, ax| ax.scatter(@x, @y) } %>
-```
-
-Bars, areas and annotations in the same axes stay SVG and follow the zoom. Line dashes are
-drawn solid on the GPU, and polar, 3D, categorical and symlog axes fall back to SVG.
-
-## 3. Faster Ruby: rbplot-native
-
-```ruby
-gem "rbplot-native"   # optional; needs a C compiler
-```
-
-| Benchmark | Ruby | native |
-|---|---:|---:|
-| datashade 1M points (PNG) | 1.06 s | 0.22 s |
-| scatter 100k points (PNG) | 0.85 s | 0.20 s |
-| line 1M points, LTTB (SVG) | 1.41 s | 0.60 s |
-| KDE of 200k values | 1.25 s | 0.19 s |
-| network, 300 nodes | 2.91 s | 0.14 s |
-
-The extension repeats the Ruby arithmetic exactly, so the output is bit-for-bit the same.
-CI runs the whole test suite, golden images included, against both. `RBPLOT_NATIVE=0`
-turns it off.
-
-
----
-
-# Maps and network graphs
-
-## Choropleths
-
-Bundled boundaries (Natural Earth, public domain): `:world` (countries), `:india`
-(states and union territories) and `:usa` (states, with Alaska and Hawaii inset). Keys
-can be names, ISO codes, or state codes.
-
-```ruby
-fig, ax = Rbplot.subplots(figsize: [8, 4.5])
-ax.title = "Population (millions)"
-ax.choropleth({ "India" => 1428, "CHN" => 1425, "us" => 335, "Brazil" => 216 }, cmap: :viridis)
-
-fig2, ax2 = Rbplot.subplots(figsize: [5, 5.5])
-ax2.choropleth({ "Kerala" => 96, "Bihar" => 70, "IN-MH" => 84 }, map: :india, cmap: :blues)
-ax2.geo_scatter([77.2, 72.88], [28.61, 19.07], label: "Metros")
-```
-
-`choropleth` returns the series; `series.unmatched` lists keys that matched no region,
-which catches spelling differences.
-
-## Official boundaries and worldviews
-
-Disputed borders follow Natural Earth's default, de facto view. Natural Earth also publishes
-each country's own legal view of its borders, and rbplot ships all 33 of them:
-
-```ruby
-ax.choropleth(literacy, map: :india, worldview: :ind)   # India's official map
-ax.choropleth(gdp, worldview: :chn)                     # the world as China's maps show it
-Rbplot.configure { |c| c.worldview = :ind }             # every map in the app
-Rbplot::Geo.worldviews                                  # { "ARG" => "Argentina", ... }
-```
-
-With `worldview: :ind`, the India map follows the Survey of India: Ladakh includes Aksai
-Chin, Gilgit-Baltistan, the Shaksgam valley and Siachen, and Jammu and Kashmir includes
-the area administered by Pakistan, each drawn as one state without internal seams.
-
-The bundled data is simplified for charts. For more detail, download the optional pack once
-(about 3.6 MB, checked against a SHA-256 in the gem) and ask for it:
-
-```bash
-rbplot maps install medium      # or Rbplot::Geo.install_pack(:medium)
-rbplot maps list                # what is bundled and installed
-```
-
-```ruby
-ax.choropleth(values, map: :india, worldview: :ind, detail: :medium)
-```
-
-Packs live in `~/.local/share/rbplot/maps` (`RBPLOT_MAPS_PATH` to change it). For servers
-without internet access, `rbplot maps install medium --url /path/to/rbplot-maps-medium.json`.
-
-## Your own boundaries
-
-GeoJSON (a Hash, a JSON string or a path) and ESRI shapefiles work directly, so official
-files from a government portal need no conversion:
-
-```ruby
-ax.choropleth(values, map: "districts.geojson", key: "district_name", projection: :mercator)
-ax.choropleth(values, map: "Census_2011/2011_Dist.shp", key: "DISTRICT")
-```
-
-Register them once to use a name everywhere, including in Chart Spec JSON:
-
-```ruby
-Rbplot::Geo.register(:districts, "data/districts.shp", key: "DISTRICT")
-ax.choropleth(values, map: :districts)
-```
-
-Shapefiles must be in longitude/latitude (WGS84). `rbplot maps geojson file.shp` converts
-one to GeoJSON.
-
-Projections: `:equal_earth` (default for the world), `:mercator`, `:equirectangular`.
-
-## Network graphs
-
-```ruby
-edges = [["api", "db"], ["api", "cache"], ["web", "api"], ["worker", "db"], ["cron", "worker"]]
-fig, ax = Rbplot.subplots
-ax.title = "Service dependencies"
-ax.network(edges, directed: true, labels: true)
-```
-
-Layout is deterministic for a given `seed:`. Nodes are coloured by community and sized by
-degree, and labels avoid each other.
-
-
----
-
-# PDF reports
-
-`Rbplot::Report` builds multi-page PDFs in pure Ruby: headings, wrapped paragraphs, vector
-charts and tables, with page numbers. No Prawn or headless browser needed.
-
-```ruby
-report = Rbplot.report(title: "Q4 revenue review", subtitle: "Prepared 5 January", author: "Finance") do |r|
-  r.heading("Summary")
-  r.text("Revenue grew 18% quarter over quarter. Enterprise accounted for most of the increase.")
-
-  fig, ax = Rbplot.subplots(figsize: [7, 3.5])
-  ax.title = "ARR by quarter"
-  ax.bar(%w[Q1 Q2 Q3 Q4], [120, 165, 218, 284], show_values: true)
-  r.figure(fig, caption: "Figure 1. Annual recurring revenue, $K.")
-
-  r.heading("By region", level: 2)
-  r.table([["Region", "MRR", "Growth"],
-           ["Europe", 1_200_000, "12%"],
-           ["India", 950_000, "31%"]])
-end
-
-report.save("q4-review.pdf")
-```
-
-From a Rails controller:
-
-```ruby
-send_data report.to_pdf, filename: "q4-review.pdf", type: "application/pdf"
-```
-
-Charts stay vector (sharp at any zoom); dense scatter layers are embedded as images.
-Numbers in tables are formatted with `Rbplot.config.locale`, and numeric columns align
-right.
-
-If you already use Prawn, embed a chart as a high-resolution image:
-
-```ruby
-Rbplot::Prawn.image(pdf, fig, width: 480)
-```
-
-
----
-
 # Dashboards in Rails
 
 Server-rendered charts with no JavaScript build. Everything below works in a stock
@@ -730,6 +427,309 @@ light = Rbplot::Theme.from_brand("#c2410c", name: :acme)
 Rbplot::Theme.from_brand("#c2410c", dark: true, name: :acme_dark)
 attach_rbplot(fig.with_theme(:acme), name: "signups", dark: :acme_dark)
 ```
+
+
+---
+
+# PDF reports
+
+`Rbplot::Report` builds multi-page PDFs in pure Ruby: headings, wrapped paragraphs, vector
+charts and tables, with page numbers. No Prawn or headless browser needed.
+
+```ruby
+report = Rbplot.report(title: "Q4 revenue review", subtitle: "Prepared 5 January", author: "Finance") do |r|
+  r.heading("Summary")
+  r.text("Revenue grew 18% quarter over quarter. Enterprise accounted for most of the increase.")
+
+  fig, ax = Rbplot.subplots(figsize: [7, 3.5])
+  ax.title = "ARR by quarter"
+  ax.bar(%w[Q1 Q2 Q3 Q4], [120, 165, 218, 284], show_values: true)
+  r.figure(fig, caption: "Figure 1. Annual recurring revenue, $K.")
+
+  r.heading("By region", level: 2)
+  r.table([["Region", "MRR", "Growth"],
+           ["Europe", 1_200_000, "12%"],
+           ["India", 950_000, "31%"]])
+end
+
+report.save("q4-review.pdf")
+```
+
+From a Rails controller:
+
+```ruby
+send_data report.to_pdf, filename: "q4-review.pdf", type: "application/pdf"
+```
+
+Charts stay vector (sharp at any zoom); dense scatter layers are embedded as images.
+Numbers in tables are formatted with `Rbplot.config.locale`, and numeric columns align
+right.
+
+If you already use Prawn, embed a chart as a high-resolution image:
+
+```ruby
+Rbplot::Prawn.image(pdf, fig, width: 480)
+```
+
+
+---
+
+# Charts in admin panels
+
+rbplot plugs into the admin and BI tools Rails teams already run. Each adapter is defined
+at boot when its gem is present; nothing else to configure.
+
+## The shared core
+
+Everything below goes through `Rbplot::Admin.chart`, which accepts anything SQL-shaped and
+picks a chart the way Blazer does:
+
+| Columns | Chart |
+|---|---|
+| time, number(s) | line per number column |
+| time, text, number | one line per text value |
+| text, number(s) | bars (grouped for several numbers) |
+| text, text, number | grouped bars |
+| text, number named `pie` | pie |
+| number, number | scatter |
+| latitude and longitude columns | points on a world map |
+
+```ruby
+Rbplot::Admin.chart(Order.group_by_week(:created_at).sum(:total), title: "Revenue")
+Rbplot::Admin.chart(ActiveRecord::Base.connection.select_all(sql))
+Rbplot::Admin.chart(Signup.group(:plan).group_by_day(:created_at).count)   # line per plan
+```
+
+Inputs: groupdate Hashes (`{ day => n }` and `{ [day, plan] => n }`), `ActiveRecord::Result`,
+relations, Blazer results, arrays of hashes or rows. Results with more than 20,000 points
+switch to the WebGL widget; pass `interactive: false` for static SVG.
+
+## ActiveAdmin
+
+ActiveAdmin views are Arbre, and rbplot adds an `rbplot` component:
+
+```ruby
+ActiveAdmin.register_page "Dashboard" do
+  content do
+    columns do
+      column do
+        panel "Orders" do
+          rbplot Order.group_by_day(:created_at, last: 30).count, title: "Orders per day"
+        end
+      end
+      column do
+        panel "Revenue by plan" do
+          rbplot Subscription.group(:plan).sum(:mrr), title: "MRR", yformatter: :currency
+        end
+      end
+    end
+  end
+end
+```
+
+It works in sidebars and `show` pages too, anywhere Arbre runs.
+
+## Avo
+
+A field type, `rbplot_chart`. Show pages get the chart, index pages a sparkline, and forms
+leave it out:
+
+```ruby
+class Avo::Resources::Shop < Avo::BaseResource
+  def fields
+    field :name, as: :text
+    field :sales, as: :rbplot_chart, chart: :bar, title: "Sales by month" do
+      record.orders.group_by_month(:created_at, last: 12).sum(:total)
+    end
+  end
+end
+```
+
+## Administrate
+
+A field class, `Administrate::Field::RbplotChart`, with show, index (sparkline) and form
+partials included in the gem:
+
+```ruby
+class ShopDashboard < Administrate::BaseDashboard
+  ATTRIBUTE_TYPES = {
+    name: Field::String,
+    sales: Field::RbplotChart.with_options(
+      title: "Sales by month",
+      getter: ->(field) { field.resource.orders.group_by_month(:created_at).sum(:total) }
+    )
+  }.freeze
+
+  SHOW_PAGE_ATTRIBUTES = %i[name sales].freeze
+  COLLECTION_ATTRIBUTES = %i[name sales].freeze
+end
+```
+
+## Blazer
+
+Blazer draws its own charts in the browser. rbplot charts the same queries where Blazer
+can't reach: emails, PDF reports, Slack images, your own pages.
+
+```ruby
+query = Blazer::Query.find_by!(name: "Weekly signups")
+fig = Rbplot::Admin::Blazer.figure(query)            # runs it on its data source
+SignupMailer.with(png: fig.to_png).weekly.deliver_later
+
+Rbplot::Admin::Blazer.chart("SELECT city, latitude, longitude FROM stores")   # map
+Rbplot.report(title: "Weekly") { |r| r.figure(fig) }.save("weekly.pdf")
+```
+
+
+---
+
+# Maps and network graphs
+
+## Choropleths
+
+Bundled boundaries (Natural Earth, public domain): `:world` (countries), `:india`
+(states and union territories) and `:usa` (states, with Alaska and Hawaii inset). Keys
+can be names, ISO codes, or state codes.
+
+```ruby
+fig, ax = Rbplot.subplots(figsize: [8, 4.5])
+ax.title = "Population (millions)"
+ax.choropleth({ "India" => 1428, "CHN" => 1425, "us" => 335, "Brazil" => 216 }, cmap: :viridis)
+
+fig2, ax2 = Rbplot.subplots(figsize: [5, 5.5])
+ax2.choropleth({ "Kerala" => 96, "Bihar" => 70, "IN-MH" => 84 }, map: :india, cmap: :blues)
+ax2.geo_scatter([77.2, 72.88], [28.61, 19.07], label: "Metros")
+```
+
+`choropleth` returns the series; `series.unmatched` lists keys that matched no region,
+which catches spelling differences.
+
+## Official boundaries and worldviews
+
+Disputed borders follow Natural Earth's default, de facto view. Natural Earth also publishes
+each country's own legal view of its borders, and rbplot ships all 33 of them:
+
+```ruby
+ax.choropleth(literacy, map: :india, worldview: :ind)   # India's official map
+ax.choropleth(gdp, worldview: :chn)                     # the world as China's maps show it
+Rbplot.configure { |c| c.worldview = :ind }             # every map in the app
+Rbplot::Geo.worldviews                                  # { "ARG" => "Argentina", ... }
+```
+
+With `worldview: :ind`, the India map follows the Survey of India: Ladakh includes Aksai
+Chin, Gilgit-Baltistan, the Shaksgam valley and Siachen, and Jammu and Kashmir includes
+the area administered by Pakistan, each drawn as one state without internal seams.
+
+The bundled data is simplified for charts. For more detail, download the optional pack once
+(about 3.6 MB, checked against a SHA-256 in the gem) and ask for it:
+
+```bash
+rbplot maps install medium      # or Rbplot::Geo.install_pack(:medium)
+rbplot maps list                # what is bundled and installed
+```
+
+```ruby
+ax.choropleth(values, map: :india, worldview: :ind, detail: :medium)
+```
+
+Packs live in `~/.local/share/rbplot/maps` (`RBPLOT_MAPS_PATH` to change it). For servers
+without internet access, `rbplot maps install medium --url /path/to/rbplot-maps-medium.json`.
+
+## Your own boundaries
+
+GeoJSON (a Hash, a JSON string or a path) and ESRI shapefiles work directly, so official
+files from a government portal need no conversion:
+
+```ruby
+ax.choropleth(values, map: "districts.geojson", key: "district_name", projection: :mercator)
+ax.choropleth(values, map: "Census_2011/2011_Dist.shp", key: "DISTRICT")
+```
+
+Register them once to use a name everywhere, including in Chart Spec JSON:
+
+```ruby
+Rbplot::Geo.register(:districts, "data/districts.shp", key: "DISTRICT")
+ax.choropleth(values, map: :districts)
+```
+
+Shapefiles must be in longitude/latitude (WGS84). `rbplot maps geojson file.shp` converts
+one to GeoJSON.
+
+Projections: `:equal_earth` (default for the world), `:mercator`, `:equirectangular`.
+
+## Network graphs
+
+```ruby
+edges = [["api", "db"], ["api", "cache"], ["web", "api"], ["worker", "db"], ["cron", "worker"]]
+fig, ax = Rbplot.subplots
+ax.title = "Service dependencies"
+ax.network(edges, directed: true, labels: true)
+```
+
+Layout is deterministic for a given `seed:`. Nodes are coloured by community and sized by
+degree, and labels avoid each other.
+
+
+---
+
+# Big data: millions of points
+
+rbplot has three tools for large data, and you can combine them.
+
+## 1. Static output that stays small
+
+Line series over 2,500 points are downsampled with LTTB (or `downsample: :minmax` for an
+exact per-pixel envelope). Scatter layers over 4,000 points become one embedded image.
+`ax.datashade` bins every point into pixels and colours the counts, so a million points
+render in about a second and the file size does not grow with the data.
+
+```ruby
+ax.datashade(xs, ys, how: :eq_hist)       # or :log, :linear; kind: :line for many series
+ax.plot(t, v, downsample: :minmax)        # spikes are never lost
+```
+
+## 2. Interactive: WebGL
+
+`fig.to_webgl_html` keeps every point and draws point and line series on the GPU. Axes,
+labels and legends stay crisp SVG and re-tick as you zoom.
+
+```ruby
+fig, ax = Rbplot.subplots
+ax.scatter(xs, ys, alpha: 0.15, size: 1.5)
+ax.plot(t, v, linewidth: 1.2)
+File.write("explore.html", fig.to_webgl_html)        # or fig.save("explore.html", backend: :webgl)
+```
+
+In the browser: scroll to zoom (Shift for x only, Alt for y only), drag to pan, Shift+drag
+to zoom to a box, double-click or `0` to reset, arrow keys and `+`/`-` from the keyboard.
+Hover shows the nearest point. Browsers without WebGL2 get the same picture from Canvas 2D.
+
+Data travels as Float32 relative to the centre of the view: about 8 bytes per point,
+so a million points is roughly a 12 MB page (compress it; it gzips well). In Rails:
+
+```erb
+<%= rbplot_chart(interactive: :webgl) { |fig, ax| ax.scatter(@x, @y) } %>
+```
+
+Bars, areas and annotations in the same axes stay SVG and follow the zoom. Line dashes are
+drawn solid on the GPU, and polar, 3D, categorical and symlog axes fall back to SVG.
+
+## 3. Faster Ruby: rbplot-native
+
+```ruby
+gem "rbplot-native"   # optional; needs a C compiler
+```
+
+| Benchmark | Ruby | native |
+|---|---:|---:|
+| datashade 1M points (PNG) | 1.06 s | 0.22 s |
+| scatter 100k points (PNG) | 0.85 s | 0.20 s |
+| line 1M points, LTTB (SVG) | 1.41 s | 0.60 s |
+| KDE of 200k values | 1.25 s | 0.19 s |
+| network, 300 nodes | 2.91 s | 0.14 s |
+
+The extension repeats the Ruby arithmetic exactly, so the output is bit-for-bit the same.
+CI runs the whole test suite, golden images included, against both. `RBPLOT_NATIVE=0`
+turns it off.
 
 
 ---

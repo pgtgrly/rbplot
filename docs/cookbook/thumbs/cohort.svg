@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="rpbf12e98e" viewBox="0 0 600 400" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
+  <desc>Data visualization. Contains 1 panel(s) and 1 plotted series.</desc>
+  <defs>
+    <clipPath id="rpbf12e98e-clip-1"><rect x="24" y="26" width="552" height="352" /></clipPath>
+  </defs>
+  <rect x="0" y="0" width="600" height="400" fill="#ffffff" />
+  <g clip-path="url(#rpbf12e98e-clip-1)">
+  <g class="rp-series" data-series-id="s-0-s0" data-area="-1">
+  <text x="28" y="42" fill="#46556b" font-size="10" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="700">Cohort</text>
+  <text x="142.67" y="42" fill="#46556b" font-size="10" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="700">M0</text>
+  <text x="220" y="42" fill="#46556b" font-size="10" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="700">M1</text>
+  <text x="297.33" y="42" fill="#46556b" font-size="10" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="700">M2</text>
+  <text x="374.67" y="42" fill="#46556b" font-size="10" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="700">M3</text>
+  <text x="452" y="42" fill="#46556b" font-size="10" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="700">M4</text>
+  <text x="529.33" y="42" fill="#46556b" font-size="10" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="700">M5</text>
+  <text x="28" y="82" fill="#142033" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="600" dominant-baseline="central">Jan</text>
+  <rect x="105.5" y="51.5" width="74.33" height="61" fill="#084083" rx="3"><title>Jan M0: 100%</title></rect>
+  <text x="142.67" y="82" fill="#fdfdfb" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="600" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">100%</text>
+  <rect x="182.83" y="51.5" width="74.33" height="61" fill="#1a68ae" rx="3"><title>Jan M1: 82%</title></rect>
+  <text x="220" y="82" fill="#fdfdfb" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="600" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">82%</text>
+  <rect x="260.17" y="51.5" width="74.33" height="61" fill="#3989c2" rx="3"><title>Jan M2: 67%</title></rect>
+  <text x="297.33" y="82" fill="#141416" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="600" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">67%</text>
+  <rect x="337.5" y="51.5" width="74.33" height="61" fill="#59a2cf" rx="3"><title>Jan M3: 55%</title></rect>
+  <text x="374.67" y="82" fill="#141416" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="600" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">55%</text>
+  <rect x="414.83" y="51.5" width="74.33" height="61" fill="#78b5d9" rx="3"><title>Jan M4: 45%</title></rect>
+  <text x="452" y="82" fill="#141416" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="600" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">45%</text>
+  <rect x="492.17" y="51.5" width="74.33" height="61" fill="#94c5df" rx="3"><title>Jan M5: 37%</title></rect>
+  <text x="529.33" y="82" fill="#141416" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="600" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">37%</text>
+  <text x="28" y="146" fill="#142033" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="600" dominant-baseline="central">Feb</text>
+  <rect x="105.5" y="115.5" width="74.33" height="61" fill="#084083" rx="3"><title>Feb M0: 100%</title></rect>
+  <text x="142.67" y="146" fill="#fdfdfb" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="600" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">100%</text>
+  <rect x="182.83" y="115.5" width="74.33" height="61" fill="#1865ac" rx="3"><title>Feb M1: 83%</title></rect>
+  <text x="220" y="146" fill="#fdfdfb" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="600" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">83%</text>
+  <rect x="260.17" y="115.5" width="74.33" height="61" fill="#3585bf" rx="3"><title>Feb M2: 69%</title></rect>
+  <text x="297.33" y="146" fill="#141416" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="600" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">69%</text>
+  <rect x="337.5" y="115.5" width="74.33" height="61" fill="#529dcc" rx="3"><title>Feb M3: 58%</title></rect>
+  <text x="374.67" y="146" fill="#141416" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="600" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">58%</text>
+  <rect x="414.83" y="115.5" width="74.33" height="61" fill="#6eb0d7" rx="3"><title>Feb M4: 48%</title></rect>
+  <text x="452" y="146" fill="#141416" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="600" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">48%</text>
+  <text x="28" y="210" fill="#142033" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="600" dominant-baseline="central">Mar</text>
+  <rect x="105.5" y="179.5" width="74.33" height="61" fill="#084083" rx="3"><title>Mar M0: 100%</title></rect>
+  <text x="142.67" y="210" fill="#fdfdfb" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="600" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">100%</text>
+  <rect x="182.83" y="179.5" width="74.33" height="61" fill="#1663aa" rx="3"><title>Mar M1: 84%</title></rect>
+  <text x="220" y="210" fill="#fdfdfb" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="600" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">84%</text>
+  <rect x="260.17" y="179.5" width="74.33" height="61" fill="#3080bd" rx="3"><title>Mar M2: 71%</title></rect>
+  <text x="297.33" y="210" fill="#141416" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="600" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">71%</text>
+  <rect x="337.5" y="179.5" width="74.33" height="61" fill="#4b98ca" rx="3"><title>Mar M3: 60%</title></rect>
+  <text x="374.67" y="210" fill="#141416" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="600" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">60%</text>
+  <text x="28" y="274" fill="#142033" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="600" dominant-baseline="central">Apr</text>
+  <rect x="105.5" y="243.5" width="74.33" height="61" fill="#084083" rx="3"><title>Apr M0: 100%</title></rect>
+  <text x="142.67" y="274" fill="#fdfdfb" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="600" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">100%</text>
+  <rect x="182.83" y="243.5" width="74.33" height="61" fill="#1460a8" rx="3"><title>Apr M1: 86%</title></rect>
+  <text x="220" y="274" fill="#fdfdfb" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="600" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">86%</text>
+  <rect x="260.17" y="243.5" width="74.33" height="61" fill="#2b7bba" rx="3"><title>Apr M2: 73%</title></rect>
+  <text x="297.33" y="274" fill="#fdfdfb" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="600" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">73%</text>
+  <text x="28" y="338" fill="#142033" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="600" dominant-baseline="central">May</text>
+  <rect x="105.5" y="307.5" width="74.33" height="61" fill="#084083" rx="3"><title>May M0: 100%</title></rect>
+  <text x="142.67" y="338" fill="#fdfdfb" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="600" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">100%</text>
+  <rect x="182.83" y="307.5" width="74.33" height="61" fill="#125da6" rx="3"><title>May M1: 87%</title></rect>
+  <text x="220" y="338" fill="#fdfdfb" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="600" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">87%</text>
+  </g>
+  </g>
+</svg>

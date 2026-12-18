@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="rpec262aea" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
+  <title>Visits by source</title>
+  <desc>Visits by source. Visits by source leads with Search (4200) vs lowest Referral (900).</desc>
+  <defs>
+    <clipPath id="rpec262aea-clip-1"><rect x="56" y="41.5" width="512" height="268.5" /></clipPath>
+  </defs>
+  <rect x="0" y="0" width="600" height="350" fill="#ffffff" />
+  <text x="22" y="31.18" fill="#142033" font-size="15.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="700" letter-spacing="-0.02em">Visits by source</text>
+  <g class="rp-axes-bg" data-area="0">
+  <rect x="56" y="41.5" width="512" height="268.5" fill="#ffffff" />
+  </g>
+  <g class="rp-grid" data-area="0">
+  <line x1="56" y1="310" x2="568" y2="310" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="56" y1="250.25" x2="568" y2="250.25" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="56" y1="190.51" x2="568" y2="190.51" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="56" y1="130.76" x2="568" y2="130.76" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="56" y1="71.01" x2="568" y2="71.01" stroke="#e3e8ee" stroke-width="0.75" />
+  </g>
+  <g clip-path="url(#rpec262aea-clip-1)">
+  <g class="rp-series" data-series-id="s-0-s0" data-area="0" data-series-color="#0078b0">
+  <rect x="79.27" y="59.07" width="67.63" height="250.93" fill="#0078b0" rx="2" fill-opacity="0.92"><title>4200</title></rect>
+  <rect x="178.73" y="124.79" width="67.63" height="185.21" fill="#0078b0" rx="2" fill-opacity="0.92"><title>3100</title></rect>
+  <rect x="278.18" y="202.46" width="67.63" height="107.54" fill="#0078b0" rx="2" fill-opacity="0.92"><title>1800</title></rect>
+  <rect x="377.64" y="220.38" width="67.63" height="89.62" fill="#0078b0" rx="2" fill-opacity="0.92"><title>1500</title></rect>
+  <rect x="477.1" y="256.23" width="67.63" height="53.77" fill="#0078b0" rx="2" fill-opacity="0.92"><title>900</title></rect>
+  </g>
+  </g>
+  <line x1="56" y1="310" x2="568" y2="310" stroke="#e3e8ee" stroke-width="0.9" />
+  <g class="rp-xaxis" data-area="0">
+  <line x1="113.09" y1="310" x2="113.09" y2="314" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="113.09" y="326.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">Search</text>
+  <line x1="212.54" y1="310" x2="212.54" y2="314" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="212.54" y="326.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">Social</text>
+  <line x1="312" y1="310" x2="312" y2="314" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="312" y="326.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">Email</text>
+  <line x1="411.46" y1="310" x2="411.46" y2="314" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="411.46" y="326.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">Direct</text>
+  <line x1="510.91" y1="310" x2="510.91" y2="314" stroke="#e3e8ee" stroke-width="0.9" />
+  <text x="510.91" y="326.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">Referral</text>
+  </g>
+  <g class="rp-yaxis" data-area="0">
+  <text x="48" y="310" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">0</text>
+  <text x="48" y="250.25" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">1000</text>
+  <text x="48" y="190.51" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">2000</text>
+  <text x="48" y="130.76" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">3000</text>
+  <text x="48" y="71.01" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">4000</text>
+  </g>
+</svg>
