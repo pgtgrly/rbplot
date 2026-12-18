@@ -1,0 +1,40 @@
+name: Release gem
+
+# Publishes to RubyGems when a version tag (v0.4.0, ...) is pushed.
+# One-time setup: add this repository as a trusted publisher on rubygems.org
+# (gem settings -> Trusted publishers -> GitHub Actions, workflow "release.yml",
+# environment "rubygems"). No API key is stored in GitHub.
+
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    environment: rubygems
+    permissions:
+      contents: write
+      id-token: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+
+      - name: Tag must match Rbplot::VERSION
+        run: |
+          version="v$(ruby -Ilib -e 'require "rbplot/version"; print Rbplot::VERSION')"
+          if [ "$version" != "$GITHUB_REF_NAME" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match $version"; exit 1
+          fi
+
+      - name: Test
+        run: bundle exec rake test
+
+      - name: Publish to RubyGems
+        uses: rubygems/release-gem@v1

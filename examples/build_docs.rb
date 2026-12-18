@@ -529,7 +529,7 @@ json_ld = {
       "@id" => "#{SITE_URL}#website",
       "url" => SITE_URL,
       "name" => "rbplot — Zero-Dependency Ruby & Rails Plotting Library",
-      "description" => "Better-than-Matplotlib, agent-native, zero-dependency plotting library for Ruby & Rails with pure-Ruby SVG, PDF, 2x PNG, ggrepel physics, cross-filtering dashboards, and official MCP Apps.",
+      "description" => "Zero-dependency, agent-native plotting library for Ruby & Rails: pure-Ruby SVG, PDF, 2x PNG and interactive HTML, collision-free labels, cross-filtering dashboards, and an MCP server.",
       "inLanguage" => "en-US"
     },
     {
@@ -1373,7 +1373,7 @@ end %&gt;</code></pre>
         </div>
 
         <div class="tab-bar" role="tablist" aria-label="Gallery categories">
-          <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab="sota">v0.3 Research SOTA</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab="sota">Highlights</button>
           <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="exec">Beyond Matplotlib &amp; ML</button>
           <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="sci">3D, Scientific &amp; Animation</button>
           <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="backends">Multi-Backend &amp; Visual QA</button>

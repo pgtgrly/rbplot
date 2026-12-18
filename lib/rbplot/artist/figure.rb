@@ -509,15 +509,19 @@ module Rbplot
       shared_y_map = resolve_shared_limits(@sharey_groups, :y)
 
       list = subplots_list
-      list.each do |ax|
+      cells = list.to_h do |ax|
         pos = ax.subplot_spec.position
-        cell_box = {
+        [ax, {
           x: pad_x + pos[:left] * avail_w,
           y: top_offset + pos[:top] * avail_h,
           width: pos[:width] * avail_w,
           height: pos[:height] * avail_h
-        }
-        ax.render(renderer, cell_box, shared_xlim: shared_x_map[ax], shared_ylim: shared_y_map[ax])
+        }]
+      end
+      alignment = shared_alignment(cells, shared_y_map)
+      list.each do |ax|
+        ax.render(renderer, cells[ax], shared_xlim: shared_x_map[ax], shared_ylim: shared_y_map[ax],
+                                       align: alignment[ax])
       end
 
       if @caption && !@caption.empty?
@@ -532,6 +536,33 @@ module Rbplot
     end
 
     private
+
+    # Panels sharing y get the same plot-box top and bottom; panels sharing x get the
+    # same left and right edges. Otherwise a legend or a wider tick label in one panel
+    # would shift its gridlines away from its neighbour's.
+    def shared_alignment(cells, shared_y_map)
+      return {} if @sharex_groups.empty? && @sharey_groups.empty?
+
+      boxes = cells.to_h { |ax, cell| [ax, ax.plan_layout(cell, shared_ylim: shared_y_map[ax])[:layout][:plot_box]] }
+      align = Hash.new { |h, k| h[k] = {} }
+      @sharey_groups.each do |grp|
+        members = grp.select { |ax| boxes[ax] }
+        next if members.length < 2
+
+        top = members.map { |ax| boxes[ax][:y] }.max
+        bottom = members.map { |ax| boxes[ax][:y] + boxes[ax][:height] }.min
+        members.each { |ax| align[ax].merge!(top: top, bottom: bottom) }
+      end
+      @sharex_groups.each do |grp|
+        members = grp.select { |ax| boxes[ax] }
+        next if members.length < 2
+
+        left = members.map { |ax| boxes[ax][:x] }.max
+        right = members.map { |ax| boxes[ax][:x] + boxes[ax][:width] }.min
+        members.each { |ax| align[ax].merge!(left: left, right: right) }
+      end
+      align
+    end
 
     def resolve_shared_limits(groups, axis)
       map = {}

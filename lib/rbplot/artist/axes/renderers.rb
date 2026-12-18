@@ -11,8 +11,9 @@ module Rbplot
   class Axes
     # Backend-agnostic rendering pipelines for Cartesian, Polar, and 3D Axes.
     module Renderers
-      def render(renderer, cell_box, shared_xlim: nil, shared_ylim: nil)
-        t = theme
+      # Works out the panel layout (legend rows, padding, plot box) without drawing.
+      # Figure#render_to uses it to align plot areas across shared axes.
+      def plan_layout(cell_box, shared_ylim: nil)
         pie_mode = @series.any? { |s| (s.respond_to?(:pie?) && s.pie?) || (s.respond_to?(:full_canvas?) && s.full_canvas?) }
         cb_spec = resolved_colorbar_spec
 
@@ -35,7 +36,19 @@ module Rbplot
           direct_label_texts: direct_labeled_set,
           preview_ylim: preview_ylim
         )
-        plot_box = layout[:plot_box]
+        { pie_mode: pie_mode, cb_spec: cb_spec, leg_entries: leg_entries, leg_visible: leg_visible,
+          leg_loc: leg_loc, inline_rows: inline_rows, preview_ylim: preview_ylim, layout: layout }
+      end
+
+      # `align` ({ top:, bottom:, left:, right: } in pixels) shrinks the plot box so
+      # panels that share an axis line up exactly.
+      def render(renderer, cell_box, shared_xlim: nil, shared_ylim: nil, align: nil)
+        t = theme
+        plan = plan_layout(cell_box, shared_ylim: shared_ylim)
+        pie_mode, cb_spec, leg_entries, leg_visible, leg_loc, inline_rows, preview_ylim, layout =
+          plan.values_at(:pie_mode, :cb_spec, :leg_entries, :leg_visible, :leg_loc, :inline_rows, :preview_ylim, :layout)
+        plot_box = align ? align_plot_box(layout[:plot_box], align) : layout[:plot_box]
+        layout = layout.merge(plot_box: plot_box)
 
         draw_header(renderer, cell_box, plot_box, layout, leg_visible && leg_loc == :top_inline ? inline_rows : nil)
 
@@ -167,6 +180,20 @@ module Rbplot
           )
           child.render(renderer, inset_cell)
         end
+      end
+
+      def align_plot_box(box, align)
+        top = box[:y]
+        bottom = box[:y] + box[:height]
+        left = box[:x]
+        right = box[:x] + box[:width]
+        top = align[:top] if align[:top] && align[:top] > top
+        bottom = align[:bottom] if align[:bottom] && align[:bottom] < bottom
+        left = align[:left] if align[:left] && align[:left] > left
+        right = align[:right] if align[:right] && align[:right] < right
+        return box if bottom - top < 10 || right - left < 10
+
+        box.merge(x: left, y: top, width: right - left, height: bottom - top)
       end
 
       def render_polar(renderer, plot_box, cb_spec, leg_entries, leg_visible, leg_loc)

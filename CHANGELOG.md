@@ -2,6 +2,48 @@
 
 All notable changes to `rbplot` are documented in this file.
 
+## [0.4.0] - Unreleased
+
+### Removed
+- The optional GR backend (`backend: :gr`). rbplot is now pure Ruby end to end; SVG, PDF, PNG,
+  HTML and terminal output cover everything GR offered without a native install.
+
+### Added
+- **Lossless Chart Spec round trip.** Every plotting call is recorded and exported with the
+  method's own parameter names; `Rbplot.from_spec(fig.to_spec)` rebuilds a pixel-identical
+  figure for the object API, pyplot, grammar, facets, tidy data, twin and shared axes. Scales,
+  legend, grid, layout spacing and sharing are exported too. `Grammar#to_spec`.
+- **Dense scatter rasterization.** Above 4,000 points (or `rasterize: true`) markers are
+  splatted into one anti-aliased image: SVG/HTML `<image>`, PDF image XObject with soft mask,
+  PNG composited directly. 100k points: 11 MB -> 20 KB SVG, 8 s -> 1.3 s PNG.
+- **Notebook display** via `to_iruby_mimebundle` on figures, grammar charts and dashboards.
+- **Rails generator** `rails generate rbplot:install` (initializer + Stimulus brush controller)
+  and `Rbplot::Rails.default_theme`.
+- **Numo::NArray** matrices for heatmap, contour, quiver, streamplot, surface and confusion
+  matrix; specs export Numo arrays, Polars frames and ActiveRecord results.
+- **Tests:** golden-image visual regression (`rake golden:update`), a robustness sweep over 24
+  plot types x 12 awkward inputs x 5 backends, spec round-trip tests, stdlib line coverage
+  (`rake coverage`, 85% floor in CI), a no-locale CI run, and an optional integrations job
+  (numo-narray, polars-df, railties).
+- Release workflow publishing to RubyGems on `v*` tags (trusted publishing).
+
+### Changed
+- **Ticks** use the extended Wilkinson algorithm: 1/2/2.5/5 x 10^n steps, inside the limits,
+  zero included when spanned. Previously some axes got only one to three ticks. Date axes tick
+  on midnights, Mondays, and month and year starts.
+- Panels with shared axes align their plot areas, so gridlines line up even when one panel
+  has a legend.
+- The CLI parses CSV with one built-in RFC 4180 parser on every Ruby version.
+
+### Fixed
+- MCP server crashed on non-ASCII chart text when launched without a UTF-8 locale.
+- `ax.pie(values)` without labels crashed on render.
+- NaN values crashed bar, barh, errorbar, waterfall and funnel charts; Infinity crashed
+  treemaps and funnels.
+- Values near `Float::MAX` overflowed ticks, padding, statistics, the PNG rasterizer and the
+  terminal backend; ranges below 1e-15 were treated as constant.
+- `ax.scatter(rows, x:, y:, hue:)` without `size:` raised "Column :default missing".
+
 ## [0.3.0] - 2026-12-18
 
 ### Added — 2026 Research-Backed SOTA, Interactive Analytics & Official MCP Apps

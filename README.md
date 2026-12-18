@@ -1,135 +1,146 @@
-# rbplot — Better-Than-Matplotlib, Agent-Native Plotting for Ruby & Rails
+# rbplot
 
 [![CI](https://github.com/pgtgrly/rbplot/actions/workflows/ci.yml/badge.svg)](https://github.com/pgtgrly/rbplot/actions/workflows/ci.yml)
-[![Live Showcase & Playground](https://img.shields.io/badge/docs-live%20playground-0f766e)](https://pranavgarg.in/rbplot/)
+[![Docs & playground](https://img.shields.io/badge/docs-live%20playground-0f766e)](https://pranavgarg.in/rbplot/)
 [![Ruby](https://img.shields.io/badge/ruby-%3E%3D%203.1-cc342d)](https://www.ruby-lang.org/)
-[![Dependencies](https://img.shields.io/badge/runtime%20deps-0-15803d)](#one-command-install)
+[![Runtime dependencies](https://img.shields.io/badge/runtime%20deps-0-15803d)](#install)
 
-**`rbplot`** is a **zero-dependency, agent-native plotting library for Ruby & Rails** designed without legacy constraints to surpass Matplotlib in visual craft, interactivity, SaaS/ML breadth, accessibility, and AI-agent ergonomics.
+**Charts for Ruby and Rails, in pure Ruby.** One gem with no runtime dependencies renders
+publication-quality SVG, PDF, PNG, interactive HTML and terminal charts. It needs no
+Python, Node.js, headless browser or ImageMagick.
 
-- **43+ pure-Ruby plot types**: Everything in Matplotlib + Seaborn (`FacetGrid`, `jointplot`, `pairplot`) + **Sankey flows, Squarified Treemaps, SaaS Cohort Retention triangles, Stephen Few Bullet charts, Latency Percentile Fan charts, ML ROC/PR curves with AUC fill, and Normalized Confusion Matrices**.
-- **2026 Research-Backed SOTA**: Explicit **Channel-Based Grammar of Graphics** (`Rbplot.grammar` + `data`/`mark`/`encode` specs) with automatic **Calendar/Natural Category Sorting** (`Mon..Sun`, `Jan..Dec`, `Q1..Q4`), **strict unknown-key rejection** with `DidYouMean` diagnostics, **`fig.resolved_spec`**, a **Calibrated No-Revision Gate**, and pure-Ruby **`ggrepel` 2D force-directed label repulsion** with hairline leader lines.
-- **6 + 1 pluggable backends**: Pure-Ruby SVG 1.1 (`:adaptive` light/dark CSS-variable mode), Vector PDF 1.4, **2× Retina HiDPI RGBA PNG** (`€£₹¥μσ±` typography), **Chartability / Data Navigator Interactive HTML** (snapping tooltips, drag-zoom/brush `rbplot:brush`, keyboard `←/→/↑/↓` stepping, `aria-live` readouts, `T` accessible `<table>` view, CSV/SVG export), **Mosaic-style Cross-Filtering Dashboards (`Rbplot.dashboard`)**, 2×4 Unicode Braille Terminal, Vector SceneGraph JSON, and optional GR.
-- **Official MCP Apps (SEP-1865) + `ruby_llm` v2**: Built-in stdio MCP server (`rbplot mcp`) speaking **MCP `2026-07-28` (`server/discover`)** and serving live interactive **`ui://rbplot/viewer`** (`text/html;profile=mcp-app`) widgets inside Claude, ChatGPT, Cursor, and VS Code Copilot — plus `Rbplot.ruby_llm_tools`, DuckDB/ActiveRecord/Polars bridges, 15-check zero-vision-token `fig.critique`, and CUSUM `fig.annotate_insights!`.
-
-No C extensions. No Python. No Node.js. No headless Chrome. **Zero runtime gem dependencies** — verified on Ruby 3.1, 3.2, 3.3, and 3.4+.
-
-Live Gallery, Cross-Filter Demo & Playground: **[https://pranavgarg.in/rbplot/](https://pranavgarg.in/rbplot/)**
-
----
-
-## One-Command Install
-
-**In any Rails app or Bundler project (works right now):**
-```bash
-bundle add rbplot --github pgtgrly/rbplot
-```
-
-**Via RubyGems (once published):**
-```bash
-gem install rbplot
-```
-
----
-
-## Why `rbplot` v0.3 Beats Matplotlib
-
-| Capability | Matplotlib | `rbplot` v0.3 |
-|---|---|---|
-| **Install footprint** | Python + NumPy + C/C++ wheels (~120 MB) | **1 pure-Ruby gem, 0 dependencies (< 220 KB)** |
-| **Default aesthetics** | 2003 boxed frame, manual `tight_layout` | **WCAG AA >= 4.5:1 themes + `:adaptive` dark/light CSS-var SVGs** |
-| **Label collision physics** | External `adjustText` plugin | **Built-in pure-Ruby `ggrepel` 2D force repulsion + leader lines** |
-| **Calendar / natural order** | Manual categorical ordering | **Automatic `Mon..Sun`, `Jan..Dec`, `Q1..Q4` sorting** |
-| **Interactive web & a11y** | Static PNG unless adding Plotly/Bokeh | **Zero-CDN snapping tooltips, brush-zoom, keyboard nav (`←/→/T`), semantic `<table>`** |
-| **Cross-filter dashboards** | Separate Dash / Streamlit server | **Zero-CDN client-side `Rbplot.dashboard` (< 2ms updates)** |
-| **Official MCP Apps & QA** | Blind without burning vision tokens | **`ui://rbplot/viewer` (SEP-1865), `server/discover`, `rbplot_refine`, 15-check QA + No-Revision Gate** |
-| **Rails / Data ecosystem** | Out-of-process Python bridge | **Native Railtie (29+ helpers), ActiveRecord, DuckDB, Polars, Rover, `ruby_llm` v2** |
-
----
-
-## Quick Start
-
-### 1. Channel-Based Grammar + Calendar Auto-Sorting + DuckDB / ActiveRecord
 ```ruby
 require "rbplot"
 
-# Pass Array<Hash>, ActiveRecord::Relation, ActiveRecord::Result, DuckDB::Result, or Polars/Rover!
-rows = [
-  { day: "Fri", tier: "Pro", rev: 42_000 },
-  { day: "Mon", tier: "Pro", rev: 28_000 },
-  { day: "Wed", tier: "Pro", rev: 35_000 },
-  { day: "Fri", tier: "Enterprise", rev: 91_000 },
-  { day: "Mon", tier: "Enterprise", rev: 64_000 },
-  { day: "Wed", tier: "Enterprise", rev: 78_000 }
-]
-
-fig = Rbplot.grammar(rows, title: "Weekday Revenue by Tier", theme: :adaptive)
-            .mark(:bar)
-            .encode(x: :day, y: :rev, color: :tier, sort: :calendar, aggregate: :sum, yformatter: :currency)
-            .to_figure
-fig.save("weekday_revenue.svg")
+fig, ax = Rbplot.subplots
+ax.title = "Weekly signups"
+ax.bar(%w[Mon Tue Wed Thu Fri], [120, 165, 218, 190, 284], show_values: true)
+fig.save("signups.svg")   # or .pdf / .png / .html / .txt
 ```
 
-### 2. Pure-Ruby `ggrepel` 2D Force-Directed Scatter Labels
+Gallery, live playground and cross-filter demo: **https://pranavgarg.in/rbplot/**
+
+## Why rbplot
+
+- **Works where Ruby runs.** Render charts in a Rails view, a background job, an
+  ActionMailer email, a PDF report, IRuby, or `rails console`. Output is deterministic,
+  so screenshots and snapshot tests stay stable.
+- **Good defaults.** Themes meet WCAG AA contrast. Ticks land on 1/2/2.5/5 steps
+  (Wilkinson's algorithm) and date axes tick on midnights, Mondays and month starts.
+  Scatter labels are placed without overlaps, and long weekday or month categories
+  sort in calendar order.
+- **Handles real data.** Lines are LTTB-downsampled automatically, and dense scatter
+  layers are rasterized into a single embedded image. A 100,000-point scatter is a
+  ~20 KB SVG that renders in about a second. NaN, empty and extreme inputs render or
+  fail with a clear `InvalidDataError`; they never crash a backend.
+- **One chart format for code and agents.** Every figure serializes to Chart Spec v1
+  JSON and rebuilds pixel-identically with `Rbplot.from_spec`, whether you built it with
+  the object API, pyplot, the grammar or facets. An MCP server (`rbplot mcp`) and
+  `ruby_llm` tools let AI agents render, critique and refine charts.
+
+## Install
+
+```bash
+bundle add rbplot --github pgtgrly/rbplot   # Bundler / Rails
+gem install rbplot                          # once published to RubyGems
+```
+
+Rails apps can then run `rails generate rbplot:install` to add an initializer (default
+theme) and, with Stimulus, a controller that turns drag-to-zoom into Turbo navigation.
+
+## Examples
+
+### Object API (Matplotlib-style)
+
 ```ruby
-fig, ax = Rbplot.subplots(figsize: [7.8, 4.4], theme: :impeccable)
-ax.title = "Engine Latency vs Throughput"
-ax.scatter(throughputs, latencies, point_labels: engine_names, repel: true, s: 5.5)
-File.binwrite("benchmark@2x.png", fig.to_png(scale: 2)) # 2x Retina pure-Ruby PNG
+fig, (left, right) = Rbplot.subplots(1, 2, figsize: [10, 4], sharey: true)
+left.plot(dates, mrr, label: "MRR")
+left.axhline(50_000, label: "Target")
+right.scatter(seats, mrr, c: churn, cmap: :viridis, point_labels: names, repel: true)
+File.binwrite("report@2x.png", fig.to_png(scale: 2))
 ```
 
-### 3. Zero-CDN Mosaic-Style Cross-Filtering Dashboard
+### Grammar of graphics, straight from ActiveRecord, DuckDB or Polars
+
 ```ruby
-dash = Rbplot.dashboard(cohorts, title: "Revenue Command Center", theme: :adaptive) do |d|
-  d.filter(:tier, label: "Plan")
-  d.kpi("Total MRR", :mrr, agg: :sum, format: :currency)
-  d.bar(x: :region, y: :mrr, title: "MRR by Region", format: :currency)
-  d.line(x: :month, y: :mrr, title: "Monthly MRR", format: :currency)
-  d.scatter(x: :seats, y: :mrr, color: :tier, span: 2)
-  d.table(columns: %i[month region tier seats mrr], limit: 10)
-end
-dash.save("dashboard.html")
+Rbplot.grammar(Order.select(:day, :tier, :total), title: "Revenue by weekday")
+      .mark(:bar)
+      .encode(x: :day, y: :total, color: :tier, aggregate: :sum, sort: :calendar, yformatter: :currency)
+      .to_figure
+      .save("revenue.svg")
 ```
 
-### 4. Official MCP Apps (SEP-1865) & `ruby_llm` v2.0
-```json
-{
-  "mcpServers": {
-    "rbplot": {
-      "command": "rbplot",
-      "args": ["mcp"]
-    }
-  }
-}
-```
-```ruby
-# Native RubyLLM v2.0 tool bridge
-chat = RubyLLM.chat(model: "claude-sonnet-4")
-              .with_tools(*Rbplot.ruby_llm_tools)
-chat.ask("Plot monthly MRR from these rows, check WCAG contrast, and highlight Q4.")
-```
+### Rails views and email
 
-### 5. Rails 8, Hotwire & ActionMailer (Zero Config via Railtie)
 ```erb
-<%= rbplot_dashboard(@cohorts, title: "Live Revenue", theme: :adaptive) do |d|
-  d.filter(:tier)
-  d.bar(x: :region, y: :mrr, format: :currency)
-  d.line(x: :month, y: :mrr, format: :currency)
-end %>
-
-<%= rbplot_sankey_chart(@funnel_flows, title: "Acquisition Flow") %>
-<%= rbplot_email_image_tag(@report_figure, scale: 2) %> <%# 2x Retina PNG + auto WCAG alt-text %>
+<%= rbplot_line_chart(User.group_by_day(:created_at).count, title: "Daily signups") %>
+<%= rbplot_interactive_chart { |fig, ax| ax.plot(@dates, @values) } %>
+<%= rbplot_email_image_tag(@weekly_report, scale: 2) %>   <%# PNG with alt text %>
 ```
 
----
+### Cross-filtering dashboard (no JavaScript build, no CDN)
 
-## Documentation & Agent Resources
+```ruby
+Rbplot.dashboard(rows, title: "Revenue") do |d|
+  d.filter(:tier)
+  d.kpi("Total MRR", :mrr, agg: :sum, format: :currency)
+  d.bar(x: :region, y: :mrr)
+  d.line(x: :month, y: :mrr)
+end.save("dashboard.html")
+```
 
-- **Live Gallery, Cross-Filter Demo & Spec Playground**: [https://pranavgarg.in/rbplot/](https://pranavgarg.in/rbplot/)
-- **LLM Quick Reference (`llms.txt`)**: [https://pranavgarg.in/rbplot/llms.txt](https://pranavgarg.in/rbplot/llms.txt)
-- **Full LLM Reference (`llms-full.txt`)**: [https://pranavgarg.in/rbplot/llms-full.txt](https://pranavgarg.in/rbplot/llms-full.txt)
-- **Chart Spec v1 JSON Schema**: [https://pranavgarg.in/rbplot/schemas/spec.v1.json](https://pranavgarg.in/rbplot/schemas/spec.v1.json)
+### Chart Spec v1 (JSON)
+
+```ruby
+spec = fig.to_spec                 # plain Hash, JSON-safe
+same = Rbplot.from_spec(spec)      # pixel-identical figure
+Rbplot.validate_spec(spec)         # unknown keys get "did you mean" suggestions
+```
+
+Spec series use the Ruby method's own parameter names (`{ "type": "bar", "x": [...],
+"y": [...], "show_values": true }`), so anything the Ruby API accepts can be written as
+JSON. The JSON Schema is at
+[schemas/spec.v1.json](https://pranavgarg.in/rbplot/schemas/spec.v1.json).
+
+### Notebooks
+
+Figures, grammar charts and dashboards display inline in IRuby/Jupyter. You get
+interactive HTML, with SVG and alt-text fallbacks.
+
+### AI agents
+
+```json
+{ "mcpServers": { "rbplot": { "command": "rbplot", "args": ["mcp"] } } }
+```
+
+```ruby
+RubyLLM.chat.with_tools(*Rbplot.ruby_llm_tools).ask("Plot monthly MRR and highlight Q4")
+```
+
+## What's included
+
+| | |
+|---|---|
+| **Plot types (40+)** | line, step, area, scatter, bar/barh, grouped and stacked bars, histogram, box, violin, KDE, ECDF, errorbar, candlestick, heatmap, contour, hexbin, quiver, streamplot, ridgeline, pie/donut, waterfall, funnel, Sankey, treemap, cohort retention, bullet, fan chart, ROC/PR, confusion matrix, calendar heatmap, polar, 3D surface/wireframe/scatter, facets, joint and pair plots |
+| **Outputs** | SVG (with an adaptive light/dark mode), PDF 1.4, PNG (2× Retina), interactive HTML (tooltips, zoom, keyboard navigation, data table view), Braille terminal, scene-graph JSON |
+| **Data inputs** | Arrays, Hashes (`{ date => value }`), row Hashes, ActiveRecord relations and results, DuckDB results, Polars and Rover DataFrames, Numo::NArray |
+| **Themes** | `:impeccable` (default), `:rails`, `:adaptive`, `:dark`, `:publication`, `:minimal`, `:matplotlib` |
+| **Agent tooling** | MCP server, `ruby_llm` tools, OpenAI/Anthropic/Gemini tool schemas, 15-check visual critique, statistical descriptions and alt text, snapshot diffs |
+
+## Development
+
+```bash
+bundle install
+bundle exec rake test             # unit, golden-image, robustness and round-trip tests
+bundle exec rake coverage         # line coverage for lib/ (CI requires 85%)
+bundle exec rake golden:update    # re-record golden images after an intended visual change
+BUNDLE_WITH=integrations bundle install   # optional: Numo, Polars, Railties integration tests
+```
+
+See [ROADMAP.md](ROADMAP.md) for where the project is heading, and
+[`llms.txt`](https://pranavgarg.in/rbplot/llms.txt) for a compact API reference aimed
+at AI assistants.
 
 ## License
 
-MIT License. Built by [Pranav Garg](https://pranavgarg.in/).
+MIT. Built by [Pranav Garg](https://pranavgarg.in/).

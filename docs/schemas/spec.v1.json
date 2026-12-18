@@ -324,8 +324,21 @@
               "plot3d",
               "scatter3d",
               "surface3d",
-              "wireframe3d"
-            ]
+              "wireframe3d",
+              "fill",
+              "fill_between",
+              "stacked_bar_z",
+              "rug",
+              "imshow",
+              "broken_barh",
+              "axhline",
+              "axvline",
+              "axhspan",
+              "axvspan",
+              "text",
+              "annotate"
+            ],
+            "description": "Plot type. Every type also accepts the keyword options of the matching Ruby Axes method (e.g. `line` -> Axes#plot), so any Ruby chart round-trips via fig.to_spec."
           },
           "x": {
             "type": "array",
@@ -566,8 +579,21 @@
                     "plot3d",
                     "scatter3d",
                     "surface3d",
-                    "wireframe3d"
-                  ]
+                    "wireframe3d",
+                    "fill",
+                    "fill_between",
+                    "stacked_bar_z",
+                    "rug",
+                    "imshow",
+                    "broken_barh",
+                    "axhline",
+                    "axvline",
+                    "axhspan",
+                    "axvspan",
+                    "text",
+                    "annotate"
+                  ],
+                  "description": "Plot type. Every type also accepts the keyword options of the matching Ruby Axes method (e.g. `line` -> Axes#plot), so any Ruby chart round-trips via fig.to_spec."
                 },
                 "x": {
                   "type": "array",

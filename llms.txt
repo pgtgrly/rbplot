@@ -1,6 +1,6 @@
 # rbplot
 
-> Zero-dependency, agent-native, better-than-Matplotlib plotting library for Ruby & Rails (v0.3.0). Pure Ruby with zero C extensions and zero runtime gem dependencies (Ruby 3.1–3.4+). Ships 43+ plot types (2D, 3D, Sankey, Treemap, Cohort Retention, Bullet, Fan Chart, ML ROC/PR/Confusion Matrix, FacetGrid), 6 native backends (SVG with `:adaptive` dark/light CSS vars, PDF 1.4, 2x Retina PNG with Unicode `€£₹¥μσ±` vector glyphs, Chartability keyboard-navigable HTML with Table toggle & brush zoom, ANSI Braille Terminal, SceneGraph JSON), Channel-Based Grammar of Graphics with natural/calendar auto-sorting, pure-Ruby `ggrepel` 2D force-directed label repulsion, Mosaic-style client-side cross-filtering `Rbplot.dashboard`, `ruby_llm` v2 tool adapter, DuckDB/ActiveRecord direct bridging, and an official MCP Apps (SEP-1865 `ui://rbplot/viewer`) + MCP 2026-07-28 (`server/discover`) server.
+> Zero-dependency, agent-native plotting library for Ruby & Rails (v0.4.0). Pure Ruby, no C extensions, no runtime gem dependencies (Ruby 3.1+). 40+ plot types (2D, 3D, Sankey, treemap, cohort retention, bullet, fan chart, ROC/PR, confusion matrix, facets); 6 backends (SVG with an adaptive light/dark mode, PDF 1.4, 2x PNG, keyboard-navigable interactive HTML, Braille terminal, scene-graph JSON); a channel grammar with calendar-aware sorting; automatic LTTB downsampling and dense-scatter rasterization; lossless Chart Spec v1 JSON round-trip; IRuby display; Rails helpers and generator; an MCP server and `ruby_llm` tools.
 
 ## Links
 - [Live Interactive Gallery, Playground & Docs](https://pranavgarg.in/rbplot/)
@@ -29,7 +29,20 @@
   - `Rbplot.ruby_llm_tools` (`chat.with_tools(*Rbplot.ruby_llm_tools)` for `ruby_llm` v2.0)
   - `Rbplot.tool_definitions(format: :mcp | :openai | :anthropic | :gemini)`
 
-## Research-Backed SOTA Features (v0.3.0)
+## Chart Spec v1: one format for Ruby and JSON
+- `fig.to_spec` returns a JSON-safe Hash; `Rbplot.from_spec(spec)` rebuilds a pixel-identical figure. This holds for the object API, pyplot, `Rbplot.grammar`, `Rbplot.facet`, tidy rows with `hue:`, twin axes and shared axes.
+- A series is a plotting call: `type` names the Axes method (`line` = `plot`, `area`, `bar`, `scatter`, `hist`, `heatmap`, ...), positional arguments use stable names (`x`, `y`, `values`, `z`, `data` for tidy rows) and every other key is that method's keyword argument. Example: `{ "type": "scatter", "x": [1,2], "y": [3,4], "c": [0.1, 0.9], "cmap": "viridis", "rasterize": false }`.
+- `Rbplot.validate_spec(spec)` rejects unknown keys with did-you-mean suggestions.
+
+## Large data
+- Lines over 2,500 points are LTTB-downsampled (`downsample: false` to disable).
+- Scatter layers over 4,000 points are rasterized into one embedded image on SVG / HTML / PDF / PNG (`rasterize: true | false | :auto`). A 100k-point scatter SVG is ~20 KB.
+
+## Notebooks and Rails
+- IRuby/Jupyter: figures, grammar charts and dashboards display inline (interactive HTML + SVG + alt text). `Rbplot::Notebook.interactive = false` for static output.
+- `rails generate rbplot:install [--theme=adaptive]`: initializer (`Rbplot::Rails.default_theme`) and a Stimulus `rbplot-brush` controller that reloads a Turbo Frame with `xmin`/`xmax` after drag-to-zoom.
+
+## Features (v0.3.0+)
 - **Channel-Based Grammar of Graphics** (`Rbplot.grammar(data).mark(:bar).encode(x:, y:, color:, size:, label:, facet:, sort: :calendar, aggregate: :sum, yformatter: :currency)` and declarative `Rbplot.from_spec({ data:, mark:, encode: })`): eliminates LLM encoding-mismatch failures (arXiv:2610.01873).
 - **Natural / Calendar Category Sorting**: `Mon..Sun`, `Jan..Dec`, `Q1 2025..Q4 2026`, `Low..Critical`, `XS..XXL`, and natural numeric prefixes automatically sort semantically instead of alphabetically (`Fri, Mon, Sat...`).
 - **Strict Unknown-Key Rejection + `fig.resolved_spec`**: Unknown keys raise `Rbplot::SpecError` with Levenshtein `Did you mean...?` suggestions; `fig.resolved_spec` materializes all computed defaults (`xlim`, `ylim`, theme, formatters, scales).
@@ -42,7 +55,7 @@
 ## Themes
 `:impeccable` (default), `:adaptive` (auto light/dark CSS custom properties via `prefers-color-scheme` & `.dark`), `:rails`, `:dark`, `:matplotlib`, `:publication` (Okabe-Ito), `:minimal`.
 
-## 43+ Plot Types
+## 40+ Plot Types
 - **Executive & Flow**: `sankey`, `treemap`, `cohort_heatmap`, `bullet`, `waterfall`, `calendar_heatmap`, `funnel`, `Rbplot.sparkline`
 - **AI / ML & Observability**: `fan_chart`, `confusion_matrix`, `roc_curve`, `pr_curve`, `regplot`
 - **2D & Categorical**: `plot`, `step`, `area`/`fill_between`, `fill`, `scatter` (with `point_labels:` + `repel:`), `bar`, `barh`, `grouped_bar`, `stacked_bar`, `stacked_bar_z`, `stem`, `errorbar`, `candlestick`, `broken_barh`, `pie`

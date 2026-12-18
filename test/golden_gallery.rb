@@ -121,6 +121,13 @@ module GoldenGallery
       ax.scatter(xs, ys, s: 1.2, alpha: 0.25)
       fig
     },
+    "shared_y_with_legend" => lambda {
+      fig, (a, b) = Rbplot.subplots(1, 2, figsize: [6.4, 3.0], sharey: true)
+      a.plot([1, 2, 3, 4], [10, 14, 12, 18], label: "actual")
+      a.axhline(13, label: "target")
+      b.scatter([1, 2, 3, 4], [11, 9, 15, 17])
+      fig
+    },
     "subplots_shared" => lambda {
       fig, (a, b) = Rbplot.subplots(1, 2, figsize: [6.4, 3.0], sharey: true)
       a.title = "East"
