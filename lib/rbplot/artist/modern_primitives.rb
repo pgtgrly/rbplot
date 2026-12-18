@@ -569,7 +569,7 @@ module Rbplot
       private
 
       def normalize_metric(m)
-        actual = (m[:actual] || m["actual"]).to_f
+        actual = (m[:actual] || m["actual"] || m[:value] || m["value"]).to_f
         target = m[:target] || m["target"]
         target_f = target ? target.to_f : nil
         ranges = Array(m[:ranges] || m["ranges"]).map(&:to_f)

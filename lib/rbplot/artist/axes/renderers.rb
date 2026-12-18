@@ -488,6 +488,7 @@ module Rbplot
 
         left_vis = @spines[:left][:visible].nil? ? t.spines_visible[:left] : @spines[:left][:visible]
         renderer.with_group("rp-yaxis") do
+          y_stride = compute_ytick_label_stride(y_ticks, box[:height])
           y_ticks.each_with_index do |yv, i|
             next unless transform.yscale.valid_value?(yv)
 
@@ -497,7 +498,7 @@ module Rbplot
             if left_vis
               renderer.draw_line(x0 - t.tick_length, py, x0, py, stroke: t.spine_color, stroke_width: 0.9)
             end
-            next if @hide_yticklabels
+            next if @hide_yticklabels || (y_stride > 1 && (i % y_stride) != 0)
 
             lbl = (@custom_yticklabels && @custom_yticklabels[i]) || transform.format_y(yv)
             renderer.draw_text(x0 - t.tick_length - 4.0, py, lbl, color: t.axis_color, size: tick_sz,

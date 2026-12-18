@@ -42,7 +42,7 @@ module Rbplot
         xlabel ylabel zlabel xscale yscale xformatter yformatter
         xlim ylim zlim xtick_rotation direct_labels minor_ticks grid
         aspect view_init legend colorbar series hlines vlines hspans vspans annotations
-        twinx twiny
+        twinx twiny xticks yticks insets bounds fiscal_year_start fiscal_year_label
       ].freeze
 
       ALLOWED_TOP_KEYS = (ALLOWED_AXES_KEYS + %i[
@@ -107,7 +107,8 @@ module Rbplot
 
         axes_list = figure.subplots_list
         axes_specs = axes_list.map { |ax| export_axes(ax) }
-        if axes_specs.length == 1
+        figure_text = %i[title subtitle caption].any? { |k| spec.key?(k) }
+        if axes_specs.length == 1 && !figure_text
           spec.merge!(axes_specs.first)
         else
           gridspec = axes_list.first&.subplot_spec&.gridspec
@@ -236,6 +237,16 @@ module Rbplot
             "direct_labels" => { "type" => "boolean" },
             "grid" => { "type" => "boolean" },
             "legend" => { "type" => %w[boolean string object] },
+            "aspect" => { "type" => %w[string number], "description" => "\"equal\" for maps and geometry, or a y/x ratio." },
+            "xticks" => { "type" => "object", "description" => "Explicit tick positions and optional labels.", "properties" => { "values" => { "type" => "array" }, "labels" => { "type" => "array", "items" => { "type" => "string" } } }, "required" => ["values"] },
+            "yticks" => { "type" => "object", "description" => "Explicit tick positions and optional labels.", "properties" => { "values" => { "type" => "array" }, "labels" => { "type" => "array", "items" => { "type" => "string" } } }, "required" => ["values"] },
+            "fiscal_year_start" => { "type" => "integer", "minimum" => 1, "maximum" => 12, "description" => "First month of the fiscal year for date axes (4 = April)." },
+            "fiscal_year_label" => { "type" => "string", "enum" => %w[end start], "description" => "Name fiscal years by the calendar year they end (FY26) or start in." },
+            "insets" => {
+              "type" => "array",
+              "description" => "Inset axes: bounds [x, y, width, height] as fractions of the parent, plus any axes keys.",
+              "items" => { "type" => "object", "properties" => { "bounds" => { "type" => "array", "items" => { "type" => "number" }, "minItems" => 4, "maxItems" => 4 } }, "required" => ["bounds"] }
+            },
             "series" => {
               "type" => "array",
               "description" => "Series list for single-panel figures.",
@@ -418,7 +429,8 @@ module Rbplot
             diags << enum_diag("#{sp}.cmap", s[:cmap], VALID_COLORMAPS)
           end
 
-          if s[:color] && !Color.valid?(s[:color])
+          # A colour, or one per point/bar (bar, barh and scatter take lists).
+          if s[:color] && !(s[:color].is_a?(Array) ? s[:color].all? { |c| Color.valid?(c) } : Color.valid?(s[:color]))
             diags << { path: "#{sp}.color", message: "Invalid color #{s[:color].inspect}", suggestion: "Use hex like '#0f766e' or a named color" }
           end
         end
@@ -573,6 +585,17 @@ module Rbplot
         end
 
         (spec[:series] || []).each { |s| add_series(ax, s) }
+        ax.fiscal_year_start = spec[:fiscal_year_start].to_i if spec[:fiscal_year_start]
+        ax.fiscal_year_label = spec[:fiscal_year_label].to_sym if spec[:fiscal_year_label]
+        if spec[:xticks].is_a?(Hash)
+          ax.set_xticks(Array(spec[:xticks][:values]).map { |v| coerce_scalar(v) }, spec[:xticks][:labels])
+        end
+        ax.set_yticks(Array(spec[:yticks][:values]), spec[:yticks][:labels]) if spec[:yticks].is_a?(Hash)
+        Array(spec[:insets]).each do |ins|
+          next unless ins.is_a?(Hash) && ins[:bounds].is_a?(Array)
+
+          populate_axes(ax.inset_axes(ins[:bounds].map(&:to_f), projection: (ins[:projection] || :rectilinear).to_sym), ins)
+        end
         populate_axes(ax.twinx, spec[:twinx]) if spec[:twinx].is_a?(Hash)
         populate_axes(ax.twiny, spec[:twiny]) if spec[:twiny].is_a?(Hash)
 
@@ -774,10 +797,25 @@ module Rbplot
         end
         grid = ax.instance_variable_get(:@grid_override)
         h[:grid] = !!grid[:visible] if grid
+        h[:aspect] = Calls.json_value(ax.aspect) if ax.aspect
+        h[:fiscal_year_start] = ax.fiscal_year_start if ax.fiscal_year_start
+        h[:fiscal_year_label] = ax.fiscal_year_label.to_s if ax.fiscal_year_label
         h[:twinx] = export_axes(ax.twin_axes) if ax.twin_axes
         h[:twiny] = export_axes(ax.twin_x_axes) if ax.twin_x_axes
         recorded_notes = ax.annotations.select { |a| a.respond_to?(:source_call) && a.source_call }
         h[:series] = (ax.series + recorded_notes).filter_map { |s| export_series(s) }
+        %i[x y].each do |axis|
+          ticks = ax.explicit_ticks[axis]
+          next unless ticks
+
+          h[:"#{axis}ticks"] = { values: Calls.json_value(ticks[:values]), labels: ticks[:labels] }.compact
+        end
+        unless ax.insets.empty?
+          h[:insets] = ax.insets.map do |child|
+            { bounds: child.inset_bounds }.merge(export_axes(child))
+                                         .merge(child.projection == :rectilinear ? {} : { projection: child.projection.to_s })
+          end
+        end
         h
       end
 

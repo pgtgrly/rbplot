@@ -154,6 +154,8 @@ module Rbplot
       @invert_y
     end
 
+    attr_reader :aspect
+
     def set_aspect(aspect)
       @aspect = aspect
       self
@@ -221,7 +223,13 @@ module Rbplot
     end
     alias yscale= set_yscale
 
+    # Ticks set with set_xticks/set_yticks (not those plotting methods choose), as given.
+    def explicit_ticks
+      @explicit_ticks ||= {}
+    end
+
     def set_xticks(ticks, labels = nil, rotation: nil)
+      explicit_ticks[:x] = { values: Data.to_array(ticks), labels: labels && Data.to_array(labels).map(&:to_s) }
       @custom_xticks = Data.to_array(ticks).map { |t| Scale::DateTime.temporal?(t) ? Scale::DateTime.to_epoch(t) : t.to_f }
       @custom_xticklabels = labels ? Data.to_array(labels).map(&:to_s) : nil
       @xtick_rotation = rotation.to_f if rotation
@@ -229,6 +237,7 @@ module Rbplot
     end
 
     def set_yticks(ticks, labels = nil)
+      explicit_ticks[:y] = { values: Data.to_array(ticks), labels: labels && Data.to_array(labels).map(&:to_s) }
       @custom_yticks = Data.to_array(ticks).map(&:to_f)
       @custom_yticklabels = labels ? Data.to_array(labels).map(&:to_s) : nil
       self

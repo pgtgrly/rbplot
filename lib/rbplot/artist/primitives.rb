@@ -1153,7 +1153,7 @@ module Rbplot
       attr_reader :matrix, :nrows, :ncols, :cmap, :vmin, :vmax, :annotate, :fmt
 
       def initialize(matrix, cmap: :viridis, vmin: nil, vmax: nil,
-                     annotate: false, fmt: "%.2f", alpha: 1.0, zorder: 1)
+                     annotate: false, fmt: :auto, alpha: 1.0, zorder: 1)
         super(zorder: zorder, alpha: alpha)
         @matrix = Data.to_matrix(matrix)
         raise InvalidDataError, "Heatmap requires a non-empty 2D array" if @matrix.empty? || @matrix.first.empty?
@@ -1200,7 +1200,14 @@ module Rbplot
 
             if @annotate
               text_color = Color.accessible_text_on(fill)
-              label_str = @fmt ? format(@fmt, val) : Ticker.trim_float(val, 2)
+              label_str = if @fmt == :auto
+                            whole = @matrix.flatten.compact.all? { |v| v.to_f.finite? && v.to_f == v.to_f.round }
+                            whole ? val.round.to_s : format("%.2f", val)
+                          elsif @fmt
+                            format(@fmt, val)
+                          else
+                            Ticker.trim_float(val, 2)
+                          end
               font_sz = [[rw, rh].min * 0.28, 12.0].min.clamp(8.0, 12.0)
               renderer.draw_text(
                 rx + rw / 2.0, ry + rh / 2.0, label_str,

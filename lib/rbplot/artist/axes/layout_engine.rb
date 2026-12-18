@@ -151,6 +151,17 @@ module Rbplot
         (x_ticks.length.to_f / max_visible).ceil
       end
 
+      # Integer stride for y-tick labels so dense ones (a 60-row heatmap) never overlap vertically.
+      def compute_ytick_label_stride(y_ticks, plot_height)
+        return 1 if y_ticks.length <= 2
+
+        tick_sz = inset? ? [theme.tick_size * 0.82, 8.5].max : theme.tick_size
+        max_visible = [(plot_height / (tick_sz * 1.35)).floor, 2].max
+        return 1 if y_ticks.length <= max_visible
+
+        (y_ticks.length.to_f / max_visible).ceil
+      end
+
       def apply_aspect_ratio(box, xlim, ylim, aspect)
         ratio = aspect == :equal ? 1.0 : aspect.to_f
         return box if ratio <= 0 || !ratio.finite?

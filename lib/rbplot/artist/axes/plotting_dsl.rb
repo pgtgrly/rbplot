@@ -399,7 +399,7 @@ module Rbplot
 
       def heatmap(matrix, cmap: :viridis, vmin: nil, vmax: nil,
                   xticklabels: nil, yticklabels: nil,
-                  annotate: false, fmt: "%.2f", colorbar: true,
+                  annotate: false, fmt: :auto, colorbar: true,
                   colorbar_label: nil, alpha: 1.0, zorder: 1)
         artist = Artist::HeatmapSeries.new(
           matrix, cmap: cmap, vmin: vmin, vmax: vmax,
