@@ -113,6 +113,14 @@ module GoldenGallery
       ax.treemap({ "Compute" => 440, "Database" => 260, "Storage" => 155, "CDN" => 112, "Auth" => 42 })
       fig
     },
+    "dense_scatter_raster" => lambda {
+      fig, ax = Rbplot.subplots(figsize: SIZE)
+      ax.title = "8,000 points (auto-rasterized)"
+      xs = normals(8_000, 11, mu: 50, sigma: 15)
+      ys = normals(8_000, 12).each_with_index.map { |e, i| xs[i] * 0.6 + e * 8 }
+      ax.scatter(xs, ys, s: 1.2, alpha: 0.25)
+      fig
+    },
     "subplots_shared" => lambda {
       fig, (a, b) = Rbplot.subplots(1, 2, figsize: [6.4, 3.0], sharey: true)
       a.title = "East"

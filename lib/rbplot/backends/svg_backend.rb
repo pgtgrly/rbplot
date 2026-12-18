@@ -86,10 +86,11 @@ module Rbplot
       def end_figure
         attrs = [
           %(xmlns="http://www.w3.org/2000/svg"),
+          (@uses_xlink ? %(xmlns:xlink="http://www.w3.org/1999/xlink") : nil),
           %(id="#{@uid}"),
           %(viewBox="0 0 #{fmt(@width)} #{fmt(@height)}"),
           %(role="img")
-        ]
+        ].compact
         if @responsive
           attrs << %(style="width:100%;height:auto;max-width:#{fmt(@width)}px;display:block;")
         else
@@ -246,6 +247,17 @@ module Rbplot
         @defs << %(<linearGradient id="#{gid}" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#{esc(color)}" stop-opacity="#{fmt(top_alpha)}" /><stop offset="100%" stop-color="#{esc(color)}" stop-opacity="#{fmt(bottom_alpha)}" /></linearGradient>)
         pts_str = points.map { |x, y| "#{fmt(x)},#{fmt(y)}" }.join(" ")
         @elements << %(<polygon points="#{pts_str}" fill="url(##{gid})" />)
+      end
+
+      def supports_images?
+        true
+      end
+
+      def draw_image(x, y, width, height, canvas)
+        data = [canvas.to_png].pack("m0")
+        @elements << %(<image x="#{fmt(x)}" y="#{fmt(y)}" width="#{fmt(width)}" height="#{fmt(height)}" ) +
+                     %(preserveAspectRatio="none" xlink:href="data:image/png;base64,#{data}" />)
+        @uses_xlink = true
       end
 
       def draw_rect(x, y, width, height, fill:, stroke: nil, stroke_width: 0.0, alpha: 1.0, rx: 0.0, tooltip: nil)

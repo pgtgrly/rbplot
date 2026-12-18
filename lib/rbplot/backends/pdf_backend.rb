@@ -45,6 +45,7 @@ module Rbplot
         @height = height.to_f
         @ops = ["1 J 1 j"] # round line cap & join
         @gstates = {}
+        @images = []
 
         if background && background != "none" && background != "transparent"
           draw_rect(0.0, 0.0, @width, @height, fill: background, stroke: nil)
@@ -53,6 +54,26 @@ module Rbplot
 
       def end_figure
         @pdf = assemble_pdf
+      end
+
+      def supports_images?
+        true
+      end
+
+      # Embeds a Raster::Canvas as an RGB image XObject with a soft-mask alpha channel.
+      def draw_image(x, y, width, height, canvas)
+        rgba = canvas.to_rgba
+        n = canvas.width * canvas.height
+        rgb = String.new(capacity: n * 3, encoding: Encoding::BINARY)
+        alpha = String.new(capacity: n, encoding: Encoding::BINARY)
+        n.times do |i|
+          rgb << rgba.byteslice(i * 4, 3)
+          alpha << rgba.byteslice(i * 4 + 3, 1)
+        end
+        @images ||= []
+        name = "Im#{@images.length + 1}"
+        @images << { name: name, w: canvas.width, h: canvas.height, rgb: rgb, alpha: alpha }
+        @ops << "q #{f(width)} 0 0 #{f(height)} #{f(x)} #{f(py(y + height))} cm /#{name} Do Q"
       end
 
       def to_pdf
@@ -458,6 +479,11 @@ module Rbplot
         gs_res = gs_entries.each_with_index.map { |(_, name), i| "/#{name} #{11 + i} 0 R" }.join(" ")
         gs_dict = gs_entries.empty? ? "" : " /ExtGState << #{gs_res} >>"
 
+        images = @images || []
+        first_image_id = 11 + gs_entries.length
+        xobj_res = images.each_with_index.map { |img, i| "/#{img[:name]} #{first_image_id + i * 2} 0 R" }.join(" ")
+        gs_dict += " /XObject << #{xobj_res} >>" unless images.empty?
+
         # Object 3: Page
         objects << "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 #{f(@width)} #{f(@height)}] " \
                    "/Resources << /Font << #{font_res} >>#{gs_dict} >> /Contents 4 0 R >>"
@@ -474,6 +500,19 @@ module Rbplot
         # Objects 11..N: ExtGState transparency dictionaries
         gs_entries.each do |(fa, sa), _|
           objects << "<< /Type /ExtGState /ca #{f(fa)} /CA #{f(sa)} >>"
+        end
+
+        # Image XObjects, each followed by its DeviceGray soft mask
+        images.each_with_index do |img, i|
+          smask_id = first_image_id + i * 2 + 1
+          color = Zlib::Deflate.deflate(img[:rgb])
+          mask = Zlib::Deflate.deflate(img[:alpha])
+          objects << "<< /Type /XObject /Subtype /Image /Width #{img[:w]} /Height #{img[:h]} " \
+                     "/ColorSpace /DeviceRGB /BitsPerComponent 8 /SMask #{smask_id} 0 R " \
+                     "/Filter /FlateDecode /Length #{color.bytesize} >>\nstream\n".b + color + "\nendstream".b
+          objects << "<< /Type /XObject /Subtype /Image /Width #{img[:w]} /Height #{img[:h]} " \
+                     "/ColorSpace /DeviceGray /BitsPerComponent 8 " \
+                     "/Filter /FlateDecode /Length #{mask.bytesize} >>\nstream\n".b + mask + "\nendstream".b
         end
 
         buf = +"%PDF-1.4\n%\xE2\xE3\xCF\xD3\n".b

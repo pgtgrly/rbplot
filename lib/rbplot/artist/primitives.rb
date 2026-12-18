@@ -175,8 +175,9 @@ module Rbplot
       def initialize(x, y, color:, size: 5.0, marker: :solid_circle,
                      c: nil, cmap: :viridis, vmin: nil, vmax: nil,
                      edgecolor: nil, edgewidth: 0.7, alpha: 0.88, label: nil, zorder: 3, tooltips: true,
-                     point_labels: nil, repel: true, label_size: 9.5)
+                     point_labels: nil, repel: true, label_size: 9.5, rasterize: :auto)
         super(zorder: zorder, alpha: alpha, label: label)
+        @rasterize = rasterize
         @x = x
         @y = y
         @color = Color.resolve(color)
@@ -239,8 +240,24 @@ module Rbplot
         }]
       end
 
+      # Above this many points, :auto rasterizes the marker layer into one embedded image
+      # (on SVG, HTML, PDF and PNG). Keeps a 100k-point SVG at ~100 KB instead of ~11 MB.
+      RASTER_THRESHOLD = 4_000
+      RASTERIZABLE_MARKERS = %i[solid_circle dot solid_square].freeze
+
+      def rasterize?(renderer)
+        return false unless renderer.supports_images?
+
+        case @rasterize
+        when true then true
+        when :auto then @x.length > RASTER_THRESHOLD && RASTERIZABLE_MARKERS.include?(@marker)
+        else false
+        end
+      end
+
       def draw(renderer, transform)
         return unless @visible
+        return draw_rasterized(renderer, transform) if rasterize?(renderer)
 
         span = (@vmax - @vmin).abs < 1e-12 ? 1.0 : (@vmax - @vmin) if @cvalues
         @x.each_with_index do |xv, i|
@@ -274,6 +291,35 @@ module Rbplot
             tooltip: tip
           )
         end
+      end
+
+      private
+
+      def draw_rasterized(renderer, transform)
+        box = transform.plot_box
+        # Rasterizing costs points x marker area; drop to 1x when 2x would exceed ~6M pixel writes.
+        s = renderer.raster_scale.to_f
+        mean_r = @sizes.empty? ? 5.0 : @sizes.sum / @sizes.size
+        s = 1.0 if s > 1.0 && @x.length * (2 * mean_r * s + 2)**2 > 6_000_000
+        mono = @cvalues.nil? && @point_colors.nil? ? Color.hex_to_rgb(@color) : nil
+        canvas = Raster::Canvas.new((box[:width] * s).ceil, (box[:height] * s).ceil, mono: mono)
+        shape = %i[solid_square square].include?(@marker) ? :square : :disc
+        rgb_cache = {}
+        span = (@vmax - @vmin).abs < 1e-12 ? 1.0 : (@vmax - @vmin) if @cvalues
+
+        @x.each_with_index do |xv, i|
+          yv = @y[i]
+          next unless transform.valid_point?(xv, yv)
+
+          px, py = transform.data_to_px(xv, yv)
+          hex = @cvalues ? Color.colormap(@cmap, (@cvalues[i] - @vmin) / span) : point_color_at(i)
+          rgb = (rgb_cache[hex] ||= Color.hex_to_rgb(hex))
+          sz = @sizes[i] || @sizes.first || 5.0
+          sz = [sz * 0.45, 1.5].max if @marker == :dot
+          canvas.stamp((px - box[:x]) * s, (py - box[:y]) * s, sz * s, rgb, @alpha, shape: shape)
+        end
+
+        renderer.draw_image(box[:x], box[:y], canvas.width / s, canvas.height / s, canvas)
       end
     end
 

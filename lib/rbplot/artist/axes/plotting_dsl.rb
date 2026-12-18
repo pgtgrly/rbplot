@@ -97,7 +97,7 @@ module Rbplot
                   marker: :default, marker_type: :default,
                   edgecolor: nil, edgewidth: 0.7, alpha: 0.88,
                   label: nil, zorder: 3, tooltips: true,
-                  point_labels: nil, repel: true, label_size: 9.5)
+                  point_labels: nil, repel: true, label_size: 9.5, rasterize: :auto)
         if x && y && hue
           size_col = size.is_a?(Symbol) || size.is_a?(String) ? size : nil
           label_col = point_labels.is_a?(Symbol) || point_labels.is_a?(String) ? point_labels : nil
@@ -113,7 +113,8 @@ module Rbplot
                     marker: marker, marker_type: marker_type,
                     edgecolor: edgecolor, edgewidth: edgewidth, alpha: alpha,
                     label: group_label, zorder: zorder, tooltips: tooltips,
-                    point_labels: grp_labels, repel: repel, label_size: label_size)
+                    point_labels: grp_labels, repel: repel, label_size: label_size,
+                    rasterize: rasterize)
           end
         end
 
@@ -148,7 +149,8 @@ module Rbplot
           c: c, cmap: cmap, vmin: vmin, vmax: vmax,
           edgecolor: edgecolor, edgewidth: edgewidth, alpha: alpha,
           label: label, zorder: zorder, tooltips: tooltips,
-          point_labels: resolved_point_labels, repel: repel, label_size: label_size
+          point_labels: resolved_point_labels, repel: repel, label_size: label_size,
+          rasterize: rasterize
         )
         @series << artist
         artist

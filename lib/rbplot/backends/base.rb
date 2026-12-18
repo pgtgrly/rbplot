@@ -123,6 +123,22 @@ module Rbplot
         raise NotImplementedError
       end
 
+      # Whether #draw_image is available. Dense marker layers are rasterized into one
+      # image on backends that support it and drawn as vector marks elsewhere.
+      def supports_images?
+        false
+      end
+
+      # Pixels per logical unit at which images for this backend should be rasterized.
+      def raster_scale
+        2.0
+      end
+
+      # Draws a Raster::Canvas stretched over the logical box (x, y, width, height).
+      def draw_image(_x, _y, _width, _height, _canvas)
+        raise NotImplementedError
+      end
+
       def draw_wedge(_cx, _cy, _inner_r, _outer_r, _start_deg, _end_deg, fill:, stroke: nil, stroke_width: 1.0, alpha: 1.0, tooltip: nil)
         raise NotImplementedError
       end

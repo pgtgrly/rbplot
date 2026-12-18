@@ -18,6 +18,7 @@ module Rbplot
         begin_figure with_clip with_series with_legend_item register_plot_area
         register_interactive_points draw_line draw_polyline draw_polygon draw_area_gradient
         draw_rect draw_gradient_rect draw_circle draw_marker draw_wedge draw_arrow draw_text
+        supports_images? raster_scale draw_image
       ].freeze
 
       def initialize(figure)

@@ -42,3 +42,20 @@ end
 
 puts format("Output sizes -> SVG: %.1f KB | PDF: %.1f KB | PNG: %.1f KB",
             svg.bytesize / 1024.0, pdf.bytesize / 1024.0, png.bytesize / 1024.0)
+
+# Dense scatter: above 4,000 points the marker layer is rasterized into one
+# embedded image, so file size no longer grows with the point count.
+rng = Random.new(7)
+sx = Array.new(n) { rng.rand * 100.0 }
+sy = sx.map { |x| x * 0.5 + (rng.rand - 0.5) * 20.0 }
+scatter_svg = nil
+puts "\nBenchmarking a #{n}-point scatter (auto-rasterized marker layer):"
+Benchmark.bm(28) do |bm|
+  bm.report("SVG scatter (100k pts):") do
+    fig, ax = Rbplot.subplots(figsize: [8.0, 4.2])
+    ax.scatter(sx, sy, s: 1.5, alpha: 0.3)
+    scatter_svg = fig.to_svg
+  end
+end
+puts format("Scatter SVG size: %.1f KB", scatter_svg.bytesize / 1024.0)
+abort("scatter SVG unexpectedly large") if scatter_svg.bytesize > 500_000

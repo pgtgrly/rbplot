@@ -61,7 +61,7 @@ class TestDegenerateData < Minitest::Test
   }.freeze
 
   RENDERERS = {
-    svg: :to_svg, png: :to_png, pdf: :to_pdf, html: :to_html, terminal: :to_terminal
+    svg: :to_svg, png: :to_png, pdf: :to_pdf, html: :to_interactive_html, terminal: :to_terminal
   }.freeze
 
   PLOTS.each do |plot_name, builder|

@@ -173,6 +173,37 @@ module Rbplot
                         dasharray: scale_dasharray(dasharray), alpha: alpha.to_f)
       end
 
+      def supports_images?
+        true
+      end
+
+      def raster_scale
+        @svg_delegate ? 2.0 : @scale
+      end
+
+      # Composites a Raster::Canvas (straight RGBA) over the target box.
+      def draw_image(x, y, width, height, canvas)
+        return @svg_delegate.draw_image(x, y, width, height, canvas) if @svg_delegate
+
+        x0 = (x.to_f * @scale).round
+        y0 = (y.to_f * @scale).round
+        tw = [(width.to_f * @scale).round, 1].max
+        th = [(height.to_f * @scale).round, 1].max
+        src = canvas.to_rgba
+        sw = canvas.width
+        sh = canvas.height
+        th.times do |ty|
+          sy = ty * sh / th
+          tw.times do |tx|
+            si = (sy * sw + tx * sw / tw) * 4
+            a = src.getbyte(si + 3)
+            next if a.zero?
+
+            blend_pixel(x0 + tx, y0 + ty, [src.getbyte(si), src.getbyte(si + 1), src.getbyte(si + 2)], a / 255.0)
+          end
+        end
+      end
+
       def draw_marker(x, y, shape:, size:, color:, edgecolor: nil, edgewidth: 0.7, alpha: 1.0, tooltip: nil)
         return @svg_delegate.draw_marker(x, y, shape: shape, size: size, color: color, edgecolor: edgecolor, edgewidth: edgewidth, alpha: alpha, tooltip: tooltip) if @svg_delegate
 
