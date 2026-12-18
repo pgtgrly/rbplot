@@ -75,6 +75,7 @@ module Rbplot
         end
         fig.instance_variable_get(:@sharey_groups) << populated.flatten
       end
+      fig.instance_variable_set(:@share_config, { sharex: (sharex ? :all : false), sharey: (sharey ? :all : false) })
 
       fig
     end

@@ -138,6 +138,9 @@ module Rbplot
     # Base class for all drawable elements in the scene graph.
     class Base
       attr_accessor :zorder, :visible, :alpha, :label, :clip_on
+      # The Axes call that created this artist ({ method:, args:, kwargs: }), or :replayed
+      # when an earlier artist's call recreates it. Used for lossless Chart Spec export.
+      attr_accessor :source_call
 
       def initialize(zorder: 2, visible: true, alpha: 1.0, label: nil, clip_on: true)
         @zorder = zorder

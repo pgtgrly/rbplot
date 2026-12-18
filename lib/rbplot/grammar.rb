@@ -81,6 +81,11 @@ module Rbplot
       fig
     end
 
+    # The compiled chart as a Chart Spec v1 Hash (lossless; replay with Rbplot.from_spec).
+    def to_spec
+      to_figure.to_spec
+    end
+
     def to_svg
       to_figure.to_svg
     end

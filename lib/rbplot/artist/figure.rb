@@ -85,7 +85,11 @@ module Rbplot
       [fig, result]
     end
 
+    # { sharex:, sharey: } as last passed to configure_shared_axes!, for spec export.
+    attr_reader :share_config
+
     def configure_shared_axes!(grid, sharex: false, sharey: false)
+      @share_config = { sharex: sharex, sharey: sharey }
       nrows = grid.length
       ncols = grid.first&.length || 0
 

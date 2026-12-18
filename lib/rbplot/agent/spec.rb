@@ -8,6 +8,7 @@ require_relative "../errors"
 require_relative "../grammar"
 require_relative "../theme"
 require_relative "critique"
+require_relative "calls"
 
 module Rbplot
   module Agent
@@ -41,11 +42,12 @@ module Rbplot
         xlabel ylabel zlabel xscale yscale xformatter yformatter
         xlim ylim zlim xtick_rotation direct_labels minor_ticks grid
         aspect view_init legend colorbar series hlines vlines hspans vspans annotations
+        twinx twiny
       ].freeze
 
       ALLOWED_TOP_KEYS = (ALLOWED_AXES_KEYS + %i[
         schema width height figsize theme facecolor responsive suptitle
-        nrows ncols sharex sharey auto_fix axes
+        nrows ncols wspace hspace sharex sharey auto_fix axes
         data mark mark_opts encode
       ]).uniq.freeze
 
@@ -64,7 +66,7 @@ module Rbplot
         x y color hue size label facet col_wrap sort aggregate xformatter yformatter direct_labels
       ].freeze
 
-      ISO_DATE_RE = /\A\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:?\d{2})?)?\z/.freeze
+      ISO_DATE_RE = /\A\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?\z/.freeze
 
       module_function
 
@@ -103,10 +105,29 @@ module Rbplot
         spec[:subtitle] = figure.fig_subtitle if figure.fig_subtitle && !figure.fig_subtitle.empty?
         spec[:caption] = figure.caption if figure.caption && !figure.caption.empty?
 
-        axes_specs = figure.axes.map { |ax| export_axes(ax) }
+        axes_list = figure.subplots_list
+        axes_specs = axes_list.map { |ax| export_axes(ax) }
         if axes_specs.length == 1
           spec.merge!(axes_specs.first)
         else
+          gridspec = axes_list.first&.subplot_spec&.gridspec
+          if gridspec
+            spec[:nrows] = gridspec.nrows
+            spec[:ncols] = gridspec.ncols
+            spec[:wspace] = gridspec.wspace
+            spec[:hspace] = gridspec.hspace
+            axes_list.each_with_index do |ax, i|
+              ss = ax.subplot_spec
+              axes_specs[i] = { row: ss.row_range.begin, col: ss.col_range.begin }
+                              .merge(ss.row_range.size > 1 ? { rowspan: ss.row_range.size } : {})
+                              .merge(ss.col_range.size > 1 ? { colspan: ss.col_range.size } : {})
+                              .merge(axes_specs[i])
+            end
+          end
+          if (share = figure.share_config)
+            spec[:sharex] = Calls.json_value(share[:sharex]) if share[:sharex]
+            spec[:sharey] = Calls.json_value(share[:sharey]) if share[:sharey]
+          end
           spec[:axes] = axes_specs
         end
         spec
@@ -257,7 +278,11 @@ module Rbplot
           "type" => "object",
           "required" => ["type"],
           "properties" => {
-            "type" => { "type" => "string", "enum" => PLOT_TYPES },
+            "type" => {
+              "type" => "string", "enum" => all_types,
+              "description" => "Plot type. Every type also accepts the keyword options of the matching Ruby " \
+                               "Axes method (e.g. `line` -> Axes#plot), so any Ruby chart round-trips via fig.to_spec."
+            },
             "x" => { "type" => "array", "description" => "X values (numbers, category labels, or ISO-8601 date strings)." },
             "y" => { "type" => "array", "description" => "Y numeric values." },
             "z" => { "type" => "array", "description" => "Z values or 2D matrix for heatmap/contour/surface3d." },
@@ -380,13 +405,13 @@ module Rbplot
             next
           end
 
-          check_unknown_keys(s, ALLOWED_SERIES_KEYS, sp, diags)
-
           t = s[:type]&.to_s
+          check_unknown_keys(s, (ALLOWED_SERIES_KEYS + Calls.allowed_keys(t) + [:fmt]).uniq, sp, diags)
+
           if t.nil? || t.empty?
             diags << { path: "#{sp}.type", message: "Missing required `type`", suggestion: "Choose one of: #{PLOT_TYPES.first(10).join(', ')}, ..." }
-          elsif !PLOT_TYPES.include?(t)
-            diags << enum_diag("#{sp}.type", t, PLOT_TYPES)
+          elsif !all_types.include?(t)
+            diags << enum_diag("#{sp}.type", t, all_types)
           end
 
           if s[:cmap] && !VALID_COLORMAPS.include?(s[:cmap].to_s)
@@ -397,6 +422,11 @@ module Rbplot
             diags << { path: "#{sp}.color", message: "Invalid color #{s[:color].inspect}", suggestion: "Use hex like '#0f766e' or a named color" }
           end
         end
+      end
+
+      # Legacy spec types plus every type the Ruby plotting API can record.
+      def all_types
+        (PLOT_TYPES + Calls::METHODS.keys).uniq
       end
 
       def check_unknown_keys(hash, allowed, path, diags)
@@ -466,7 +496,7 @@ module Rbplot
             nrows = (spec[:axes].length.to_f / ncols).ceil
           end
 
-          gs = fig.add_gridspec(nrows, ncols)
+          gs = fig.add_gridspec(nrows, ncols, **compact_opts(wspace: spec[:wspace], hspace: spec[:hspace]))
           grid = Array.new(nrows) { Array.new(ncols) }
 
           spec[:axes].each_with_index do |ax_spec, idx|
@@ -543,6 +573,8 @@ module Rbplot
         end
 
         (spec[:series] || []).each { |s| add_series(ax, s) }
+        populate_axes(ax.twinx, spec[:twinx]) if spec[:twinx].is_a?(Hash)
+        populate_axes(ax.twiny, spec[:twiny]) if spec[:twiny].is_a?(Hash)
 
         Array(spec[:hlines]).each do |h|
           ax.axhline(h[:y], color: h[:color], linestyle: h[:linestyle] || :dashed, label: h[:label])
@@ -568,6 +600,11 @@ module Rbplot
       end
 
       def add_series(ax, s)
+        if (plan = Calls.replay_plan(s))
+          method, args, kwargs = plan
+          return ax.public_send(method, *args, **kwargs)
+        end
+
         type = s[:type].to_s
         common = compact_opts(
           label: s[:label],
@@ -724,11 +761,29 @@ module Rbplot
         h[:ylim] = ax.ylim if ax.ylim
         h[:direct_labels] = true if ax.direct_labels
         h[:xtick_rotation] = ax.xtick_rotation if ax.xtick_rotation.abs > 0.1
-        h[:series] = ax.series.filter_map { |s| export_series(s) }
+        %i[xscale yscale].each do |k|
+          name = ax.public_send(k).class.name.split("::").last.downcase
+          h[k] = name unless name == "linear"
+        end
+        h[:xformatter] = ax.xformatter.to_s if ax.xformatter.is_a?(Symbol)
+        h[:yformatter] = ax.yformatter.to_s if ax.yformatter.is_a?(Symbol)
+        h[:minor_ticks] = true if ax.minorticks?
+        legend = ax.instance_variable_get(:@legend_config)
+        if legend
+          h[:legend] = { visible: legend[:visible], loc: legend[:loc].to_s, title: legend[:title], frame: legend[:frame] }.compact
+        end
+        grid = ax.instance_variable_get(:@grid_override)
+        h[:grid] = !!grid[:visible] if grid
+        h[:twinx] = export_axes(ax.twin_axes) if ax.twin_axes
+        h[:twiny] = export_axes(ax.twin_x_axes) if ax.twin_x_axes
+        recorded_notes = ax.annotations.select { |a| a.respond_to?(:source_call) && a.source_call }
+        h[:series] = (ax.series + recorded_notes).filter_map { |s| export_series(s) }
         h
       end
 
       def export_series(s)
+        return nil if s.respond_to?(:source_call) && s.source_call == :replayed
+        return Calls.to_series(s.source_call) if s.respond_to?(:source_call) && s.source_call.is_a?(Hash)
         return s.to_spec if s.respond_to?(:to_spec)
 
         case s

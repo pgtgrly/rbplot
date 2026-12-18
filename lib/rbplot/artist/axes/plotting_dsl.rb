@@ -99,7 +99,7 @@ module Rbplot
                   label: nil, zorder: 3, tooltips: true,
                   point_labels: nil, repel: true, label_size: 9.5, rasterize: :auto)
         if x && y && hue
-          size_col = size.is_a?(Symbol) || size.is_a?(String) ? size : nil
+          size_col = (size.is_a?(Symbol) && size != :default) || size.is_a?(String) ? size : nil
           label_col = point_labels.is_a?(Symbol) || point_labels.is_a?(String) ? point_labels : nil
           rows = label_col ? Data.to_rows(x_or_y) : nil
           return Data.group_by_hue(x_or_y, x: x, y: y, hue: hue, size: size_col).map do |group_label, cols|
@@ -118,7 +118,7 @@ module Rbplot
           end
         end
 
-        if x && y && (size.is_a?(Symbol) || size.is_a?(String))
+        if x && y && ((size.is_a?(Symbol) && size != :default) || size.is_a?(String))
           size_vals = Data.extract_columns(x_or_y, size)[size]
           size = normalize_bubble_column(size_vals)
         end
