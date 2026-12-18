@@ -241,6 +241,7 @@ module Rbplot
       candlestick candlestick! errorbar heatmap imshow pie
       contour contourf hexbin quiver streamplot ridgeline stem regplot broken_barh ecdf
       waterfall calendar_heatmap funnel
+      sankey treemap cohort_heatmap bullet fan_chart confusion_matrix roc_curve pr_curve
       plot3d scatter3d plot_surface plot_wireframe
       axhline axvline axhspan axvspan text annotate
     ].each do |meth|
@@ -324,17 +325,18 @@ module Rbplot
       backend_instance.to_pdf
     end
 
-    # Zero-dependency pure-Ruby RGBA PNG binary string (or native SVG rasterizer if `native: true`).
-    def to_png(native: :auto)
+    # Zero-dependency pure-Ruby RGBA PNG binary string (supports `scale: 2` for Retina HiDPI).
+    def to_png(native: :auto, scale: 1)
       backend_instance = Backends.build(:png, self)
       backend_instance.native = native if backend_instance.respond_to?(:native=)
+      backend_instance.scale = scale.to_f if backend_instance.respond_to?(:scale=)
       render_to(backend_instance)
       backend_instance.to_png
     end
 
     # Base64 PNG data URI — works universally in Gmail, Outlook, Apple Mail, Slack, and `<img src>`.
-    def to_png_data_uri(native: :auto)
-      "data:image/png;base64,#{[to_png(native: native)].pack('m0')}"
+    def to_png_data_uri(native: :auto, scale: 1)
+      "data:image/png;base64,#{[to_png(native: native, scale: scale)].pack('m0')}"
     end
 
     # Base64 SVG data URI suitable for `<img src="...">` in modern browsers.
@@ -393,6 +395,20 @@ module Rbplot
 
     def to_spec_json(pretty: false)
       pretty ? JSON.pretty_generate(to_spec) : JSON.generate(to_spec)
+    end
+
+    def theme=(new_theme)
+      @theme = Theme.resolve(new_theme)
+    end
+
+    # Surgical declarative patching (`fig.patch([{ op: :set_theme, theme: :dark }, ...])`).
+    def patch(ops)
+      Agent::Patch.apply(self, ops)
+    end
+
+    # Editorial auto-storytelling: annotates peaks, anomalies, and CUSUM changepoints automatically.
+    def annotate_insights!(**opts)
+      Agent::Patch.annotate_insights!(self, **opts)
     end
 
     # Deterministic structural (and optional pixel-level) visual diff against another Figure.

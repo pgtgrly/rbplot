@@ -725,6 +725,171 @@ module Rbplot
         artist
       end
 
+      # --- Modern Better-Than-Matplotlib Plots (SaaS, Executive & AI/ML Diagnostics) ---
+
+      def sankey(flows, colors: nil, node_width: 16.0, node_pad: 14.0,
+                 ribbon_alpha: 0.36, show_values: true, zorder: 2)
+        artist = Artist::SankeySeries.new(
+          flows, colors: colors, node_width: node_width, node_pad: node_pad,
+          ribbon_alpha: ribbon_alpha, show_values: show_values, zorder: zorder
+        )
+        @series << artist
+        artist
+      end
+
+      def treemap(data, colors: nil, cmap: nil, pad: 3.0, rx: 4.0, show_values: true, zorder: 2)
+        artist = Artist::TreemapSeries.new(
+          data, colors: colors, cmap: cmap, pad: pad, rx: rx, show_values: show_values, zorder: zorder
+        )
+        @series << artist
+        artist
+      end
+
+      def cohort_heatmap(cohorts, period_prefix: "M", cmap: :blues, suffix: "%", zorder: 2)
+        artist = Artist::CohortHeatmapSeries.new(
+          cohorts, period_prefix: period_prefix, cmap: cmap, suffix: suffix, zorder: zorder
+        )
+        @series << artist
+        artist
+      end
+
+      def bullet(metrics, color: nil, target_color: nil, zorder: 2)
+        artist = Artist::BulletSeries.new(metrics, color: color, target_color: target_color, zorder: zorder)
+        @series << artist
+        artist
+      end
+
+      def fan_chart(x_vals, p50:, p10: nil, p25: nil, p75: nil, p90: nil, p99: nil,
+                    bands: nil, color: :default, smooth: true, label: "p50 Median", zorder: 3)
+        norm = Data.normalize_xy(x_vals, p50)
+        apply_data_axis_hints!(norm) unless polar?
+        resolved_color = (color == :default || color.nil?) ? next_color : color
+
+        built_bands = []
+        if bands
+          bands.each do |b|
+            built_bands << {
+              low: b[:low].map(&:to_f), high: b[:high].map(&:to_f),
+              alpha: b[:alpha] || 0.18, label: b[:label]
+            }
+          end
+        else
+          built_bands << { low: p10.map(&:to_f), high: p90.map(&:to_f), alpha: 0.14, label: "p10–p90" } if p10 && p90
+          built_bands << { low: p25.map(&:to_f), high: p75.map(&:to_f), alpha: 0.28, label: "p25–p75" } if p25 && p75
+        end
+
+        artist = Artist::FanChartSeries.new(
+          norm[:x], p50: norm[:y], bands: built_bands, p99: p99,
+          color: resolved_color, smooth: smooth, label: label, zorder: zorder
+        )
+        @series << artist
+        artist
+      end
+
+      # ML Confusion Matrix with optional row-normalization and accuracy summary.
+      def confusion_matrix(matrix, labels: nil, normalize: false, cmap: :blues, colorbar: true)
+        rows = matrix.map { |r| r.map(&:to_f) }
+        n = rows.length
+        lbls = labels ? labels.map(&:to_s) : (0...n).map { |i| "Class #{i}" }
+        display_mat = if normalize
+                        rows.map do |r|
+                          s = r.sum
+                          s > 0 ? r.map { |v| (v / s * 100.0).round(1) } : r
+                        end
+                      else
+                        rows
+                      end
+        fmt = normalize ? "%.1f%%" : "%.0f"
+        artist = heatmap(display_mat, cmap: cmap, xticklabels: lbls, yticklabels: lbls,
+                                      annotate: true, fmt: fmt, colorbar: colorbar,
+                                      colorbar_label: normalize ? "Recall (%)" : "Count")
+        @xlabel ||= "Predicted"
+        @ylabel ||= "Actual"
+        total = rows.flatten.sum
+        if total > 0 && @subtitle.nil?
+          correct = (0...n).sum { |i| rows[i][i].to_f }
+          @subtitle = format("Accuracy: %.1f%% (n = %d)", correct / total * 100.0, total.round)
+        end
+        artist
+      end
+
+      # Exact ROC Curve + Trapezoidal AUC with shaded fill and chance baseline.
+      def roc_curve(y_true, y_score, label: nil, color: :default, fill: true, show_baseline: true)
+        yt = y_true.map { |v| v.to_f > 0 ? 1 : 0 }
+        ys = y_score.map(&:to_f)
+        pos = yt.count(1).to_f
+        neg = yt.count(0).to_f
+        raise InvalidDataError, "roc_curve requires both positive and negative labels" if pos.zero? || neg.zero?
+
+        ordered = ys.zip(yt).sort_by { |s, _| -s }
+        fpr = [0.0]
+        tpr = [0.0]
+        tp = 0.0
+        fp = 0.0
+        ordered.each_with_index do |(sc, lbl), i|
+          lbl == 1 ? tp += 1.0 : fp += 1.0
+          next if i + 1 < ordered.length && ordered[i + 1][0] == sc
+
+          fpr << (fp / neg)
+          tpr << (tp / pos)
+        end
+        fpr << 1.0 unless fpr.last == 1.0
+        tpr << 1.0 unless tpr.last == 1.0
+
+        auc = fpr.each_cons(2).zip(tpr.each_cons(2)).sum { |(x0, x1), (y0, y1)| (x1 - x0) * (y0 + y1) / 2.0 }
+        resolved_color = (color == :default || color.nil?) ? next_color : color
+        lbl = label ? format("%s (AUC = %.3f)", label, auc) : format("ROC (AUC = %.3f)", auc)
+
+        if show_baseline && @series.none? { |s| s.label == "Random (0.500)" }
+          plot([0.0, 1.0], [0.0, 1.0], linestyle: :dashed, color: "#94a3b8", linewidth: 1.2, label: "Random (0.500)")
+        end
+        artist = if fill
+                   area(fpr, tpr, 0.0, color: resolved_color, linewidth: 2.3, label: lbl, gradient: :auto)
+                 else
+                   plot(fpr, tpr, color: resolved_color, linewidth: 2.3, label: lbl)
+                 end
+        set_xlim(0.0, 1.0)
+        set_ylim(0.0, 1.02)
+        @xlabel ||= "False Positive Rate"
+        @ylabel ||= "True Positive Rate"
+        artist
+      end
+
+      # Exact Precision-Recall Curve + Average Precision (AP).
+      def pr_curve(y_true, y_score, label: nil, color: :default, fill: true)
+        yt = y_true.map { |v| v.to_f > 0 ? 1 : 0 }
+        ys = y_score.map(&:to_f)
+        pos = yt.count(1).to_f
+        raise InvalidDataError, "pr_curve requires positive labels" if pos.zero?
+
+        ordered = ys.zip(yt).sort_by { |s, _| -s }
+        rec = [0.0]
+        prec = [1.0]
+        tp = 0.0
+        fp = 0.0
+        ordered.each_with_index do |(sc, lbl), i|
+          lbl == 1 ? tp += 1.0 : fp += 1.0
+          next if i + 1 < ordered.length && ordered[i + 1][0] == sc
+
+          rec << (tp / pos)
+          prec << (tp / (tp + fp))
+        end
+
+        ap = rec.each_cons(2).zip(prec.each_cons(2)).sum { |(r0, r1), (_, p1)| (r1 - r0) * p1 }
+        resolved_color = (color == :default || color.nil?) ? next_color : color
+        lbl = label ? format("%s (AP = %.3f)", label, ap) : format("PR (AP = %.3f)", ap)
+        artist = if fill
+                   area(rec, prec, 0.0, color: resolved_color, linewidth: 2.3, label: lbl, gradient: :auto)
+                 else
+                   plot(rec, prec, color: resolved_color, linewidth: 2.3, label: lbl)
+                 end
+        set_xlim(0.0, 1.0)
+        set_ylim(0.0, 1.02)
+        @xlabel ||= "Recall"
+        @ylabel ||= "Precision"
+        artist
+      end
+
       # --- Reference Lines, Spans & Annotations ---
 
       def axhline(y_val, color: "#64748b", linewidth: 1.3, linestyle: :dashed, alpha: 0.85, label: nil)

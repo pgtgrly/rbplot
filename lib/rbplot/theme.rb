@@ -241,8 +241,13 @@ module Rbplot
         grid_visible: false,
         spines_visible: { top: false, right: false, bottom: true, left: false },
         legend_facecolor: "#ffffff"
-      )
+      ),
+      # Adaptive theme: renders Impeccable Light hex values for PNG/PDF and emits CSS custom properties
+      # inside SVG that switch automatically to Obsidian Dark under `prefers-color-scheme: dark` or `.dark`.
+      adaptive: IMPECCABLE_CONFIG
     }.freeze
+
+    BUILT_IN = BUILTINS
 
     def self.resolve(theme)
       return theme if theme.is_a?(Theme)
@@ -262,6 +267,10 @@ module Rbplot
         val = val.dup if val.is_a?(Hash) || val.is_a?(Array)
         instance_variable_set(:"@#{attr}", val)
       end
+    end
+
+    def adaptive?
+      @name == :adaptive
     end
 
     def with(**overrides)

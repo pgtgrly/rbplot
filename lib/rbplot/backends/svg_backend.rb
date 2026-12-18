@@ -22,7 +22,27 @@ module Rbplot
       }.freeze
       XML_ESCAPE_RE = /[&<>"']/.freeze
 
-      attr_reader :uid, :plot_areas
+      attr_reader :uid, :plot_areas, :interactive_points
+
+      ADAPTIVE_COLOR_MAP = {
+        "#faf9f6" => ["--rbp-bg", "#faf9f6", "#111318"],
+        "#18181b" => ["--rbp-title", "#18181b", "#f9fafb"],
+        "#27272a" => ["--rbp-ink", "#27272a", "#e5e7eb"],
+        "#52525b" => ["--rbp-muted", "#52525b", "#9ca3af"],
+        "#a1a1aa" => ["--rbp-spine", "#a1a1aa", "#3f4451"],
+        "#71717a" => ["--rbp-zero", "#71717a", "#6b7280"],
+        "#e4e2dc" => ["--rbp-grid", "#e4e2dc", "#262b36"],
+        "#eeece6" => ["--rbp-mgrid", "#eeece6", "#1f242e"],
+        "#d4d4d8" => ["--rbp-legborder", "#d4d4d8", "#374151"],
+        "#0f766e" => ["--rbp-c0", "#0f766e", "#2dd4bf"],
+        "#c2410c" => ["--rbp-c1", "#c2410c", "#fb923c"],
+        "#1d4ed8" => ["--rbp-c2", "#1d4ed8", "#60a5fa"],
+        "#b45309" => ["--rbp-c3", "#b45309", "#fbbf24"],
+        "#7e22ce" => ["--rbp-c4", "#7e22ce", "#c084fc"],
+        "#15803d" => ["--rbp-c5", "#15803d", "#4ade80"],
+        "#be123c" => ["--rbp-c6", "#be123c", "#fb7185"],
+        "#475569" => ["--rbp-c7", "#475569", "#94a3b8"]
+      }.freeze
 
       def initialize(figure)
         super
@@ -31,6 +51,7 @@ module Rbplot
         @defs = []
         @elements = []
         @plot_areas = []
+        @interactive_points = []
         @svg = nil
       end
 
@@ -44,10 +65,22 @@ module Rbplot
         @defs = []
         @elements = []
         @plot_areas = []
+        @interactive_points = []
 
         if @background && @background != "none" && @background != "transparent"
           @elements << %(<rect x="0" y="0" width="#{fmt(@width)}" height="#{fmt(@height)}" fill="#{esc(@background)}" />)
         end
+      end
+
+      def register_interactive_points(series_id:, label:, color:, points:)
+        return if points.nil? || points.empty?
+
+        @interactive_points << {
+          id: series_id.to_s,
+          label: (label || series_id).to_s,
+          color: color.to_s,
+          points: points
+        }
       end
 
       def end_figure
@@ -64,18 +97,44 @@ module Rbplot
           attrs << %(height="#{fmt(@height)}")
         end
 
+        defs_out = @defs
+        els_out = @elements
+        style_block = nil
+
+        if figure&.theme&.adaptive?
+          style_block = build_adaptive_style_block
+          defs_out = @defs.map { |d| apply_adaptive_vars(d) }
+          els_out = @elements.map { |e| apply_adaptive_vars(e) }
+        end
+
         out = []
         out << "<svg #{attrs.join(' ')}>"
         out << "  <title>#{esc(MathText.to_unicode(@accessible_title))}</title>" if @accessible_title && !@accessible_title.empty?
         out << "  <desc>#{esc(MathText.to_unicode(@accessible_desc))}</desc>" if @accessible_desc && !@accessible_desc.empty?
-        unless @defs.empty?
+        out << "  #{style_block}" if style_block
+        unless defs_out.empty?
           out << "  <defs>"
-          @defs.each { |d| out << "    #{d}" }
+          defs_out.each { |d| out << "    #{d}" }
           out << "  </defs>"
         end
-        @elements.each { |el| out << "  #{el}" }
+        els_out.each { |el| out << "  #{el}" }
         out << "</svg>"
         @svg = out.join("\n")
+      end
+
+      def build_adaptive_style_block
+        light_vars = ADAPTIVE_COLOR_MAP.values.map { |var, light, _| "#{var}:#{light};" }.join
+        dark_vars = ADAPTIVE_COLOR_MAP.values.map { |var, _, dark| "#{var}:#{dark};" }.join
+        %(<style>##{@uid}{#{light_vars}}@media(prefers-color-scheme:dark){##{@uid}{#{dark_vars}}}.dark ##{@uid},[data-theme="dark"] ##{@uid}{#{dark_vars}}.light ##{@uid},[data-theme="light"] ##{@uid}{#{light_vars}}</style>)
+      end
+
+      def apply_adaptive_vars(fragment)
+        fragment.gsub(/(fill|stroke|stop-color)="(#[0-9a-fA-F]{6})"/) do
+          attr = Regexp.last_match(1)
+          hex = Regexp.last_match(2).downcase
+          entry = ADAPTIVE_COLOR_MAP[hex]
+          entry ? %(#{attr}="var(#{entry[0]}, #{entry[1]})") : %(#{attr}="#{hex}")
+        end
       end
 
       def to_svg

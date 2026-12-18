@@ -7,7 +7,6 @@
 # Run: ruby examples/build_docs.rb [target_html_path]
 
 $LOAD_PATH.unshift(File.expand_path("../lib", __dir__))
-require "base64"
 require "date"
 require "fileutils"
 require "rbplot"
@@ -165,21 +164,99 @@ anim = Rbplot.animate(frames: 0...10, fps: 7, width: 480, height: 260, theme: :i
 end
 anim_svg = anim.to_svg
 anim_gif = anim.to_gif
-anim_gif_b64 = Base64.strict_encode64(anim_gif)
+anim_gif_b64 = [anim_gif].pack("m0")
 
-# 8. Multi-backend proof (same Figure -> VectorFont PNG, PDF 1.4, Braille Terminal)
+# 8. Multi-backend proof (same Figure -> 2x Retina VectorFont PNG, PDF 1.4, Braille Terminal)
 proof_fig = build_mrr.call(:impeccable)
-png_bin = proof_fig.to_png(native: false)
+png_bin = proof_fig.to_png(native: false, scale: 2)
 pdf_bin = proof_fig.to_pdf
-proof_png_uri = "data:image/png;base64,#{Base64.strict_encode64(png_bin)}"
-proof_pdf_b64 = Base64.strict_encode64(pdf_bin)
+proof_png_uri = "data:image/png;base64,#{[png_bin].pack('m0')}"
+proof_pdf_b64 = [pdf_bin].pack("m0")
 proof_term = esc_html(proof_fig.to_terminal(cols: 74, rows: 19, color: false))
 
-# 9. Agent-Native SOTA Proof: live zero-vision-token critique + statistical description
+# 9. Agent-Native SOTA Proof: live zero-vision-token critique + statistical description + Auto-Storytelling
 agent_audit = proof_fig.critique
 agent_desc = proof_fig.describe
 agent_audit_md = esc_html(agent_audit.to_markdown)
 agent_desc_alt = esc_html(agent_desc.alt_text)
+
+fig_story, ax_stry = Rbplot.subplots(figsize: [7.8, 4.1], theme: :impeccable)
+ax_stry.title = "Auto-Storytelling: CUSUM Changepoint & Anomaly Detection"
+ax_stry.subtitle = "Generated via fig.annotate_insights! — zero manual coordinates"
+ax_stry.area((1..16).to_a, [42, 44, 43, 45, 44, 46, 45, 68, 71, 73, 72, 118, 76, 78, 79, 82], smooth: true, label: "Daily Signups")
+ax_stry.xlabel = "Day"
+ax_stry.ylabel = "Signups"
+fig_story.annotate_insights!(max_per_axes: 2)
+story_svg = fig_story.to_svg
+
+# 10. Better-Than-Matplotlib Executive Suite: Sankey + Treemap + Cohort Retention + Bullet
+fig_exec1, (ax_sk, ax_tm) = Rbplot.subplots(1, 2, figsize: [10.6, 4.3], theme: :impeccable)
+ax_sk.title = "Revenue Funnel & Retention Flow (Sankey)"
+ax_sk.subtitle = "Topological column layout + cubic-Bézier ribbons"
+ax_sk.sankey([
+  ["Organic", "Trial", 420], ["Paid Ads", "Trial", 280], ["Partner", "Trial", 140],
+  ["Trial", "Pro", 390], ["Trial", "Enterprise", 160], ["Trial", "Churned", 290]
+])
+ax_tm.title = "Cloud Spend Breakdown (Squarified Treemap)"
+ax_tm.subtitle = "Bruls-Huizing-van Wijk layout + auto WCAG tile contrast"
+ax_tm.treemap({
+  "Compute" => 440_000, "Database" => 260_000, "Storage" => 155_000,
+  "CDN" => 112_000, "Observability" => 84_000, "Auth" => 42_000
+})
+exec1_svg = fig_exec1.to_svg
+
+fig_exec2, (ax_ch, ax_bl) = Rbplot.subplots(1, 2, figsize: [10.6, 4.1], theme: :impeccable)
+ax_ch.title = "Monthly Cohort Retention Triangle"
+ax_ch.subtitle = "Sample size column + auto WCAG % cells"
+ax_ch.cohort_heatmap({
+  "Jan 26" => { size: 480, values: [100, 76, 65, 58, 54, 51] },
+  "Feb 26" => { size: 520, values: [100, 79, 68, 62, 59] },
+  "Mar 26" => { size: 610, values: [100, 82, 73, 67] },
+  "Apr 26" => { size: 690, values: [100, 85, 76] },
+  "May 26" => { size: 740, values: [100, 88] }
+})
+ax_bl.title = "Executive KPI Scorecard (Bullet Chart)"
+ax_bl.subtitle = "Qualitative bands + actual bar + target tick"
+ax_bl.bullet([
+  { label: "ARR", unit: "USD k", actual: 416, target: 390, ranges: [250, 360, 480] },
+  { label: "NRR", unit: "%", actual: 118, target: 115, ranges: [95, 110, 130] },
+  { label: "p95 SLA", unit: "%", actual: 99.6, target: 99.5, ranges: [97, 99, 100] }
+])
+exec2_svg = fig_exec2.to_svg
+
+# 11. AI/ML Diagnostics & Observability: ROC Curve + Confusion Matrix + Latency Fan + FacetGrid
+fig_ml, (ax_roc, ax_cm) = Rbplot.subplots(1, 2, figsize: [10.6, 4.4], theme: :impeccable)
+ax_roc.title = "Classifier ROC Curve (Exact Trapezoidal AUC)"
+y_true = [1, 1, 1, 1, 1, 1, 0, 1, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0]
+y_score_a = [0.97, 0.94, 0.89, 0.85, 0.81, 0.76, 0.72, 0.69, 0.58, 0.54, 0.48, 0.41, 0.39, 0.32, 0.25, 0.19, 0.14, 0.09, 0.05, 0.02]
+y_score_b = [0.88, 0.79, 0.74, 0.68, 0.61, 0.52, 0.66, 0.58, 0.55, 0.44, 0.51, 0.49, 0.36, 0.42, 0.31, 0.29, 0.22, 0.18, 0.12, 0.08]
+ax_roc.roc_curve(y_true, y_score_a, label: "XGBoost v4")
+ax_roc.roc_curve(y_true, y_score_b, label: "Baseline", fill: false)
+ax_cm.title = "Confusion Matrix (Row-Normalized Recall)"
+ax_cm.confusion_matrix([[84, 6, 2], [5, 79, 8], [1, 4, 91]], labels: %w[Low Med High], normalize: true)
+ml_svg = fig_ml.to_svg
+
+fig_fan, ax_fan = Rbplot.subplots(figsize: [7.8, 4.0], theme: :impeccable)
+ax_fan.title = "API Gateway Latency Percentile Fan Chart"
+ax_fan.subtitle = "p10–p90 outer band, p25–p75 IQR, p50 median & p99 tail"
+f_hrs = (0..11).to_a
+f_p50 = [18, 17, 16, 19, 24, 31, 36, 33, 29, 25, 21, 19]
+ax_fan.fan_chart(
+  f_hrs, p50: f_p50,
+  p10: f_p50.map { |v| (v * 0.62).round(1) }, p90: f_p50.map { |v| (v * 1.48).round(1) },
+  p25: f_p50.map { |v| (v * 0.80).round(1) }, p75: f_p50.map { |v| (v * 1.22).round(1) },
+  p99: f_p50.map { |v| (v * 2.1).round(1) }
+)
+ax_fan.xlabel = "Hour (UTC)"
+ax_fan.ylabel = "Latency (ms)"
+fan_svg = fig_fan.to_svg
+
+facet_rows = %w[Americas EMEA APAC].each_with_index.flat_map do |reg, ri|
+  (1..6).map { |m| { region: reg, month: m, mrr: (30 + ri * 18) + m * (6 + ri * 3) + (m % 2) * 3 } }
+end
+facet_svg = Rbplot.facet(facet_rows, col: :region, kind: :area, x: :month, y: :mrr, smooth: true,
+                                     title: "Small Multiples via Rbplot.facet (Shared Y Axis)",
+                                     figsize: [10.4, 3.6], theme: :impeccable).to_svg
 
 spark_table_rows = spark_rows.map do |svc, lat, delta, svg|
   delta_color = delta.start_with?("-") ? "#0f766e" : "#be123c"
@@ -279,12 +356,13 @@ html = <<~HTML
     <main class="shell">
       <header class="masthead">
         <div>
-          <h1>rbplot</h1>
-          <p>SOTA agent-native, Matplotlib-grade, zero-dependency plotting for Ruby &amp; Rails. 35+ pure-Ruby plot types, 6+1 backends, WCAG AA themes, declarative Chart Spec v1 + JSON Schema, zero-vision-token visual QA (<code>critique</code> / <code>auto_fix!</code>), statistical readback, and a built-in stdio MCP server (<code>rbplot mcp</code>).</p>
+          <h1>rbplot v0.2</h1>
+          <p>Better-than-Matplotlib, agent-native, zero-dependency plotting for Ruby &amp; Rails. 43+ pure-Ruby plot types (Sankey, Treemap, Cohort Retention, Bullet, Fan Chart, ML ROC/PR/Confusion Matrix, FacetGrid), 6+1 backends (Adaptive dark/light SVG, 2&times; Retina PNG, PDF 1.4, Snapping/Brush Interactive HTML, Braille Terminal), stateful MCP server (<code>rbplot mcp</code>), surgical <code>fig.patch</code>, and CUSUM auto-storytelling.</p>
         </div>
         <div class="filter-bar" role="group" aria-label="Filter sections">
           <button type="button" class="pill" data-filter="all" aria-pressed="true">All</button>
           <button type="button" class="pill" data-filter="agent" aria-pressed="false">Agentic &amp; MCP</button>
+          <button type="button" class="pill" data-filter="beyond" aria-pressed="false">Beyond Matplotlib</button>
           <button type="button" class="pill" data-filter="rails" aria-pressed="false">Rails &amp; SaaS</button>
           <button type="button" class="pill" data-filter="3d" aria-pressed="false">3D &amp; Scientific</button>
           <button type="button" class="pill" data-filter="stats" aria-pressed="false">Seaborn &amp; Stats</button>
@@ -295,28 +373,54 @@ html = <<~HTML
       <section class="sec" data-cat="agent">
         <div class="sec-head">
           <div>
-            <h2>Agent-Native SOTA: One-Command Install, Built-In MCP Server &amp; Zero-Vision-Token QA</h2>
-            <p>Install in one command with zero runtime deps. Give Claude Code, Cursor, Antigravity, or Rails AI copilots deterministic visual auditing, auto-charting, and live PNG rendering over stdio MCP.</p>
+            <h2>Agent-Native SOTA: Stateful MCP Refine, Auto-Storytelling &amp; Zero-Vision-Token QA</h2>
+            <p>Install in one command with zero runtime deps. Give Claude Code, Cursor, Antigravity, or Rails AI copilots stateful 50-token edits (<code>rbplot_refine</code>), deterministic 15-check visual auditing, CUSUM changepoint storytelling, and live 2&times; Retina PNG rendering over stdio MCP.</p>
           </div>
         </div>
-        <div class="two-col">
-          <pre class="code-block"># One-command install (zero C extensions, zero deps)
+        <div class="two-col" style="margin-bottom:18px;">
+          <pre class="code-block"># One-command install (zero C extensions, zero deps — Ruby 3.1–3.4+)
   bundle add rbplot --github pgtgrly/rbplot
 
-  # Built-in MCP server (Claude / Cursor / Antigravity)
+  # Built-in Stateful MCP server (8 tools incl. rbplot_refine &amp; rbplot_diff)
   { "mcpServers": { "rbplot": { "command": "rbplot", "args": ["mcp"] } } }
 
-  # Ruby / Rails Agent Loop
-  fig = Rbplot.auto(rows, hue: :tier, title: "MRR Growth")
-  fig.auto_fix!                # Deterministic visual QA &amp; repair
-  puts fig.describe.alt_text   # Statistical insights + WCAG &lt;desc&gt;
-  Rbplot.tool_definitions(format: :anthropic) # or :openai, :gemini, :mcp</pre>
-          <pre class="code-block"># Live Deterministic Critique of MRR Chart Below
+  # Surgical Agent Refinement &amp; Auto-Storytelling
+  fig = Rbplot.auto(rows, hue: :tier, theme: :adaptive)
+  fig.patch([
+    { op: :highlight_series, label: "Enterprise", color: "#2dd4bf" },
+    { op: :annotate_insights },
+    { op: :auto_fix }
+  ])</pre>
+          <pre class="code-block"># Live 15-Check Deterministic Critique (Zero Vision Tokens)
   #{agent_audit_md}
 
   # Auto-Generated WCAG &amp; Agent Readback (`fig.describe.alt_text`)
   "#{agent_desc_alt}"</pre>
         </div>
+        <div class="frame">#{story_svg}</div>
+      </section>
+
+      <section class="sec" data-cat="beyond">
+        <div class="sec-head">
+          <div>
+            <h2>Beyond Matplotlib: Sankey Flows, Squarified Treemaps, Cohort Retention &amp; Bullet Scorecards</h2>
+            <p>Native pure-Ruby executive &amp; product visualizations that Matplotlib requires 4 external libraries to approximate.</p>
+          </div>
+        </div>
+        <div class="frame" style="margin-bottom:18px;">#{exec1_svg}</div>
+        <div class="frame">#{exec2_svg}</div>
+      </section>
+
+      <section class="sec" data-cat="beyond stats">
+        <div class="sec-head">
+          <div>
+            <h2>AI / ML Diagnostics, Observability Percentile Fans &amp; Small Multiples (FacetGrid)</h2>
+            <p>Exact trapezoidal <code>roc_curve</code>, normalized <code>confusion_matrix</code>, multi-quantile <code>fan_chart</code>, and shared-axis <code>Rbplot.facet</code>.</p>
+          </div>
+        </div>
+        <div class="frame" style="margin-bottom:18px;">#{ml_svg}</div>
+        <div class="frame" style="margin-bottom:18px;">#{fan_svg}</div>
+        <div class="frame">#{facet_svg}</div>
       </section>
 
       <section class="sec" data-cat="rails">

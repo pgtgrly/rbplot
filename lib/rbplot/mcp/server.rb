@@ -19,6 +19,7 @@ module Rbplot
         @output = output
         @err = err
         @framing = :jsonl
+        @session = Agent::Tools::SessionStore.new
       end
 
       # Main blocking stdio loop until EOF.
@@ -95,7 +96,7 @@ module Rbplot
       def handle_tool_call(id, params)
         tool_name = params["name"]
         args = params["arguments"] || {}
-        res = Agent::Tools.execute(tool_name, args)
+        res = Agent::Tools.execute(tool_name, args, session: @session)
 
         if res[:ok]
           content = []

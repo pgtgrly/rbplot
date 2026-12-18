@@ -2,18 +2,31 @@
 
 All notable changes to `rbplot` are documented in this file.
 
-## [0.1.0] - 2026-12-18
+## [0.2.0] - 2026-12-18
 
-### Added
-- **Zero-Dependency Core Engine**: 35+ Matplotlib-grade 2D, statistical, scientific, SaaS, polar, 3D, and animated plot types in 100% pure Ruby (no C extensions, no runtime gem dependencies).
-- **6 + 1 Pluggable Backends**: Pure-Ruby `:svg`, `:pdf` (PDF 1.4 FlateDecode), `:png` (RGBA with anti-aliased vector typography), `:html` (zero-CDN interactive crosshair + legend toggles), `:terminal` (2×4 Unicode Braille + 24-bit ANSI Truecolor), `:scene_graph` (deterministic vector geometry JSON), plus optional `:gr` adapter.
-- **Impeccable Design System & Color Engine**: 6 WCAG 2.1 AA verified themes (`:impeccable`, `:rails`, `:dark`, `:matplotlib`, `:publication`, `:minimal`), OKLCH color ramps, 16 colormaps, OKLab `delta_e`, and Viénot/Machado colorblind simulation (`:deuteranopia`, `:protanopia`, `:tritanopia`).
-- **Agent-Native SOTA Capabilities**:
-  - Declarative Chart Spec v1 (`Rbplot.from_spec`, `Rbplot.validate_spec`, `Rbplot.spec_schema`, `fig.to_spec`) with Draft 2020-12 JSON Schema and `DidYouMean` self-healing diagnostics.
-  - Zero-vision-token visual craft auditor (`fig.critique` / `fig.audit`) checking 12 geometric, accessibility, baseline, density, and CVD rules, plus deterministic repair (`fig.auto_fix!`).
-  - Deterministic statistical insight extraction & auto-injected WCAG `<desc>` alt-text (`fig.describe`).
-  - Intent-driven auto-charting (`Rbplot.auto`) with transparent `fig.auto_rationale`.
-  - Deterministic structural & RGBA pixel visual regression diffing (`Rbplot.diff`).
-  - Universal AI tool schemas (`Rbplot.tool_definitions(format: :mcp | :openai | :anthropic | :gemini)`).
-  - Built-in zero-dependency stdio MCP JSON-RPC 2.0 server (`rbplot mcp` / `Rbplot::MCP::Server`).
-- **Rails Railtie & CLI**: 20+ ActionView / Hotwire / ActionMailer / ActionController helpers and `exe/rbplot` CLI (`version`, `demo`, `plot`, `render`, `audit`, `schema`, `mcp`).
+### Added — Beyond Matplotlib & Agentic v2
+- **8 New Better-Than-Matplotlib Plot Types + Small Multiples**:
+  - `Rbplot.facet` / `Rbplot::FacetGrid` (Seaborn-grade small multiples with `col:`, `row:`, `col_wrap:`, shared axes).
+  - `ax.sankey` (multi-column topological flow diagram with cubic-Bézier ribbons).
+  - `ax.treemap` (Bruls-Huizing-van Wijk squarified treemap with auto WCAG tile labels).
+  - `ax.cohort_heatmap` (SaaS retention cohort triangle with sample-size column and `%` cells).
+  - `ax.bullet` (Stephen Few executive bullet chart with qualitative range bands and target tick).
+  - `ax.fan_chart` (multi-quantile observability/forecasting percentile bands `p10–p90`, `p25–p75`, `p50`, `p99`).
+  - `ax.confusion_matrix` (ML confusion matrix with row-normalization and accuracy header), `ax.roc_curve` (trapezoidal AUC + shaded fill), and `ax.pr_curve` (Average Precision).
+- **Plotly-Grade Zero-CDN Interactive HTML (`HtmlBackend` v2)**:
+  - True nearest-point snapping tooltips with floating swatch/label card and target halo ring.
+  - Click-drag zoom & horizontal brush selection emitting native `rbplot:brush` DOM events for Rails/Stimulus/Turbo dashboards + double-click reset.
+  - One-click client-side CSV & SVG export.
+- **Stateful Agentic Loop & Auto-Storytelling**:
+  - `fig.patch(ops)` (`Rbplot::Agent::Patch`) with `highlight_series` editorial spotlighting, `set_theme`, `add_hline`, `add_annotation`, `annotate_insights`, etc.
+  - `fig.annotate_insights!` deterministic CUSUM step-change changepoint, `|z|` anomaly, and peak callout placement.
+  - Stateful MCP server (`rbplot mcp`) with per-session `figure_id` registry and 2 new tools (`rbplot_refine`, `rbplot_diff` — 8 tools total).
+  - Expanded 15-check `fig.critique` adding pie micro-sliver and dual-axis ambiguity audits.
+  - Lossless `#to_spec` round-trip serialization across modern & SaaS artists.
+- **Typography, HiDPI & Adaptive Dark/Light Mode**:
+  - `:adaptive` SVG theme emitting CSS custom properties switching automatically on `@media (prefers-color-scheme: dark)` and `.dark`.
+  - 2× Retina HiDPI pure-Ruby PNG export (`fig.to_png(scale: 2)`), plus international currency & Greek/math glyphs (`€`, `£`, `₹`, `¥`, `α`, `β`, `Δ`, `μ`, `π`, `σ`, `Σ`, `Φ`, `Ω`, `≤`, `≥`, `≠`, `≈`, `∞`, `√`, `÷`) in `VectorFont`.
+- **Rails v2**: Added 10 new helpers (`rbplot_sankey_chart`, `rbplot_treemap_chart`, `rbplot_cohort_heatmap`, `rbplot_bullet_chart`, `rbplot_fan_chart`, `rbplot_roc_curve`, `rbplot_confusion_matrix`, `rbplot_facet_chart`, `rbplot_auto_chart`, `rbplot_stream_chart`) and 2× Retina default + auto alt-text on `rbplot_email_image_tag`.
+
+## [0.1.0] - 2026-12-18
+- Initial zero-dependency pure-Ruby release with 35+ Matplotlib-grade plot types, 6 backends, WCAG AA themes, Chart Spec v1 + JSON Schema, zero-vision-token visual critique & auto-fix, statistical readback, auto-charting, snapshot diffing, Rails Railtie, CLI, and MCP server.

@@ -73,6 +73,14 @@ module Rbplot
         _ = polar
       end
 
+      # Optional point registry hook for nearest-point snapping tooltips and CSV export in interactive HTML.
+      def register_interactive_points(series_id:, label:, color:, points:)
+        _ = series_id
+        _ = label
+        _ = color
+        _ = points
+      end
+
       def draw_line(_x1, _y1, _x2, _y2, stroke:, stroke_width: 1.0, dasharray: nil, alpha: 1.0)
         raise NotImplementedError
       end

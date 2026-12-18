@@ -251,6 +251,84 @@ module Rbplot
         fig.to_html(css_class: css_class)
       end
 
+      def rbplot_sankey_chart(flows, title: nil, subtitle: nil, caption: nil,
+                                width: 760, height: 420, theme: :rails,
+                                css_class: "rbplot-chart", **plot_opts)
+        fig, ax = Rbplot::Figure.subplots(1, 1, width: width, height: height, theme: theme, caption: caption)
+        ax.title = title if title
+        ax.subtitle = subtitle if subtitle
+        ax.sankey(flows, **plot_opts)
+        fig.to_html(css_class: css_class)
+      end
+
+      def rbplot_treemap_chart(data, title: nil, subtitle: nil, caption: nil,
+                                 width: 720, height: 400, theme: :rails,
+                                 css_class: "rbplot-chart", **plot_opts)
+        fig, ax = Rbplot::Figure.subplots(1, 1, width: width, height: height, theme: theme, caption: caption)
+        ax.title = title if title
+        ax.subtitle = subtitle if subtitle
+        ax.treemap(data, **plot_opts)
+        fig.to_html(css_class: css_class)
+      end
+
+      def rbplot_cohort_heatmap(cohorts, title: nil, subtitle: nil, caption: nil,
+                                  width: 760, height: 380, theme: :rails,
+                                  css_class: "rbplot-chart", **plot_opts)
+        fig, ax = Rbplot::Figure.subplots(1, 1, width: width, height: height, theme: theme, caption: caption)
+        ax.title = title if title
+        ax.subtitle = subtitle if subtitle
+        ax.cohort_heatmap(cohorts, **plot_opts)
+        fig.to_html(css_class: css_class)
+      end
+
+      def rbplot_bullet_chart(metrics, title: nil, subtitle: nil, caption: nil,
+                                width: 720, height: 300, theme: :rails,
+                                css_class: "rbplot-chart", **plot_opts)
+        fig, ax = Rbplot::Figure.subplots(1, 1, width: width, height: height, theme: theme, caption: caption)
+        ax.title = title if title
+        ax.subtitle = subtitle if subtitle
+        ax.bullet(metrics, **plot_opts)
+        fig.to_html(css_class: css_class)
+      end
+
+      def rbplot_fan_chart(x_vals, p50:, title: nil, subtitle: nil, caption: nil,
+                             ylabel: nil, width: 720, height: 400, theme: :rails,
+                             css_class: "rbplot-chart", **plot_opts)
+        fig, ax = Rbplot::Figure.subplots(1, 1, width: width, height: height, theme: theme, caption: caption)
+        ax.title = title if title
+        ax.subtitle = subtitle if subtitle
+        ax.ylabel = ylabel if ylabel
+        ax.fan_chart(x_vals, p50: p50, **plot_opts)
+        fig.to_html(css_class: css_class)
+      end
+
+      def rbplot_confusion_matrix(matrix, labels: nil, normalize: false, title: nil,
+                                    width: 560, height: 440, theme: :rails,
+                                    css_class: "rbplot-chart", **plot_opts)
+        fig, ax = Rbplot::Figure.subplots(1, 1, width: width, height: height, theme: theme)
+        ax.title = title if title
+        ax.confusion_matrix(matrix, labels: labels, normalize: normalize, **plot_opts)
+        fig.to_html(css_class: css_class)
+      end
+
+      def rbplot_roc_curve(y_true, y_score, title: nil, width: 580, height: 440,
+                             theme: :rails, css_class: "rbplot-chart", **plot_opts)
+        fig, ax = Rbplot::Figure.subplots(1, 1, width: width, height: height, theme: theme)
+        ax.title = title if title
+        ax.roc_curve(y_true, y_score, **plot_opts)
+        fig.to_html(css_class: css_class)
+      end
+
+      def rbplot_facet_chart(data, css_class: "rbplot-chart", theme: :rails, **opts, &block)
+        fig = Rbplot.facet(data, theme: theme, **opts, &block)
+        fig.to_html(css_class: css_class)
+      end
+
+      def rbplot_auto_chart(data, interactive: false, css_class: "rbplot-chart", theme: :rails, **opts)
+        fig = Rbplot.auto(data, theme: theme, **opts)
+        interactive ? fig.to_interactive_html : fig.to_html(css_class: css_class)
+      end
+
       # Wraps any Rbplot chart inside a Hotwire `<turbo-frame>` for live Turbo Stream replacements.
       def rbplot_turbo_frame(frame_id, src: nil, width: 720, height: 400, theme: :rails,
                                interactive: false, **fig_opts, &block)
@@ -260,18 +338,28 @@ module Rbplot
         html.respond_to?(:html_safe) ? html.html_safe : html
       end
 
-      # Renders an `<img>` tag with a base64 SVG (default) or PNG data URI (`format: :png`).
-      def rbplot_image_tag(figure, alt: "Chart", css_class: "rbplot-img", format: :svg)
-        escaped_alt = alt.to_s.gsub('"', "&quot;")
-        src = format.to_sym == :png ? figure.to_png_data_uri : figure.to_data_uri
-        tag = %(<img src="#{src}" alt="#{escaped_alt}" class="#{css_class}" width="#{figure.width}" height="#{figure.height}" />)
+      # Live-updating container with `data-rbplot-stream` / Turbo Stream target ID for ActionCable broadcasts.
+      def rbplot_stream_chart(dom_id, figure = nil, channel: nil, interactive: true, **fig_opts, &block)
+        fig = figure || Rbplot::Figure.new(**fig_opts)
+        yield(fig, fig.current_axes) if block
+        inner = interactive ? fig.to_interactive_html : fig.to_html
+        ch_attr = channel ? %( data-rbplot-channel="#{channel.to_s.gsub('"', '&quot;')}") : ""
+        html = %(<div id="#{dom_id.to_s.gsub('"', '&quot;')}" class="rbplot-stream"#{ch_attr}>#{inner}</div>)
+        html.respond_to?(:html_safe) ? html.html_safe : html
+      end
+
+      # Renders an `<img>` tag with a base64 SVG (default) or HiDPI PNG data URI (`format: :png, scale: 2`).
+      def rbplot_image_tag(figure, alt: nil, css_class: "rbplot-img", format: :svg, scale: 1)
+        resolved_alt = (alt || figure.describe.alt_text || "Chart").to_s.gsub('"', "&quot;")
+        src = format.to_sym == :png ? figure.to_png_data_uri(scale: scale) : figure.to_data_uri
+        tag = %(<img src="#{src}" alt="#{resolved_alt}" class="#{css_class}" width="#{figure.width}" height="#{figure.height}" />)
         tag.respond_to?(:html_safe) ? tag.html_safe : tag
       end
 
-      # Renders a universal ActionMailer-safe `<img>` tag backed by a pure-Ruby base64 PNG data URI.
-      # Works reliably in Gmail, Outlook, and Apple Mail where inline `<svg>` is stripped.
-      def rbplot_email_image_tag(figure, alt: "Chart", css_class: "rbplot-img")
-        rbplot_image_tag(figure, alt: alt, css_class: css_class, format: :png)
+      # Renders a universal ActionMailer-safe `<img>` tag backed by a crisp 2x Retina pure-Ruby PNG data URI.
+      # Automatically populates WCAG alt-text from `figure.describe.alt_text` when `alt:` is omitted.
+      def rbplot_email_image_tag(figure, alt: nil, css_class: "rbplot-img", scale: 2)
+        rbplot_image_tag(figure, alt: alt, css_class: css_class, format: :png, scale: scale)
       end
 
       private

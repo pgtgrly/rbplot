@@ -7,33 +7,57 @@ require_relative "spec"
 require_relative "auto"
 require_relative "critique"
 require_relative "describe"
+require_relative "patch"
+require_relative "snapshot"
 
 module Rbplot
   module Agent
-    # Universal AI Agent Tool Definitions & Execution Dispatcher.
-    # Powers both the built-in MCP server (`rbplot mcp`) and native Ruby/Rails AI frameworks
+    # Universal AI Agent Tool Definitions & Stateful Execution Dispatcher.
+    # Powers both the built-in stateful MCP server (`rbplot mcp`) and native Ruby/Rails AI frameworks
     # via `Rbplot.tool_definitions(format: :mcp | :openai | :anthropic | :gemini)`.
     module Tools
       DEFINITIONS = [
         {
           name: "rbplot_render",
-          description: "Render a publication-grade chart from a declarative Rbplot Chart Spec v1 into SVG, PNG (base64 image), PDF, interactive HTML, or terminal Braille, with built-in zero-vision-token visual audit and statistical summary.",
+          description: "Render a publication-grade chart from a declarative Rbplot Chart Spec v1 into SVG, PNG (base64 image, supports HiDPI scale: 2), PDF, interactive HTML, or terminal Braille, returning a stateful `figure_id` for 50-token iterative edits via `rbplot_refine`, plus visual audit & statistical summary.",
           input_schema: {
             "type" => "object",
             "required" => ["spec"],
             "properties" => {
               "spec" => { "type" => "object", "description" => "Rbplot Chart Spec v1 object (call rbplot_spec_schema for full schema)." },
               "format" => { "type" => "string", "enum" => %w[svg png html pdf terminal scene_graph], "default" => "svg" },
+              "scale" => { "type" => "number", "minimum" => 1, "maximum" => 4, "default" => 1, "description" => "HiDPI scale factor for PNG output (e.g. 2 for Retina)." },
               "output_path" => { "type" => "string", "description" => "Optional file path to save the rendered artifact to disk." },
               "auto_fix" => { "type" => "boolean", "default" => true, "description" => "Automatically repair visual collisions, baseline truncation, or density issues." },
+              "annotate_insights" => { "type" => "boolean", "default" => false, "description" => "Automatically add editorial callouts on peaks, anomalies, and CUSUM changepoints." },
               "include_audit" => { "type" => "boolean", "default" => true },
               "include_description" => { "type" => "boolean", "default" => true }
             }
           }
         },
         {
+          name: "rbplot_refine",
+          description: "Surgically refine an existing session chart (`figure_id`) in ~50 tokens without re-sending data or the full spec. Supports `set_theme`, `set_title`, `set_subtitle`, `set_caption`, `set_labels`, `set_limits`, `set_formatters`, `set_direct_labels`, `resize`, `add_hline`, `add_vline`, `add_annotation`, `add_series`, `remove_series`, `highlight_series`, `annotate_insights`, and `auto_fix`.",
+          input_schema: {
+            "type" => "object",
+            "required" => %w[figure_id ops],
+            "properties" => {
+              "figure_id" => { "type" => "string", "description" => "Session figure_id returned by rbplot_render or rbplot_auto_plot." },
+              "ops" => {
+                "type" => "array",
+                "description" => "Ordered list of surgical patch operations (e.g. [{ op: 'set_theme', theme: 'dark' }, { op: 'highlight_series', label: 'Enterprise', color: '#2dd4bf' }]).",
+                "items" => { "type" => "object" }
+              },
+              "format" => { "type" => "string", "enum" => %w[svg png html pdf terminal scene_graph], "default" => "png" },
+              "scale" => { "type" => "number", "minimum" => 1, "maximum" => 4, "default" => 1 },
+              "output_path" => { "type" => "string" },
+              "auto_fix" => { "type" => "boolean", "default" => true }
+            }
+          }
+        },
+        {
           name: "rbplot_auto_plot",
-          description: "Automatically profile raw JSON data (rows, columns, key-value map, 1D distribution, or 2D matrix), choose the statistically optimal chart type and WCAG AA Impeccable formatting, auto-fix visual issues, and render.",
+          description: "Automatically profile raw JSON data (rows, columns, key-value map, 1D distribution, or 2D matrix), choose the statistically optimal chart type and WCAG AA Impeccable formatting, auto-fix visual issues, and render (returns stateful `figure_id`).",
           input_schema: {
             "type" => "object",
             "required" => ["data"],
@@ -48,31 +72,47 @@ module Rbplot
               "caption" => { "type" => "string" },
               "theme" => { "type" => "string", "enum" => Spec::VALID_THEMES, "default" => "impeccable" },
               "format" => { "type" => "string", "enum" => %w[svg png html pdf terminal], "default" => "svg" },
+              "scale" => { "type" => "number", "minimum" => 1, "maximum" => 4, "default" => 1 },
               "output_path" => { "type" => "string" },
-              "polish" => { "type" => "boolean", "default" => true }
+              "polish" => { "type" => "boolean", "default" => true },
+              "annotate_insights" => { "type" => "boolean", "default" => false }
             }
           }
         },
         {
           name: "rbplot_critique",
-          description: "Run a zero-vision-token deterministic visual craft audit on a Chart Spec (checks text collisions, canvas overflow, WCAG 2.1 AA contrast, colorblind OKLab separability, truncated bar baselines, and overplotting).",
+          description: "Run a zero-vision-token deterministic visual craft audit on a Chart Spec or session `figure_id` (checks 15 craft rules: text collisions, canvas overflow, WCAG 2.1 AA contrast, colorblind OKLab separability, truncated bar baselines, pie micro-slivers, dual-axis ambiguity, and overplotting).",
           input_schema: {
             "type" => "object",
-            "required" => ["spec"],
             "properties" => {
               "spec" => { "type" => "object", "description" => "Rbplot Chart Spec v1 object." },
+              "figure_id" => { "type" => "string", "description" => "Optional existing session figure_id instead of spec." },
               "auto_fix" => { "type" => "boolean", "default" => false, "description" => "If true, applies deterministic fixes and returns the updated spec alongside before/after scores." }
             }
           }
         },
         {
           name: "rbplot_describe",
-          description: "Extract deterministic statistical insights (peaks, troughs, trends, percentage changes, correlations, outliers) and WCAG screen-reader alt-text from a Chart Spec.",
+          description: "Extract deterministic statistical insights (peaks, troughs, trends, percentage changes, correlations, outliers) and WCAG screen-reader alt-text from a Chart Spec or session `figure_id`.",
           input_schema: {
             "type" => "object",
-            "required" => ["spec"],
             "properties" => {
-              "spec" => { "type" => "object", "description" => "Rbplot Chart Spec v1 object." }
+              "spec" => { "type" => "object" },
+              "figure_id" => { "type" => "string" }
+            }
+          }
+        },
+        {
+          name: "rbplot_diff",
+          description: "Deterministically compare two session figures (`figure_a`, `figure_b`) or Chart Specs structurally via SceneGraph and optionally pixel-by-pixel via RGBA buffers.",
+          input_schema: {
+            "type" => "object",
+            "properties" => {
+              "figure_a" => { "type" => "string", "description" => "First session figure_id." },
+              "figure_b" => { "type" => "string", "description" => "Second session figure_id." },
+              "spec_a" => { "type" => "object", "description" => "First Chart Spec (if not using figure_a)." },
+              "spec_b" => { "type" => "object", "description" => "Second Chart Spec (if not using figure_b)." },
+              "pixel" => { "type" => "boolean", "default" => false }
             }
           }
         },
@@ -86,7 +126,7 @@ module Rbplot
         },
         {
           name: "rbplot_list_themes",
-          description: "List all built-in Rbplot themes with surface/ink colors, verified WCAG 2.1 AA contrast ratios, and colorblind-safety status.",
+          description: "List all built-in Rbplot themes (including `:adaptive` dark/light CSS-variable theme) with verified WCAG 2.1 AA contrast ratios and colorblind-safety status.",
           input_schema: {
             "type" => "object",
             "properties" => {}
@@ -94,51 +134,68 @@ module Rbplot
         }
       ].freeze
 
+      # In-memory session registry mapping `figure_id` ("fig_1", "fig_2", ...) -> `Rbplot::Figure`.
+      class SessionStore
+        def initialize(max_entries: 64)
+          @figures = {}
+          @counter = 0
+          @max_entries = max_entries
+        end
+
+        def store(fig)
+          @counter += 1
+          id = "fig_#{@counter}"
+          @figures.delete(@figures.keys.first) if @figures.size >= @max_entries
+          @figures[id] = fig
+          id
+        end
+
+        def fetch(id)
+          @figures[id.to_s]
+        end
+
+        def ids
+          @figures.keys
+        end
+      end
+
       module_function
 
       # Exports tool schemas in `:mcp`, `:openai`, `:anthropic`, or `:gemini` wire formats.
       def definitions(format: :mcp)
         case format.to_sym
         when :mcp
-          DEFINITIONS.map do |d|
-            { "name" => d[:name], "description" => d[:description], "inputSchema" => d[:input_schema] }
-          end
+          DEFINITIONS.map { |d| { "name" => d[:name], "description" => d[:description], "inputSchema" => d[:input_schema] } }
         when :openai
           DEFINITIONS.map do |d|
-            {
-              "type" => "function",
-              "function" => {
-                "name" => d[:name],
-                "description" => d[:description],
-                "parameters" => d[:input_schema]
-              }
-            }
+            { "type" => "function", "function" => { "name" => d[:name], "description" => d[:description], "parameters" => d[:input_schema] } }
           end
         when :anthropic
-          DEFINITIONS.map do |d|
-            { "name" => d[:name], "description" => d[:description], "input_schema" => d[:input_schema] }
-          end
+          DEFINITIONS.map { |d| { "name" => d[:name], "description" => d[:description], "input_schema" => d[:input_schema] } }
         when :gemini
-          DEFINITIONS.map do |d|
-            { "name" => d[:name], "description" => d[:description], "parameters" => d[:input_schema] }
-          end
+          DEFINITIONS.map { |d| { "name" => d[:name], "description" => d[:description], "parameters" => d[:input_schema] } }
         else
           raise InvalidStyleError, "Unknown tool format #{format.inspect}. Use :mcp, :openai, :anthropic, or :gemini."
         end
       end
 
       # Executes a named agent tool and returns a structured result Hash (`ok`, `data`, optional `image_base64`).
-      def execute(name, raw_args = {})
+      def execute(name, raw_args = {}, session: nil)
         args = stringify_top(raw_args || {})
+        store = session || default_session
         case name.to_s
         when "rbplot_render"
-          run_render(args)
+          run_render(args, store)
+        when "rbplot_refine"
+          run_refine(args, store)
         when "rbplot_auto_plot"
-          run_auto_plot(args)
+          run_auto_plot(args, store)
         when "rbplot_critique"
-          run_critique(args)
+          run_critique(args, store)
         when "rbplot_describe"
-          run_describe(args)
+          run_describe(args, store)
+        when "rbplot_diff"
+          run_diff(args, store)
         when "rbplot_spec_schema"
           {
             ok: true,
@@ -150,12 +207,14 @@ module Rbplot
             }
           }
         when "rbplot_list_themes"
-          themes = Theme::BUILT_IN.each_with_object({}) do |(k, t), h|
+          themes = Theme::BUILTINS.each_with_object({}) do |(k, cfg), h|
+            t = Theme.new(name: k, **cfg)
             h[k.to_s] = {
               figure_facecolor: t.figure_facecolor,
               axes_facecolor: t.axes_facecolor,
               title_color: t.title_color,
               text_color: t.text_color,
+              adaptive_css_vars: t.adaptive?,
               title_contrast_ratio: Color.contrast_ratio(t.title_color, t.figure_facecolor).round(2),
               text_contrast_ratio: Color.contrast_ratio(t.text_color, t.figure_facecolor).round(2),
               wcag_aa: Color.wcag_aa?(t.text_color, t.figure_facecolor),
@@ -173,20 +232,56 @@ module Rbplot
         { ok: false, error: "#{e.class}: #{e.message}" }
       end
 
-      def run_render(args)
+      def default_session
+        @default_session ||= SessionStore.new
+      end
+
+      def run_render(args, store)
         fig = Spec.from_spec(args["spec"])
+        Patch.annotate_insights!(fig) if args["annotate_insights"]
         fixes = args.fetch("auto_fix", true) ? Critique.auto_fix!(fig)[:applied_fixes] : []
+        fid = store.store(fig)
         package_figure_output(
           fig,
           format: (args["format"] || "svg").to_s,
+          scale: (args["scale"] || 1).to_f,
           output_path: args["output_path"],
           include_audit: args.fetch("include_audit", true),
           include_description: args.fetch("include_description", true),
-          extra: { applied_fixes: fixes }
+          extra: { figure_id: fid, applied_fixes: fixes }
         )
       end
 
-      def run_auto_plot(args)
+      def run_refine(args, store)
+        fid = args["figure_id"].to_s
+        fig = store.fetch(fid)
+        unless fig
+          return { ok: false, error: "Unknown figure_id #{fid.inspect}. Active figures: #{store.ids.join(', ')}" }
+        end
+
+        before_sg = Snapshot.capture_scene_graph(fig)
+        patch_res = Patch.apply(fig, args["ops"] || [])
+        fixes = args.fetch("auto_fix", true) ? Critique.auto_fix!(fig)[:applied_fixes] : []
+        after_sg = Snapshot.capture_scene_graph(fig)
+        diff = Snapshot.diff(before_sg, after_sg)
+
+        package_figure_output(
+          fig,
+          format: (args["format"] || "png").to_s,
+          scale: (args["scale"] || 1).to_f,
+          output_path: args["output_path"],
+          include_audit: true,
+          include_description: true,
+          extra: {
+            figure_id: fid,
+            applied_ops: patch_res[:applied],
+            applied_fixes: fixes,
+            structural_changes: diff.changes
+          }
+        )
+      end
+
+      def run_auto_plot(args, store)
         fig = Auto.build(
           args["data"],
           x: args["x"],
@@ -199,18 +294,21 @@ module Rbplot
           theme: args["theme"]&.to_sym,
           polish: args.fetch("polish", true)
         )
+        Patch.annotate_insights!(fig) if args["annotate_insights"]
+        fid = store.store(fig)
         package_figure_output(
           fig,
           format: (args["format"] || "svg").to_s,
+          scale: (args["scale"] || 1).to_f,
           output_path: args["output_path"],
           include_audit: true,
           include_description: true,
-          extra: { rationale: fig.auto_rationale }
+          extra: { figure_id: fid, rationale: fig.auto_rationale }
         )
       end
 
-      def run_critique(args)
-        fig = Spec.from_spec(args["spec"])
+      def run_critique(args, store)
+        fig = resolve_target_figure(args, store)
         if args["auto_fix"]
           res = Critique.auto_fix!(fig)
           {
@@ -229,12 +327,32 @@ module Rbplot
         end
       end
 
-      def run_describe(args)
-        fig = Spec.from_spec(args["spec"])
+      def run_describe(args, store)
+        fig = resolve_target_figure(args, store)
         { ok: true, data: Describe.summarize(fig).to_h }
       end
 
-      def package_figure_output(fig, format:, output_path:, include_audit:, include_description:, extra: {})
+      def run_diff(args, store)
+        fig_a = args["figure_a"] ? store.fetch(args["figure_a"]) : Spec.from_spec(args["spec_a"])
+        fig_b = args["figure_b"] ? store.fetch(args["figure_b"]) : Spec.from_spec(args["spec_b"])
+        raise InvalidDataError, "Provide valid figure_a/figure_b or spec_a/spec_b" unless fig_a && fig_b
+
+        res = Snapshot.diff(fig_a, fig_b, pixel: !!args["pixel"])
+        { ok: true, data: res.to_h }
+      end
+
+      def resolve_target_figure(args, store)
+        if args["figure_id"]
+          fig = store.fetch(args["figure_id"])
+          raise InvalidDataError, "Unknown figure_id #{args['figure_id'].inspect}" unless fig
+
+          fig
+        else
+          Spec.from_spec(args["spec"])
+        end
+      end
+
+      def package_figure_output(fig, format:, output_path:, include_audit:, include_description:, scale: 1.0, extra: {})
         payload = { format: format, width: fig.width, height: fig.height }.merge(extra)
         image_base64 = nil
 
@@ -245,10 +363,11 @@ module Rbplot
           payload[:svg] = output_path ? nil : svg
           payload[:bytes] = svg.bytesize
         when "png"
-          png = fig.to_png
+          png = fig.to_png(scale: scale)
           File.binwrite(output_path, png) if output_path
           image_base64 = [png].pack("m0")
           payload[:png_bytes] = png.bytesize
+          payload[:scale] = scale
           payload[:mime_type] = "image/png"
         when "pdf"
           pdf = fig.to_pdf

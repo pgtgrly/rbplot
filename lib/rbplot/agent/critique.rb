@@ -370,7 +370,43 @@ module Rbplot
 
         axes_list.each_with_index do |ax, idx|
           next if ax.series.empty? || ax.polar? || ax.three_d? || ax.inset?
-          next if ax.series.all? { |s| s.is_a?(Artist::PieSeries) || s.is_a?(Artist::FunnelSeries) || s.is_a?(Artist::CalendarHeatmapSeries) }
+
+          # Pie micro-sliver & excessive slice count check
+          ax.series.each do |s|
+            next unless s.is_a?(Artist::PieSeries) && s.values.length > 0
+
+            tot = s.values.sum.to_f
+            next if tot <= 0
+
+            tiny_slices = s.values.count { |v| (v / tot) < 0.03 }
+            if s.values.length > 6 || tiny_slices > 0
+              issues << Issue.new(
+                code: :pie_micro_slivers,
+                severity: :warning,
+                message: "Axes ##{idx + 1} pie chart has #{s.values.length} slices (#{tiny_slices} under 3% share), hurting readability.",
+                suggestion: "Group minor slices into 'Other' (<= 6 slices) or switch to a sorted horizontal bar (`ax.barh`).",
+                fixable: false,
+                details: { axes_index: idx, slice_count: s.values.length, tiny_slices: tiny_slices }
+              )
+            end
+          end
+
+          # Dual-axis ambiguity check
+          if ax.twin_axes && (ax.ylabel.nil? || ax.ylabel.empty? || ax.twin_axes.ylabel.nil? || ax.twin_axes.ylabel.empty?)
+            issues << Issue.new(
+              code: :dual_axis_ambiguity,
+              severity: :warning,
+              message: "Axes ##{idx + 1} uses dual y-axes (`twinx`) without explicit labels on both left and right y-axes.",
+              suggestion: "Set both `ax.ylabel` and `ax.twinx.ylabel` (or consider small multiples via `Rbplot.facet`).",
+              fixable: false,
+              details: { axes_index: idx }
+            )
+          end
+
+          next if ax.series.all? do |s|
+            (s.respond_to?(:full_canvas?) && s.full_canvas?) ||
+              s.is_a?(Artist::PieSeries) || s.is_a?(Artist::FunnelSeries) || s.is_a?(Artist::CalendarHeatmapSeries)
+          end
 
           if (ax.xlabel.nil? || ax.xlabel.empty?) && (ax.ylabel.nil? || ax.ylabel.empty?)
             issues << Issue.new(

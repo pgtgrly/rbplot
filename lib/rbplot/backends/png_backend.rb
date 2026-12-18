@@ -20,11 +20,12 @@ module Rbplot
     class PngBackend < Base
       PNG_SIGNATURE = "\x89PNG\r\n\x1A\n".b
 
-      attr_accessor :native
+      attr_accessor :native, :scale
 
-      def initialize(figure, native: :auto)
+      def initialize(figure, native: :auto, scale: 1.0)
         super(figure)
         @native = native
+        @scale = scale.to_f.clamp(1.0, 4.0)
         @svg_delegate = nil
         @png = nil
         @buf = nil
@@ -36,13 +37,16 @@ module Rbplot
       end
 
       def begin_figure(width:, height:, background:, **opts)
-        @width = [width.to_i, 1].max
-        @height = [height.to_i, 1].max
+        @scale = (@scale || 1.0).to_f.clamp(1.0, 4.0)
+        @logical_width = [width.to_i, 1].max
+        @logical_height = [height.to_i, 1].max
+        @width = [(@logical_width * @scale).round, 1].max
+        @height = [(@logical_height * @scale).round, 1].max
         @clip_stack = [[0, 0, @width - 1, @height - 1]]
 
         if use_native_rasterizer?
           @svg_delegate = SvgBackend.new(figure)
-          @svg_delegate.begin_figure(width: @width, height: @height, background: background, **opts, responsive: false)
+          @svg_delegate.begin_figure(width: @logical_width, height: @logical_height, background: background, **opts, responsive: false)
           return
         end
 
@@ -83,10 +87,10 @@ module Rbplot
         end
 
         cur = @clip_stack.last
-        nx0 = [cur[0], x.floor].max
-        ny0 = [cur[1], y.floor].max
-        nx1 = [cur[2], (x + width).ceil].min
-        ny1 = [cur[3], (y + height).ceil].min
+        nx0 = [cur[0], (x * @scale).floor].max
+        ny0 = [cur[1], (y * @scale).floor].max
+        nx1 = [cur[2], ((x + width) * @scale).ceil].min
+        ny1 = [cur[3], ((y + height) * @scale).ceil].min
         @clip_stack.push([nx0, ny0, nx1, ny1])
         yield
       ensure
@@ -95,55 +99,36 @@ module Rbplot
 
       def draw_line(x1, y1, x2, y2, stroke:, stroke_width: 1.0, dasharray: nil, alpha: 1.0)
         return @svg_delegate.draw_line(x1, y1, x2, y2, stroke: stroke, stroke_width: stroke_width, dasharray: dasharray, alpha: alpha) if @svg_delegate
-        return unless stroke && stroke != "none" && stroke_width > 0
 
-        rgb = Color.hex_to_rgb(stroke)
-        if dasharray && dasharray != :none
-          draw_dashed_segment(x1.to_f, y1.to_f, x2.to_f, y2.to_f, rgb, stroke_width.to_f, dasharray, alpha.to_f)
-        else
-          draw_aa_segment(x1.to_f, y1.to_f, x2.to_f, y2.to_f, rgb, stroke_width.to_f, alpha.to_f)
-        end
+        raw_draw_line(x1.to_f * @scale, y1.to_f * @scale, x2.to_f * @scale, y2.to_f * @scale,
+                      stroke: stroke, stroke_width: stroke_width.to_f * @scale,
+                      dasharray: scale_dasharray(dasharray), alpha: alpha.to_f)
       end
 
       def draw_polyline(points, stroke:, stroke_width: 1.5, dasharray: nil, alpha: 1.0)
         return @svg_delegate.draw_polyline(points, stroke: stroke, stroke_width: stroke_width, dasharray: dasharray, alpha: alpha) if @svg_delegate
-        return if points.length < 2 || !stroke || stroke == "none"
 
-        rgb = Color.hex_to_rgb(stroke)
-        if dasharray && dasharray != :none
-          pattern = dasharray.to_s.split(",").map(&:to_f).select { |v| v > 0 }
-          dash_state = pattern.empty? ? nil : { pattern: pattern, idx: 0, rem: pattern[0], draw_on: true }
-        end
-
-        points.each_cons(2) do |(x1, y1), (x2, y2)|
-          if dash_state
-            draw_dashed_segment_stateful(x1.to_f, y1.to_f, x2.to_f, y2.to_f, rgb, stroke_width.to_f, dash_state, alpha.to_f)
-          else
-            draw_aa_segment(x1.to_f, y1.to_f, x2.to_f, y2.to_f, rgb, stroke_width.to_f, alpha.to_f)
-          end
-        end
+        scaled_pts = points.map { |px, py| [px.to_f * @scale, py.to_f * @scale] }
+        raw_draw_polyline(scaled_pts, stroke: stroke, stroke_width: stroke_width.to_f * @scale,
+                          dasharray: scale_dasharray(dasharray), alpha: alpha.to_f)
       end
 
       def draw_polygon(points, fill:, stroke: nil, stroke_width: 0.0, alpha: 1.0)
         return @svg_delegate.draw_polygon(points, fill: fill, stroke: stroke, stroke_width: stroke_width, alpha: alpha) if @svg_delegate
-        return if points.length < 3
 
-        if fill && fill != "none"
-          fill_polygon_scanline(points, Color.hex_to_rgb(fill), alpha.to_f)
-        end
-        if stroke && stroke != "none" && stroke_width > 0
-          draw_polyline(points + [points.first], stroke: stroke, stroke_width: stroke_width, alpha: alpha)
-        end
+        scaled_pts = points.map { |px, py| [px.to_f * @scale, py.to_f * @scale] }
+        raw_draw_polygon(scaled_pts, fill: fill, stroke: stroke, stroke_width: stroke_width.to_f * @scale, alpha: alpha.to_f)
       end
 
       def draw_area_gradient(points, color:, top_alpha: 0.22, bottom_alpha: 0.02)
         return @svg_delegate.draw_area_gradient(points, color: color, top_alpha: top_alpha, bottom_alpha: bottom_alpha) if @svg_delegate
         return if points.length < 3
 
+        scaled_pts = points.map { |px, py| [px.to_f * @scale, py.to_f * @scale] }
         rgb = Color.hex_to_rgb(color)
-        ymin, ymax = points.map(&:last).minmax
+        ymin, ymax = scaled_pts.map(&:last).minmax
         yspan = (ymax - ymin).abs < 1.0 ? 1.0 : (ymax - ymin)
-        fill_polygon_scanline(points, rgb, top_alpha.to_f) do |y|
+        fill_polygon_scanline(scaled_pts, rgb, top_alpha.to_f) do |y|
           frac = ((y - ymin) / yspan).clamp(0.0, 1.0)
           top_alpha + (bottom_alpha - top_alpha) * frac
         end
@@ -152,93 +137,81 @@ module Rbplot
       def draw_rect(x, y, width, height, fill:, stroke: nil, stroke_width: 0.0, alpha: 1.0, rx: 0.0, tooltip: nil)
         return @svg_delegate.draw_rect(x, y, width, height, fill: fill, stroke: stroke, stroke_width: stroke_width, alpha: alpha, rx: rx, tooltip: tooltip) if @svg_delegate
 
-        w = [width.to_f, 0.0].max
-        h = [height.to_f, 0.0].max
-        if fill && fill != "none" && !fill.to_s.start_with?("url(")
-          rgb = Color.hex_to_rgb(fill)
-          fill_rect_rgba(x.to_f, y.to_f, w, h, rgb, alpha.to_f, rx.to_f)
-        end
-        if stroke && stroke != "none" && stroke_width > 0
-          x0 = x.to_f
-          y0 = y.to_f
-          draw_polyline([[x0, y0], [x0 + w, y0], [x0 + w, y0 + h], [x0, y0 + h], [x0, y0]],
-                        stroke: stroke, stroke_width: stroke_width, alpha: alpha)
-        end
+        raw_draw_rect(x.to_f * @scale, y.to_f * @scale, width.to_f * @scale, height.to_f * @scale,
+                      fill: fill, stroke: stroke, stroke_width: stroke_width.to_f * @scale,
+                      alpha: alpha.to_f, rx: rx.to_f * @scale)
       end
 
       def draw_gradient_rect(x, y, width, height, stops:, stroke: nil, stroke_width: 0.7)
         return @svg_delegate.draw_gradient_rect(x, y, width, height, stops: stops, stroke: stroke, stroke_width: stroke_width) if @svg_delegate
 
+        sx = x.to_f * @scale
+        sy = y.to_f * @scale
+        sw = width.to_f * @scale
+        sh = height.to_f * @scale
         clip = @clip_stack.last
-        x0 = [x.floor, clip[0]].max
-        x1 = [(x + width).floor, clip[2]].min
-        y0 = [y.floor, clip[1]].max
-        y1 = [(y + height).floor, clip[3]].min
-        h = [height.to_f, 1.0].max
+        x0 = [sx.floor, clip[0]].max
+        x1 = [(sx + sw).floor, clip[2]].min
+        y0 = [sy.floor, clip[1]].max
+        y1 = [(sy + sh).floor, clip[3]].min
+        h = [sh, 1.0].max
 
         (y0..y1).each do |py|
-          frac = ((py - y) / h).clamp(0.0, 1.0)
+          frac = ((py - sy) / h).clamp(0.0, 1.0)
           col = sample_stops(stops, frac)
           rgb = Color.hex_to_rgb(col)
           fill_span(py, x0, x1, rgb, 1.0)
         end
-        draw_rect(x, y, width, height, fill: nil, stroke: stroke, stroke_width: stroke_width) if stroke
+        raw_draw_rect(sx, sy, sw, sh, fill: nil, stroke: stroke, stroke_width: stroke_width.to_f * @scale) if stroke
       end
 
       def draw_circle(cx, cy, r, fill: nil, stroke: nil, stroke_width: 1.0, dasharray: nil, alpha: 1.0)
         return @svg_delegate.draw_circle(cx, cy, r, fill: fill, stroke: stroke, stroke_width: stroke_width, dasharray: dasharray, alpha: alpha) if @svg_delegate
 
-        rad = r.to_f
-        return if rad <= 0.0
-
-        if fill && fill != "none"
-          fill_circle_rgba(cx.to_f, cy.to_f, rad, Color.hex_to_rgb(fill), alpha.to_f)
-        end
-        if stroke && stroke != "none" && stroke_width > 0
-          steps = [(rad * 0.9).ceil, 32].max.clamp(32, 180)
-          pts = (0..steps).map do |i|
-            a = 2.0 * Math::PI * i / steps
-            [cx + Math.cos(a) * rad, cy + Math.sin(a) * rad]
-          end
-          draw_polyline(pts, stroke: stroke, stroke_width: stroke_width, dasharray: dasharray, alpha: alpha)
-        end
+        raw_draw_circle(cx.to_f * @scale, cy.to_f * @scale, r.to_f * @scale,
+                        fill: fill, stroke: stroke, stroke_width: stroke_width.to_f * @scale,
+                        dasharray: scale_dasharray(dasharray), alpha: alpha.to_f)
       end
 
       def draw_marker(x, y, shape:, size:, color:, edgecolor: nil, edgewidth: 0.7, alpha: 1.0, tooltip: nil)
         return @svg_delegate.draw_marker(x, y, shape: shape, size: size, color: color, edgecolor: edgecolor, edgewidth: edgewidth, alpha: alpha, tooltip: tooltip) if @svg_delegate
 
-        r = size.to_f
+        sx = x.to_f * @scale
+        sy = y.to_f * @scale
+        r = size.to_f * @scale
+        ew = edgewidth.to_f * @scale
+        lw = 1.4 * @scale
         case shape
         when :dot
-          draw_circle(x, y, [r * 0.45, 1.5].max, fill: color, alpha: alpha)
+          raw_draw_circle(sx, sy, [r * 0.45, 1.5 * @scale].max, fill: color, alpha: alpha.to_f)
         when :circle
-          draw_circle(x, y, r, fill: nil, stroke: color, stroke_width: [r * 0.35, 1.3].max, alpha: alpha)
+          raw_draw_circle(sx, sy, r, fill: nil, stroke: color, stroke_width: [r * 0.35, 1.3 * @scale].max, alpha: alpha.to_f)
         when :solid_circle
-          draw_circle(x, y, r, fill: color, stroke: edgecolor, stroke_width: edgecolor ? edgewidth : 0, alpha: alpha)
+          raw_draw_circle(sx, sy, r, fill: color, stroke: edgecolor, stroke_width: edgecolor ? ew : 0, alpha: alpha.to_f)
         when :square, :solid_square
-          draw_rect(x - r, y - r, r * 2, r * 2, fill: shape == :square ? nil : color,
-                    stroke: shape == :square ? color : edgecolor, stroke_width: shape == :square ? 1.4 : edgewidth, alpha: alpha)
+          raw_draw_rect(sx - r, sy - r, r * 2, r * 2, fill: shape == :square ? nil : color,
+                        stroke: shape == :square ? color : edgecolor, stroke_width: shape == :square ? lw : ew, alpha: alpha.to_f)
         when :triangle_up, :solid_tri_up
-          pts = [[x, y - r * 1.15], [x - r, y + r * 0.85], [x + r, y + r * 0.85]]
-          draw_polygon(pts, fill: shape == :triangle_up ? nil : color, stroke: shape == :triangle_up ? color : edgecolor,
-                       stroke_width: shape == :triangle_up ? 1.4 : edgewidth, alpha: alpha)
+          pts = [[sx, sy - r * 1.15], [sx - r, sy + r * 0.85], [sx + r, sy + r * 0.85]]
+          raw_draw_polygon(pts, fill: shape == :triangle_up ? nil : color, stroke: shape == :triangle_up ? color : edgecolor,
+                           stroke_width: shape == :triangle_up ? lw : ew, alpha: alpha.to_f)
         when :triangle_down, :solid_tri_down
-          pts = [[x, y + r * 1.15], [x - r, y - r * 0.85], [x + r, y - r * 0.85]]
-          draw_polygon(pts, fill: shape == :triangle_down ? nil : color, stroke: shape == :triangle_down ? color : edgecolor,
-                       stroke_width: shape == :triangle_down ? 1.4 : edgewidth, alpha: alpha)
+          pts = [[sx, sy + r * 1.15], [sx - r, sy - r * 0.85], [sx + r, sy - r * 0.85]]
+          raw_draw_polygon(pts, fill: shape == :triangle_down ? nil : color, stroke: shape == :triangle_down ? color : edgecolor,
+                           stroke_width: shape == :triangle_down ? lw : ew, alpha: alpha.to_f)
         when :diamond, :solid_diamond
-          pts = [[x, y - r * 1.2], [x + r, y], [x, y + r * 1.2], [x - r, y]]
-          draw_polygon(pts, fill: shape == :diamond ? nil : color, stroke: shape == :diamond ? color : edgecolor,
-                       stroke_width: shape == :diamond ? 1.4 : edgewidth, alpha: alpha)
+          pts = [[sx, sy - r * 1.2], [sx + r, sy], [sx, sy + r * 1.2], [sx - r, sy]]
+          raw_draw_polygon(pts, fill: shape == :diamond ? nil : color, stroke: shape == :diamond ? color : edgecolor,
+                           stroke_width: shape == :diamond ? lw : ew, alpha: alpha.to_f)
         when :plus
-          draw_line(x - r, y, x + r, y, stroke: color, stroke_width: 1.5, alpha: alpha)
-          draw_line(x, y - r, x, y + r, stroke: color, stroke_width: 1.5, alpha: alpha)
+          raw_draw_line(sx - r, sy, sx + r, sy, stroke: color, stroke_width: 1.5 * @scale, alpha: alpha.to_f)
+          raw_draw_line(sx, sy - r, sx, sy + r, stroke: color, stroke_width: 1.5 * @scale, alpha: alpha.to_f)
         when :diagonal_cross
           d = r * 0.85
-          draw_line(x - d, y - d, x + d, y + d, stroke: color, stroke_width: 1.5, alpha: alpha)
-          draw_line(x - d, y + d, x + d, y - d, stroke: color, stroke_width: 1.5, alpha: alpha)
+          raw_draw_line(sx - d, sy - d, sx + d, sy + d, stroke: color, stroke_width: 1.5 * @scale, alpha: alpha.to_f)
+          raw_draw_line(sx - d, sy + d, sx + d, sy - d, stroke: color, stroke_width: 1.5 * @scale, alpha: alpha.to_f)
         else
-          draw_circle(x, y, r, fill: color, stroke: edgecolor, stroke_width: edgecolor ? edgewidth : 0, alpha: alpha)
+          raw_draw_circle(sx, sy, r, fill: color, stroke: edgecolor, stroke_width: edgecolor ? ew : 0, alpha: alpha.to_f)
         end
       end
 
@@ -297,11 +270,13 @@ module Rbplot
         str = MathText.to_unicode(text)
         return if str.empty?
 
+        sx = x.to_f * @scale
+        sy = y.to_f * @scale
         rgb = Color.hex_to_rgb(color)
-        sz = [size.to_f, 7.5].max
+        sz = [size.to_f, 7.5].max * @scale
         scale = sz / 6.2
         bold = weight.to_i >= 600
-        stroke_w = [sz * (bold ? 0.13 : 0.088), bold ? 1.25 : 0.92].max
+        stroke_w = [sz * (bold ? 0.13 : 0.088), (bold ? 1.25 : 0.92) * @scale].max
         total_w = VectorFont.measure_width(str, sz)
 
         dx = case anchor.to_sym
@@ -321,8 +296,8 @@ module Rbplot
             if poly.length == 1
               lx = cursor_x + poly[0][0] * scale
               ly = dy + poly[0][1] * scale
-              px = x + lx * cos_r - ly * sin_r
-              py = y + lx * sin_r + ly * cos_r
+              px = sx + lx * cos_r - ly * sin_r
+              py = sy + lx * sin_r + ly * cos_r
               fill_circle_rgba(px, py, stroke_w * 0.6, rgb, alpha.to_f)
               next
             end
@@ -331,10 +306,10 @@ module Rbplot
               ly0 = dy + p0[1] * scale
               lx1 = cursor_x + p1[0] * scale
               ly1 = dy + p1[1] * scale
-              px0 = x + lx0 * cos_r - ly0 * sin_r
-              py0 = y + lx0 * sin_r + ly0 * cos_r
-              px1 = x + lx1 * cos_r - ly1 * sin_r
-              py1 = y + lx1 * sin_r + ly1 * cos_r
+              px0 = sx + lx0 * cos_r - ly0 * sin_r
+              py0 = sy + lx0 * sin_r + ly0 * cos_r
+              px1 = sx + lx1 * cos_r - ly1 * sin_r
+              py1 = sy + lx1 * sin_r + ly1 * cos_r
               draw_aa_segment(px0, py0, px1, py1, rgb, stroke_w, alpha.to_f)
             end
           end
@@ -343,6 +318,76 @@ module Rbplot
       end
 
       private
+
+      def scale_dasharray(dasharray)
+        return dasharray if dasharray.nil? || dasharray == :none || (@scale - 1.0).abs < 1e-6
+
+        dasharray.to_s.split(",").map { |v| (v.to_f * @scale).round(2) }.join(",")
+      end
+
+      def raw_draw_line(x1, y1, x2, y2, stroke:, stroke_width: 1.0, dasharray: nil, alpha: 1.0)
+        return unless stroke && stroke != "none" && stroke_width > 0
+
+        rgb = Color.hex_to_rgb(stroke)
+        if dasharray && dasharray != :none
+          draw_dashed_segment(x1, y1, x2, y2, rgb, stroke_width, dasharray, alpha)
+        else
+          draw_aa_segment(x1, y1, x2, y2, rgb, stroke_width, alpha)
+        end
+      end
+
+      def raw_draw_polyline(points, stroke:, stroke_width: 1.5, dasharray: nil, alpha: 1.0)
+        return if points.length < 2 || !stroke || stroke == "none"
+
+        rgb = Color.hex_to_rgb(stroke)
+        if dasharray && dasharray != :none
+          pattern = dasharray.to_s.split(",").map(&:to_f).select { |v| v > 0 }
+          dash_state = pattern.empty? ? nil : { pattern: pattern, idx: 0, rem: pattern[0], draw_on: true }
+        end
+
+        points.each_cons(2) do |(x1, y1), (x2, y2)|
+          if dash_state
+            draw_dashed_segment_stateful(x1, y1, x2, y2, rgb, stroke_width, dash_state, alpha)
+          else
+            draw_aa_segment(x1, y1, x2, y2, rgb, stroke_width, alpha)
+          end
+        end
+      end
+
+      def raw_draw_polygon(points, fill:, stroke: nil, stroke_width: 0.0, alpha: 1.0)
+        return if points.length < 3
+
+        fill_polygon_scanline(points, Color.hex_to_rgb(fill), alpha) if fill && fill != "none"
+        return unless stroke && stroke != "none" && stroke_width > 0
+
+        raw_draw_polyline(points + [points.first], stroke: stroke, stroke_width: stroke_width, alpha: alpha)
+      end
+
+      def raw_draw_rect(x, y, width, height, fill:, stroke: nil, stroke_width: 0.0, alpha: 1.0, rx: 0.0)
+        w = [width, 0.0].max
+        h = [height, 0.0].max
+        if fill && fill != "none" && !fill.to_s.start_with?("url(")
+          fill_rect_rgba(x, y, w, h, Color.hex_to_rgb(fill), alpha, rx)
+        end
+        return unless stroke && stroke != "none" && stroke_width > 0
+
+        raw_draw_polyline([[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]],
+                          stroke: stroke, stroke_width: stroke_width, alpha: alpha)
+      end
+
+      def raw_draw_circle(cx, cy, r, fill: nil, stroke: nil, stroke_width: 1.0, dasharray: nil, alpha: 1.0)
+        return if r <= 0.0
+
+        fill_circle_rgba(cx, cy, r, Color.hex_to_rgb(fill), alpha) if fill && fill != "none"
+        return unless stroke && stroke != "none" && stroke_width > 0
+
+        steps = [(r * 0.9).ceil, 32].max.clamp(32, 180)
+        pts = (0..steps).map do |i|
+          a = 2.0 * Math::PI * i / steps
+          [cx + Math.cos(a) * r, cy + Math.sin(a) * r]
+        end
+        raw_draw_polyline(pts, stroke: stroke, stroke_width: stroke_width, dasharray: dasharray, alpha: alpha)
+      end
 
       def use_native_rasterizer?
         return false if @native == false

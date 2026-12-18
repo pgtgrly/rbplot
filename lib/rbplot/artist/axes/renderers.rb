@@ -12,7 +12,7 @@ module Rbplot
     module Renderers
       def render(renderer, cell_box, shared_xlim: nil, shared_ylim: nil)
         t = theme
-        pie_mode = @series.any? { |s| s.respond_to?(:pie?) && s.pie? }
+        pie_mode = @series.any? { |s| (s.respond_to?(:pie?) && s.pie?) || (s.respond_to?(:full_canvas?) && s.full_canvas?) }
         cb_spec = resolved_colorbar_spec
 
         all_entries = collect_legend_entries
@@ -91,6 +91,7 @@ module Rbplot
             renderer.with_series(id: sid, label: artist.label, color: artist.respond_to?(:color) ? artist.color : nil) do
               artist.draw(renderer, transform)
             end
+            register_series_interactive_points(renderer, sid, artist, transform)
           end
         end
 
@@ -676,6 +677,45 @@ module Rbplot
           renderer.draw_rect(sx + 2.0, cy - 4.5, swatch_w - 4.0, 9.0,
                              fill: entry[:color], stroke: entry[:edgecolor], stroke_width: 0.6, rx: 2.0)
         end
+      end
+
+      def register_series_interactive_points(renderer, sid, artist, transform)
+        return unless renderer.respond_to?(:register_interactive_points)
+        return unless renderer.is_a?(Backends::HtmlBackend) || renderer.is_a?(Backends::SvgBackend)
+
+        xs, ys, col = case artist
+                      when Artist::Line2D
+                        [artist.x, artist.y, artist.color]
+                      when Artist::AreaSeries
+                        [artist.x, artist.y1, artist.color]
+                      when Artist::ScatterSeries
+                        [artist.x, artist.y, artist.color]
+                      when Artist::BarSeries
+                        bar_col = artist.color.is_a?(Array) ? artist.color.first : (artist.color || theme.color_at(0))
+                        artist.orientation == :horizontal ? [artist.values, artist.positions, bar_col] : [artist.positions, artist.values, bar_col]
+                      else
+                        return
+                      end
+
+        return if xs.nil? || ys.nil? || xs.empty?
+
+        # Keep embedded HTML interactive point payload compact (<= 160 points per series)
+        n = [xs.length, ys.length].min
+        stride = n > 160 ? (n / 160.0).ceil : 1
+        pts = []
+        i = 0
+        while i < n
+          xv = xs[i]
+          yv = ys[i]
+          if transform.valid_point?(xv, yv)
+            px, py = transform.data_to_px(xv, yv)
+            pts << [px.round(1), py.round(1), transform.format_x(xv), transform.format_y(yv)]
+          end
+          i += stride
+        end
+
+        lbl = (artist.label && !artist.label.to_s.empty?) ? artist.label.to_s : (@ylabel || @title || sid)
+        renderer.register_interactive_points(series_id: sid, label: lbl, color: col, points: pts)
       end
     end
   end

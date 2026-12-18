@@ -13,12 +13,14 @@ require_relative "rbplot/artist/base"
 require_relative "rbplot/artist/primitives"
 require_relative "rbplot/artist/advanced_primitives"
 require_relative "rbplot/artist/saas_primitives"
+require_relative "rbplot/artist/modern_primitives"
 require_relative "rbplot/artist/statistical_extras"
 require_relative "rbplot/artist/projection_3d"
 require_relative "rbplot/artist/axes"
 require_relative "rbplot/artist/figure"
 require_relative "rbplot/sparkline"
 require_relative "rbplot/seaborn"
+require_relative "rbplot/facet"
 require_relative "rbplot/animation"
 require_relative "rbplot/pyplot"
 require_relative "rbplot/backends/base"
@@ -33,6 +35,7 @@ require_relative "rbplot/agent/critique"
 require_relative "rbplot/agent/describe"
 require_relative "rbplot/agent/spec"
 require_relative "rbplot/agent/auto"
+require_relative "rbplot/agent/patch"
 require_relative "rbplot/agent/snapshot"
 require_relative "rbplot/agent/tools"
 require_relative "rbplot/mcp/server"
@@ -66,6 +69,11 @@ module Rbplot
   # Seaborn-style N x N pairwise scatter + diagonal KDE matrix.
   def self.pairplot(data, **opts)
     Seaborn.pairplot(data, **opts)
+  end
+
+  # Seaborn-grade Small Multiples / FacetGrid (`Rbplot.facet(df, col: :region, kind: :line, x: :month, y: :mrr)`).
+  def self.facet(data, **opts, &block)
+    FacetGrid.build(data, **opts, &block)
   end
 
   # Pure-Ruby CSS SVG / GIF89a animation builder.

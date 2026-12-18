@@ -21,10 +21,11 @@ module Rbplot
         hist boxplot violin kde ecdf candlestick errorbar
         heatmap contour contourf hexbin quiver streamplot ridgeline
         stem regplot pie waterfall calendar_heatmap funnel
+        sankey treemap cohort_heatmap bullet fan_chart confusion_matrix roc_curve pr_curve
         plot3d scatter3d surface3d wireframe3d
       ].freeze
 
-      VALID_THEMES = %w[impeccable rails dark matplotlib publication minimal].freeze
+      VALID_THEMES = %w[impeccable rails dark matplotlib publication minimal adaptive].freeze
       VALID_SCALES = %w[linear log symlog datetime].freeze
       VALID_FORMATTERS = %w[auto compact currency percent scientific integer].freeze
       VALID_PROJECTIONS = %w[rectilinear polar 3d].freeze
@@ -495,6 +496,28 @@ module Rbplot
           ax.calendar_heatmap(date_map, cmap: (s[:cmap] || :greens).to_sym)
         when "funnel"
           ax.funnel(stringify_keys(s[:values]), show_conversion: s.fetch(:show_conversion, true))
+        when "sankey"
+          ax.sankey(s[:flows] || s[:values], show_values: s.fetch(:show_values, true))
+        when "treemap"
+          val = s[:values].is_a?(Hash) ? stringify_keys(s[:values]) : s[:values]
+          ax.treemap(val, cmap: s[:cmap]&.to_sym, show_values: s.fetch(:show_values, true))
+        when "cohort_heatmap"
+          ax.cohort_heatmap(stringify_keys(s[:values]), period_prefix: s[:period_prefix] || "M", cmap: (s[:cmap] || :blues).to_sym)
+        when "bullet"
+          ax.bullet(s[:metrics] || s[:values], color: s[:color], target_color: s[:target_color])
+        when "fan_chart"
+          ax.fan_chart(x || (0...s[:p50].length).to_a,
+                       p50: s[:p50], p10: s[:p10], p25: s[:p25], p75: s[:p75], p90: s[:p90], p99: s[:p99],
+                       bands: s[:bands], color: s[:color] || :default,
+                       smooth: s.fetch(:smooth, true), label: s[:label] || "p50 Median")
+        when "confusion_matrix"
+          ax.confusion_matrix(s[:z] || s[:matrix] || s[:values], labels: s[:labels],
+                                                                 normalize: !!s[:normalize],
+                                                                 cmap: (s[:cmap] || :blues).to_sym)
+        when "roc_curve"
+          ax.roc_curve(s[:y_true], s[:y_score], label: s[:label], color: s[:color] || :default, fill: s.fetch(:fill, true))
+        when "pr_curve"
+          ax.pr_curve(s[:y_true], s[:y_score], label: s[:label], color: s[:color] || :default, fill: s.fetch(:fill, true))
         when "plot3d"
           ax.plot3d(x, y, s[:z], **common)
         when "scatter3d"
@@ -524,6 +547,8 @@ module Rbplot
       end
 
       def export_series(s)
+        return s.to_spec if s.respond_to?(:to_spec)
+
         case s
         when Artist::Line2D
           compact_opts(type: "line", x: s.x, y: s.y, label: s.label, color: s.color, linewidth: s.linewidth, smooth: s.smooth || nil)
@@ -538,6 +563,14 @@ module Rbplot
           compact_opts(type: "hist", values: s.counts, label: s.label, color: s.color)
         when Artist::PieSeries
           compact_opts(type: "pie", values: s.values, labels: s.labels, donut: s.donut)
+        when Artist::WaterfallSeries
+          compact_opts(type: "waterfall", values: s.labels.zip(s.values).to_h)
+        when Artist::FunnelSeries
+          compact_opts(type: "funnel", values: s.stages.zip(s.values).to_h)
+        when Artist::HeatmapSeries
+          compact_opts(type: "heatmap", z: s.matrix, cmap: s.cmap.to_s, xticklabels: s.xticklabels, yticklabels: s.yticklabels, annotate: s.annotate)
+        when Artist::FanChartSeries
+          compact_opts(type: "fan_chart", x: s.x, p50: s.p50, bands: s.bands, p99: s.p99, color: s.color, label: s.label)
         else
           compact_opts(type: s.class.name.split("::").last.downcase.sub(/series\z/, ""), label: s.label)
         end
