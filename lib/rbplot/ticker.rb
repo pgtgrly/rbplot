@@ -25,13 +25,28 @@ module Rbplot
 
       dmin, dmax = dmax, dmin if dmin > dmax
 
-      if (dmax - dmin).abs < 1e-15 * [dmin.abs, 1.0].max
+      if (dmax - dmin) <= [dmin.abs, dmax.abs].max * 1e-12
         delta = dmin.zero? ? 1.0 : (dmin.abs * 0.2)
         dmin -= delta
         dmax += delta
       end
 
       m = [target_count.to_i, 2].max
+      # Ranges near Float::MAX overflow (dmax - dmin); tick a scaled-down copy instead.
+      unless (dmax - dmin).finite?
+        return linear_ticks(dmin / 4.0, dmax / 4.0, target_count: m).map { |t| t * 4.0 }
+      end
+
+      # The search squares ranges; keep magnitudes moderate so nothing overflows or underflows.
+      range = dmax - dmin
+      if range > 1e30 || range < 1e-30
+        p = 10.0**Math.log10(range).floor
+        scaled = linear_ticks(dmin / p, dmax / p, target_count: m)
+        step = scaled.size > 1 ? (scaled[1] - scaled[0]) * p : p
+        digits = 2 - Math.log10(step).floor
+        return scaled.map { |t| digits.between?(1, 320) ? (t * p).round(digits) : t * p }
+      end
+
       ticks = extended_ticks(dmin, dmax, m)
       ticks = heckbert_ticks(dmin, dmax, m) if ticks.nil? || ticks.size < 2
       ticks = [dmin, dmax] if ticks.empty?
@@ -183,6 +198,7 @@ module Rbplot
     # Computes decade tick values for log scales in data coordinates.
     def log_ticks(dmin, dmax, base: 10.0)
       lo, hi = [dmin.to_f, dmax.to_f].minmax
+      hi = Float::MAX unless hi.finite?
       dmin = [lo, 1e-300].max
       dmax = [hi, dmin * base].max
       log_b = Math.log(base)
@@ -243,6 +259,7 @@ module Rbplot
     # Computes classic logarithmic minor ticks (e.g. 2..9 in every decade for base 10).
     def log_minor_ticks(dmin, dmax, base: 10.0)
       lo, hi = [dmin.to_f, dmax.to_f].minmax
+      hi = Float::MAX unless hi.finite?
       lo = [lo, 1e-300].max
       hi = [hi, lo * base].max
       log_b = Math.log(base)
@@ -456,6 +473,7 @@ module Rbplot
     end
 
     def trim_float(v, max_decimals = 4)
+      return v.nan? ? "NaN" : (v.positive? ? "∞" : "-∞") unless v.finite?
       return "0" if v.abs < 1e-12
       return v.round.to_s if (v - v.round).abs < 1e-9
 

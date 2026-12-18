@@ -1,17 +1,12 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-begin
-  require "csv"
-rescue LoadError
-  # Ruby 3.4+ fallback uses built-in RFC-4180 parser below
-end
 require "fileutils"
 require "json"
 require "optparse"
 
 # Charts carry Unicode (μ, ₹, Braille); never depend on the caller's locale.
-Encoding.default_external = Encoding::UTF_8
+$stdin.set_encoding(Encoding::UTF_8)
 
 $LOAD_PATH.unshift(File.expand_path("../lib", __dir__))
 require "rbplot"
@@ -195,33 +190,27 @@ module Rbplot
     def load_data_file(path)
       return JSON.parse(File.read(path, encoding: "UTF-8")) if File.extname(path).downcase == ".json"
 
-      if defined?(CSV)
-        rows = []
-        CSV.foreach(path, headers: true) do |row|
-          rows << row.to_h.transform_values { |v| coerce_csv_value(v) }
-        end
-        rows
-      else
-        lines = File.readlines(path, chomp: true).reject(&:empty?)
-        return [] if lines.length < 2
+      rows = parse_csv(File.read(path, encoding: "bom|utf-8"))
+      return [] if rows.length < 2
 
-        headers = split_csv_line(lines.shift)
-        lines.map do |line|
-          vals = split_csv_line(line)
-          headers.each_with_index.each_with_object({}) { |(h, i), acc| acc[h] = coerce_csv_value(vals[i]) }
-        end
+      headers = rows.shift
+      rows.map do |vals|
+        headers.each_with_index.each_with_object({}) { |(h, i), acc| acc[h] = coerce_csv_value(vals[i]) }
       end
     end
 
-    def split_csv_line(line)
-      fields = []
+    # Small RFC 4180 parser (quoted fields, escaped quotes, embedded commas and newlines,
+    # CRLF). Behaves identically on every Ruby, with or without the csv gem.
+    def parse_csv(text)
+      rows = []
+      row = []
       buf = +""
       in_quotes = false
       i = 0
-      while i < line.length
-        ch = line[i]
+      while i < text.length
+        ch = text[i]
         if in_quotes
-          if ch == '"' && line[i + 1] == '"'
+          if ch == '"' && text[i + 1] == '"'
             buf << '"'
             i += 1
           elsif ch == '"'
@@ -232,15 +221,22 @@ module Rbplot
         elsif ch == '"'
           in_quotes = true
         elsif ch == ","
-          fields << buf
+          row << buf
+          buf = +""
+        elsif ch == "\n" || ch == "\r"
+          i += 1 if ch == "\r" && text[i + 1] == "\n"
+          row << buf
+          rows << row unless row.length == 1 && row.first.empty?
+          row = []
           buf = +""
         else
           buf << ch
         end
         i += 1
       end
-      fields << buf
-      fields
+      row << buf
+      rows << row unless row.length == 1 && row.first.empty?
+      rows
     end
 
     def coerce_csv_value(val)

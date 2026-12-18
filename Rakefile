@@ -20,3 +20,16 @@ task :benchmark do
 end
 
 task default: :test
+
+namespace :golden do
+  desc "Re-record golden images in test/golden after an intentional visual change"
+  task :update do
+    ENV["RBPLOT_UPDATE_GOLDEN"] = "1"
+    ruby "-Ilib", "-Itest", "test/test_golden_images.rb"
+  end
+end
+
+desc "Run the test suite with line coverage for lib/ (set RBPLOT_MIN_COVERAGE to enforce a floor)"
+task :coverage do
+  ruby "-Ilib", "-Itest", "test/coverage_runner.rb"
+end

@@ -29,8 +29,21 @@ jobs:
             ruby -wc "$f"
           done
 
-      - name: Run Minitest suite
-        run: bundle exec rake test
+      - name: Run Minitest suite with line coverage (floor 85%)
+        run: bundle exec rake coverage
+        env:
+          RBPLOT_MIN_COVERAGE: "85"
+
+      - name: Run suite without a UTF-8 locale (as MCP clients often spawn us)
+        run: env -u LANG -u LC_ALL LC_CTYPE=C bundle exec rake test
+
+      - name: Upload golden-image diffs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: golden-failures-ruby-${{ matrix.ruby-version }}
+          path: tmp/golden_failures/
+          if-no-files-found: ignore
 
       - name: Run 100k-point LTTB benchmark
         run: ruby examples/benchmark_100k.rb

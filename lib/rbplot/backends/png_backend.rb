@@ -503,6 +503,8 @@ module Rbplot
       end
 
       def fill_polygon_scanline(points, rgb, alpha)
+        return if points.any? { |px, py| !px.to_f.finite? || !py.to_f.finite? }
+
         ys = points.map(&:last)
         clip = @clip_stack.last
         y_start = [ys.min.floor, clip[1]].max
@@ -533,6 +535,8 @@ module Rbplot
       end
 
       def draw_aa_segment(x1, y1, x2, y2, rgb, width, alpha)
+        return unless x1.finite? && y1.finite? && x2.finite? && y2.finite?
+
         dx = x2 - x1
         dy = y2 - y1
         len2 = dx * dx + dy * dy
@@ -549,6 +553,8 @@ module Rbplot
           fill_circle_rgba(x1, y1, half_w, rgb, alpha)
           return
         end
+
+        return unless len2.finite?
 
         inv_len2 = 1.0 / len2
         (by0..by1).each do |py|

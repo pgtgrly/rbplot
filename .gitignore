@@ -13,6 +13,7 @@ doc/
 *.pdf
 !docs/**/*.svg
 !docs/**/*.png
+!test/golden/*.png
 
 # Editor / OS
 .DS_Store

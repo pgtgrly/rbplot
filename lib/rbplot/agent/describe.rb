@@ -216,7 +216,9 @@ module Rbplot
 
       def summarize_pie(name, labels, values, insights)
         total = values.sum.to_f
-        return { type: "pie", label: name, count: 0 } if total <= 0
+        return { type: "pie", label: name, count: 0 } if total <= 0 || !total.finite?
+
+        labels ||= (1..values.length).map { |i| "Slice #{i}" }
 
         slices = labels.zip(values).map do |l, v|
           { label: l.to_s, value: v.to_f.round(4), share_pct: ((v / total) * 100.0).round(1) }
@@ -291,7 +293,10 @@ module Rbplot
 
         sxy = pairs.sum { |x, y| (x - mx) * (y - my) }
         slope = sxy / sxx
-        r2 = ((sxy**2) / (sxx * syy)).clamp(0.0, 1.0)
+        r2 = (sxy**2) / (sxx * syy)
+        return { direction: "flat", slope: 0.0, r2: 0.0 } unless slope.finite? && r2.finite?
+
+        r2 = r2.clamp(0.0, 1.0)
 
         dir = if r2 < 0.15
                 "volatile"

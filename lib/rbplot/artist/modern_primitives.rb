@@ -285,13 +285,13 @@ module Rbplot
 
       def normalize_items(data)
         if data.is_a?(Hash)
-          data.filter_map { |k, v| v.to_f > 0 ? { label: k.to_s, value: v.to_f } : nil }
+          data.filter_map { |k, v| v.to_f > 0 && v.to_f.finite? ? { label: k.to_s, value: v.to_f } : nil }
         elsif data.is_a?(Array)
           data.filter_map do |d|
             next unless d.is_a?(Hash)
 
             v = (d[:value] || d["value"]).to_f
-            next unless v > 0
+            next unless v > 0 && v.finite?
 
             { label: (d[:label] || d["label"]).to_s, value: v, color: d[:color] || d["color"] }
           end

@@ -29,6 +29,9 @@ module Rbplot
         end
         raise InvalidDataError, "waterfall requires at least one value" if @values.empty?
 
+        # A missing (NaN / Infinity) delta contributes nothing rather than poisoning every later bar.
+        @values = @values.map { |v| v.finite? ? v : 0.0 }
+
         @positive_color = Color.resolve(positive_color)
         @negative_color = Color.resolve(negative_color)
         @total_color = Color.resolve(total_color)
@@ -47,8 +50,8 @@ module Rbplot
       end
 
       def data_bounds
-        ys = @steps.flat_map { |s| [s[:y0], s[:y1]] }
-        { xmin: -0.5, xmax: @steps.length - 0.5, ymin: [0.0, ys.min].min, ymax: [0.0, ys.max].max }
+        lo, hi = Data.finite_minmax(@steps.flat_map { |s| [s[:y0], s[:y1]] })
+        { xmin: -0.5, xmax: @steps.length - 0.5, ymin: [0.0, lo || 0.0].min, ymax: [0.0, hi || 1.0].max }
       end
 
       def legend_entries
@@ -259,6 +262,7 @@ module Rbplot
           @values = Data.to_array(data).map(&:to_f)
           @stages = labels ? labels.map(&:to_s) : (1..@values.length).map { |i| "Stage #{i}" }
         end
+        @values = @values.map { |v| v.finite? ? v : 0.0 }
         raise InvalidDataError, "funnel requires at least one positive value" if @values.empty? || @values.max <= 0
 
         @colors = colors ? colors.map { |c| Color.resolve(c) } : Color.oklch_ramp(195, steps: [@values.length, 3].max, light_range: 0.42..0.70)

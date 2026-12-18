@@ -9,6 +9,7 @@ class TestPyplotAndRails < Minitest::Test
 
   def teardown
     Rbplot::Pyplot.close
+    Rbplot::Pyplot.style(:impeccable)
   end
 
   def test_pyplot_state_machine_workflow

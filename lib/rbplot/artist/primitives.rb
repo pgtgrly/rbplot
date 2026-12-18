@@ -306,8 +306,8 @@ module Rbplot
 
         half = @width / 2.0
         ends = @values.each_with_index.map { |v, i| @base_offsets[i] + v }
-        val_min = (ends + @base_offsets).min
-        val_max = (ends + @base_offsets).max
+        val_min, val_max = Data.finite_minmax(ends + @base_offsets)
+        return nil if val_min.nil?
 
         if @orientation == :horizontal
           { xmin: val_min, xmax: val_max, ymin: @positions.min - half, ymax: @positions.max + half }
@@ -999,7 +999,11 @@ module Rbplot
             xs << (v - @xerr[0][i]) << (v + @xerr[1][i])
           end
         end
-        { xmin: xs.min, xmax: xs.max, ymin: ys.min, ymax: ys.max }
+        xmin, xmax = Data.finite_minmax(xs)
+        ymin, ymax = Data.finite_minmax(ys)
+        return nil if xmin.nil? || ymin.nil?
+
+        { xmin: xmin, xmax: xmax, ymin: ymin, ymax: ymax }
       end
 
       def legend_entries
@@ -1141,7 +1145,11 @@ module Rbplot
                      startangle: 90.0, autopct: "%1.0f%%", edgecolor: "#ffffff",
                      edgewidth: 1.5, alpha: 0.95, zorder: 2)
         super(zorder: zorder, alpha: alpha)
-        @values = Data.to_array(values).map(&:to_f)
+        @values = Data.to_array(values).map { |v| v.nil? ? 0.0 : v.to_f }
+        raise InvalidDataError, "Pie chart values must be non-negative" if @values.any? { |v| v.finite? && v.negative? }
+
+        # NaN / Infinity slices have no meaningful share; draw them as empty.
+        @values = @values.map { |v| v.finite? ? v : 0.0 }
         raise InvalidDataError, "Pie chart requires positive values" if @values.empty? || @values.sum <= 0
 
         @labels = labels ? labels.map(&:to_s) : nil

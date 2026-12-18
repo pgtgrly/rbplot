@@ -336,7 +336,7 @@ module Rbplot
           t_hi = scale.transform(hi)
           pad = (t_hi - t_lo) * margin
           lo = scale.inverse(t_lo - pad)
-          hi = scale.inverse(t_hi + pad)
+          hi = [scale.inverse(t_hi + pad), Float::MAX].min
         end
         return [lo, hi]
       end
@@ -363,7 +363,9 @@ module Rbplot
         pad_hi = (hi - lo) * [margin, 0.16].max
       end
 
-      [lo - pad_lo, hi + pad_hi]
+      padded = [lo - pad_lo, hi + pad_hi]
+      # Values near Float::MAX overflow when padded; fall back to the raw data range.
+      padded.all?(&:finite?) && (padded[1] - padded[0]).finite? ? padded : [lo, hi]
     end
 
     def compute_ticks(axis, limits)

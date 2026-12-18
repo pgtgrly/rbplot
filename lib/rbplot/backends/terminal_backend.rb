@@ -314,9 +314,16 @@ module Rbplot
 
       def map_sub(x, y)
         [
-          ((x.to_f / @width) * (@sub_w - 1)).round,
-          ((y.to_f / @height) * (@sub_h - 1)).round
+          safe_round((x.to_f / @width) * (@sub_w - 1)),
+          safe_round((y.to_f / @height) * (@sub_h - 1))
         ]
+      end
+
+      # Off-canvas but finite, so overflowed geometry is clipped instead of raising.
+      def safe_round(v)
+        return (v.positive? ? 1_000_000 : -1_000_000) unless v.finite?
+
+        v.clamp(-1_000_000.0, 1_000_000.0).round
       end
 
       def set_dot(sx, sy, rgb, prio)

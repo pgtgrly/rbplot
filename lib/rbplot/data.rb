@@ -14,6 +14,20 @@ module Rbplot
     module_function
 
     # Converts a 1D input (Array, Range, Enumerable, Numo::NArray, Polars::Series) to a Ruby Array.
+    # [min, max] over the finite numeric values of `values` (NaN, Infinity, nil skipped),
+    # or [nil, nil] when there are none. Safe replacement for Array#minmax on user data.
+    def finite_minmax(values)
+      lo = nil
+      hi = nil
+      values.each do |v|
+        next unless v.is_a?(Numeric) && v.finite?
+
+        lo = v if lo.nil? || v < lo
+        hi = v if hi.nil? || v > hi
+      end
+      [lo, hi]
+    end
+
     def to_array(obj)
       return [] if obj.nil?
       return obj if obj.is_a?(Array)

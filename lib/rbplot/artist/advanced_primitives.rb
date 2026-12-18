@@ -1048,7 +1048,8 @@ module Rbplot
           yhat = eval_poly(xs_norm[i])
           ss_res += (@y[i] - yhat)**2
         end
-        @r_squared = ss_tot < 1e-15 ? 1.0 : (1.0 - ss_res / ss_tot).clamp(0.0, 1.0)
+        r2 = ss_tot < 1e-15 ? 1.0 : (1.0 - ss_res / ss_tot)
+        @r_squared = r2.finite? ? r2.clamp(0.0, 1.0) : 0.0
         dof = [n - p_dim, 1].max
         s2 = ss_res / dof.to_f
         # Student-t critical value approximation for 95% two-sided CI
