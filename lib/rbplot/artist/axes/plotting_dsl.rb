@@ -95,7 +95,7 @@ module Rbplot
                   cmap: :viridis, vmin: nil, vmax: nil,
                   s: :default, size: :default, marker_size: :default,
                   marker: :default, marker_type: :default,
-                  edgecolor: nil, edgewidth: 0.7, alpha: 0.88,
+                  edgecolor: nil, edgewidth: 0.7, alpha: :auto,
                   label: nil, zorder: 3, tooltips: true,
                   point_labels: nil, repel: true, label_size: 9.5, rasterize: :auto)
         if x && y && hue
@@ -147,7 +147,7 @@ module Rbplot
           norm[:x], norm[:y],
           color: resolved_color, size: resolved_size, marker: resolved_marker,
           c: c, cmap: cmap, vmin: vmin, vmax: vmax,
-          edgecolor: edgecolor, edgewidth: edgewidth, alpha: alpha,
+          edgecolor: edgecolor, edgewidth: edgewidth, alpha: auto_scatter_alpha(alpha, norm[:x].length),
           label: label, zorder: zorder, tooltips: tooltips,
           point_labels: resolved_point_labels, repel: repel, label_size: label_size,
           rasterize: rasterize
@@ -156,6 +156,15 @@ module Rbplot
         artist
       end
       alias scatter! scatter
+
+      # Default scatter opacity: solid for small sets, fading as points pile up so
+      # dense regions read as density instead of a saturated blob.
+      def auto_scatter_alpha(alpha, n)
+        return alpha.to_f unless alpha == :auto || alpha.nil?
+        return 0.88 if n <= 500
+
+        (0.88 * Math.sqrt(500.0 / n)).clamp(0.06, 0.88).round(3)
+      end
 
       def bar(x_or_values, values = nil, x: nil, y: nil,
               color: :default, bar_color: :default,

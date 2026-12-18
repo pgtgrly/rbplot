@@ -71,11 +71,22 @@ module Rbplot
                      else
                        (@xlabel && !@xlabel.empty?) ? 48.0 : 32.0
                      end
-        bottom_pad += 16.0 if !@hide_xticklabels && @xtick_rotation.abs > 10.0
+        rotated_labels = !@hide_xticklabels && @xtick_rotation.abs > 10.0 ? (@custom_xticklabels || []) : []
+        if !@hide_xticklabels && @xtick_rotation.abs > 10.0
+          angle = @xtick_rotation.abs * Math::PI / 180.0
+          widest = rotated_labels.empty? ? 40.0 : TextMetrics.max_width(rotated_labels, size: t.tick_size)
+          bottom_pad += [widest * Math.sin(angle) + t.tick_size * Math.cos(angle) - 12.0, 16.0].max
+        end
         bottom_pad += caption_extra
 
         # Dynamic tight-layout left margin based on actual formatted y-tick label widths
         left_pad = compute_dynamic_left_pad(preview_ylim, cell_box[:width])
+        unless rotated_labels.empty?
+          # Angled labels hang left of their tick; keep the first one on the canvas.
+          slot = (cell_box[:width] - left_pad - 22.0) / rotated_labels.length
+          overhang = TextMetrics.width(rotated_labels.first, size: t.tick_size) * Math.cos(@xtick_rotation.abs * Math::PI / 180.0)
+          left_pad = [left_pad, overhang - slot / 2.0 + 8.0].max
+        end
 
         right_pad = inset? ? 10.0 : 22.0
         unless direct_label_texts.empty?

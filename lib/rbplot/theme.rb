@@ -249,10 +249,98 @@ module Rbplot
 
     BUILT_IN = BUILTINS
 
+    @registry = {}
+
+    class << self
+      # Registers a Theme (or config Hash) under a name usable anywhere a theme is accepted.
+      def register(name, theme)
+        @registry[name.to_sym] = theme.is_a?(Theme) ? theme : Theme.new(name: name.to_sym, **theme)
+      end
+
+      def registered
+        @registry
+      end
+
+      # Derives a complete theme from one brand colour, in OKLCH:
+      # - palette: the brand colour first, then hues spread around the wheel at matched
+      #   lightness and chroma, each kept at >= 3:1 contrast with the background;
+      # - neutrals: text, grid and spines tinted faintly toward the brand hue;
+      # - dark: true builds the dark variant (never a mechanical inversion).
+      #
+      #   Rbplot::Theme.from_brand("#c2410c", name: :acme)  # then theme: :acme
+      # Greedy reorder: keep the first colour, then repeatedly take the candidate whose
+      # worst-case OKLab distance (normal, deuteranopia, protanopia) to those already
+      # chosen is largest, so the first few series stay distinguishable for everyone.
+      def cvd_order(colors)
+        views = colors.to_h do |col|
+          [col, [col, Color.simulate_cvd(col, :deuteranopia), Color.simulate_cvd(col, :protanopia)].map { |v| Color.to_oklch(v) }]
+        end
+        dist = lambda do |a, b|
+          views[a].zip(views[b]).map do |(l1, c1, h1), (l2, c2, h2)|
+            a1 = c1 * Math.cos(h1 * Math::PI / 180)
+            b1 = c1 * Math.sin(h1 * Math::PI / 180)
+            a2 = c2 * Math.cos(h2 * Math::PI / 180)
+            b2 = c2 * Math.sin(h2 * Math::PI / 180)
+            Math.sqrt((l1 - l2)**2 + (a1 - a2)**2 + (b1 - b2)**2)
+          end.min
+        end
+        ordered = [colors.first]
+        rest = colors[1..].to_a
+        until rest.empty?
+          best = rest.max_by { |c| ordered.map { |o| dist.call(c, o) }.min }
+          ordered << best
+          rest.delete(best)
+        end
+        ordered
+      end
+
+      def from_brand(color, dark: false, name: nil)
+        _l, c, h = Color.to_oklch(color)
+        c = c.clamp(0.06, 0.2)
+        bg = dark ? Color.oklch(0.18, 0.012, h) : Color.oklch(0.985, 0.004, h)
+        surface = dark ? Color.oklch(0.205, 0.014, h) : bg
+        ink = dark ? Color.oklch(0.93, 0.01, h) : Color.oklch(0.2, 0.015, h)
+        muted = dark ? Color.oklch(0.74, 0.015, h) : Color.oklch(0.44, 0.018, h)
+        grid = dark ? Color.oklch(0.28, 0.012, h) : Color.oklch(0.91, 0.008, h)
+        spine = dark ? Color.oklch(0.45, 0.012, h) : Color.oklch(0.72, 0.01, h)
+
+        brand = Color.resolve(color)
+        offsets = [0, 155, 235, 60, 300, 105, 195, 330]
+        palette = offsets.each_with_index.map do |off, i|
+          next brand if i.zero? && Color.contrast_ratio(brand, bg) >= 3.0
+
+          light = (dark ? [0.74, 0.84, 0.66, 0.8, 0.7, 0.86, 0.64, 0.78] : [0.52, 0.64, 0.44, 0.6, 0.48, 0.68, 0.4, 0.56])[i]
+          candidate = Color.oklch(light, [c, 0.12].max * 0.95, (h + off) % 360)
+          5.times do
+            break if Color.contrast_ratio(candidate, bg) >= 3.0
+
+            light += dark ? 0.05 : -0.05
+            candidate = Color.oklch(light, [c, 0.12].max * 0.95, (h + off) % 360)
+          end
+          candidate
+        end
+        palette = cvd_order(palette)
+
+        theme = Theme.new(
+          name: (name || :brand).to_sym,
+          figure_facecolor: bg, axes_facecolor: surface,
+          text_color: ink, title_color: ink, subtitle_color: muted, caption_color: muted,
+          axis_color: muted, spine_color: spine, zero_line_color: muted,
+          grid_color: grid, minor_grid_color: grid,
+          legend_facecolor: surface, legend_edgecolor: spine,
+          palette: palette
+        )
+        register(name, theme) if name
+        theme
+      end
+    end
+
     def self.resolve(theme)
       return theme if theme.is_a?(Theme)
 
       key = (theme || Style.current).to_sym
+      return @registry[key] if @registry.key?(key)
+
       config = BUILTINS[key]
       raise InvalidStyleError, "Unknown theme #{theme.inspect}. Available: #{BUILTINS.keys.join(', ')}" unless config
 
