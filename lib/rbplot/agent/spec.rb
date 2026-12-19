@@ -876,8 +876,10 @@ module Rbplot
 
           h[:"#{axis}ticks"] = { values: Calls.json_value(ticks[:values]), labels: ticks[:labels] }.compact
         end
-        unless ax.insets.empty?
-          h[:insets] = ax.insets.map do |child|
+        # Insets a plotting call made itself (lens_bar's magnifier) come back when the call replays.
+        own_insets = ax.insets.reject { |child| child.instance_variable_get(:@generated_by) }
+        unless own_insets.empty?
+          h[:insets] = own_insets.map do |child|
             { bounds: child.inset_bounds }.merge(export_axes(child))
                                          .merge(child.projection == :rectilinear ? {} : { projection: child.projection.to_s })
           end

@@ -32,7 +32,9 @@ module Rbplot
         plot_wireframe: "wireframe3d", axhline: "axhline", axvline: "axvline",
         axhspan: "axhspan", axvspan: "axvspan", text: "text", annotate: "annotate",
         coefplot: "coefplot", forestplot: "forestplot", kaplan_meier: "kaplan_meier", qqplot: "qqplot",
-        bland_altman: "bland_altman", forecast: "forecast", anomalies: "anomalies"
+        bland_altman: "bland_altman", forecast: "forecast", anomalies: "anomalies",
+        vintage: "vintage", delta: "delta", rank_probabilities: "rank_probabilities", evidence_bar: "evidence_bar",
+        driver_bridge: "driver_bridge", lens_bar: "lens_bar", agent_trace: "agent_trace"
       }.freeze
 
       METHODS = TYPES.invert.freeze
@@ -66,7 +68,7 @@ module Rbplot
 
       # The plotting method itself (not the recorder's *args wrapper).
       def dsl_method(name)
-        [Axes::PlottingDSL, Axes::ModelPlots, Axes::MapPlots].each do |mod|
+        [Axes::PlottingDSL, Axes::ModelPlots, Axes::MapPlots, Axes::NovelPlots].each do |mod|
           return mod.instance_method(name) if mod.method_defined?(name) || mod.private_method_defined?(name)
         end
         Axes.instance_method(name)

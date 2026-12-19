@@ -12,6 +12,7 @@ module Rbplot
   def self.dashboard: (untyped data, **untyped) ?{ (*untyped) -> untyped } -> untyped
   def self.deprecate: (untyped what, ?use: untyped, ?removal: untyped) -> untyped
   def self.diff: (untyped fig_a, untyped fig_b, **untyped) -> untyped
+  def self.diff_chart: (untyped before, untyped after, ?title: untyped, **untyped) -> untyped
   def self.execute_tool: (untyped name, ?untyped arguments) -> untyped
   def self.explore: (untyped data, **untyped) -> untyped
   def self.facet: (untyped data, **untyped) ?{ (*untyped) -> untyped } -> untyped
@@ -32,6 +33,7 @@ module Rbplot
   def self.report: (**untyped) -> untyped
   def self.ruby_llm_tools: (**untyped) -> untyped
   def self.script_json: (untyped obj) -> untyped
+  def self.sentence: (untyped text, **untyped) -> untyped
   def self.show: (untyped obj, ?io: untyped) -> untyped
   def self.smart_plot: (untyped data, **untyped) -> untyped
   def self.sparkline: (untyped values, **untyped) -> untyped
@@ -110,6 +112,7 @@ module Rbplot
     def density: (*untyped, **untyped) ?{ (*untyped) -> untyped } -> untyped
     def describe: () -> untyped
     def diff: (untyped other, ?pixel: untyped, **untyped) -> untyped
+    def diff_chart: (?untyped ref, **untyped) -> untyped
     def direct_labels: (*untyped, **untyped) ?{ (*untyped) -> untyped } -> untyped
     def direct_labels=: (*untyped, **untyped) ?{ (*untyped) -> untyped } -> untyped
     def dpi: () -> untyped
@@ -153,6 +156,7 @@ module Rbplot
     def polish!: () -> untyped
     def pr_curve: (*untyped, **untyped) ?{ (*untyped) -> untyped } -> untyped
     def quiver: (*untyped, **untyped) ?{ (*untyped) -> untyped } -> untyped
+    def receipt!: (?source: untyped) -> untyped
     def redact!: () -> untyped
     def regplot: (*untyped, **untyped) ?{ (*untyped) -> untyped } -> untyped
     def render_to: (untyped renderer) -> untyped

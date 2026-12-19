@@ -227,14 +227,14 @@ module Rbplot
 
       if values.nil? && x_or_values.is_a?(Hash)
         labels = x_or_values.keys.map(&:to_s)
-        vals = x_or_values.values.map(&:to_f)
+        vals = x_or_values.values.map { |v| bar_value(v) }
         { positions: (0...vals.length).map(&:to_f), values: vals, labels: labels }
       elsif values.nil?
-        vals = to_array(x_or_values).map(&:to_f)
+        vals = to_array(x_or_values).map { |v| bar_value(v) }
         { positions: (0...vals.length).map(&:to_f), values: vals, labels: nil }
       else
         xs = to_array(x_or_values)
-        vals = to_array(values).map(&:to_f)
+        vals = to_array(values).map { |v| bar_value(v) }
         if xs.length != vals.length
           raise InvalidDataError, "labels/x and values lengths must match (#{xs.length} vs #{vals.length})"
         end
@@ -248,6 +248,11 @@ module Rbplot
           { positions: xs.map(&:to_f), values: vals, labels: nil }
         end
       end
+    end
+
+    # A missing bar value stays missing (NaN, not drawn) instead of becoming a zero-height bar.
+    def bar_value(v)
+      v.nil? ? Float::NAN : v.to_f
     end
 
     # M4 aggregation (Jugel et al., 2014): per bucket keep the first, last, minimum and
