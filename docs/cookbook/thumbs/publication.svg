@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="rp49b8e38f" viewBox="0 0 500 350" role="img" style="width:100%;height:auto;max-width:500px;display:block;">
+<svg xmlns="http://www.w3.org/2000/svg" id="rp594d4fdb" viewBox="0 0 500 350" role="img" style="width:100%;height:auto;max-width:500px;display:block;">
   <desc>Data visualization. damped decreased by 100.5% (from 1 to -0.01), peaking at 1. damped contains 3 statistical outlier(s) (|z| &gt; 2.5).</desc>
   <defs>
-    <clipPath id="rp49b8e38f-clip-1"><rect x="74" y="26" width="394" height="268" /></clipPath>
+    <clipPath id="rp594d4fdb-clip-1"><rect x="74" y="26" width="394" height="268" /></clipPath>
   </defs>
   <rect x="0" y="0" width="500" height="350" fill="#ffffff" />
   <g class="rp-axes-bg" data-area="0">
@@ -9,7 +9,7 @@
   </g>
   <g class="rp-grid" data-area="0">
   </g>
-  <g clip-path="url(#rp49b8e38f-clip-1)">
+  <g clip-path="url(#rp594d4fdb-clip-1)">
   <g class="rp-series" data-series-id="s-0-damped" data-area="0" data-series-label="damped" data-series-color="#0072b2">
   <path d="M91.91,42.46 L99.07,65.76 L106.24,98.2 L113.4,135.2 L120.56,172.6 L127.73,206.98 L134.89,235.79 L142.05,257.45 L149.22,271.31 L156.38,277.54 L163.55,276.96 L170.71,270.86 L177.87,260.79 L185.04,248.37 L192.2,235.14 L199.36,222.44 L206.53,211.32 L213.69,202.49 L220.85,196.32 L228.02,192.9 L235.18,192.02 L242.35,193.31 L249.51,196.26 L256.67,200.3 L263.84,204.87 L271,209.47 L278.16,213.67 L285.33,217.17 L292.49,219.79 L299.65,221.44 L306.82,222.16 L313.98,222.04 L321.15,221.26 L328.31,220 L335.47,218.46 L342.64,216.83 L349.8,215.27 L356.96,213.92 L364.13,212.84 L371.29,212.1 L378.45,211.7 L385.62,211.61 L392.78,211.78 L399.95,212.15 L407.11,212.66 L414.27,213.22 L421.44,213.79 L428.6,214.3 L435.76,214.73 L442.93,215.04 L450.09,215.24" fill="none" stroke="#0072b2" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
   </g>

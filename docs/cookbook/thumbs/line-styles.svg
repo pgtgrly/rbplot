@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="rpaea53225" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
+<svg xmlns="http://www.w3.org/2000/svg" id="rp11c20a6a" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
   <desc>Data visualization. solid spans 0 to 10 (mean 5). dashed spans 0 to 13 (mean 6.5).</desc>
   <defs>
-    <clipPath id="rpaea53225-clip-1"><rect x="56" y="42" width="512" height="268" /></clipPath>
+    <clipPath id="rp11c20a6a-clip-1"><rect x="56" y="42" width="512" height="268" /></clipPath>
   </defs>
   <rect x="0" y="0" width="600" height="350" fill="#ffffff" />
   <g class="rp-legend-item" data-series-id="s-0-solid" data-legend-label="solid">
@@ -32,7 +32,7 @@
   <line x1="56" y1="46.08" x2="568" y2="46.08" stroke="#e3e8ee" stroke-width="0.75" />
   <line x1="56" y1="293.54" x2="568" y2="293.54" stroke="#4a545c" stroke-width="1" stroke-opacity="0.9" />
   </g>
-  <g clip-path="url(#rpaea53225-clip-1)">
+  <g clip-path="url(#rp11c20a6a-clip-1)">
   <g class="rp-series" data-series-id="s-0-solid" data-area="0" data-series-label="solid" data-series-color="#0078b0">
   <path d="M79.27,293.54 L125.82,281.17 L172.36,268.8 L218.91,256.42 L265.45,244.05 L312,231.68 L358.55,219.31 L405.09,206.93 L451.64,194.56 L498.18,182.19 L544.73,169.81" fill="none" stroke="#0078b0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
   </g>

@@ -20,5 +20,5 @@ Gem::Specification.new do |spec|
   spec.files = Dir["lib/**/*.rb", "ext/**/*.{c,rb}", "README.md"]
   spec.extensions = ["ext/rbplot_native/extconf.rb"]
   spec.require_paths = ["lib"]
-  spec.add_dependency "rbplot", "~> 0.7"
+  spec.add_dependency "rbplot", "~> 1.0"
 end

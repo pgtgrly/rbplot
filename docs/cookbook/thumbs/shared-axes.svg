@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="rp4a0e843c" viewBox="0 0 600 450" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
+<svg xmlns="http://www.w3.org/2000/svg" id="rp20517730" viewBox="0 0 600 450" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
   <title>Visitors</title>
   <desc>Visitors. Series increased by 68.0% (from 512 to 860), peaking at 860. Orders leads with 27.0 (38) vs lowest 28.0 (20).</desc>
   <defs>
-    <clipPath id="rp4a0e843c-clip-1"><rect x="56" y="41.5" width="512" height="158.48" /></clipPath>
-    <clipPath id="rp4a0e843c-clip-2"><rect x="56" y="271.52" width="512" height="138.48" /></clipPath>
+    <clipPath id="rp20517730-clip-1"><rect x="56" y="41.5" width="512" height="158.48" /></clipPath>
+    <clipPath id="rp20517730-clip-2"><rect x="56" y="271.52" width="512" height="138.48" /></clipPath>
   </defs>
   <rect x="0" y="0" width="600" height="450" fill="#ffffff" />
   <text x="22" y="31.18" fill="#142033" font-size="15.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="700" letter-spacing="-0.02em">Visitors</text>
@@ -20,7 +20,7 @@
   <line x1="56" y1="75.2" x2="568" y2="75.2" stroke="#e3e8ee" stroke-width="0.75" />
   <line x1="56" y1="55.23" x2="568" y2="55.23" stroke="#e3e8ee" stroke-width="0.75" />
   </g>
-  <g clip-path="url(#rp4a0e843c-clip-1)">
+  <g clip-path="url(#rp20517730-clip-1)">
   <g class="rp-series" data-series-id="s-0-s0" data-area="0" data-series-color="#0078b0">
   <path d="M84.6,190.25 L100.29,185.46 L115.97,180.66 L131.65,175.87 L147.33,171.07 L163.02,166.28 L178.7,161.49 L194.38,156.69 L210.06,151.9 L225.75,147.11 L241.43,142.31 L257.11,137.52 L272.79,132.72 L288.48,127.93 L304.16,123.14 L319.84,118.34 L335.52,113.55 L351.21,108.76 L366.89,103.96 L382.57,99.17 L398.25,94.37 L413.94,89.58 L429.62,84.79 L445.3,79.99 L460.98,75.2 L476.67,70.41 L492.35,65.61 L508.03,60.82 L523.71,56.02 L539.4,51.23" fill="none" stroke="#0078b0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
   </g>
@@ -56,7 +56,7 @@
   <line x1="56" y1="307.83" x2="568" y2="307.83" stroke="#e3e8ee" stroke-width="0.75" />
   <line x1="56" y1="273.77" x2="568" y2="273.77" stroke="#e3e8ee" stroke-width="0.75" />
   </g>
-  <g clip-path="url(#rp4a0e843c-clip-2)">
+  <g clip-path="url(#rp20517730-clip-2)">
   <g class="rp-series" data-series-id="s-0-s0" data-area="1" data-series-color="#0078b0">
   <rect x="79.27" y="331.67" width="10.66" height="78.33" fill="#0078b0" rx="2" fill-opacity="0.92"><title>23</title></rect>
   <rect x="94.96" y="321.45" width="10.66" height="88.55" fill="#0078b0" rx="2" fill-opacity="0.92"><title>26</title></rect>

@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="rp4b4c7403" viewBox="0 0 600 400" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
+<svg xmlns="http://www.w3.org/2000/svg" id="rp97fdd67c" viewBox="0 0 600 400" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
   <title>Markets by growth, margin and size</title>
   <desc>Markets by growth, margin and size. Scatter shows a strong positive correlation (r = 0.75, n = 5).</desc>
   <defs>
-    <clipPath id="rp4b4c7403-clip-1"><rect x="56" y="41.5" width="512" height="318.5" /></clipPath>
+    <clipPath id="rp97fdd67c-clip-1"><rect x="56" y="41.5" width="512" height="318.5" /></clipPath>
   </defs>
   <rect x="0" y="0" width="600" height="400" fill="#ffffff" />
   <text x="22" y="31.18" fill="#142033" font-size="15.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="700" letter-spacing="-0.02em">Markets by growth, margin and size</text>
@@ -15,7 +15,7 @@
   <line x1="56" y1="148.37" x2="568" y2="148.37" stroke="#e3e8ee" stroke-width="0.75" />
   <line x1="56" y1="61.06" x2="568" y2="61.06" stroke="#e3e8ee" stroke-width="0.75" />
   </g>
-  <g clip-path="url(#rp4b4c7403-clip-1)">
+  <g clip-path="url(#rp97fdd67c-clip-1)">
   <g class="rp-series" data-series-id="s-0-s0" data-area="0" data-series-color="#0078b0">
   <circle cx="79.27" cy="322.98" r="10" fill="#0078b0" opacity="0.6"><title>(1.2, 30)</title></circle>
   <circle cx="238.51" cy="192.02" r="5" fill="#0078b0" opacity="0.6"><title>(2.5, 45)</title></circle>

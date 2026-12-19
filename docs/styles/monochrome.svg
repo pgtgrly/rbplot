@@ -1,0 +1,247 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="rp828889f9" viewBox="0 0 960 620" role="img" style="width:100%;height:auto;max-width:960px;display:block;">
+  <title>Coffee, 2025</title>
+  <desc>Coffee, 2025. Arabica increased by 11.7% (from 210 to 234.47), peaking at 237.49. Robusta increased by 20.3% (from 162 to 194.84), peaking at 194.84.</desc>
+  <defs>
+    <clipPath id="rp828889f9-clip-1"><rect x="56" y="93.5" width="383.2" height="181.22" /></clipPath>
+    <clipPath id="rp828889f9-clip-2"><rect x="544.8" y="93.5" width="383.2" height="181.22" /></clipPath>
+    <clipPath id="rp828889f9-clip-3"><rect x="24" y="398.78" width="423.2" height="199.22" /></clipPath>
+    <clipPath id="rp828889f9-clip-4"><rect x="544.8" y="374.78" width="383.2" height="205.22" /></clipPath>
+  </defs>
+  <rect x="0" y="0" width="960" height="620" fill="#ffffff" />
+  <text x="22" y="24.2" fill="#111827" font-size="18" font-family="&#39;Source Sans 3&#39;, &#39;Segoe UI&#39;, &#39;Gill Sans&#39;, Calibri, system-ui, sans-serif" text-anchor="start" font-weight="700" letter-spacing="-0.02em">Coffee, 2025</text>
+  <text x="22" y="59.18" fill="#111827" font-size="15.5" font-family="&#39;Source Sans 3&#39;, &#39;Segoe UI&#39;, &#39;Gill Sans&#39;, Calibri, system-ui, sans-serif" text-anchor="start" font-weight="700" letter-spacing="-0.02em">Exports (million tonnes)</text>
+  <g class="rp-legend-item" data-series-id="s-0-s0" data-legend-label="2024">
+  <rect x="24" y="72" width="12" height="9" fill="#1e3a5f" rx="2" />
+  <text x="44" y="76.5" fill="#1f2937" font-size="10.5" font-family="&#39;Source Sans 3&#39;, &#39;Segoe UI&#39;, &#39;Gill Sans&#39;, Calibri, system-ui, sans-serif" text-anchor="start" font-weight="500" dominant-baseline="central">2024</text>
+  </g>
+  <g class="rp-legend-item" data-series-id="s-0-s0" data-legend-label="2025">
+  <rect x="85.35" y="72" width="12" height="9" fill="#8196ac" rx="2" />
+  <text x="105.35" y="76.5" fill="#1f2937" font-size="10.5" font-family="&#39;Source Sans 3&#39;, &#39;Segoe UI&#39;, &#39;Gill Sans&#39;, Calibri, system-ui, sans-serif" text-anchor="start" font-weight="500" dominant-baseline="central">2025</text>
+  </g>
+  <g class="rp-axes-bg" data-area="0">
+  <rect x="56" y="93.5" width="383.2" height="181.22" fill="#ffffff" />
+  </g>
+  <g class="rp-grid" data-area="0">
+  <line x1="56" y1="274.72" x2="439.2" y2="274.72" stroke="#eef0f3" stroke-width="0.75" />
+  <line x1="56" y1="233.41" x2="439.2" y2="233.41" stroke="#eef0f3" stroke-width="0.75" />
+  <line x1="56" y1="192.1" x2="439.2" y2="192.1" stroke="#eef0f3" stroke-width="0.75" />
+  <line x1="56" y1="150.79" x2="439.2" y2="150.79" stroke="#eef0f3" stroke-width="0.75" />
+  <line x1="56" y1="109.49" x2="439.2" y2="109.49" stroke="#eef0f3" stroke-width="0.75" />
+  </g>
+  <g clip-path="url(#rp828889f9-clip-1)">
+  <g class="rp-series" data-series-id="s-0-s0" data-area="0">
+  <polygon points="83.2,115.62 83.26,115.1 83.46,114.62 83.78,114.2 84.2,113.89 84.68,113.69 85.2,113.62 113.28,113.62 113.8,113.69 114.28,113.89 114.7,114.2 115.02,114.62 115.21,115.1 115.28,115.62 115.28,274.72 83.2,274.72" fill="#1e3a5f" fill-opacity="0.92" />
+  <polygon points="117.33,107.36 117.4,106.84 117.6,106.36 117.92,105.94 118.33,105.62 118.81,105.42 119.33,105.36 147.42,105.36 147.94,105.42 148.42,105.62 148.83,105.94 149.15,106.36 149.35,106.84 149.42,107.36 149.42,274.72 117.33,274.72" fill="#8196ac" fill-opacity="0.92" />
+  <polygon points="170.72,202.36 170.79,201.85 170.99,201.36 171.31,200.95 171.72,200.63 172.21,200.43 172.72,200.36 200.81,200.36 201.33,200.43 201.81,200.63 202.23,200.95 202.54,201.36 202.74,201.85 202.81,202.36 202.81,274.72 170.72,274.72" fill="#1e3a5f" fill-opacity="0.92" />
+  <polygon points="204.86,206.5 204.93,205.98 205.13,205.5 205.45,205.08 205.86,204.76 206.34,204.56 206.86,204.5 234.95,204.5 235.47,204.56 235.95,204.76 236.36,205.08 236.68,205.5 236.88,205.98 236.95,206.5 236.95,274.72 204.86,274.72" fill="#8196ac" fill-opacity="0.92" />
+  <polygon points="258.25,243.67 258.32,243.16 258.52,242.67 258.84,242.26 259.25,241.94 259.73,241.74 260.25,241.67 288.34,241.67 288.86,241.74 289.34,241.94 289.75,242.26 290.07,242.67 290.27,243.16 290.34,243.67 290.34,274.72 258.25,274.72" fill="#1e3a5f" fill-opacity="0.92" />
+  <polygon points="292.39,239.54 292.46,239.02 292.66,238.54 292.97,238.13 293.39,237.81 293.87,237.61 294.39,237.54 322.48,237.54 322.99,237.61 323.48,237.81 323.89,238.13 324.21,238.54 324.41,239.02 324.48,239.54 324.48,274.72 292.39,274.72" fill="#8196ac" fill-opacity="0.92" />
+  <polygon points="345.78,239.54 345.85,239.02 346.05,238.54 346.37,238.13 346.78,237.81 347.26,237.61 347.78,237.54 375.87,237.54 376.39,237.61 376.87,237.81 377.28,238.13 377.6,238.54 377.8,239.02 377.87,239.54 377.87,274.72 345.78,274.72" fill="#1e3a5f" fill-opacity="0.92" />
+  <polygon points="379.92,231.28 379.99,230.76 380.18,230.28 380.5,229.87 380.92,229.55 381.4,229.35 381.92,229.28 410,229.28 410.52,229.35 411,229.55 411.42,229.87 411.74,230.28 411.94,230.76 412,231.28 412,274.72 379.92,274.72" fill="#8196ac" fill-opacity="0.92" />
+  </g>
+  </g>
+  <line x1="56" y1="274.72" x2="439.2" y2="274.72" stroke="#9ca3af" stroke-width="0.9" />
+  <g class="rp-xaxis" data-area="0">
+  <line x1="116.31" y1="274.72" x2="116.31" y2="278.72" stroke="#9ca3af" stroke-width="0.9" />
+  <text x="116.31" y="291.22" fill="#4b5563" font-size="10.5" font-family="&#39;Source Sans 3&#39;, &#39;Segoe UI&#39;, &#39;Gill Sans&#39;, Calibri, system-ui, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">Brazil</text>
+  <line x1="203.84" y1="274.72" x2="203.84" y2="278.72" stroke="#9ca3af" stroke-width="0.9" />
+  <text x="203.84" y="291.22" fill="#4b5563" font-size="10.5" font-family="&#39;Source Sans 3&#39;, &#39;Segoe UI&#39;, &#39;Gill Sans&#39;, Calibri, system-ui, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">Vietnam</text>
+  <line x1="291.36" y1="274.72" x2="291.36" y2="278.72" stroke="#9ca3af" stroke-width="0.9" />
+  <text x="291.36" y="291.22" fill="#4b5563" font-size="10.5" font-family="&#39;Source Sans 3&#39;, &#39;Segoe UI&#39;, &#39;Gill Sans&#39;, Calibri, system-ui, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">Colombia</text>
+  <line x1="378.89" y1="274.72" x2="378.89" y2="278.72" stroke="#9ca3af" stroke-width="0.9" />
+  <text x="378.89" y="291.22" fill="#4b5563" font-size="10.5" font-family="&#39;Source Sans 3&#39;, &#39;Segoe UI&#39;, &#39;Gill Sans&#39;, Calibri, system-ui, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">Ethiopia</text>
+  </g>
+  <g class="rp-yaxis" data-area="0">
+  <text x="48" y="274.72" fill="#4b5563" font-size="10.5" font-family="&#39;Source Sans 3&#39;, &#39;Segoe UI&#39;, &#39;Gill Sans&#39;, Calibri, system-ui, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">0</text>
+  <text x="48" y="233.41" fill="#4b5563" font-size="10.5" font-family="&#39;Source Sans 3&#39;, &#39;Segoe UI&#39;, &#39;Gill Sans&#39;, Calibri, system-ui, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">1</text>
+  <text x="48" y="192.1" fill="#4b5563" font-size="10.5" font-family="&#39;Source Sans 3&#39;, &#39;Segoe UI&#39;, &#39;Gill Sans&#39;, Calibri, system-ui, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">2</text>
+  <text x="48" y="150.79" fill="#4b5563" font-size="10.5" font-family="&#39;Source Sans 3&#39;, &#39;Segoe UI&#39;, &#39;Gill Sans&#39;, Calibri, system-ui, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">3</text>
+  <text x="48" y="109.49" fill="#4b5563" font-size="10.5" font-family="&#39;Source Sans 3&#39;, &#39;Segoe UI&#39;, &#39;Gill Sans&#39;, Calibri, system-ui, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">4</text>
+  </g>
+  <text x="510.8" y="59.18" fill="#111827" font-size="15.5" font-family="&#39;Source Sans 3&#39;, &#39;Segoe UI&#39;, &#39;Gill Sans&#39;, Calibri, system-ui, sans-serif" text-anchor="start" font-weight="700" letter-spacing="-0.02em">Price (US cents per lb)</text>
+  <g class="rp-legend-item" data-series-id="s-0-arabica" data-legend-label="Arabica">
+  <line x1="510.8" y1="76.5" x2="526.8" y2="76.5" stroke="#1e3a5f" stroke-width="2.2" />
+  <text x="532.8" y="76.5" fill="#1f2937" font-size="10.5" font-family="&#39;Source Sans 3&#39;, &#39;Segoe UI&#39;, &#39;Gill Sans&#39;, Calibri, system-ui, sans-serif" text-anchor="start" font-weight="500" dominant-baseline="central">Arabica</text>
+  </g>
+  <g class="rp-legend-item" data-series-id="s-1-robusta" data-legend-label="Robusta">
+  <line x1="584.4" y1="76.5" x2="600.4" y2="76.5" stroke="#8196ac" stroke-width="2.2" />
+  <text x="606.4" y="76.5" fill="#1f2937" font-size="10.5" font-family="&#39;Source Sans 3&#39;, &#39;Segoe UI&#39;, &#39;Gill Sans&#39;, Calibri, system-ui, sans-serif" text-anchor="start" font-weight="500" dominant-baseline="central">Robusta</text>
+  </g>
+  <g class="rp-axes-bg" data-area="1">
+  <rect x="544.8" y="93.5" width="383.2" height="181.22" fill="#ffffff" />
+  </g>
+  <g class="rp-grid" data-area="1">
+  <line x1="544.8" y1="267.8" x2="928" y2="267.8" stroke="#eef0f3" stroke-width="0.75" />
+  <line x1="544.8" y1="225.69" x2="928" y2="225.69" stroke="#eef0f3" stroke-width="0.75" />
+  <line x1="544.8" y1="183.57" x2="928" y2="183.57" stroke="#eef0f3" stroke-width="0.75" />
+  <line x1="544.8" y1="141.46" x2="928" y2="141.46" stroke="#eef0f3" stroke-width="0.75" />
+  <line x1="544.8" y1="99.34" x2="928" y2="99.34" stroke="#eef0f3" stroke-width="0.75" />
+  </g>
+  <g clip-path="url(#rp828889f9-clip-2)">
+  <g class="rp-series" data-series-id="s-0-arabica" data-area="1" data-series-label="Arabica" data-series-color="#1e3a5f">
+  <path d="M562.22,162.51 L594.55,137.16 L623.76,116.95 L656.09,105.66 L687.38,104.63 L719.71,112.42 L751,125.23 L783.34,137.87 L815.67,145.21 L846.96,143.55 L879.29,131.64 L910.58,110.99" fill="none" stroke="#1e3a5f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g class="rp-series" data-series-id="s-1-robusta" data-area="1" data-series-label="Robusta" data-series-color="#8196ac">
+  <path d="M562.22,263.59 L594.55,257.52 L623.76,255.71 L656.09,256.94 L687.38,259.4 L719.71,261.08 L751,260.09 L783.34,255.05 L815.67,245.33 L846.96,231.17 L879.29,213.64 L910.58,194.43" fill="none" stroke="#8196ac" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  </g>
+  <line x1="544.8" y1="274.72" x2="928" y2="274.72" stroke="#9ca3af" stroke-width="0.9" />
+  <g class="rp-xaxis" data-area="1">
+  <line x1="562.22" y1="274.72" x2="562.22" y2="278.72" stroke="#9ca3af" stroke-width="0.9" />
+  <text x="562.22" y="291.22" fill="#4b5563" font-size="10.5" font-family="&#39;Source Sans 3&#39;, &#39;Segoe UI&#39;, &#39;Gill Sans&#39;, Calibri, system-ui, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">2025</text>
+  <line x1="623.76" y1="274.72" x2="623.76" y2="278.72" stroke="#9ca3af" stroke-width="0.9" />
+  <line x1="687.38" y1="274.72" x2="687.38" y2="278.72" stroke="#9ca3af" stroke-width="0.9" />
+  <text x="687.38" y="291.22" fill="#4b5563" font-size="10.5" font-family="&#39;Source Sans 3&#39;, &#39;Segoe UI&#39;, &#39;Gill Sans&#39;, Calibri, system-ui, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">May</text>
+  <line x1="751" y1="274.72" x2="751" y2="278.72" stroke="#9ca3af" stroke-width="0.9" />
+  <line x1="815.67" y1="274.72" x2="815.67" y2="278.72" stroke="#9ca3af" stroke-width="0.9" />
+  <text x="815.67" y="291.22" fill="#4b5563" font-size="10.5" font-family="&#39;Source Sans 3&#39;, &#39;Segoe UI&#39;, &#39;Gill Sans&#39;, Calibri, system-ui, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">Sep</text>
+  <line x1="879.29" y1="274.72" x2="879.29" y2="278.72" stroke="#9ca3af" stroke-width="0.9" />
+  </g>
+  <g class="rp-yaxis" data-area="1">
+  <text x="536.8" y="267.8" fill="#4b5563" font-size="10.5" font-family="&#39;Source Sans 3&#39;, &#39;Segoe UI&#39;, &#39;Gill Sans&#39;, Calibri, system-ui, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">160</text>
+  <text x="536.8" y="225.69" fill="#4b5563" font-size="10.5" font-family="&#39;Source Sans 3&#39;, &#39;Segoe UI&#39;, &#39;Gill Sans&#39;, Calibri, system-ui, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">180</text>
+  <text x="536.8" y="183.57" fill="#4b5563" font-size="10.5" font-family="&#39;Source Sans 3&#39;, &#39;Segoe UI&#39;, &#39;Gill Sans&#39;, Calibri, system-ui, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">200</text>
+  <text x="536.8" y="141.46" fill="#4b5563" font-size="10.5" font-family="&#39;Source Sans 3&#39;, &#39;Segoe UI&#39;, &#39;Gill Sans&#39;, Calibri, system-ui, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">220</text>
+  <text x="536.8" y="99.34" fill="#4b5563" font-size="10.5" font-family="&#39;Source Sans 3&#39;, &#39;Segoe UI&#39;, &#39;Gill Sans&#39;, Calibri, system-ui, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">240</text>
+  </g>
+  <text x="22" y="364.46" fill="#111827" font-size="15.5" font-family="&#39;Source Sans 3&#39;, &#39;Segoe UI&#39;, &#39;Gill Sans&#39;, Calibri, system-ui, sans-serif" text-anchor="start" font-weight="700" letter-spacing="-0.02em">Share of world exports (%)</text>
+  <g class="rp-legend-item" data-series-id="s-0-s0" data-legend-label="Brazil">
+  <rect x="24" y="377.28" width="12" height="9" fill="#1e3a5f" rx="2" stroke="#ffffff" stroke-width="0.6" />
+  <text x="44" y="381.78" fill="#1f2937" font-size="10.5" font-family="&#39;Source Sans 3&#39;, &#39;Segoe UI&#39;, &#39;Gill Sans&#39;, Calibri, system-ui, sans-serif" text-anchor="start" font-weight="500" dominant-baseline="central">Brazil</text>
+  </g>
+  <g class="rp-legend-item" data-series-id="s-0-s0" data-legend-label="Vietnam">
+  <rect x="88.25" y="377.28" width="12" height="9" fill="#8196ac" rx="2" stroke="#ffffff" stroke-width="0.6" />
+  <text x="108.25" y="381.78" fill="#1f2937" font-size="10.5" font-family="&#39;Source Sans 3&#39;, &#39;Segoe UI&#39;, &#39;Gill Sans&#39;, Calibri, system-ui, sans-serif" text-anchor="start" font-weight="500" dominant-baseline="central">Vietnam</text>
+  </g>
+  <g class="rp-legend-item" data-series-id="s-0-s0" data-legend-label="Colombia">
+  <rect x="164.76" y="377.28" width="12" height="9" fill="#3d6a99" rx="2" stroke="#ffffff" stroke-width="0.6" />
+  <text x="184.76" y="381.78" fill="#1f2937" font-size="10.5" font-family="&#39;Source Sans 3&#39;, &#39;Segoe UI&#39;, &#39;Gill Sans&#39;, Calibri, system-ui, sans-serif" text-anchor="start" font-weight="500" dominant-baseline="central">Colombia</text>
+  </g>
+  <g class="rp-legend-item" data-series-id="s-0-s0" data-legend-label="Indonesia">
+  <rect x="247.11" y="377.28" width="12" height="9" fill="#0f1f33" rx="2" stroke="#ffffff" stroke-width="0.6" />
+  <text x="267.11" y="381.78" fill="#1f2937" font-size="10.5" font-family="&#39;Source Sans 3&#39;, &#39;Segoe UI&#39;, &#39;Gill Sans&#39;, Calibri, system-ui, sans-serif" text-anchor="start" font-weight="500" dominant-baseline="central">Indonesia</text>
+  </g>
+  <g class="rp-legend-item" data-series-id="s-0-s0" data-legend-label="Other">
+  <rect x="330.63" y="377.28" width="12" height="9" fill="#5b84b0" rx="2" stroke="#ffffff" stroke-width="0.6" />
+  <text x="350.63" y="381.78" fill="#1f2937" font-size="10.5" font-family="&#39;Source Sans 3&#39;, &#39;Segoe UI&#39;, &#39;Gill Sans&#39;, Calibri, system-ui, sans-serif" text-anchor="start" font-weight="500" dominant-baseline="central">Other</text>
+  </g>
+  <g clip-path="url(#rp828889f9-clip-3)">
+  <g class="rp-series" data-series-id="s-0-s0" data-area="1">
+  <path d="M235.6,498.39 L235.6,414.72 A83.67,83.67 0 0,1 292.88,559.38 Z" fill="#1e3a5f" fill-opacity="0.95" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"><title>Brazil: 38 (38.0%)</title></path>
+  <text x="285.39" y="478.68" fill="#fdfdfb" font-size="10.5" font-family="&#39;Source Sans 3&#39;, &#39;Segoe UI&#39;, &#39;Gill Sans&#39;, Calibri, system-ui, sans-serif" text-anchor="middle" font-weight="600" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">38%</text>
+  <path d="M235.6,498.39 L292.88,559.38 A83.67,83.67 0 0,1 209.74,577.97 Z" fill="#8196ac" fill-opacity="0.95" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"><title>Vietnam: 17 (17.0%)</title></path>
+  <text x="247.28" y="550.65" fill="#141416" font-size="10.5" font-family="&#39;Source Sans 3&#39;, &#39;Segoe UI&#39;, &#39;Gill Sans&#39;, Calibri, system-ui, sans-serif" text-anchor="middle" font-weight="600" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">17%</text>
+  <path d="M235.6,498.39 L209.74,577.97 A83.67,83.67 0 0,1 171.13,551.72 Z" fill="#3d6a99" fill-opacity="0.95" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"><title>Colombia: 9 (9.0%)</title></path>
+  <text x="205.5" y="542.68" fill="#fdfdfb" font-size="10.5" font-family="&#39;Source Sans 3&#39;, &#39;Segoe UI&#39;, &#39;Gill Sans&#39;, Calibri, system-ui, sans-serif" text-anchor="middle" font-weight="600" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">9%</text>
+  <path d="M235.6,498.39 L171.13,551.72 A83.67,83.67 0 0,1 153.41,514.07 Z" fill="#0f1f33" fill-opacity="0.95" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"><title>Indonesia: 8 (8.0%)</title></path>
+  <text x="187.15" y="521.19" fill="#fdfdfb" font-size="10.5" font-family="&#39;Source Sans 3&#39;, &#39;Segoe UI&#39;, &#39;Gill Sans&#39;, Calibri, system-ui, sans-serif" text-anchor="middle" font-weight="600" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">8%</text>
+  <path d="M235.6,498.39 L153.41,514.07 A83.67,83.67 0 0,1 235.6,414.72 Z" fill="#5b84b0" fill-opacity="0.95" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"><title>Other: 28 (28.0%)</title></path>
+  <text x="194.34" y="464.26" fill="#141416" font-size="10.5" font-family="&#39;Source Sans 3&#39;, &#39;Segoe UI&#39;, &#39;Gill Sans&#39;, Calibri, system-ui, sans-serif" text-anchor="middle" font-weight="600" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">28%</text>
+  </g>
+  </g>
+  <text x="510.8" y="364.46" fill="#111827" font-size="15.5" font-family="&#39;Source Sans 3&#39;, &#39;Segoe UI&#39;, &#39;Gill Sans&#39;, Calibri, system-ui, sans-serif" text-anchor="start" font-weight="700" letter-spacing="-0.02em">Farm altitude (m) and cup score</text>
+  <g class="rp-axes-bg" data-area="2">
+  <rect x="544.8" y="374.78" width="383.2" height="205.22" fill="#ffffff" />
+  </g>
+  <g class="rp-grid" data-area="2">
+  <line x1="544.8" y1="577.28" x2="928" y2="577.28" stroke="#eef0f3" stroke-width="0.75" />
+  <line x1="544.8" y1="544.51" x2="928" y2="544.51" stroke="#eef0f3" stroke-width="0.75" />
+  <line x1="544.8" y1="511.74" x2="928" y2="511.74" stroke="#eef0f3" stroke-width="0.75" />
+  <line x1="544.8" y1="478.97" x2="928" y2="478.97" stroke="#eef0f3" stroke-width="0.75" />
+  <line x1="544.8" y1="446.2" x2="928" y2="446.2" stroke="#eef0f3" stroke-width="0.75" />
+  <line x1="544.8" y1="413.43" x2="928" y2="413.43" stroke="#eef0f3" stroke-width="0.75" />
+  <line x1="544.8" y1="380.66" x2="928" y2="380.66" stroke="#eef0f3" stroke-width="0.75" />
+  </g>
+  <g clip-path="url(#rp828889f9-clip-4)">
+  <g class="rp-series" data-series-id="s-0-s0" data-area="2" data-series-color="#1e3a5f">
+  <circle cx="754.99" cy="477.38" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(1571.1171, 83.0486)</title></circle>
+  <circle cx="812.57" cy="430.38" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(1791.407, 84.4829)</title></circle>
+  <circle cx="659.89" cy="510.51" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(1207.2666, 82.0377)</title></circle>
+  <circle cx="740.37" cy="462.38" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(1515.1586, 83.5063)</title></circle>
+  <circle cx="880.19" cy="442.83" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(2050.1257, 84.1027)</title></circle>
+  <circle cx="881.42" cy="430.72" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(2054.8103, 84.4725)</title></circle>
+  <circle cx="599.4" cy="556.83" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(975.8194, 80.6241)</title></circle>
+  <circle cx="629.28" cy="529.66" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(1090.14, 81.4534)</title></circle>
+  <circle cx="572.28" cy="475.86" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(872.0541, 83.0949)</title></circle>
+  <circle cx="714.75" cy="504.05" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(1417.1338, 82.2346)</title></circle>
+  <circle cx="564.38" cy="505.88" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(841.8267, 82.179)</title></circle>
+  <circle cx="720.61" cy="460.94" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(1439.5665, 83.5503)</title></circle>
+  <circle cx="790.98" cy="431.66" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(1708.8017, 84.4438)</title></circle>
+  <circle cx="655.35" cy="498.64" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(1189.8822, 82.4)</title></circle>
+  <circle cx="800.9" cy="441.06" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(1746.7569, 84.1569)</title></circle>
+  <circle cx="769.65" cy="502.93" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(1627.2079, 82.2689)</title></circle>
+  <circle cx="562.22" cy="567.4" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(833.5746, 80.3016)</title></circle>
+  <circle cx="757.94" cy="493.62" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(1582.3957, 82.5529)</title></circle>
+  <circle cx="648.31" cy="532.62" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(1162.9534, 81.363)</title></circle>
+  <circle cx="705.34" cy="519.83" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(1381.1417, 81.7532)</title></circle>
+  <circle cx="657.19" cy="532.05" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(1196.9351, 81.3802)</title></circle>
+  <circle cx="807.08" cy="443.39" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(1770.3931, 84.0858)</title></circle>
+  <circle cx="714.61" cy="508.3" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(1416.6352, 82.105)</title></circle>
+  <circle cx="610.84" cy="465.69" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(1019.6148, 83.4053)</title></circle>
+  <circle cx="752.74" cy="447.8" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(1562.5086, 83.9511)</title></circle>
+  <circle cx="838.98" cy="434.6" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(1892.4407, 84.3542)</title></circle>
+  <circle cx="665.55" cy="472.62" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(1228.9089, 83.1938)</title></circle>
+  <circle cx="634.66" cy="525.88" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(1110.741, 81.5685)</title></circle>
+  <circle cx="695.41" cy="441.68" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(1343.1598, 84.1381)</title></circle>
+  <circle cx="896.09" cy="387.38" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(2110.9371, 85.7949)</title></circle>
+  <circle cx="910.58" cy="393.93" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(2166.3936, 85.5949)</title></circle>
+  <circle cx="799.48" cy="452.95" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(1741.3371, 83.7941)</title></circle>
+  <circle cx="883.81" cy="390.94" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(2063.9678, 85.6862)</title></circle>
+  <circle cx="862.92" cy="407.06" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(1984.0512, 85.1944)</title></circle>
+  <circle cx="691.76" cy="469.01" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(1329.1917, 83.304)</title></circle>
+  <circle cx="587.19" cy="476.85" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(929.1038, 83.0647)</title></circle>
+  <circle cx="792.54" cy="440.04" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(1714.7753, 84.1879)</title></circle>
+  <circle cx="757.57" cy="477.32" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(1580.9771, 83.0503)</title></circle>
+  <circle cx="685.75" cy="481.46" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(1306.1907, 82.924)</title></circle>
+  <circle cx="635.8" cy="532.16" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(1115.0763, 81.3768)</title></circle>
+  <circle cx="702.2" cy="511.77" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(1369.1279, 81.999)</title></circle>
+  <circle cx="725.04" cy="452.16" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(1456.5163, 83.8183)</title></circle>
+  <circle cx="651.96" cy="469.23" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(1176.9298, 83.2971)</title></circle>
+  <circle cx="660.22" cy="448.25" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(1208.5099, 83.9376)</title></circle>
+  <circle cx="720.92" cy="441.13" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(1440.761, 84.1548)</title></circle>
+  <circle cx="868.33" cy="425.14" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(2004.7475, 84.6427)</title></circle>
+  <circle cx="767.97" cy="501.21" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(1620.7541, 82.3213)</title></circle>
+  <circle cx="657.18" cy="496.71" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(1196.883, 82.4588)</title></circle>
+  <circle cx="655.16" cy="454.17" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(1189.1685, 83.7567)</title></circle>
+  <circle cx="719.8" cy="447.71" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(1436.4709, 83.954)</title></circle>
+  <circle cx="628.61" cy="506.03" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(1087.5745, 82.1742)</title></circle>
+  <circle cx="627.13" cy="509.43" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(1081.9302, 82.0707)</title></circle>
+  <circle cx="741.54" cy="496.89" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(1519.6491, 82.4531)</title></circle>
+  <circle cx="585.36" cy="549.86" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(922.1211, 80.8369)</title></circle>
+  <circle cx="730.4" cy="514.58" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(1477.0197, 81.9134)</title></circle>
+  <circle cx="685.97" cy="448.01" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(1307.0467, 83.9448)</title></circle>
+  <circle cx="812.4" cy="433.18" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(1790.7613, 84.3974)</title></circle>
+  <circle cx="826.69" cy="477.54" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(1845.4447, 83.0436)</title></circle>
+  <circle cx="806.33" cy="457.3" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(1767.5301, 83.6612)</title></circle>
+  <circle cx="805.63" cy="493.41" r="4.2" fill="#1e3a5f" opacity="0.88"><title>(1764.8526, 82.5595)</title></circle>
+  </g>
+  </g>
+  <line x1="544.8" y1="580" x2="928" y2="580" stroke="#9ca3af" stroke-width="0.9" />
+  <g class="rp-xaxis" data-area="2">
+  <line x1="553.44" y1="580" x2="553.44" y2="584" stroke="#9ca3af" stroke-width="0.9" />
+  <text x="553.44" y="596.5" fill="#4b5563" font-size="10.5" font-family="&#39;Source Sans 3&#39;, &#39;Segoe UI&#39;, &#39;Gill Sans&#39;, Calibri, system-ui, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">800</text>
+  <line x1="605.72" y1="580" x2="605.72" y2="584" stroke="#9ca3af" stroke-width="0.9" />
+  <text x="605.72" y="596.5" fill="#4b5563" font-size="10.5" font-family="&#39;Source Sans 3&#39;, &#39;Segoe UI&#39;, &#39;Gill Sans&#39;, Calibri, system-ui, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">1000</text>
+  <line x1="657.99" y1="580" x2="657.99" y2="584" stroke="#9ca3af" stroke-width="0.9" />
+  <text x="657.99" y="596.5" fill="#4b5563" font-size="10.5" font-family="&#39;Source Sans 3&#39;, &#39;Segoe UI&#39;, &#39;Gill Sans&#39;, Calibri, system-ui, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">1200</text>
+  <line x1="710.27" y1="580" x2="710.27" y2="584" stroke="#9ca3af" stroke-width="0.9" />
+  <text x="710.27" y="596.5" fill="#4b5563" font-size="10.5" font-family="&#39;Source Sans 3&#39;, &#39;Segoe UI&#39;, &#39;Gill Sans&#39;, Calibri, system-ui, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">1400</text>
+  <line x1="762.54" y1="580" x2="762.54" y2="584" stroke="#9ca3af" stroke-width="0.9" />
+  <text x="762.54" y="596.5" fill="#4b5563" font-size="10.5" font-family="&#39;Source Sans 3&#39;, &#39;Segoe UI&#39;, &#39;Gill Sans&#39;, Calibri, system-ui, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">1600</text>
+  <line x1="814.82" y1="580" x2="814.82" y2="584" stroke="#9ca3af" stroke-width="0.9" />
+  <text x="814.82" y="596.5" fill="#4b5563" font-size="10.5" font-family="&#39;Source Sans 3&#39;, &#39;Segoe UI&#39;, &#39;Gill Sans&#39;, Calibri, system-ui, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">1800</text>
+  <line x1="867.09" y1="580" x2="867.09" y2="584" stroke="#9ca3af" stroke-width="0.9" />
+  <text x="867.09" y="596.5" fill="#4b5563" font-size="10.5" font-family="&#39;Source Sans 3&#39;, &#39;Segoe UI&#39;, &#39;Gill Sans&#39;, Calibri, system-ui, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">2000</text>
+  <line x1="919.37" y1="580" x2="919.37" y2="584" stroke="#9ca3af" stroke-width="0.9" />
+  <text x="919.37" y="596.5" fill="#4b5563" font-size="10.5" font-family="&#39;Source Sans 3&#39;, &#39;Segoe UI&#39;, &#39;Gill Sans&#39;, Calibri, system-ui, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">2200</text>
+  </g>
+  <g class="rp-yaxis" data-area="2">
+  <text x="536.8" y="577.28" fill="#4b5563" font-size="10.5" font-family="&#39;Source Sans 3&#39;, &#39;Segoe UI&#39;, &#39;Gill Sans&#39;, Calibri, system-ui, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">80</text>
+  <text x="536.8" y="544.51" fill="#4b5563" font-size="10.5" font-family="&#39;Source Sans 3&#39;, &#39;Segoe UI&#39;, &#39;Gill Sans&#39;, Calibri, system-ui, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">81</text>
+  <text x="536.8" y="511.74" fill="#4b5563" font-size="10.5" font-family="&#39;Source Sans 3&#39;, &#39;Segoe UI&#39;, &#39;Gill Sans&#39;, Calibri, system-ui, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">82</text>
+  <text x="536.8" y="478.97" fill="#4b5563" font-size="10.5" font-family="&#39;Source Sans 3&#39;, &#39;Segoe UI&#39;, &#39;Gill Sans&#39;, Calibri, system-ui, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">83</text>
+  <text x="536.8" y="446.2" fill="#4b5563" font-size="10.5" font-family="&#39;Source Sans 3&#39;, &#39;Segoe UI&#39;, &#39;Gill Sans&#39;, Calibri, system-ui, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">84</text>
+  <text x="536.8" y="413.43" fill="#4b5563" font-size="10.5" font-family="&#39;Source Sans 3&#39;, &#39;Segoe UI&#39;, &#39;Gill Sans&#39;, Calibri, system-ui, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">85</text>
+  <text x="536.8" y="380.66" fill="#4b5563" font-size="10.5" font-family="&#39;Source Sans 3&#39;, &#39;Segoe UI&#39;, &#39;Gill Sans&#39;, Calibri, system-ui, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">86</text>
+  </g>
+</svg>

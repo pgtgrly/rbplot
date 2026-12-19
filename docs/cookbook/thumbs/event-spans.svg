@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="rpd5332d24" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
+<svg xmlns="http://www.w3.org/2000/svg" id="rpc2d984f2" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
   <desc>Data visualization. Series increased by 58.4% (from 202 to 320), peaking at 320.</desc>
   <defs>
-    <clipPath id="rpd5332d24-clip-1"><rect x="56" y="42" width="512" height="268" /></clipPath>
+    <clipPath id="rpc2d984f2-clip-1"><rect x="56" y="42" width="512" height="268" /></clipPath>
   </defs>
   <rect x="0" y="0" width="600" height="350" fill="#ffffff" />
   <g class="rp-legend-item" data-series-id="s-1-diwali-sale" data-legend-label="Diwali sale">
@@ -23,7 +23,7 @@
   <line x1="56" y1="98.3" x2="568" y2="98.3" stroke="#e3e8ee" stroke-width="0.75" />
   <line x1="56" y1="48.49" x2="568" y2="48.49" stroke="#e3e8ee" stroke-width="0.75" />
   </g>
-  <g clip-path="url(#rpd5332d24-clip-1)">
+  <g clip-path="url(#rpc2d984f2-clip-1)">
   <g class="rp-series" data-series-id="s-1-diwali-sale" data-area="0" data-series-label="Diwali sale">
   <rect x="229.16" y="42" width="55.22" height="268" fill="#bae6fd" fill-opacity="0.15" />
   </g>

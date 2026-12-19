@@ -1,0 +1,265 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="rpe902e1a1" viewBox="0 0 960 620" role="img" style="width:100%;height:auto;max-width:960px;display:block;">
+  <title>Coffee, 2025</title>
+  <desc>Coffee, 2025. Arabica increased by 11.7% (from 210 to 234.47), peaking at 237.49. Robusta increased by 20.3% (from 162 to 194.84), peaking at 194.84.</desc>
+  <defs>
+    <clipPath id="rpe902e1a1-clip-1"><rect x="56" y="96" width="383.2" height="178.72" /></clipPath>
+    <clipPath id="rpe902e1a1-clip-2"><rect x="544.8" y="96" width="383.2" height="178.72" /></clipPath>
+    <clipPath id="rpe902e1a1-clip-3"><rect x="24" y="401.28" width="423.2" height="196.72" /></clipPath>
+    <clipPath id="rpe902e1a1-clip-4"><rect x="544.8" y="377.28" width="383.2" height="202.72" /></clipPath>
+  </defs>
+  <rect x="0" y="0" width="960" height="620" fill="#ffffff" />
+  <text x="22" y="24.2" fill="#000000" font-size="18" font-family="&#39;Helvetica Neue&#39;, Helvetica, &#39;Inter&#39;, Arial, sans-serif" text-anchor="start" font-weight="700" letter-spacing="-0.03em">Coffee, 2025</text>
+  <text x="22" y="61.3" fill="#000000" font-size="18" font-family="&#39;Helvetica Neue&#39;, Helvetica, &#39;Inter&#39;, Arial, sans-serif" text-anchor="start" font-weight="700" letter-spacing="-0.03em">Exports (million tonnes)</text>
+  <g class="rp-legend-item" data-series-id="s-0-s0" data-legend-label="2024">
+  <rect x="24" y="74.5" width="12" height="9" fill="#e30613" rx="2" />
+  <text x="44" y="79" fill="#111111" font-size="10.5" font-family="&#39;Helvetica Neue&#39;, Helvetica, &#39;Inter&#39;, Arial, sans-serif" text-anchor="start" font-weight="500" dominant-baseline="central">2024</text>
+  </g>
+  <g class="rp-legend-item" data-series-id="s-0-s0" data-legend-label="2025">
+  <rect x="85.35" y="74.5" width="12" height="9" fill="#000000" rx="2" />
+  <text x="105.35" y="79" fill="#111111" font-size="10.5" font-family="&#39;Helvetica Neue&#39;, Helvetica, &#39;Inter&#39;, Arial, sans-serif" text-anchor="start" font-weight="500" dominant-baseline="central">2025</text>
+  </g>
+  <g class="rp-axes-bg" data-area="0">
+  <rect x="56" y="96" width="383.2" height="178.72" fill="#ffffff" />
+  </g>
+  <g class="rp-grid" data-area="0">
+  <line x1="56" y1="274.72" x2="439.2" y2="274.72" stroke="#e6e6e6" stroke-width="0.8" />
+  <line x1="56" y1="233.98" x2="439.2" y2="233.98" stroke="#e6e6e6" stroke-width="0.8" />
+  <line x1="56" y1="193.24" x2="439.2" y2="193.24" stroke="#e6e6e6" stroke-width="0.8" />
+  <line x1="56" y1="152.5" x2="439.2" y2="152.5" stroke="#e6e6e6" stroke-width="0.8" />
+  <line x1="56" y1="111.77" x2="439.2" y2="111.77" stroke="#e6e6e6" stroke-width="0.8" />
+  <line x1="116.31" y1="96" x2="116.31" y2="274.72" stroke="#e6e6e6" stroke-width="0.8" />
+  <line x1="203.84" y1="96" x2="203.84" y2="274.72" stroke="#e6e6e6" stroke-width="0.8" />
+  <line x1="291.36" y1="96" x2="291.36" y2="274.72" stroke="#e6e6e6" stroke-width="0.8" />
+  <line x1="378.89" y1="96" x2="378.89" y2="274.72" stroke="#e6e6e6" stroke-width="0.8" />
+  </g>
+  <g clip-path="url(#rpe902e1a1-clip-1)">
+  <g class="rp-series" data-series-id="s-0-s0" data-area="0">
+  <rect x="83.2" y="115.84" width="32.09" height="158.88" fill="#e30613" fill-opacity="0.92"><title>2024: 3.9</title></rect>
+  <rect x="117.33" y="107.69" width="32.09" height="167.03" fill="#000000" fill-opacity="0.92"><title>2025: 4.1</title></rect>
+  <rect x="170.72" y="201.39" width="32.09" height="73.33" fill="#e30613" fill-opacity="0.92"><title>2024: 1.8</title></rect>
+  <rect x="204.86" y="205.46" width="32.09" height="69.26" fill="#000000" fill-opacity="0.92"><title>2025: 1.7</title></rect>
+  <rect x="258.25" y="242.13" width="32.09" height="32.59" fill="#e30613" fill-opacity="0.92"><title>2024: 0.8</title></rect>
+  <rect x="292.39" y="238.06" width="32.09" height="36.66" fill="#000000" fill-opacity="0.92"><title>2025: 0.9</title></rect>
+  <rect x="345.78" y="238.06" width="32.09" height="36.66" fill="#e30613" fill-opacity="0.92"><title>2024: 0.9</title></rect>
+  <rect x="379.92" y="229.91" width="32.09" height="44.81" fill="#000000" fill-opacity="0.92"><title>2025: 1.1</title></rect>
+  </g>
+  </g>
+  <line x1="56" y1="274.72" x2="439.2" y2="274.72" stroke="#000000" stroke-width="1.2" />
+  <g class="rp-xaxis" data-area="0">
+  <line x1="116.31" y1="274.72" x2="116.31" y2="278.72" stroke="#000000" stroke-width="0.9" />
+  <text x="116.31" y="291.22" fill="#111111" font-size="10.5" font-family="&#39;Helvetica Neue&#39;, Helvetica, &#39;Inter&#39;, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">Brazil</text>
+  <line x1="203.84" y1="274.72" x2="203.84" y2="278.72" stroke="#000000" stroke-width="0.9" />
+  <text x="203.84" y="291.22" fill="#111111" font-size="10.5" font-family="&#39;Helvetica Neue&#39;, Helvetica, &#39;Inter&#39;, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">Vietnam</text>
+  <line x1="291.36" y1="274.72" x2="291.36" y2="278.72" stroke="#000000" stroke-width="0.9" />
+  <text x="291.36" y="291.22" fill="#111111" font-size="10.5" font-family="&#39;Helvetica Neue&#39;, Helvetica, &#39;Inter&#39;, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">Colombia</text>
+  <line x1="378.89" y1="274.72" x2="378.89" y2="278.72" stroke="#000000" stroke-width="0.9" />
+  <text x="378.89" y="291.22" fill="#111111" font-size="10.5" font-family="&#39;Helvetica Neue&#39;, Helvetica, &#39;Inter&#39;, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">Ethiopia</text>
+  </g>
+  <g class="rp-yaxis" data-area="0">
+  <text x="48" y="274.72" fill="#111111" font-size="10.5" font-family="&#39;Helvetica Neue&#39;, Helvetica, &#39;Inter&#39;, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">0</text>
+  <text x="48" y="233.98" fill="#111111" font-size="10.5" font-family="&#39;Helvetica Neue&#39;, Helvetica, &#39;Inter&#39;, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">1</text>
+  <text x="48" y="193.24" fill="#111111" font-size="10.5" font-family="&#39;Helvetica Neue&#39;, Helvetica, &#39;Inter&#39;, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">2</text>
+  <text x="48" y="152.5" fill="#111111" font-size="10.5" font-family="&#39;Helvetica Neue&#39;, Helvetica, &#39;Inter&#39;, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">3</text>
+  <text x="48" y="111.77" fill="#111111" font-size="10.5" font-family="&#39;Helvetica Neue&#39;, Helvetica, &#39;Inter&#39;, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">4</text>
+  </g>
+  <text x="510.8" y="61.3" fill="#000000" font-size="18" font-family="&#39;Helvetica Neue&#39;, Helvetica, &#39;Inter&#39;, Arial, sans-serif" text-anchor="start" font-weight="700" letter-spacing="-0.03em">Price (US cents per lb)</text>
+  <g class="rp-legend-item" data-series-id="s-0-arabica" data-legend-label="Arabica">
+  <line x1="510.8" y1="79" x2="526.8" y2="79" stroke="#e30613" stroke-width="2.4" />
+  <text x="532.8" y="79" fill="#111111" font-size="10.5" font-family="&#39;Helvetica Neue&#39;, Helvetica, &#39;Inter&#39;, Arial, sans-serif" text-anchor="start" font-weight="500" dominant-baseline="central">Arabica</text>
+  </g>
+  <g class="rp-legend-item" data-series-id="s-1-robusta" data-legend-label="Robusta">
+  <line x1="584.4" y1="79" x2="600.4" y2="79" stroke="#000000" stroke-width="2.4" />
+  <text x="606.4" y="79" fill="#111111" font-size="10.5" font-family="&#39;Helvetica Neue&#39;, Helvetica, &#39;Inter&#39;, Arial, sans-serif" text-anchor="start" font-weight="500" dominant-baseline="central">Robusta</text>
+  </g>
+  <g class="rp-axes-bg" data-area="1">
+  <rect x="544.8" y="96" width="383.2" height="178.72" fill="#ffffff" />
+  </g>
+  <g class="rp-grid" data-area="1">
+  <line x1="544.8" y1="267.9" x2="928" y2="267.9" stroke="#e6e6e6" stroke-width="0.8" />
+  <line x1="544.8" y1="226.36" x2="928" y2="226.36" stroke="#e6e6e6" stroke-width="0.8" />
+  <line x1="544.8" y1="184.83" x2="928" y2="184.83" stroke="#e6e6e6" stroke-width="0.8" />
+  <line x1="544.8" y1="143.3" x2="928" y2="143.3" stroke="#e6e6e6" stroke-width="0.8" />
+  <line x1="544.8" y1="101.76" x2="928" y2="101.76" stroke="#e6e6e6" stroke-width="0.8" />
+  <line x1="562.22" y1="96" x2="562.22" y2="274.72" stroke="#e6e6e6" stroke-width="0.8" />
+  <line x1="623.76" y1="96" x2="623.76" y2="274.72" stroke="#e6e6e6" stroke-width="0.8" />
+  <line x1="687.38" y1="96" x2="687.38" y2="274.72" stroke="#e6e6e6" stroke-width="0.8" />
+  <line x1="751" y1="96" x2="751" y2="274.72" stroke="#e6e6e6" stroke-width="0.8" />
+  <line x1="815.67" y1="96" x2="815.67" y2="274.72" stroke="#e6e6e6" stroke-width="0.8" />
+  <line x1="879.29" y1="96" x2="879.29" y2="274.72" stroke="#e6e6e6" stroke-width="0.8" />
+  </g>
+  <g clip-path="url(#rpe902e1a1-clip-2)">
+  <g class="rp-series" data-series-id="s-0-arabica" data-area="1" data-series-label="Arabica" data-series-color="#e30613">
+  <path d="M562.22,164.06 L594.55,139.05 L623.76,119.13 L656.09,107.99 L687.38,106.97 L719.71,114.66 L751,127.29 L783.34,139.75 L815.67,146.99 L846.96,145.36 L879.29,133.61 L910.58,113.25" fill="none" stroke="#e30613" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g class="rp-series" data-series-id="s-1-robusta" data-area="1" data-series-label="Robusta" data-series-color="#000000">
+  <path d="M562.22,263.75 L594.55,257.76 L623.76,255.98 L656.09,257.18 L687.38,259.61 L719.71,261.27 L751,260.29 L783.34,255.32 L815.67,245.73 L846.96,231.77 L879.29,214.48 L910.58,195.54" fill="none" stroke="#000000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  </g>
+  <line x1="544.8" y1="274.72" x2="928" y2="274.72" stroke="#000000" stroke-width="1.2" />
+  <g class="rp-xaxis" data-area="1">
+  <line x1="562.22" y1="274.72" x2="562.22" y2="278.72" stroke="#000000" stroke-width="0.9" />
+  <text x="562.22" y="291.22" fill="#111111" font-size="10.5" font-family="&#39;Helvetica Neue&#39;, Helvetica, &#39;Inter&#39;, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">2025</text>
+  <line x1="623.76" y1="274.72" x2="623.76" y2="278.72" stroke="#000000" stroke-width="0.9" />
+  <line x1="687.38" y1="274.72" x2="687.38" y2="278.72" stroke="#000000" stroke-width="0.9" />
+  <text x="687.38" y="291.22" fill="#111111" font-size="10.5" font-family="&#39;Helvetica Neue&#39;, Helvetica, &#39;Inter&#39;, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">May</text>
+  <line x1="751" y1="274.72" x2="751" y2="278.72" stroke="#000000" stroke-width="0.9" />
+  <line x1="815.67" y1="274.72" x2="815.67" y2="278.72" stroke="#000000" stroke-width="0.9" />
+  <text x="815.67" y="291.22" fill="#111111" font-size="10.5" font-family="&#39;Helvetica Neue&#39;, Helvetica, &#39;Inter&#39;, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">Sep</text>
+  <line x1="879.29" y1="274.72" x2="879.29" y2="278.72" stroke="#000000" stroke-width="0.9" />
+  </g>
+  <g class="rp-yaxis" data-area="1">
+  <text x="536.8" y="267.9" fill="#111111" font-size="10.5" font-family="&#39;Helvetica Neue&#39;, Helvetica, &#39;Inter&#39;, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">160</text>
+  <text x="536.8" y="226.36" fill="#111111" font-size="10.5" font-family="&#39;Helvetica Neue&#39;, Helvetica, &#39;Inter&#39;, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">180</text>
+  <text x="536.8" y="184.83" fill="#111111" font-size="10.5" font-family="&#39;Helvetica Neue&#39;, Helvetica, &#39;Inter&#39;, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">200</text>
+  <text x="536.8" y="143.3" fill="#111111" font-size="10.5" font-family="&#39;Helvetica Neue&#39;, Helvetica, &#39;Inter&#39;, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">220</text>
+  <text x="536.8" y="101.76" fill="#111111" font-size="10.5" font-family="&#39;Helvetica Neue&#39;, Helvetica, &#39;Inter&#39;, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">240</text>
+  </g>
+  <text x="22" y="366.58" fill="#000000" font-size="18" font-family="&#39;Helvetica Neue&#39;, Helvetica, &#39;Inter&#39;, Arial, sans-serif" text-anchor="start" font-weight="700" letter-spacing="-0.03em">Share of world exports (%)</text>
+  <g class="rp-legend-item" data-series-id="s-0-s0" data-legend-label="Brazil">
+  <rect x="24" y="379.78" width="12" height="9" fill="#e30613" rx="2" stroke="#ffffff" stroke-width="0.6" />
+  <text x="44" y="384.28" fill="#111111" font-size="10.5" font-family="&#39;Helvetica Neue&#39;, Helvetica, &#39;Inter&#39;, Arial, sans-serif" text-anchor="start" font-weight="500" dominant-baseline="central">Brazil</text>
+  </g>
+  <g class="rp-legend-item" data-series-id="s-0-s0" data-legend-label="Vietnam">
+  <rect x="88.25" y="379.78" width="12" height="9" fill="#000000" rx="2" stroke="#ffffff" stroke-width="0.6" />
+  <text x="108.25" y="384.28" fill="#111111" font-size="10.5" font-family="&#39;Helvetica Neue&#39;, Helvetica, &#39;Inter&#39;, Arial, sans-serif" text-anchor="start" font-weight="500" dominant-baseline="central">Vietnam</text>
+  </g>
+  <g class="rp-legend-item" data-series-id="s-0-s0" data-legend-label="Colombia">
+  <rect x="164.76" y="379.78" width="12" height="9" fill="#005ca9" rx="2" stroke="#ffffff" stroke-width="0.6" />
+  <text x="184.76" y="384.28" fill="#111111" font-size="10.5" font-family="&#39;Helvetica Neue&#39;, Helvetica, &#39;Inter&#39;, Arial, sans-serif" text-anchor="start" font-weight="500" dominant-baseline="central">Colombia</text>
+  </g>
+  <g class="rp-legend-item" data-series-id="s-0-s0" data-legend-label="Indonesia">
+  <rect x="247.11" y="379.78" width="12" height="9" fill="#8c8c8c" rx="2" stroke="#ffffff" stroke-width="0.6" />
+  <text x="267.11" y="384.28" fill="#111111" font-size="10.5" font-family="&#39;Helvetica Neue&#39;, Helvetica, &#39;Inter&#39;, Arial, sans-serif" text-anchor="start" font-weight="500" dominant-baseline="central">Indonesia</text>
+  </g>
+  <g class="rp-legend-item" data-series-id="s-0-s0" data-legend-label="Other">
+  <rect x="330.63" y="379.78" width="12" height="9" fill="#d38200" rx="2" stroke="#ffffff" stroke-width="0.6" />
+  <text x="350.63" y="384.28" fill="#111111" font-size="10.5" font-family="&#39;Helvetica Neue&#39;, Helvetica, &#39;Inter&#39;, Arial, sans-serif" text-anchor="start" font-weight="500" dominant-baseline="central">Other</text>
+  </g>
+  <g clip-path="url(#rpe902e1a1-clip-3)">
+  <g class="rp-series" data-series-id="s-0-s0" data-area="1">
+  <path d="M235.6,499.64 L235.6,417.02 A82.62,82.62 0 0,1 292.16,559.87 Z" fill="#e30613" fill-opacity="0.95" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"><title>Brazil: 38 (38.0%)</title></path>
+  <text x="284.77" y="480.17" fill="#fdfdfb" font-size="10.5" font-family="&#39;Helvetica Neue&#39;, Helvetica, &#39;Inter&#39;, Arial, sans-serif" text-anchor="middle" font-weight="600" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">38%</text>
+  <path d="M235.6,499.64 L292.16,559.87 A82.62,82.62 0 0,1 210.07,578.22 Z" fill="#000000" fill-opacity="0.95" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"><title>Vietnam: 17 (17.0%)</title></path>
+  <text x="247.14" y="551.24" fill="#fdfdfb" font-size="10.5" font-family="&#39;Helvetica Neue&#39;, Helvetica, &#39;Inter&#39;, Arial, sans-serif" text-anchor="middle" font-weight="600" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">17%</text>
+  <path d="M235.6,499.64 L210.07,578.22 A82.62,82.62 0 0,1 171.94,552.31 Z" fill="#005ca9" fill-opacity="0.95" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"><title>Colombia: 9 (9.0%)</title></path>
+  <text x="205.88" y="543.37" fill="#fdfdfb" font-size="10.5" font-family="&#39;Helvetica Neue&#39;, Helvetica, &#39;Inter&#39;, Arial, sans-serif" text-anchor="middle" font-weight="600" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">9%</text>
+  <path d="M235.6,499.64 L171.94,552.31 A82.62,82.62 0 0,1 154.44,515.12 Z" fill="#8c8c8c" fill-opacity="0.95" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"><title>Indonesia: 8 (8.0%)</title></path>
+  <text x="187.75" y="522.15" fill="#141416" font-size="10.5" font-family="&#39;Helvetica Neue&#39;, Helvetica, &#39;Inter&#39;, Arial, sans-serif" text-anchor="middle" font-weight="600" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">8%</text>
+  <path d="M235.6,499.64 L154.44,515.12 A82.62,82.62 0 0,1 235.6,417.02 Z" fill="#d38200" fill-opacity="0.95" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"><title>Other: 28 (28.0%)</title></path>
+  <text x="194.86" y="465.93" fill="#141416" font-size="10.5" font-family="&#39;Helvetica Neue&#39;, Helvetica, &#39;Inter&#39;, Arial, sans-serif" text-anchor="middle" font-weight="600" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">28%</text>
+  </g>
+  </g>
+  <text x="510.8" y="366.58" fill="#000000" font-size="18" font-family="&#39;Helvetica Neue&#39;, Helvetica, &#39;Inter&#39;, Arial, sans-serif" text-anchor="start" font-weight="700" letter-spacing="-0.03em">Farm altitude (m) and cup score</text>
+  <g class="rp-axes-bg" data-area="2">
+  <rect x="544.8" y="377.28" width="383.2" height="202.72" fill="#ffffff" />
+  </g>
+  <g class="rp-grid" data-area="2">
+  <line x1="544.8" y1="577.32" x2="928" y2="577.32" stroke="#e6e6e6" stroke-width="0.8" />
+  <line x1="544.8" y1="544.94" x2="928" y2="544.94" stroke="#e6e6e6" stroke-width="0.8" />
+  <line x1="544.8" y1="512.57" x2="928" y2="512.57" stroke="#e6e6e6" stroke-width="0.8" />
+  <line x1="544.8" y1="480.2" x2="928" y2="480.2" stroke="#e6e6e6" stroke-width="0.8" />
+  <line x1="544.8" y1="447.83" x2="928" y2="447.83" stroke="#e6e6e6" stroke-width="0.8" />
+  <line x1="544.8" y1="415.46" x2="928" y2="415.46" stroke="#e6e6e6" stroke-width="0.8" />
+  <line x1="544.8" y1="383.09" x2="928" y2="383.09" stroke="#e6e6e6" stroke-width="0.8" />
+  <line x1="553.44" y1="377.28" x2="553.44" y2="580" stroke="#e6e6e6" stroke-width="0.8" />
+  <line x1="605.72" y1="377.28" x2="605.72" y2="580" stroke="#e6e6e6" stroke-width="0.8" />
+  <line x1="657.99" y1="377.28" x2="657.99" y2="580" stroke="#e6e6e6" stroke-width="0.8" />
+  <line x1="710.27" y1="377.28" x2="710.27" y2="580" stroke="#e6e6e6" stroke-width="0.8" />
+  <line x1="762.54" y1="377.28" x2="762.54" y2="580" stroke="#e6e6e6" stroke-width="0.8" />
+  <line x1="814.82" y1="377.28" x2="814.82" y2="580" stroke="#e6e6e6" stroke-width="0.8" />
+  <line x1="867.09" y1="377.28" x2="867.09" y2="580" stroke="#e6e6e6" stroke-width="0.8" />
+  <line x1="919.37" y1="377.28" x2="919.37" y2="580" stroke="#e6e6e6" stroke-width="0.8" />
+  </g>
+  <g clip-path="url(#rpe902e1a1-clip-4)">
+  <g class="rp-series" data-series-id="s-0-s0" data-area="2" data-series-color="#e30613">
+  <circle cx="754.99" cy="478.63" r="4.2" fill="#e30613" opacity="0.88"><title>(1571.1171, 83.0486)</title></circle>
+  <circle cx="812.57" cy="432.2" r="4.2" fill="#e30613" opacity="0.88"><title>(1791.407, 84.4829)</title></circle>
+  <circle cx="659.89" cy="511.35" r="4.2" fill="#e30613" opacity="0.88"><title>(1207.2666, 82.0377)</title></circle>
+  <circle cx="740.37" cy="463.81" r="4.2" fill="#e30613" opacity="0.88"><title>(1515.1586, 83.5063)</title></circle>
+  <circle cx="880.19" cy="444.51" r="4.2" fill="#e30613" opacity="0.88"><title>(2050.1257, 84.1027)</title></circle>
+  <circle cx="881.42" cy="432.54" r="4.2" fill="#e30613" opacity="0.88"><title>(2054.8103, 84.4725)</title></circle>
+  <circle cx="599.4" cy="557.11" r="4.2" fill="#e30613" opacity="0.88"><title>(975.8194, 80.6241)</title></circle>
+  <circle cx="629.28" cy="530.27" r="4.2" fill="#e30613" opacity="0.88"><title>(1090.14, 81.4534)</title></circle>
+  <circle cx="572.28" cy="477.13" r="4.2" fill="#e30613" opacity="0.88"><title>(872.0541, 83.0949)</title></circle>
+  <circle cx="714.75" cy="504.98" r="4.2" fill="#e30613" opacity="0.88"><title>(1417.1338, 82.2346)</title></circle>
+  <circle cx="564.38" cy="506.78" r="4.2" fill="#e30613" opacity="0.88"><title>(841.8267, 82.179)</title></circle>
+  <circle cx="720.61" cy="462.39" r="4.2" fill="#e30613" opacity="0.88"><title>(1439.5665, 83.5503)</title></circle>
+  <circle cx="790.98" cy="433.46" r="4.2" fill="#e30613" opacity="0.88"><title>(1708.8017, 84.4438)</title></circle>
+  <circle cx="655.35" cy="499.63" r="4.2" fill="#e30613" opacity="0.88"><title>(1189.8822, 82.4)</title></circle>
+  <circle cx="800.9" cy="442.75" r="4.2" fill="#e30613" opacity="0.88"><title>(1746.7569, 84.1569)</title></circle>
+  <circle cx="769.65" cy="503.87" r="4.2" fill="#e30613" opacity="0.88"><title>(1627.2079, 82.2689)</title></circle>
+  <circle cx="562.22" cy="567.55" r="4.2" fill="#e30613" opacity="0.88"><title>(833.5746, 80.3016)</title></circle>
+  <circle cx="757.94" cy="494.68" r="4.2" fill="#e30613" opacity="0.88"><title>(1582.3957, 82.5529)</title></circle>
+  <circle cx="648.31" cy="533.2" r="4.2" fill="#e30613" opacity="0.88"><title>(1162.9534, 81.363)</title></circle>
+  <circle cx="705.34" cy="520.56" r="4.2" fill="#e30613" opacity="0.88"><title>(1381.1417, 81.7532)</title></circle>
+  <circle cx="657.19" cy="532.64" r="4.2" fill="#e30613" opacity="0.88"><title>(1196.9351, 81.3802)</title></circle>
+  <circle cx="807.08" cy="445.05" r="4.2" fill="#e30613" opacity="0.88"><title>(1770.3931, 84.0858)</title></circle>
+  <circle cx="714.61" cy="509.17" r="4.2" fill="#e30613" opacity="0.88"><title>(1416.6352, 82.105)</title></circle>
+  <circle cx="610.84" cy="467.08" r="4.2" fill="#e30613" opacity="0.88"><title>(1019.6148, 83.4053)</title></circle>
+  <circle cx="752.74" cy="449.41" r="4.2" fill="#e30613" opacity="0.88"><title>(1562.5086, 83.9511)</title></circle>
+  <circle cx="838.98" cy="436.37" r="4.2" fill="#e30613" opacity="0.88"><title>(1892.4407, 84.3542)</title></circle>
+  <circle cx="665.55" cy="473.93" r="4.2" fill="#e30613" opacity="0.88"><title>(1228.9089, 83.1938)</title></circle>
+  <circle cx="634.66" cy="526.54" r="4.2" fill="#e30613" opacity="0.88"><title>(1110.741, 81.5685)</title></circle>
+  <circle cx="695.41" cy="443.36" r="4.2" fill="#e30613" opacity="0.88"><title>(1343.1598, 84.1381)</title></circle>
+  <circle cx="896.09" cy="389.73" r="4.2" fill="#e30613" opacity="0.88"><title>(2110.9371, 85.7949)</title></circle>
+  <circle cx="910.58" cy="396.2" r="4.2" fill="#e30613" opacity="0.88"><title>(2166.3936, 85.5949)</title></circle>
+  <circle cx="799.48" cy="454.5" r="4.2" fill="#e30613" opacity="0.88"><title>(1741.3371, 83.7941)</title></circle>
+  <circle cx="883.81" cy="393.25" r="4.2" fill="#e30613" opacity="0.88"><title>(2063.9678, 85.6862)</title></circle>
+  <circle cx="862.92" cy="409.17" r="4.2" fill="#e30613" opacity="0.88"><title>(1984.0512, 85.1944)</title></circle>
+  <circle cx="691.76" cy="470.36" r="4.2" fill="#e30613" opacity="0.88"><title>(1329.1917, 83.304)</title></circle>
+  <circle cx="587.19" cy="478.11" r="4.2" fill="#e30613" opacity="0.88"><title>(929.1038, 83.0647)</title></circle>
+  <circle cx="792.54" cy="441.75" r="4.2" fill="#e30613" opacity="0.88"><title>(1714.7753, 84.1879)</title></circle>
+  <circle cx="757.57" cy="478.58" r="4.2" fill="#e30613" opacity="0.88"><title>(1580.9771, 83.0503)</title></circle>
+  <circle cx="685.75" cy="482.66" r="4.2" fill="#e30613" opacity="0.88"><title>(1306.1907, 82.924)</title></circle>
+  <circle cx="635.8" cy="532.75" r="4.2" fill="#e30613" opacity="0.88"><title>(1115.0763, 81.3768)</title></circle>
+  <circle cx="702.2" cy="512.61" r="4.2" fill="#e30613" opacity="0.88"><title>(1369.1279, 81.999)</title></circle>
+  <circle cx="725.04" cy="453.71" r="4.2" fill="#e30613" opacity="0.88"><title>(1456.5163, 83.8183)</title></circle>
+  <circle cx="651.96" cy="470.58" r="4.2" fill="#e30613" opacity="0.88"><title>(1176.9298, 83.2971)</title></circle>
+  <circle cx="660.22" cy="449.85" r="4.2" fill="#e30613" opacity="0.88"><title>(1208.5099, 83.9376)</title></circle>
+  <circle cx="720.92" cy="442.82" r="4.2" fill="#e30613" opacity="0.88"><title>(1440.761, 84.1548)</title></circle>
+  <circle cx="868.33" cy="427.03" r="4.2" fill="#e30613" opacity="0.88"><title>(2004.7475, 84.6427)</title></circle>
+  <circle cx="767.97" cy="502.17" r="4.2" fill="#e30613" opacity="0.88"><title>(1620.7541, 82.3213)</title></circle>
+  <circle cx="657.18" cy="497.72" r="4.2" fill="#e30613" opacity="0.88"><title>(1196.883, 82.4588)</title></circle>
+  <circle cx="655.16" cy="455.71" r="4.2" fill="#e30613" opacity="0.88"><title>(1189.1685, 83.7567)</title></circle>
+  <circle cx="719.8" cy="449.32" r="4.2" fill="#e30613" opacity="0.88"><title>(1436.4709, 83.954)</title></circle>
+  <circle cx="628.61" cy="506.93" r="4.2" fill="#e30613" opacity="0.88"><title>(1087.5745, 82.1742)</title></circle>
+  <circle cx="627.13" cy="510.29" r="4.2" fill="#e30613" opacity="0.88"><title>(1081.9302, 82.0707)</title></circle>
+  <circle cx="741.54" cy="497.91" r="4.2" fill="#e30613" opacity="0.88"><title>(1519.6491, 82.4531)</title></circle>
+  <circle cx="585.36" cy="550.22" r="4.2" fill="#e30613" opacity="0.88"><title>(922.1211, 80.8369)</title></circle>
+  <circle cx="730.4" cy="515.38" r="4.2" fill="#e30613" opacity="0.88"><title>(1477.0197, 81.9134)</title></circle>
+  <circle cx="685.97" cy="449.62" r="4.2" fill="#e30613" opacity="0.88"><title>(1307.0467, 83.9448)</title></circle>
+  <circle cx="812.4" cy="434.97" r="4.2" fill="#e30613" opacity="0.88"><title>(1790.7613, 84.3974)</title></circle>
+  <circle cx="826.69" cy="478.79" r="4.2" fill="#e30613" opacity="0.88"><title>(1845.4447, 83.0436)</title></circle>
+  <circle cx="806.33" cy="458.8" r="4.2" fill="#e30613" opacity="0.88"><title>(1767.5301, 83.6612)</title></circle>
+  <circle cx="805.63" cy="494.46" r="4.2" fill="#e30613" opacity="0.88"><title>(1764.8526, 82.5595)</title></circle>
+  </g>
+  </g>
+  <line x1="544.8" y1="580" x2="928" y2="580" stroke="#000000" stroke-width="1.2" />
+  <g class="rp-xaxis" data-area="2">
+  <line x1="553.44" y1="580" x2="553.44" y2="584" stroke="#000000" stroke-width="0.9" />
+  <text x="553.44" y="596.5" fill="#111111" font-size="10.5" font-family="&#39;Helvetica Neue&#39;, Helvetica, &#39;Inter&#39;, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">800</text>
+  <line x1="605.72" y1="580" x2="605.72" y2="584" stroke="#000000" stroke-width="0.9" />
+  <text x="605.72" y="596.5" fill="#111111" font-size="10.5" font-family="&#39;Helvetica Neue&#39;, Helvetica, &#39;Inter&#39;, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">1000</text>
+  <line x1="657.99" y1="580" x2="657.99" y2="584" stroke="#000000" stroke-width="0.9" />
+  <text x="657.99" y="596.5" fill="#111111" font-size="10.5" font-family="&#39;Helvetica Neue&#39;, Helvetica, &#39;Inter&#39;, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">1200</text>
+  <line x1="710.27" y1="580" x2="710.27" y2="584" stroke="#000000" stroke-width="0.9" />
+  <text x="710.27" y="596.5" fill="#111111" font-size="10.5" font-family="&#39;Helvetica Neue&#39;, Helvetica, &#39;Inter&#39;, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">1400</text>
+  <line x1="762.54" y1="580" x2="762.54" y2="584" stroke="#000000" stroke-width="0.9" />
+  <text x="762.54" y="596.5" fill="#111111" font-size="10.5" font-family="&#39;Helvetica Neue&#39;, Helvetica, &#39;Inter&#39;, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">1600</text>
+  <line x1="814.82" y1="580" x2="814.82" y2="584" stroke="#000000" stroke-width="0.9" />
+  <text x="814.82" y="596.5" fill="#111111" font-size="10.5" font-family="&#39;Helvetica Neue&#39;, Helvetica, &#39;Inter&#39;, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">1800</text>
+  <line x1="867.09" y1="580" x2="867.09" y2="584" stroke="#000000" stroke-width="0.9" />
+  <text x="867.09" y="596.5" fill="#111111" font-size="10.5" font-family="&#39;Helvetica Neue&#39;, Helvetica, &#39;Inter&#39;, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">2000</text>
+  <line x1="919.37" y1="580" x2="919.37" y2="584" stroke="#000000" stroke-width="0.9" />
+  <text x="919.37" y="596.5" fill="#111111" font-size="10.5" font-family="&#39;Helvetica Neue&#39;, Helvetica, &#39;Inter&#39;, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">2200</text>
+  </g>
+  <g class="rp-yaxis" data-area="2">
+  <text x="536.8" y="577.32" fill="#111111" font-size="10.5" font-family="&#39;Helvetica Neue&#39;, Helvetica, &#39;Inter&#39;, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">80</text>
+  <text x="536.8" y="544.94" fill="#111111" font-size="10.5" font-family="&#39;Helvetica Neue&#39;, Helvetica, &#39;Inter&#39;, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">81</text>
+  <text x="536.8" y="512.57" fill="#111111" font-size="10.5" font-family="&#39;Helvetica Neue&#39;, Helvetica, &#39;Inter&#39;, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">82</text>
+  <text x="536.8" y="480.2" fill="#111111" font-size="10.5" font-family="&#39;Helvetica Neue&#39;, Helvetica, &#39;Inter&#39;, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">83</text>
+  <text x="536.8" y="447.83" fill="#111111" font-size="10.5" font-family="&#39;Helvetica Neue&#39;, Helvetica, &#39;Inter&#39;, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">84</text>
+  <text x="536.8" y="415.46" fill="#111111" font-size="10.5" font-family="&#39;Helvetica Neue&#39;, Helvetica, &#39;Inter&#39;, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">85</text>
+  <text x="536.8" y="383.09" fill="#111111" font-size="10.5" font-family="&#39;Helvetica Neue&#39;, Helvetica, &#39;Inter&#39;, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">86</text>
+  </g>
+</svg>

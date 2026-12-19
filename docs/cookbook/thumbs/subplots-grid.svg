@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="rp9f086519" viewBox="0 0 700 500" role="img" style="width:100%;height:auto;max-width:700px;display:block;">
+<svg xmlns="http://www.w3.org/2000/svg" id="rp8253414e" viewBox="0 0 700 500" role="img" style="width:100%;height:auto;max-width:700px;display:block;">
   <title>Four views</title>
   <desc>Four views. Series spans -0.98 to 1 (mean 0.16). Bar chart leads with b (5) vs lowest c (2).</desc>
   <defs>
-    <clipPath id="rp9f086519-clip-1"><rect x="56" y="54" width="258.4" height="164.32" /></clipPath>
-    <clipPath id="rp9f086519-clip-2"><rect x="409.6" y="54" width="258.4" height="164.32" /></clipPath>
-    <clipPath id="rp9f086519-clip-3"><rect x="56" y="295.68" width="258.4" height="164.32" /></clipPath>
-    <clipPath id="rp9f086519-clip-4"><rect x="409.6" y="295.68" width="258.4" height="164.32" /></clipPath>
+    <clipPath id="rp8253414e-clip-1"><rect x="56" y="54" width="258.4" height="164.32" /></clipPath>
+    <clipPath id="rp8253414e-clip-2"><rect x="409.6" y="54" width="258.4" height="164.32" /></clipPath>
+    <clipPath id="rp8253414e-clip-3"><rect x="56" y="295.68" width="258.4" height="164.32" /></clipPath>
+    <clipPath id="rp8253414e-clip-4"><rect x="409.6" y="295.68" width="258.4" height="164.32" /></clipPath>
   </defs>
   <rect x="0" y="0" width="700" height="500" fill="#ffffff" />
   <text x="22" y="24.2" fill="#142033" font-size="18" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="700" letter-spacing="-0.02em">Four views</text>
@@ -20,7 +20,7 @@
   <line x1="56" y1="63.91" x2="314.4" y2="63.91" stroke="#e3e8ee" stroke-width="0.75" />
   <line x1="56" y1="136.89" x2="314.4" y2="136.89" stroke="#4a545c" stroke-width="1" stroke-opacity="0.9" />
   </g>
-  <g clip-path="url(#rp9f086519-clip-1)">
+  <g clip-path="url(#rp8253414e-clip-1)">
   <g class="rp-series" data-series-id="s-0-s0" data-area="0" data-series-color="#0078b0">
   <path d="M67.75,136.89 L79.49,101.9 L91.24,75.48 L102.98,64.09 L114.73,70.53 L126.47,93.21 L138.22,126.59 L149.96,162.49 L161.71,192.12 L173.45,208.23 L185.2,206.87 L196.95,188.38 L208.69,157.28 L220.44,121.19 L232.18,88.94 L243.93,68.43 L255.67,64.68 L267.42,78.61 L279.16,106.81 L290.91,142.37 L302.65,176.59" fill="none" stroke="#0078b0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
   </g>
@@ -58,7 +58,7 @@
   <line x1="409.6" y1="95.46" x2="668" y2="95.46" stroke="#e3e8ee" stroke-width="0.75" />
   <line x1="409.6" y1="64.75" x2="668" y2="64.75" stroke="#e3e8ee" stroke-width="0.75" />
   </g>
-  <g clip-path="url(#rp9f086519-clip-2)">
+  <g clip-path="url(#rp8253414e-clip-2)">
   <g class="rp-series" data-series-id="s-0-s0" data-area="1" data-series-color="#0078b0">
   <rect x="421.35" y="126.18" width="59.6" height="92.14" fill="#0078b0" rx="2" fill-opacity="0.92"><title>3</title></rect>
   <rect x="509" y="64.75" width="59.6" height="153.57" fill="#0078b0" rx="2" fill-opacity="0.92"><title>5</title></rect>
@@ -93,7 +93,7 @@
   <line x1="56" y1="305.77" x2="314.4" y2="305.77" stroke="#e3e8ee" stroke-width="0.75" />
   <line x1="56" y1="377.94" x2="314.4" y2="377.94" stroke="#4a545c" stroke-width="1" stroke-opacity="0.9" />
   </g>
-  <g clip-path="url(#rp9f086519-clip-3)">
+  <g clip-path="url(#rp8253414e-clip-3)">
   <g class="rp-series" data-series-id="s-0-s0" data-area="2" data-series-color="#0078b0">
   <circle cx="67.75" cy="305.77" r="4.2" fill="#0078b0" opacity="0.88"><title>(0, 1)</title></circle>
   <circle cx="79.49" cy="314.6" r="4.2" fill="#0078b0" opacity="0.88"><title>(0.5, 0.8776)</title></circle>
@@ -150,7 +150,7 @@
   <line x1="409.6" y1="344.82" x2="668" y2="344.82" stroke="#e3e8ee" stroke-width="0.75" />
   <line x1="409.6" y1="306.43" x2="668" y2="306.43" stroke="#e3e8ee" stroke-width="0.75" />
   </g>
-  <g clip-path="url(#rp9f086519-clip-4)">
+  <g clip-path="url(#rp8253414e-clip-4)">
   <g class="rp-series" data-series-id="s-0-s0" data-area="3" data-series-color="#0078b0">
   <rect x="421.35" y="306.43" width="29.36" height="153.57" fill="#0078b0" fill-opacity="0.85" stroke="#ffffff" stroke-width="1"><title>[0, 12.5]: 8</title></rect>
   <rect x="450.71" y="421.61" width="29.36" height="38.39" fill="#0078b0" fill-opacity="0.85" stroke="#ffffff" stroke-width="1"><title>[12.5, 25]: 2</title></rect>

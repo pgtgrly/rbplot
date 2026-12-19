@@ -36,7 +36,7 @@ __all__ = [
     "version",
 ]
 
-__version__ = "0.7.0"
+__version__ = "1.0.0"
 
 _SUFFIX = {"svg": ".svg", "png": ".png", "pdf": ".pdf", "html": ".html", "terminal": ".txt", "txt": ".txt"}
 _BINARY = {"png", "pdf"}

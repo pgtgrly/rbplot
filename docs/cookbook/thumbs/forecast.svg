@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="rp5552b3d8" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
+<svg xmlns="http://www.w3.org/2000/svg" id="rp2b53db94" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
   <title>Monthly demand, next year forecast</title>
   <desc>Monthly demand, next year forecast. Actual increased by 64.0% (from 100 to 164), peaking at 166.39. Series increased by 24.5% (from 164 to 204.17), peaking at 204.17.</desc>
   <defs>
-    <clipPath id="rp5552b3d8-clip-1"><rect x="56" y="65.5" width="512" height="244.5" /></clipPath>
+    <clipPath id="rp2b53db94-clip-1"><rect x="56" y="65.5" width="512" height="244.5" /></clipPath>
   </defs>
   <rect x="0" y="0" width="600" height="350" fill="#ffffff" />
   <text x="22" y="31.18" fill="#142033" font-size="15.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="700" letter-spacing="-0.02em">Monthly demand, next year forecast</text>
@@ -24,7 +24,7 @@
   <line x1="56" y1="140.58" x2="568" y2="140.58" stroke="#e3e8ee" stroke-width="0.75" />
   <line x1="56" y1="89.11" x2="568" y2="89.11" stroke="#e3e8ee" stroke-width="0.75" />
   </g>
-  <g clip-path="url(#rp5552b3d8-clip-1)">
+  <g clip-path="url(#rp2b53db94-clip-1)">
   <g class="rp-series" data-series-id="s-1-s1" data-area="0" data-series-color="#0078b0">
   <polygon points="425.89,163.22 435.79,152.79 445.69,136.58 455.6,120.94 465.5,109.81 475.4,104.91 485.31,105.63 495.21,109.65 505.11,113.68 515.02,114.41 524.92,109.43 534.82,97.83 544.73,80.51 544.73,145 534.82,162.23 524.92,173.73 515.02,178.59 505.11,177.7 495.21,173.48 485.31,169.2 475.4,168.1 465.5,172.45 455.6,182.63 445.69,196.34 435.79,206.35 425.89,163.22" fill="#0078b0" fill-opacity="0.16" />
   </g>

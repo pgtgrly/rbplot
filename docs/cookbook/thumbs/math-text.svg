@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="rpfbc08a4a" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
+<svg xmlns="http://www.w3.org/2000/svg" id="rp7b4754b1" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
   <desc>Data visualization. x² increased by 39900.0% (from 1 to 400), peaking at 400. σ √{x} increased by 347.2% (from 10 to 44.72), peaking at 44.72.</desc>
   <defs>
-    <clipPath id="rpfbc08a4a-clip-1"><rect x="56" y="42" width="512" height="252" /></clipPath>
+    <clipPath id="rp7b4754b1-clip-1"><rect x="56" y="42" width="512" height="252" /></clipPath>
   </defs>
   <rect x="0" y="0" width="600" height="350" fill="#ffffff" />
   <g class="rp-legend-item" data-series-id="s-0-x-2" data-legend-label="x^2">
@@ -23,7 +23,7 @@
   <line x1="56" y1="57.47" x2="568" y2="57.47" stroke="#e3e8ee" stroke-width="0.75" />
   <line x1="56" y1="279.08" x2="568" y2="279.08" stroke="#4a545c" stroke-width="1" stroke-opacity="0.9" />
   </g>
-  <g clip-path="url(#rpfbc08a4a-clip-1)">
+  <g clip-path="url(#rp7b4754b1-clip-1)">
   <g class="rp-series" data-series-id="s-0-x-2" data-area="0" data-series-label="x^2" data-series-color="#0078b0">
   <path d="M79.27,278.53 L103.77,276.86 L128.27,274.09 L152.77,270.22 L177.26,265.23 L201.76,259.14 L226.26,251.93 L250.76,243.62 L275.25,234.2 L299.75,223.68 L324.25,212.04 L348.75,199.3 L373.24,185.45 L397.74,170.49 L422.24,154.43 L446.74,137.25 L471.23,118.97 L495.73,99.58 L520.23,79.08 L544.73,57.47" fill="none" stroke="#0078b0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
   </g>

@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="rp3706061d" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
+<svg xmlns="http://www.w3.org/2000/svg" id="rp8163b292" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
   <title>Stores open</title>
   <desc>Stores open. Mumbai increased by 70.7% (from 41 to 70), peaking at 70. Bengaluru increased by 68.4% (from 38 to 64), peaking at 64.</desc>
   <defs>
-    <clipPath id="rp3706061d-clip-1"><rect x="56" y="41.5" width="460.08" height="268.5" /></clipPath>
+    <clipPath id="rp8163b292-clip-1"><rect x="56" y="41.5" width="460.08" height="268.5" /></clipPath>
   </defs>
   <rect x="0" y="0" width="600" height="350" fill="#ffffff" />
   <text x="22" y="31.18" fill="#142033" font-size="15.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="700" letter-spacing="-0.02em">Stores open</text>
@@ -16,7 +16,7 @@
   <line x1="56" y1="116.87" x2="516.08" y2="116.87" stroke="#e3e8ee" stroke-width="0.75" />
   <line x1="56" y1="57.99" x2="516.08" y2="57.99" stroke="#e3e8ee" stroke-width="0.75" />
   </g>
-  <g clip-path="url(#rp3706061d-clip-1)">
+  <g clip-path="url(#rp8163b292-clip-1)">
   <g class="rp-series" data-series-id="s-0-mumbai" data-area="0" data-series-label="Mumbai" data-series-color="#0078b0">
   <path d="M76.91,228.74 L146.62,211.08 L216.33,163.97 L286.04,146.31 L355.75,110.98 L425.46,81.54 L495.16,57.99" fill="none" stroke="#0078b0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
   </g>

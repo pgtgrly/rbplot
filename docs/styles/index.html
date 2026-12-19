@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Design styles · rbplot</title>
+  <meta name="description" content="24 chart design languages for rbplot, from brutalist and punk to boho, Swiss, risograph and wabi-sabi.">
+  <link rel="canonical" href="https://pranavgarg.in/rbplot/styles/index.html">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#0e2240">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Design styles · rbplot">
+  <meta property="og:description" content="24 chart design languages for rbplot, from brutalist and punk to boho, Swiss, risograph and wabi-sabi.">
+  <meta property="og:url" content="https://pranavgarg.in/rbplot/styles/index.html">
+  <meta property="og:image" content="https://pranavgarg.in/rbplot/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="alternate" type="text/plain" href="../llms.txt" title="llms.txt">
+  <link rel="preload" href="../assets/fonts/MPLUS1-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/site.css">
+  <script src="../assets/site.js"></script>
+  
+</head>
+<body data-line="pink">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="mast">
+    <div class="wrap">
+      <a class="brand" href="../index.html" aria-label="rbplot home"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 22.5h7.5l5.5-9h13" fill="none" stroke="#e23b35" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="13.5" r="5" fill="#fff" stroke="#0e2240" stroke-width="2.4"/></svg><span>rbplot</span><span class="ver">1.0.0</span></a>
+      <nav class="route" aria-label="Site"><a href="../guides/rails-dashboards.html">Guides</a><a href="../cookbook/index.html">Cookbook</a><a href="../styles/index.html" aria-current="page">Styles</a><a href="../features/index.html">Features</a><a href="../reference.html">Reference</a><a href="../playground.html">Playground</a></nav>
+      <div class="tools">
+        <button class="icon-btn" type="button" data-search="../" aria-label="Search the site (press /)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between light and dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17Z" fill="currentColor"/></svg></button>
+        <a class="icon-btn" href="https://github.com/pgtgrly/rbplot" aria-label="rbplot on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.35 1.09 2.92.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg></a>
+      </div>
+    </div>
+  </header>
+  <div class="band" aria-hidden="true"></div>
+  <dialog class="search-dialog" id="search" aria-label="Search"><input type="search" placeholder="Search recipes, guides, methods, styles" aria-label="Search"><ol></ol></dialog>
+  <main id="main">
+<div class="wrap">
+  <header class="page-head"><h1>Design styles</h1><p>24 design languages, not palettes. A style sets the surface, type, grid and spines, and can add ink outlines, hard shadows, hatching, glow, a hand-drawn wobble, paper texture or a frame. Every style keeps text at WCAG AA contrast, orders its colours so the first four stay apart with colour blindness, and lifts chart marks to 3:1 unless they carry an outline. Styles work in SVG, PNG, PDF, the interactive widget and WebGL.</p></header>
+  <div class="style-stage">
+    <figure class="style-preview"><img id="style-preview" src="brutalist.svg" alt="The same coffee dashboard in the brutalist style" width="960" height="620"><figcaption><code id="style-code">Rbplot.figure(theme: :brutalist)</code></figcaption></figure>
+    <div class="style-grid" role="group" aria-label="Pick a style"><button type="button" class="style-card" data-style="brutalist" aria-pressed="false"><img src="brutalist.svg" alt="" loading="lazy" width="320" height="207"><span><strong>Brutalist</strong><small>Raw structure: monospace, black rules, square corners, a hard shadow, nothing soft.</small></span></button><button type="button" class="style-card" data-style="neo_brutalist" aria-pressed="false"><img src="neo_brutalist.svg" alt="" loading="lazy" width="320" height="207"><span><strong>Neo-brutalist</strong><small>Neo-brutalism: the same hard edges with candy fills and rounded corners.</small></span></button><button type="button" class="style-card" data-style="punk" aria-pressed="false"><img src="punk.svg" alt="" loading="lazy" width="320" height="207"><span><strong>Punk</strong><small>Punk zine: photocopied newsprint, ransom-note shouting, tilted headline, hatched ink.</small></span></button><button type="button" class="style-card" data-style="boho" aria-pressed="false"><img src="boho.svg" alt="" loading="lazy" width="320" height="207"><span><strong>Boho</strong><small>Boho: warm earth and botanical tones, soft corners, airy dotted grid, serif type.</small></span></button><button type="button" class="style-card" data-style="swiss" aria-pressed="false"><img src="swiss.svg" alt="" loading="lazy" width="320" height="207"><span><strong>Swiss</strong><small>International Typographic Style: grotesque type, strict grid, black and signal red.</small></span></button><button type="button" class="style-card" data-style="bauhaus" aria-pressed="false"><img src="bauhaus.svg" alt="" loading="lazy" width="320" height="207"><span><strong>Bauhaus</strong><small>Bauhaus: primary colours, geometry, a heavy frame and confident sans type.</small></span></button><button type="button" class="style-card" data-style="memphis" aria-pressed="false"><img src="memphis.svg" alt="" loading="lazy" width="320" height="207"><span><strong>Memphis</strong><small>Memphis: 1980s pattern-and-pop, black outlines, confetti dots.</small></span></button><button type="button" class="style-card" data-style="art_deco" aria-pressed="false"><img src="art_deco.svg" alt="" loading="lazy" width="320" height="207"><span><strong>Art Deco</strong><small>Art deco: black lacquer, gold rules, Didone capitals with wide tracking, centred.</small></span></button><button type="button" class="style-card" data-style="synthwave" aria-pressed="false"><img src="synthwave.svg" alt="" loading="lazy" width="320" height="207"><span><strong>Synthwave</strong><small>Synthwave: night sky, neon lines with a glow, scanlines.</small></span></button><button type="button" class="style-card" data-style="terminal" aria-pressed="false"><img src="terminal.svg" alt="" loading="lazy" width="320" height="207"><span><strong>Terminal</strong><small>Terminal: phosphor green on black, monospace, lowercase, scanlines.</small></span></button><button type="button" class="style-card" data-style="newsprint" aria-pressed="false"><img src="newsprint.svg" alt="" loading="lazy" width="320" height="207"><span><strong>Newsprint</strong><small>Newsprint: grey paper, black ink, serif headlines, one red accent.</small></span></button><button type="button" class="style-card" data-style="blueprint" aria-pressed="false"><img src="blueprint.svg" alt="" loading="lazy" width="320" height="207"><span><strong>Blueprint</strong><small>Blueprint: white technical lines on drafting blue, grid paper, outlined hatched bars.</small></span></button><button type="button" class="style-card" data-style="risograph" aria-pressed="false"><img src="risograph.svg" alt="" loading="lazy" width="320" height="207"><span><strong>Risograph</strong><small>Risograph: fluorescent spot inks on cream, multiply-style overlaps, misregistration.</small></span></button><button type="button" class="style-card" data-style="wabi_sabi" aria-pressed="false"><img src="wabi_sabi.svg" alt="" loading="lazy" width="320" height="207"><span><strong>Wabi Sabi</strong><small>Wabi-sabi: sumi ink on washi, muted earth, quiet type, plenty of space, no grid.</small></span></button><button type="button" class="style-card" data-style="y2k" aria-pressed="false"><img src="y2k.svg" alt="" loading="lazy" width="320" height="207"><span><strong>Y2K</strong><small>Y2K: chrome lavender, bubble corners, icy pinks and blues.</small></span></button><button type="button" class="style-card" data-style="cyberpunk" aria-pressed="false"><img src="cyberpunk.svg" alt="" loading="lazy" width="320" height="207"><span><strong>Cyberpunk</strong><small>Cyberpunk: black asphalt, hazard yellow and neon magenta, glow, hard edges.</small></span></button><button type="button" class="style-card" data-style="nordic" aria-pressed="false"><img src="nordic.svg" alt="" loading="lazy" width="320" height="207"><span><strong>Nordic</strong><small>Nordic: pale and airy, muted pastels, thin lines, rounded corners.</small></span></button><button type="button" class="style-card" data-style="retro70s" aria-pressed="false"><img src="retro70s.svg" alt="" loading="lazy" width="320" height="207"><span><strong>Retro 70s</strong><small>Seventies: brown, orange, mustard and avocado on cream; chunky rounded shapes.</small></span></button><button type="button" class="style-card" data-style="kawaii" aria-pressed="false"><img src="kawaii.svg" alt="" loading="lazy" width="320" height="207"><span><strong>Kawaii</strong><small>Kawaii: pastel candy, bubble corners, dotted paper, rounded type.</small></span></button><button type="button" class="style-card" data-style="noir" aria-pressed="false"><img src="noir.svg" alt="" loading="lazy" width="320" height="207"><span><strong>Noir</strong><small>Noir: black, white and grey, one red; high contrast, serif, no ornament.</small></span></button><button type="button" class="style-card" data-style="academic" aria-pressed="false"><img src="academic.svg" alt="" loading="lazy" width="320" height="207"><span><strong>Academic</strong><small>Academic journal: white, full box, serif, greyscale-safe with hatching for print.</small></span></button><button type="button" class="style-card" data-style="sketch" aria-pressed="false"><img src="sketch.svg" alt="" loading="lazy" width="320" height="207"><span><strong>Sketch</strong><small>Sketchbook: hand-drawn wobble, handwriting type, pencil on paper.</small></span></button><button type="button" class="style-card" data-style="botanical" aria-pressed="false"><img src="botanical.svg" alt="" loading="lazy" width="320" height="207"><span><strong>Botanical</strong><small>Botanical: herbarium greens and pressed-flower pinks on linen.</small></span></button><button type="button" class="style-card" data-style="monochrome" aria-pressed="false"><img src="monochrome.svg" alt="" loading="lazy" width="320" height="207"><span><strong>Monochrome</strong><small>Monochrome: one ink, many tints; for print and for calm.</small></span></button></div>
+  </div>
+  <h2 class="gap-top">The code behind every card</h2>
+  <div class="code"><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code class="lang-ruby">fig, axes = <span class="t-const">Rbplot</span>.subplots(<span class="t-num">2</span>, <span class="t-num">2</span>, <span class="t-key">width:</span> <span class="t-num">960</span>, <span class="t-key">height:</span> <span class="t-num">620</span>, <span class="t-key">theme:</span> <span class="t-sym">:risograph</span>, <span class="t-key">title:</span> <span class="t-str">&quot;Coffee, 2025&quot;</span>)
+exports, price, share, farms = axes.flatten
+exports.grouped_bar({ <span class="t-str">&quot;2024&quot;</span> =&gt; [<span class="t-num">3.9</span>, <span class="t-num">1.8</span>, <span class="t-num">0.8</span>, <span class="t-num">0.9</span>], <span class="t-str">&quot;2025&quot;</span> =&gt; [<span class="t-num">4.1</span>, <span class="t-num">1.7</span>, <span class="t-num">0.9</span>, <span class="t-num">1.1</span>] },
+                    <span class="t-key">categories:</span> %w[<span class="t-const">Brazil</span> <span class="t-const">Vietnam</span> <span class="t-const">Colombia</span> <span class="t-const">Ethiopia</span>])
+exports.title = <span class="t-str">&quot;Exports (million tonnes)&quot;</span>
+months = (<span class="t-num">0</span>...<span class="t-num">12</span>).map { |i| <span class="t-const">Date</span>.new(<span class="t-num">2025</span>, <span class="t-num">1</span>, <span class="t-num">1</span>) &gt;&gt; i }
+price.plot(months, months.each_index.map { |i| <span class="t-num">210</span> + <span class="t-num">18</span> * <span class="t-const">Math</span>.sin(i / <span class="t-num">1.9</span>) + i * <span class="t-num">3</span> }, <span class="t-key">label:</span> <span class="t-str">&quot;Arabica&quot;</span>)
+price.plot(months, months.each_index.map { |i| <span class="t-num">150</span> + <span class="t-num">12</span> * <span class="t-const">Math</span>.cos(i / <span class="t-num">2.3</span>) + i * <span class="t-num">4</span> }, <span class="t-key">label:</span> <span class="t-str">&quot;Robusta&quot;</span>)
+price.title = <span class="t-str">&quot;Price (US cents per lb)&quot;</span>
+share.pie([<span class="t-num">38</span>, <span class="t-num">17</span>, <span class="t-num">9</span>, <span class="t-num">8</span>, <span class="t-num">28</span>], <span class="t-key">labels:</span> %w[<span class="t-const">Brazil</span> <span class="t-const">Vietnam</span> <span class="t-const">Colombia</span> <span class="t-const">Indonesia</span> <span class="t-const">Other</span>])
+share.title = <span class="t-str">&quot;Share of world exports (%)&quot;</span>
+r = <span class="t-const">Random</span>.new(<span class="t-num">3</span>)
+alt = <span class="t-const">Array</span>.new(<span class="t-num">60</span>) { <span class="t-num">800</span> + r.rand * <span class="t-num">1400</span> }
+farms.scatter(alt, alt.map { |a| <span class="t-num">78</span> + a / <span class="t-num">400.0</span> + r.rand * <span class="t-num">3</span> })
+farms.title = <span class="t-str">&quot;Farm altitude (m) and cup score&quot;</span>
+fig</code></pre></div>
+  <p class="muted">Use a style anywhere a theme is accepted: <code>Rbplot.figure(theme: :punk)</code>, <code>Rbplot.style.use(:swiss)</code>, <code>rbplot_chart(theme: :nordic)</code>, or <code>"theme": "synthwave"</code> in a Chart Spec. Make your own with <code>Rbplot::Theme.register(:name, effects: { outline: { width: 2 }, shadow: { dx: 4, dy: 4 } }, ...)</code>.</p>
+</div>
+<script>
+(function(){
+  var img = document.getElementById("style-preview"), code = document.getElementById("style-code");
+  document.querySelectorAll(".style-card").forEach(function(b, i){
+    if (i === 0) b.setAttribute("aria-pressed", "true");
+    b.addEventListener("click", function(){
+      document.querySelectorAll(".style-card[aria-pressed=true]").forEach(function(o){ o.setAttribute("aria-pressed", "false"); });
+      b.setAttribute("aria-pressed", "true");
+      img.src = b.dataset.style + ".svg";
+      img.alt = "The same coffee dashboard in the " + b.dataset.style + " style";
+      code.textContent = "Rbplot.figure(theme: :" + b.dataset.style + ")";
+    });
+  });
+})();
+</script>
+
+  </main>
+  <footer>
+  <div class="wrap">
+    <div>
+      <a class="brand" href="../index.html"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 22.5h7.5l5.5-9h13" fill="none" stroke="#e23b35" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="13.5" r="5" fill="#fff" stroke="#0e2240" stroke-width="2.4"/></svg><span>rbplot</span></a>
+      <p style="max-width:36ch;margin-top:14px">Charts for Ruby, drawn by Ruby. MIT licensed. Built by <a href="https://pranavgarg.in/" style="display:inline">Pranav Garg</a>. Set in M PLUS 1 (SIL Open Font License).</p>
+    </div>
+    <div><h3>Guides</h3><a href="../guides/rails-dashboards.html">Rails dashboards</a><a href="../guides/rails-emails.html">Charts in emails</a><a href="../guides/pdf-reports.html">PDF reports</a><a href="../guides/maps-and-networks.html">Maps and networks</a><a href="../guides/admin-panels.html">Admin panels</a><a href="../guides/big-data.html">Big data</a></div>
+    <div><h3>Explore</h3><a href="../styles/index.html">Design styles</a><a href="../features/outputs.html">Outputs</a><a href="../features/chart-forms.html">New chart forms</a><a href="../features/honest.html">Honest charts</a><a href="../features/agents.html">For agents</a><a href="../features/arena.html">Arena</a></div>
+    <div><h3>Reference</h3><a href="../reference.html">API reference</a><a href="../cookbook/index.html">Cookbook</a><a href="../schemas/spec.v1.json">Chart Spec schema</a><a href="../llms.txt">llms.txt</a><a href="../playground.html">Playground</a></div>
+    <div><h3>Project</h3><a href="https://github.com/pgtgrly/rbplot">GitHub</a><a href="https://github.com/pgtgrly/rbplot/blob/main/CHANGELOG.md">Changelog</a><a href="https://github.com/pgtgrly/rbplot/blob/main/ROADMAP.md">Roadmap</a><a href="https://github.com/pgtgrly/rbplot/blob/main/SECURITY.md">Security</a></div>
+  </div>
+</footer>
+
+</body>
+</html>

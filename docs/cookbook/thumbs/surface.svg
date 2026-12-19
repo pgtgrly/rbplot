@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="rpb3ad8943" viewBox="0 0 600 450" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
+<svg xmlns="http://www.w3.org/2000/svg" id="rpae5cd556" viewBox="0 0 600 450" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
   <desc>Data visualization. Contains 1 panel(s) and 1 plotted series.</desc>
   <defs>
-    <linearGradient id="rpb3ad8943-grad-1" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#fde725" /><stop offset="8.33%" stop-color="#c6e02a" /><stop offset="16.67%" stop-color="#91d643" /><stop offset="25%" stop-color="#5fc861" /><stop offset="33.33%" stop-color="#35b779" /><stop offset="41.67%" stop-color="#24a485" /><stop offset="50%" stop-color="#23908c" /><stop offset="58.33%" stop-color="#297b8e" /><stop offset="66.67%" stop-color="#31688e" /><stop offset="75%" stop-color="#3b528a" /><stop offset="83.33%" stop-color="#433981" /><stop offset="91.67%" stop-color="#471e6f" /><stop offset="100%" stop-color="#440154" /></linearGradient>
+    <linearGradient id="rpae5cd556-grad-1" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#fde725" /><stop offset="8.33%" stop-color="#c6e02a" /><stop offset="16.67%" stop-color="#91d643" /><stop offset="25%" stop-color="#5fc861" /><stop offset="33.33%" stop-color="#35b779" /><stop offset="41.67%" stop-color="#24a485" /><stop offset="50%" stop-color="#23908c" /><stop offset="58.33%" stop-color="#297b8e" /><stop offset="66.67%" stop-color="#31688e" /><stop offset="75%" stop-color="#3b528a" /><stop offset="83.33%" stop-color="#433981" /><stop offset="91.67%" stop-color="#471e6f" /><stop offset="100%" stop-color="#440154" /></linearGradient>
   </defs>
   <rect x="0" y="0" width="600" height="450" fill="#ffffff" />
   <polygon points="239.48,258.43 417.25,312.9 309.1,418.28 118.22,349.5" fill="#f7f9fa" fill-opacity="0.55" stroke="#e3e8ee" stroke-width="0.75" />
@@ -655,7 +655,7 @@
   <polygon points="277.08,190.56 284.88,202.58 289.58,187.75 281.78,177.66" fill="#cae23b" fill-opacity="0.94" stroke="#aec236" stroke-width="0.45" />
   <polygon points="272.38,207.62 280.17,220.96 284.88,202.58 277.08,190.56" fill="#a4db49" fill-opacity="0.94" stroke="#8ebc42" stroke-width="0.45" />
   <polygon points="264.57,196.95 272.38,207.62 277.08,190.56 269.28,181.47" fill="#bfe23c" fill-opacity="0.94" stroke="#a4c237" stroke-width="0.45" />
-  <rect x="530" y="26" width="13" height="402" fill="url(#rpb3ad8943-grad-1)" stroke="#e3e8ee" stroke-width="0.7" />
+  <rect x="530" y="26" width="13" height="402" fill="url(#rpae5cd556-grad-1)" stroke="#e3e8ee" stroke-width="0.7" />
   <line x1="543" y1="397.89" x2="546" y2="397.89" stroke="#e3e8ee" stroke-width="0.8" />
   <text x="549" y="397.89" fill="#46556b" font-size="9.66" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">-0.75</text>
   <line x1="543" y1="344.76" x2="546" y2="344.76" stroke="#e3e8ee" stroke-width="0.8" />

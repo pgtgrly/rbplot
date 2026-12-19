@@ -51,7 +51,7 @@ class Session:
             result = self._request("initialize", {
                 "protocolVersion": PROTOCOL_VERSION,
                 "capabilities": {},
-                "clientInfo": {"name": "rbplot-python", "version": "0.7.0"},
+                "clientInfo": {"name": "rbplot-python", "version": "1.0.0"},
             })
         except Exception:
             self.close()

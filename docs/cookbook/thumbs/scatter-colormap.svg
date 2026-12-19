@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="rpd3dbfe36" viewBox="0 0 600 400" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
+<svg xmlns="http://www.w3.org/2000/svg" id="rpbebd3cb3" viewBox="0 0 600 400" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
   <title>Distance from centre</title>
   <desc>Distance from centre. Scatter shows a weak negative correlation (r = -0.08, n = 200).</desc>
   <defs>
-    <clipPath id="rpd3dbfe36-clip-1"><rect x="56" y="41.5" width="512" height="318.5" /></clipPath>
+    <clipPath id="rpbebd3cb3-clip-1"><rect x="56" y="41.5" width="512" height="318.5" /></clipPath>
   </defs>
   <rect x="0" y="0" width="600" height="400" fill="#ffffff" />
   <text x="22" y="31.18" fill="#142033" font-size="15.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="700" letter-spacing="-0.02em">Distance from centre</text>
@@ -17,7 +17,7 @@
   <line x1="56" y1="60.76" x2="568" y2="60.76" stroke="#e3e8ee" stroke-width="0.75" />
   <line x1="56" y1="200.71" x2="568" y2="200.71" stroke="#4a545c" stroke-width="1" stroke-opacity="0.9" />
   </g>
-  <g clip-path="url(#rpd3dbfe36-clip-1)">
+  <g clip-path="url(#rpbebd3cb3-clip-1)">
   <g class="rp-series" data-series-id="s-0-s0" data-area="0" data-series-color="#0078b0">
   <circle cx="336.31" cy="321.47" r="4.2" fill="#2fb07d" opacity="0.88"><title>(0.2032, -1.7258) [1.738]</title></circle>
   <circle cx="413.09" cy="319.24" r="4.2" fill="#45bd70" opacity="0.88"><title>(0.8326, -1.694) [1.888]</title></circle>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Charts for agents · rbplot</title>
+  <meta name="description" content="rbplot's MCP tools, Chart Spec, benchmark and clients for AI agents.">
+  <link rel="canonical" href="https://pranavgarg.in/rbplot/features/agents.html">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#0e2240">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Charts for agents · rbplot">
+  <meta property="og:description" content="rbplot's MCP tools, Chart Spec, benchmark and clients for AI agents.">
+  <meta property="og:url" content="https://pranavgarg.in/rbplot/features/agents.html">
+  <meta property="og:image" content="https://pranavgarg.in/rbplot/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="alternate" type="text/plain" href="../llms.txt" title="llms.txt">
+  <link rel="preload" href="../assets/fonts/MPLUS1-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/site.css">
+  <script src="../assets/site.js"></script>
+  
+</head>
+<body data-line="purple">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="mast">
+    <div class="wrap">
+      <a class="brand" href="../index.html" aria-label="rbplot home"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 22.5h7.5l5.5-9h13" fill="none" stroke="#e23b35" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="13.5" r="5" fill="#fff" stroke="#0e2240" stroke-width="2.4"/></svg><span>rbplot</span><span class="ver">1.0.0</span></a>
+      <nav class="route" aria-label="Site"><a href="../guides/rails-dashboards.html">Guides</a><a href="../cookbook/index.html">Cookbook</a><a href="../styles/index.html">Styles</a><a href="../features/index.html" aria-current="page">Features</a><a href="../reference.html">Reference</a><a href="../playground.html">Playground</a></nav>
+      <div class="tools">
+        <button class="icon-btn" type="button" data-search="../" aria-label="Search the site (press /)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between light and dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17Z" fill="currentColor"/></svg></button>
+        <a class="icon-btn" href="https://github.com/pgtgrly/rbplot" aria-label="rbplot on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.35 1.09 2.92.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg></a>
+      </div>
+    </div>
+  </header>
+  <div class="band" aria-hidden="true"></div>
+  <dialog class="search-dialog" id="search" aria-label="Search"><input type="search" placeholder="Search recipes, guides, methods, styles" aria-label="Search"><ol></ol></dialog>
+  <main id="main">
+<div class="wrap doc"><aside class="rail" aria-label="Stations on this line"><h2>Features</h2><ol><li><a href="outputs.html">Outputs and interaction</a></li><li><a href="chart-forms.html">New chart forms</a></li><li><a href="honest.html">Honest charts</a></li><li><a href="agents.html" aria-current="page">Charts for agents</a></li><li><a href="arena.html">The Arena</a></li><li><a href="speed.html">Speed</a></li></ol><h2>More</h2><ol><li><a href="../styles/index.html">Design styles</a></li><li><a href="../cookbook/index.html">Cookbook</a></li><li><a href="../guides/rails-dashboards.html">Guides</a></li><li><a href="../playground.html">Playground</a></li></ol></aside><article class="prose"><h1>Charts for agents</h1>
+<p class="lede">A model should never redraw a whole chart because a legend overlaps a title. rbplot gives agents a schema to write, a linter to check against, exact geometry to inspect instead of screenshots, patches to edit with, and history to roll back.</p>
+<h2>18 tools over MCP</h2>
+<p>Run <code>rbplot mcp</code> and connect any MCP client. Files a tool writes stay inside the working directory (or <code>RBPLOT_MCP_OUTPUT_DIR</code>); specs from a model never read local files.</p>
+<div class="table"><table><thead><tr><th>Tool</th><th>What it does</th></tr></thead><tbody><tr><td><code>rbplot_render</code></td><td>Render a chart from a Rbplot Chart Spec v1 into SVG, PNG (base64 image, supports HiDPI scale: 2), PDF, interactive HTML, or terminal Braille, returning a stateful `figure_id` for 50-token iterative edits via `rbplot_refine`, plus visual audit &amp; statistical summary.</td></tr><tr><td><code>rbplot_refine</code></td><td>Refine an existing session chart (`figure_id`) with small operations, without re-sending data or the full spec.</td></tr><tr><td><code>rbplot_auto_plot</code></td><td>Automatically profile raw JSON data (rows, columns, key-value map, 1D distribution, or 2D matrix), choose a suitable chart type with readable, accessible formatting, auto-fix visual issues, and render (returns stateful `figure_id`).</td></tr><tr><td><code>rbplot_critique</code></td><td>Run a zero-vision-token deterministic visual craft audit on a Chart Spec or session `figure_id` (checks 15 craft rules: text collisions, canvas overflow, WCAG 2.1 AA contrast, colorblind OKLab separability, truncated bar baselines, pie micro-slivers, dual-axis ambiguity, and overplotting).</td></tr><tr><td><code>rbplot_describe</code></td><td>Extract deterministic statistical insights (peaks, troughs, trends, percentage changes, correlations, outliers) and WCAG screen-reader alt-text from a Chart Spec or session `figure_id`.</td></tr><tr><td><code>rbplot_ask</code></td><td>Answer a question about a chart from its data (peaks, lows, totals, averages, trends, a value at a point, change between points, comparisons).</td></tr><tr><td><code>rbplot_app_charts</code></td><td>List the named charts this application offers (registered with Rbplot.register_chart), with their parameters.</td></tr><tr><td><code>rbplot_app_chart</code></td><td>Render one of the application's named charts with live data.</td></tr><tr><td><code>rbplot_diff</code></td><td>Deterministically compare two session figures (`figure_a`, `figure_b`) or Chart Specs structurally via SceneGraph and optionally pixel-by-pixel via RGBA buffers.</td></tr><tr><td><code>rbplot_profile_data</code></td><td>Profile a dataset before charting: each column's type (quantitative, temporal, nominal), cardinality, missing values and range, which columns look like the measure, dimension and time, and the intent they suggest.</td></tr><tr><td><code>rbplot_recommend_chart</code></td><td>Rank chart types for the data and an analytical intent, with the reasons for each and why the others were rejected.</td></tr><tr><td><code>rbplot_inspect_scene</code></td><td>Read the exact geometry of a rendered chart instead of looking at a screenshot: plot areas with their data limits, and every drawn element and text with its bounding box in pixels, its series and whether it is clipped.</td></tr><tr><td><code>rbplot_verify</code></td><td>Verification manifest for a chart: data accounting (every value drawn, missing or outside the limits), scale monotonicity, bar lengths proportional to values from zero, stack totals, downsampling keeps extrema, geometry inside the canvas.</td></tr><tr><td><code>rbplot_lint</code></td><td>Lint any chart, including Vega-Lite specs from other tools: perceptual, accessibility, layout, data-integrity, temporal, statistical, semantic (mixed units) and privacy (personal data in labels) checks, with suggested fixes and a corrected spec (stored as a new figure_id).</td></tr><tr><td><code>rbplot_compare</code></td><td>Compare alternative charts of the same data: lint score, verification result and data accounting for each, plus the JSON Patch from the first to each other one.</td></tr><tr><td><code>rbplot_history</code></td><td>Version a session chart: commit (with message), log, undo, redo, checkout a revision, or diff against one (JSON Patch).</td></tr><tr><td><code>rbplot_spec_schema</code></td><td>Return the full JSON Schema (Draft 2020-12) for Rbplot Chart Spec v1, plus supported plot types, themes, and colormaps.</td></tr><tr><td><code>rbplot_list_themes</code></td><td>List all built-in Rbplot themes (including `:adaptive` dark/light CSS-variable theme) with verified WCAG 2.1 AA contrast ratios and colorblind-safety status.</td></tr></tbody></table></div>
+<h2>The Chart Spec</h2>
+<div class="two"><div class="code"><button type="button" class="copy" aria-label="Copy code">Copy</button><pre aria-label="fig.to_spec"><code class="lang-json">{
+  <span class="t-str">&quot;schema&quot;</span>: <span class="t-str">&quot;rbplot.spec.v1&quot;</span>,
+  <span class="t-str">&quot;width&quot;</span>: <span class="t-num">560</span>,
+  <span class="t-str">&quot;height&quot;</span>: <span class="t-num">340</span>,
+  <span class="t-str">&quot;theme&quot;</span>: <span class="t-str">&quot;adaptive&quot;</span>,
+  <span class="t-str">&quot;title&quot;</span>: <span class="t-str">&quot;Orders by channel&quot;</span>,
+  <span class="t-str">&quot;xformatter&quot;</span>: <span class="t-str">&quot;auto&quot;</span>,
+  <span class="t-str">&quot;yformatter&quot;</span>: <span class="t-str">&quot;auto&quot;</span>,
+  <span class="t-str">&quot;aspect&quot;</span>: <span class="t-str">&quot;auto&quot;</span>,
+  <span class="t-str">&quot;series&quot;</span>: [
+    {
+      <span class="t-str">&quot;type&quot;</span>: <span class="t-str">&quot;bar&quot;</span>,
+      <span class="t-str">&quot;x&quot;</span>: [
+        <span class="t-str">&quot;Web&quot;</span>,
+        <span class="t-str">&quot;App&quot;</span>,
+        <span class="t-str">&quot;Partner&quot;</span>
+      ],
+      <span class="t-str">&quot;y&quot;</span>: [
+        <span class="t-num">420</span>,
+        <span class="t-num">310</span>,
+  …</code></pre></div><figure class="chart"><svg xmlns="http://www.w3.org/2000/svg" id="rp11dd8e1c" viewBox="0 0 560 340" role="img" style="width:100%;height:auto;max-width:560px;display:block;">
+  <title>Orders by channel</title>
+  <desc>Orders by channel. Orders by channel leads with Web (420) vs lowest Partner (140).</desc>
+  <style>#rp11dd8e1c{--rbp-bg:#faf9f6;--rbp-title:#18181b;--rbp-ink:#27272a;--rbp-muted:#52525b;--rbp-spine:#a1a1aa;--rbp-zero:#71717a;--rbp-grid:#e4e2dc;--rbp-mgrid:#eeece6;--rbp-legborder:#d4d4d8;--rbp-c0:#0f766e;--rbp-c1:#c2410c;--rbp-c2:#1d4ed8;--rbp-c3:#b45309;--rbp-c4:#7e22ce;--rbp-c5:#15803d;--rbp-c6:#be123c;--rbp-c7:#475569;}@media(prefers-color-scheme:dark){#rp11dd8e1c{--rbp-bg:#111318;--rbp-title:#f9fafb;--rbp-ink:#e5e7eb;--rbp-muted:#9ca3af;--rbp-spine:#3f4451;--rbp-zero:#6b7280;--rbp-grid:#262b36;--rbp-mgrid:#1f242e;--rbp-legborder:#374151;--rbp-c0:#2dd4bf;--rbp-c1:#fb923c;--rbp-c2:#60a5fa;--rbp-c3:#fbbf24;--rbp-c4:#c084fc;--rbp-c5:#4ade80;--rbp-c6:#fb7185;--rbp-c7:#94a3b8;}}.dark #rp11dd8e1c,[data-theme="dark"] #rp11dd8e1c{--rbp-bg:#111318;--rbp-title:#f9fafb;--rbp-ink:#e5e7eb;--rbp-muted:#9ca3af;--rbp-spine:#3f4451;--rbp-zero:#6b7280;--rbp-grid:#262b36;--rbp-mgrid:#1f242e;--rbp-legborder:#374151;--rbp-c0:#2dd4bf;--rbp-c1:#fb923c;--rbp-c2:#60a5fa;--rbp-c3:#fbbf24;--rbp-c4:#c084fc;--rbp-c5:#4ade80;--rbp-c6:#fb7185;--rbp-c7:#94a3b8;}.light #rp11dd8e1c,[data-theme="light"] #rp11dd8e1c{--rbp-bg:#faf9f6;--rbp-title:#18181b;--rbp-ink:#27272a;--rbp-muted:#52525b;--rbp-spine:#a1a1aa;--rbp-zero:#71717a;--rbp-grid:#e4e2dc;--rbp-mgrid:#eeece6;--rbp-legborder:#d4d4d8;--rbp-c0:#0f766e;--rbp-c1:#c2410c;--rbp-c2:#1d4ed8;--rbp-c3:#b45309;--rbp-c4:#7e22ce;--rbp-c5:#15803d;--rbp-c6:#be123c;--rbp-c7:#475569;}</style>
+  <defs>
+    <clipPath id="rp11dd8e1c-clip-1"><rect x="56" y="41.5" width="472" height="258.5" /></clipPath>
+  </defs>
+  <rect x="0" y="0" width="560" height="340" fill="var(--rbp-bg, #faf9f6)" />
+  <text x="22" y="31.18" fill="var(--rbp-title, #18181b)" font-size="15.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="700" letter-spacing="-0.02em">Orders by channel</text>
+  <g class="rp-axes-bg" data-area="0">
+  <rect x="56" y="41.5" width="472" height="258.5" fill="var(--rbp-bg, #faf9f6)" />
+  </g>
+  <g class="rp-grid" data-area="0">
+  <line x1="56" y1="300" x2="528" y2="300" stroke="var(--rbp-grid, #e4e2dc)" stroke-width="0.75" />
+  <line x1="56" y1="246.01" x2="528" y2="246.01" stroke="var(--rbp-grid, #e4e2dc)" stroke-width="0.75" />
+  <line x1="56" y1="192.02" x2="528" y2="192.02" stroke="var(--rbp-grid, #e4e2dc)" stroke-width="0.75" />
+  <line x1="56" y1="138.03" x2="528" y2="138.03" stroke="var(--rbp-grid, #e4e2dc)" stroke-width="0.75" />
+  <line x1="56" y1="84.04" x2="528" y2="84.04" stroke="var(--rbp-grid, #e4e2dc)" stroke-width="0.75" />
+  </g>
+  <g clip-path="url(#rp11dd8e1c-clip-1)">
+  <g class="rp-series" data-series-id="s-0-s0" data-area="0" data-series-color="#0f766e">
+  <rect x="77.45" y="73.25" width="108.87" height="226.75" fill="var(--rbp-c0, #0f766e)" rx="2" fill-opacity="0.92"><title>420</title></rect>
+  <text x="131.89" y="68.25" fill="var(--rbp-ink, #27272a)" font-size="9.66" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="600" style="font-variant-numeric:tabular-nums;">420</text>
+  <rect x="237.56" y="132.63" width="108.87" height="167.37" fill="var(--rbp-c0, #0f766e)" rx="2" fill-opacity="0.92"><title>310</title></rect>
+  <text x="292" y="127.63" fill="var(--rbp-ink, #27272a)" font-size="9.66" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="600" style="font-variant-numeric:tabular-nums;">310</text>
+  <rect x="397.67" y="224.42" width="108.87" height="75.58" fill="var(--rbp-c0, #0f766e)" rx="2" fill-opacity="0.92"><title>140</title></rect>
+  <text x="452.11" y="219.42" fill="var(--rbp-ink, #27272a)" font-size="9.66" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="600" style="font-variant-numeric:tabular-nums;">140</text>
+  </g>
+  </g>
+  <line x1="56" y1="300" x2="528" y2="300" stroke="var(--rbp-spine, #a1a1aa)" stroke-width="0.9" />
+  <g class="rp-xaxis" data-area="0">
+  <line x1="131.89" y1="300" x2="131.89" y2="304" stroke="var(--rbp-spine, #a1a1aa)" stroke-width="0.9" />
+  <text x="131.89" y="316.5" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">Web</text>
+  <line x1="292" y1="300" x2="292" y2="304" stroke="var(--rbp-spine, #a1a1aa)" stroke-width="0.9" />
+  <text x="292" y="316.5" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">App</text>
+  <line x1="452.11" y1="300" x2="452.11" y2="304" stroke="var(--rbp-spine, #a1a1aa)" stroke-width="0.9" />
+  <text x="452.11" y="316.5" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">Partner</text>
+  </g>
+  <g class="rp-yaxis" data-area="0">
+  <text x="48" y="300" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">0</text>
+  <text x="48" y="246.01" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">100</text>
+  <text x="48" y="192.02" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">200</text>
+  <text x="48" y="138.03" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">300</text>
+  <text x="48" y="84.04" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">400</text>
+  </g>
+</svg></figure></div>
+<h2>Benchmark</h2>
+<p>Plain-language chart requests with machine-checkable answers. Any model, writing rbplot specs or Vega-Lite, is scored the same way.</p>
+<h1 id="nl-to-chart-leaderboard">NL-to-chart leaderboard</h1><p>10 tasks (tasks.json version 1). Each answer is a chart spec; rbplot renders it and checks it. Pass rate per check, and overall (the mean of the five).</p><div class="table"><table><thead><tr><th>Model</th><th>Format</th><th>Runs</th><th>valid</th><th>renders</th><th>type</th><th>data</th><th>clean</th><th>Overall</th></tr></thead><tbody><tr><td>reference answers (baseline)</td><td>rbplot</td><td>-</td><td>100%</td><td>100%</td><td>100%</td><td>100%</td><td>100%</td><td>100%</td></tr><tr><td>reference answers (baseline)</td><td>vega_lite</td><td>-</td><td>100%</td><td>100%</td><td>100%</td><td>100%</td><td>100%</td><td>100%</td></tr></tbody></table></div><p>No model results are published yet. Running a model costs API credits; to add one:</p><div class="code"><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code class="lang-bash">ruby benchmarks/nl2chart/run.rb --ruby-llm MODEL --format rbplot &gt; answers.jsonl
+ruby benchmarks/nl2chart/run.rb --responses answers.jsonl --model MODEL --save
+ruby benchmarks/nl2chart/leaderboard.rb</code></pre></div><p>The baseline rows score the hand-written reference answers; they show the scorer works and must stay at 100%.</p>
+<h2>From Python</h2><p>A thin client drives the same engine through its spec and protocol.</p><div class="code"><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code class="lang-python">import rbplot
+svg = rbplot.render({&quot;series&quot;: [{&quot;type&quot;: &quot;bar&quot;, &quot;x&quot;: [&quot;a&quot;, &quot;b&quot;], &quot;y&quot;: [3, 5]}]})
+report = rbplot.lint(vega_lite_spec)</code></pre></div>
+</article></div>
+  </main>
+  <footer>
+  <div class="wrap">
+    <div>
+      <a class="brand" href="../index.html"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 22.5h7.5l5.5-9h13" fill="none" stroke="#e23b35" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="13.5" r="5" fill="#fff" stroke="#0e2240" stroke-width="2.4"/></svg><span>rbplot</span></a>
+      <p style="max-width:36ch;margin-top:14px">Charts for Ruby, drawn by Ruby. MIT licensed. Built by <a href="https://pranavgarg.in/" style="display:inline">Pranav Garg</a>. Set in M PLUS 1 (SIL Open Font License).</p>
+    </div>
+    <div><h3>Guides</h3><a href="../guides/rails-dashboards.html">Rails dashboards</a><a href="../guides/rails-emails.html">Charts in emails</a><a href="../guides/pdf-reports.html">PDF reports</a><a href="../guides/maps-and-networks.html">Maps and networks</a><a href="../guides/admin-panels.html">Admin panels</a><a href="../guides/big-data.html">Big data</a></div>
+    <div><h3>Explore</h3><a href="../styles/index.html">Design styles</a><a href="../features/outputs.html">Outputs</a><a href="../features/chart-forms.html">New chart forms</a><a href="../features/honest.html">Honest charts</a><a href="../features/agents.html">For agents</a><a href="../features/arena.html">Arena</a></div>
+    <div><h3>Reference</h3><a href="../reference.html">API reference</a><a href="../cookbook/index.html">Cookbook</a><a href="../schemas/spec.v1.json">Chart Spec schema</a><a href="../llms.txt">llms.txt</a><a href="../playground.html">Playground</a></div>
+    <div><h3>Project</h3><a href="https://github.com/pgtgrly/rbplot">GitHub</a><a href="https://github.com/pgtgrly/rbplot/blob/main/CHANGELOG.md">Changelog</a><a href="https://github.com/pgtgrly/rbplot/blob/main/ROADMAP.md">Roadmap</a><a href="https://github.com/pgtgrly/rbplot/blob/main/SECURITY.md">Security</a></div>
+  </div>
+</footer>
+
+</body>
+</html>

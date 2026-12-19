@@ -7,6 +7,7 @@ require_relative "rbplot/deprecation"
 require_relative "rbplot/html_safety"
 require_relative "rbplot/color"
 require_relative "rbplot/theme"
+require_relative "rbplot/theme_styles" # after theme.rb: it uses Theme.cvd_order at load
 require_relative "rbplot/mathtext"
 require_relative "rbplot/text_metrics"
 require_relative "rbplot/fonts"

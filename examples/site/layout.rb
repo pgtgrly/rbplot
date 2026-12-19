@@ -15,6 +15,8 @@ module Site
     ["Home", "index.html", :home, "red"],
     ["Guides", "guides/rails-dashboards.html", :guides, "green"],
     ["Cookbook", "cookbook/index.html", :cookbook, "orange"],
+    ["Styles", "styles/index.html", :styles, "pink"],
+    ["Features", "features/index.html", :features, "purple"],
     ["Reference", "reference.html", :reference, "sky"],
     ["Playground", "playground.html", :playground, "yellow"]
   ].freeze
@@ -25,11 +27,12 @@ module Site
 
   ICON_THEME = %(<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17Z" fill="currentColor"/></svg>)
   ICON_GITHUB = %(<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.35 1.09 2.92.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>)
+  ICON_SEARCH = %(<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>)
   ICON_ARROW = %(<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>)
 
   DARK_TOKENS = "--navy:#0a1830;--navy-2:#11244a;--navy-rule:#22385e;--ground:#0d1522;--surface:#131d2d;--tint:#18243a;" \
                 "--ink:#e4eaf2;--ink-2:#a9b6c8;--rule:#24324a;--red:#ff6a5e;--red-ink:#1a0806;--focus:#4cc3f5;" \
-                "--green:#6cc24a;--orange:#ff8a4c;--sky:#2bb3ee;--yellow:#f2c200;color-scheme:dark;"
+                "--green:#6cc24a;--orange:#ff8a4c;--sky:#2bb3ee;--yellow:#f2c200;--pink:#ff7ab8;--purple:#a690ff;color-scheme:dark;"
   DARK_CHART = "--rbp-spine:#43546f!important;--rbp-zero:#5d6f8a!important;--rbp-grid:#22304a!important;--rbp-mgrid:#1b2740!important;" \
                "--rbp-c0:#2bb3ee!important;--rbp-c1:#ff8a4c!important;--rbp-c2:#6cc24a!important;--rbp-c3:#ff6a5e!important;" \
                "--rbp-c4:#a690ff!important;--rbp-c5:#d08a5a!important;--rbp-c6:#f2c200!important;--rbp-c7:#9fb0c4!important;"
@@ -55,7 +58,7 @@ module Site
       --navy:#0e2240;--navy-2:#16305a;--navy-ink:#eaf0f7;--navy-muted:#a8b8cf;--navy-rule:#2a4470;
       --ground:#f7f9fb;--surface:#ffffff;--tint:#eef2f6;--ink:#142033;--ink-2:#46556b;--rule:#d9e0e8;
       --red:#d7322c;--red-ink:#ffffff;--focus:#0078b0;
-      --green:#3a8a25;--orange:#d4561c;--sky:#0078b0;--yellow:#a87f00;
+      --green:#3a8a25;--orange:#d4561c;--sky:#0078b0;--yellow:#a87f00;--pink:#c2367a;--purple:#6b4fd0;
       --sans:"M PLUS 1",ui-sans-serif,system-ui,sans-serif;
       --mono:"M PLUS 1 Code",ui-monospace,SFMono-Regular,Menlo,monospace;
       --measure:68ch;--wrap:1240px;--gutter:clamp(20px,4vw,48px);
@@ -67,6 +70,7 @@ module Site
     body{--line:#e23b35}
     body[data-line="green"]{--line:#4f9e2e} body[data-line="orange"]{--line:#ef6c24}
     body[data-line="sky"]{--line:#0090c8} body[data-line="yellow"]{--line:#e0b000}
+    body[data-line="pink"]{--line:#e0458f} body[data-line="purple"]{--line:#7a5fd8}
 
     /* rbplot's adaptive charts take the site's palette (Theme :adaptive paints with these variables). */
     .chart svg{
@@ -186,6 +190,7 @@ module Site
     table{border-collapse:collapse;width:100%}
     .timetable{border:1px solid var(--rule);border-radius:14px;overflow:auto;background:var(--surface)}
     .timetable table{font-size:15px;min-width:600px}
+    .timetable.compact table{min-width:0;font-size:14px}
     .timetable td.num{white-space:nowrap}
     .timetable th{font-size:13px;font-weight:700;color:var(--ink-2);text-align:left;padding:12px 16px;background:var(--tint);border-bottom:1px solid var(--rule);white-space:nowrap}
     .timetable td{padding:12px 16px;border-bottom:1px solid var(--rule);vertical-align:middle}
@@ -284,7 +289,7 @@ module Site
     .page-head p{margin-top:12px;color:var(--ink-2);max-width:62ch;font-size:1.08rem}
 
     footer{background:var(--navy);color:var(--navy-muted);padding:48px 0 56px;font-size:15px;border-top:1px solid var(--navy-rule)}
-    footer .wrap{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:28px}
+    footer .wrap{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:28px}
     footer h3{color:var(--navy-ink);font-size:14px;margin:0 0 12px}
     footer a{display:block;text-decoration:none;padding:4px 0;color:var(--navy-muted)}
     footer a:hover{color:var(--navy-ink)}
@@ -298,6 +303,57 @@ module Site
       .rail{position:static;max-height:none;border:1px solid var(--rule);border-radius:12px;padding:16px;background:var(--surface);order:2}
       footer .wrap{grid-template-columns:1fr 1fr}
     }
+
+    /* Design styles gallery */
+    .style-stage{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+    .style-preview{position:sticky;top:16px;margin:0}
+    .style-preview img{display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:14px;background:#fff}
+    .style-preview figcaption{margin-top:10px;font:14px/1.5 var(--mono)}
+    .style-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .style-card{display:block;text-align:left;padding:0;border:2px solid var(--rule);border-radius:12px;overflow:hidden;background:var(--surface);color:var(--ink);cursor:pointer;font:inherit;transition:border-color .2s var(--ease),transform .2s var(--ease)}
+    .style-card:hover{transform:translateY(-2px)}
+    .style-card[aria-pressed="true"]{border-color:var(--line)}
+    .style-card:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+    .style-card img{display:block;width:100%;height:auto;aspect-ratio:960/620;object-fit:cover;background:#fff}
+    .style-card span{display:block;padding:9px 11px}
+    .style-card strong{display:block;font-size:14px}
+    .style-card small{display:block;color:var(--ink-2);font-size:12.5px;line-height:1.4;margin-top:2px}
+    .style-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+    .style-strip a{display:block;border:1px solid var(--rule);border-radius:12px;overflow:hidden;text-decoration:none;color:var(--ink);background:var(--surface)}
+    .style-strip img{display:block;width:100%;height:auto;aspect-ratio:960/620;object-fit:cover}
+    .style-strip span{display:block;padding:8px 10px;font-size:13.5px;font-weight:600}
+    /* Recipe editor */
+    .recipe-run{display:flex;align-items:center;gap:12px;margin:12px 0}
+    .prose p,.prose li,.ref-entry p{overflow-wrap:anywhere}
+    textarea.recipe-editor[hidden]{display:none}
+    textarea.recipe-editor{display:block;width:100%;min-height:260px;font:14px/1.55 var(--mono);padding:14px;border:1px solid var(--rule);border-radius:12px;background:var(--surface);color:var(--ink);margin-bottom:12px}
+    /* Live demos in frames */
+    iframe.demo{display:block;width:100%;border:1px solid var(--rule);border-radius:14px;background:var(--surface)}
+    .embed .mast,.embed .band,.embed footer,.embed .page-head,.embed .code{display:none}
+    .embed .demo-page{padding:0!important}
+    ul.plain,ol.plain{padding-left:1.2em}
+    ul.plain.big li{font-size:18px;margin:6px 0}
+    .sentence-demo{font-size:19px;line-height:1.9}
+    /* Arena blind vote */
+    .vote{border:1px solid var(--rule);border-radius:14px;padding:18px;background:var(--surface)}
+    .vote-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .vote-pick{position:relative;display:flex;align-items:center;justify-content:center;min-height:280px;padding:10px;border:2px solid var(--rule);border-radius:12px;background:#fff;cursor:pointer}
+    .vote-pick img{max-width:100%;max-height:340px;height:auto}
+    .vote-pick span{position:absolute;top:8px;left:10px;font-weight:700;color:#142033}
+    .vote-pick[aria-pressed="true"]{border-color:var(--line)}
+    .vote-pick:disabled{cursor:default}
+    .vote-result{font-weight:600;min-height:1.4em}
+    /* Search */
+    .search-dialog{border:0;border-radius:14px;padding:0;width:min(640px,92vw);box-shadow:0 24px 60px -20px rgba(0,0,0,.5);background:var(--surface);color:var(--ink)}
+    .search-dialog::backdrop{background:rgba(10,24,48,.45)}
+    .search-dialog input{width:100%;font:inherit;font-size:18px;padding:16px 18px;border:0;border-bottom:1px solid var(--rule);background:transparent;color:var(--ink)}
+    .search-dialog input:focus{outline:none}
+    .search-dialog ol{list-style:none;margin:0;padding:6px;max-height:60vh;overflow:auto}
+    .search-dialog li a{display:block;padding:10px 12px;border-radius:8px;text-decoration:none;color:var(--ink)}
+    .search-dialog li a:hover,.search-dialog li a[aria-selected="true"]{background:var(--tint)}
+    .search-dialog li small{display:block;color:var(--ink-2);font-size:13px}
+    .search-dialog .kind{font:12px var(--mono);color:var(--ink-2);float:right}
+    @media (max-width:900px){.style-stage{grid-template-columns:1fr}.style-preview{position:static}.style-strip{grid-template-columns:repeat(3,minmax(0,1fr))}.vote-pair{grid-template-columns:1fr}}
     @media (max-width:640px){
       body{font-size:16px}
       .mast .wrap{flex-wrap:wrap;gap:4px 12px;padding-top:10px;padding-bottom:6px}
@@ -313,6 +369,7 @@ module Site
     (function(){
       var root = document.documentElement;
       root.classList.add("js");
+      if (location.hash === "#embed" || window.self !== window.top) root.classList.add("embed");
       try { var t = localStorage.getItem("rbplot-theme"); if (t) root.setAttribute("data-theme", t); } catch (e) {}
       document.addEventListener("DOMContentLoaded", function(){
         var btn = document.querySelector("[data-theme-toggle]");
@@ -333,6 +390,37 @@ module Site
             navigator.clipboard.writeText(b.getAttribute("data-copy")).then(function(){ var old = b.textContent; b.textContent = "Copied"; setTimeout(function(){ b.textContent = old; }, 1400); });
           });
         });
+        // Search: press / or the search button; the index loads on first use.
+        var sbtn = document.querySelector("[data-search]"), dlg = document.getElementById("search"), idx = null;
+        if (sbtn && dlg) {
+          var input = dlg.querySelector("input"), list = dlg.querySelector("ol"), base = sbtn.getAttribute("data-search");
+          var open = function(){
+            if (!dlg.open) dlg.showModal();
+            input.focus();
+            if (!idx) fetch(base + "search.json").then(function(r){ return r.json(); }).then(function(d){ idx = d; render(); });
+          };
+          var render = function(){
+            if (!idx) return;
+            var q = input.value.trim().toLowerCase(), words = q.split(/\s+/).filter(Boolean);
+            var hits = idx.filter(function(e){ var hay = (e.t + " " + e.s + " " + e.k).toLowerCase(); return words.every(function(w){ return hay.indexOf(w) >= 0; }); });
+            hits.sort(function(a, b){ return (b.t.toLowerCase().indexOf(q) === 0) - (a.t.toLowerCase().indexOf(q) === 0); });
+            list.innerHTML = "";
+            hits.slice(0, 30).forEach(function(e, i){
+              var li = document.createElement("li"), a = document.createElement("a");
+              a.href = base + e.u; if (i === 0) a.setAttribute("aria-selected", "true");
+              var k = document.createElement("span"); k.className = "kind"; k.textContent = e.k;
+              var t = document.createElement("strong"); t.textContent = e.t;
+              var s = document.createElement("small"); s.textContent = e.s;
+              a.appendChild(k); a.appendChild(t); a.appendChild(s); li.appendChild(a); list.appendChild(li);
+            });
+          };
+          sbtn.addEventListener("click", open);
+          input.addEventListener("input", render);
+          input.addEventListener("keydown", function(e){ if (e.key === "Enter") { var a = list.querySelector("a"); if (a) location.href = a.href; } });
+          document.addEventListener("keydown", function(e){
+            if (e.key === "/" && !/input|textarea|select/i.test((document.activeElement || {}).tagName)) { e.preventDefault(); open(); }
+          });
+        }
         // Long rails open at the current station.
         var rail = document.querySelector(".rail"), here = rail && rail.querySelector("[aria-current]");
         if (here && rail.scrollHeight > rail.clientHeight) rail.scrollTop = here.offsetTop - rail.clientHeight / 2;
@@ -354,7 +442,8 @@ module Site
   def page(title:, description:, body:, active: nil, path: "index.html", depth: 0, extra_head: "")
     up = "../" * depth
     line = (SECTIONS.find { |s| s[2] == active } || SECTIONS.first)[3]
-    route = SECTIONS.map do |label, href, key, _color|
+    # The brand links home, so the route lists the other stations (and fits on one line).
+    route = SECTIONS.reject { |s| s[2] == :home }.map do |label, href, key, _color|
       current = key == active ? %( aria-current="page") : ""
       %(<a href="#{up}#{href}"#{current}>#{label}</a>)
     end.join
@@ -390,12 +479,14 @@ module Site
             <a class="brand" href="#{up}index.html" aria-label="rbplot home">#{LOGO}<span>rbplot</span><span class="ver">#{Rbplot::VERSION}</span></a>
             <nav class="route" aria-label="Site">#{route}</nav>
             <div class="tools">
+              <button class="icon-btn" type="button" data-search="#{up}" aria-label="Search the site (press /)">#{ICON_SEARCH}</button>
               <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between light and dark">#{ICON_THEME}</button>
               <a class="icon-btn" href="#{REPO}" aria-label="rbplot on GitHub">#{ICON_GITHUB}</a>
             </div>
           </div>
         </header>
         <div class="band" aria-hidden="true"></div>
+        <dialog class="search-dialog" id="search" aria-label="Search"><input type="search" placeholder="Search recipes, guides, methods, styles" aria-label="Search"><ol></ol></dialog>
         <main id="main">
       #{body}
         </main>
@@ -414,6 +505,7 @@ module Site
             <p style="max-width:36ch;margin-top:14px">Charts for Ruby, drawn by Ruby. MIT licensed. Built by <a href="https://pranavgarg.in/" style="display:inline">Pranav Garg</a>. Set in M PLUS 1 (SIL Open Font License).</p>
           </div>
           <div><h3>Guides</h3><a href="#{up}guides/rails-dashboards.html">Rails dashboards</a><a href="#{up}guides/rails-emails.html">Charts in emails</a><a href="#{up}guides/pdf-reports.html">PDF reports</a><a href="#{up}guides/maps-and-networks.html">Maps and networks</a><a href="#{up}guides/admin-panels.html">Admin panels</a><a href="#{up}guides/big-data.html">Big data</a></div>
+          <div><h3>Explore</h3><a href="#{up}styles/index.html">Design styles</a><a href="#{up}features/outputs.html">Outputs</a><a href="#{up}features/chart-forms.html">New chart forms</a><a href="#{up}features/honest.html">Honest charts</a><a href="#{up}features/agents.html">For agents</a><a href="#{up}features/arena.html">Arena</a></div>
           <div><h3>Reference</h3><a href="#{up}reference.html">API reference</a><a href="#{up}cookbook/index.html">Cookbook</a><a href="#{up}schemas/spec.v1.json">Chart Spec schema</a><a href="#{up}llms.txt">llms.txt</a><a href="#{up}playground.html">Playground</a></div>
           <div><h3>Project</h3><a href="#{REPO}">GitHub</a><a href="#{REPO}/blob/main/CHANGELOG.md">Changelog</a><a href="#{REPO}/blob/main/ROADMAP.md">Roadmap</a><a href="#{REPO}/blob/main/SECURITY.md">Security</a></div>
         </div>

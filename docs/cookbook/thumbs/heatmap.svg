@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="rpdabf2f56" viewBox="0 0 600 400" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
+<svg xmlns="http://www.w3.org/2000/svg" id="rp738f1ece" viewBox="0 0 600 400" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
   <title>Meetings by hour</title>
   <desc>Meetings by hour. Heatmap ranges from 12 to 46 (mean 27.28).</desc>
   <defs>
-    <clipPath id="rpdabf2f56-clip-1"><rect x="56" y="41.5" width="454" height="318.5" /></clipPath>
-    <linearGradient id="rpdabf2f56-grad-2" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#fde725" /><stop offset="8.33%" stop-color="#c6e02a" /><stop offset="16.67%" stop-color="#91d643" /><stop offset="25%" stop-color="#5fc861" /><stop offset="33.33%" stop-color="#35b779" /><stop offset="41.67%" stop-color="#24a485" /><stop offset="50%" stop-color="#23908c" /><stop offset="58.33%" stop-color="#297b8e" /><stop offset="66.67%" stop-color="#31688e" /><stop offset="75%" stop-color="#3b528a" /><stop offset="83.33%" stop-color="#433981" /><stop offset="91.67%" stop-color="#471e6f" /><stop offset="100%" stop-color="#440154" /></linearGradient>
+    <clipPath id="rp738f1ece-clip-1"><rect x="56" y="41.5" width="454" height="318.5" /></clipPath>
+    <linearGradient id="rp738f1ece-grad-2" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#fde725" /><stop offset="8.33%" stop-color="#c6e02a" /><stop offset="16.67%" stop-color="#91d643" /><stop offset="25%" stop-color="#5fc861" /><stop offset="33.33%" stop-color="#35b779" /><stop offset="41.67%" stop-color="#24a485" /><stop offset="50%" stop-color="#23908c" /><stop offset="58.33%" stop-color="#297b8e" /><stop offset="66.67%" stop-color="#31688e" /><stop offset="75%" stop-color="#3b528a" /><stop offset="83.33%" stop-color="#433981" /><stop offset="91.67%" stop-color="#471e6f" /><stop offset="100%" stop-color="#440154" /></linearGradient>
   </defs>
   <rect x="0" y="0" width="600" height="400" fill="#ffffff" />
   <text x="22" y="31.18" fill="#142033" font-size="15.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="700" letter-spacing="-0.02em">Meetings by hour</text>
@@ -12,7 +12,7 @@
   </g>
   <g class="rp-grid" data-area="0">
   </g>
-  <g clip-path="url(#rpdabf2f56-clip-1)">
+  <g clip-path="url(#rp738f1ece-clip-1)">
   <g class="rp-series" data-series-id="s-0-s0" data-area="0">
   <rect x="56" y="41.5" width="90.8" height="63.7" fill="#3c4e8a" stroke="#3c4e8a" stroke-width="0.4"><title>Row 0, Col 0: 20</title></rect>
   <text x="101.4" y="73.35" fill="#fdfdfb" font-size="12" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="600" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">20</text>
@@ -86,7 +86,7 @@
   <text x="48" y="137.05" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">Tue</text>
   <text x="48" y="73.35" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">Mon</text>
   </g>
-  <rect x="522" y="41.5" width="13" height="318.5" fill="url(#rpdabf2f56-grad-2)" stroke="#e3e8ee" stroke-width="0.7" />
+  <rect x="522" y="41.5" width="13" height="318.5" fill="url(#rp738f1ece-grad-2)" stroke="#e3e8ee" stroke-width="0.7" />
   <line x1="535" y1="331.9" x2="538" y2="331.9" stroke="#e3e8ee" stroke-width="0.8" />
   <text x="541" y="331.9" fill="#46556b" font-size="9.66" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">15</text>
   <line x1="535" y1="238.22" x2="538" y2="238.22" stroke="#e3e8ee" stroke-width="0.8" />

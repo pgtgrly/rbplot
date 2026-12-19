@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="rp14168b4a" viewBox="0 0 600 360" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
+  <title>Weekly signups</title>
+  <desc>Weekly signups. Bar chart leads with Fri (284) vs lowest Mon (120).</desc>
+  <style>#rp14168b4a{--rbp-bg:#faf9f6;--rbp-title:#18181b;--rbp-ink:#27272a;--rbp-muted:#52525b;--rbp-spine:#a1a1aa;--rbp-zero:#71717a;--rbp-grid:#e4e2dc;--rbp-mgrid:#eeece6;--rbp-legborder:#d4d4d8;--rbp-c0:#0f766e;--rbp-c1:#c2410c;--rbp-c2:#1d4ed8;--rbp-c3:#b45309;--rbp-c4:#7e22ce;--rbp-c5:#15803d;--rbp-c6:#be123c;--rbp-c7:#475569;}@media(prefers-color-scheme:dark){#rp14168b4a{--rbp-bg:#111318;--rbp-title:#f9fafb;--rbp-ink:#e5e7eb;--rbp-muted:#9ca3af;--rbp-spine:#3f4451;--rbp-zero:#6b7280;--rbp-grid:#262b36;--rbp-mgrid:#1f242e;--rbp-legborder:#374151;--rbp-c0:#2dd4bf;--rbp-c1:#fb923c;--rbp-c2:#60a5fa;--rbp-c3:#fbbf24;--rbp-c4:#c084fc;--rbp-c5:#4ade80;--rbp-c6:#fb7185;--rbp-c7:#94a3b8;}}.dark #rp14168b4a,[data-theme="dark"] #rp14168b4a{--rbp-bg:#111318;--rbp-title:#f9fafb;--rbp-ink:#e5e7eb;--rbp-muted:#9ca3af;--rbp-spine:#3f4451;--rbp-zero:#6b7280;--rbp-grid:#262b36;--rbp-mgrid:#1f242e;--rbp-legborder:#374151;--rbp-c0:#2dd4bf;--rbp-c1:#fb923c;--rbp-c2:#60a5fa;--rbp-c3:#fbbf24;--rbp-c4:#c084fc;--rbp-c5:#4ade80;--rbp-c6:#fb7185;--rbp-c7:#94a3b8;}.light #rp14168b4a,[data-theme="light"] #rp14168b4a{--rbp-bg:#faf9f6;--rbp-title:#18181b;--rbp-ink:#27272a;--rbp-muted:#52525b;--rbp-spine:#a1a1aa;--rbp-zero:#71717a;--rbp-grid:#e4e2dc;--rbp-mgrid:#eeece6;--rbp-legborder:#d4d4d8;--rbp-c0:#0f766e;--rbp-c1:#c2410c;--rbp-c2:#1d4ed8;--rbp-c3:#b45309;--rbp-c4:#7e22ce;--rbp-c5:#15803d;--rbp-c6:#be123c;--rbp-c7:#475569;}</style>
+  <defs>
+    <clipPath id="rp14168b4a-clip-1"><rect x="56" y="54" width="512" height="266" /></clipPath>
+  </defs>
+  <rect x="0" y="0" width="600" height="360" fill="var(--rbp-bg, #faf9f6)" />
+  <text x="22" y="24.2" fill="var(--rbp-title, #18181b)" font-size="18" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="700" letter-spacing="-0.02em">Weekly signups</text>
+  <g class="rp-axes-bg" data-area="0">
+  <rect x="56" y="54" width="512" height="266" fill="var(--rbp-bg, #faf9f6)" />
+  </g>
+  <g class="rp-grid" data-area="0">
+  <line x1="56" y1="320" x2="568" y2="320" stroke="var(--rbp-grid, #e4e2dc)" stroke-width="0.75" />
+  <line x1="56" y1="278.92" x2="568" y2="278.92" stroke="var(--rbp-grid, #e4e2dc)" stroke-width="0.75" />
+  <line x1="56" y1="237.84" x2="568" y2="237.84" stroke="var(--rbp-grid, #e4e2dc)" stroke-width="0.75" />
+  <line x1="56" y1="196.76" x2="568" y2="196.76" stroke="var(--rbp-grid, #e4e2dc)" stroke-width="0.75" />
+  <line x1="56" y1="155.68" x2="568" y2="155.68" stroke="var(--rbp-grid, #e4e2dc)" stroke-width="0.75" />
+  <line x1="56" y1="114.6" x2="568" y2="114.6" stroke="var(--rbp-grid, #e4e2dc)" stroke-width="0.75" />
+  <line x1="56" y1="73.52" x2="568" y2="73.52" stroke="var(--rbp-grid, #e4e2dc)" stroke-width="0.75" />
+  </g>
+  <g clip-path="url(#rp14168b4a-clip-1)">
+  <g class="rp-series" data-series-id="s-0-s0" data-area="0" data-series-color="#0f766e">
+  <rect x="79.27" y="221.41" width="67.63" height="98.59" fill="var(--rbp-c0, #0f766e)" rx="2" fill-opacity="0.92"><title>120</title></rect>
+  <text x="113.09" y="216.41" fill="var(--rbp-ink, #27272a)" font-size="9.66" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="600" style="font-variant-numeric:tabular-nums;">120</text>
+  <rect x="178.73" y="184.44" width="67.63" height="135.56" fill="var(--rbp-c0, #0f766e)" rx="2" fill-opacity="0.92"><title>165</title></rect>
+  <text x="212.54" y="179.44" fill="var(--rbp-ink, #27272a)" font-size="9.66" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="600" style="font-variant-numeric:tabular-nums;">165</text>
+  <rect x="278.18" y="140.89" width="67.63" height="179.11" fill="var(--rbp-c0, #0f766e)" rx="2" fill-opacity="0.92"><title>218</title></rect>
+  <text x="312" y="135.89" fill="var(--rbp-ink, #27272a)" font-size="9.66" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="600" style="font-variant-numeric:tabular-nums;">218</text>
+  <rect x="377.64" y="163.9" width="67.63" height="156.1" fill="var(--rbp-c0, #0f766e)" rx="2" fill-opacity="0.92"><title>190</title></rect>
+  <text x="411.46" y="158.9" fill="var(--rbp-ink, #27272a)" font-size="9.66" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="600" style="font-variant-numeric:tabular-nums;">190</text>
+  <rect x="477.1" y="86.67" width="67.63" height="233.33" fill="var(--rbp-c0, #0f766e)" rx="2" fill-opacity="0.92"><title>284</title></rect>
+  <text x="510.91" y="81.67" fill="var(--rbp-ink, #27272a)" font-size="9.66" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="600" style="font-variant-numeric:tabular-nums;">284</text>
+  </g>
+  </g>
+  <line x1="56" y1="320" x2="568" y2="320" stroke="var(--rbp-spine, #a1a1aa)" stroke-width="0.9" />
+  <g class="rp-xaxis" data-area="0">
+  <line x1="113.09" y1="320" x2="113.09" y2="324" stroke="var(--rbp-spine, #a1a1aa)" stroke-width="0.9" />
+  <text x="113.09" y="336.5" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">Mon</text>
+  <line x1="212.54" y1="320" x2="212.54" y2="324" stroke="var(--rbp-spine, #a1a1aa)" stroke-width="0.9" />
+  <text x="212.54" y="336.5" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">Tue</text>
+  <line x1="312" y1="320" x2="312" y2="324" stroke="var(--rbp-spine, #a1a1aa)" stroke-width="0.9" />
+  <text x="312" y="336.5" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">Wed</text>
+  <line x1="411.46" y1="320" x2="411.46" y2="324" stroke="var(--rbp-spine, #a1a1aa)" stroke-width="0.9" />
+  <text x="411.46" y="336.5" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">Thu</text>
+  <line x1="510.91" y1="320" x2="510.91" y2="324" stroke="var(--rbp-spine, #a1a1aa)" stroke-width="0.9" />
+  <text x="510.91" y="336.5" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">Fri</text>
+  </g>
+  <g class="rp-yaxis" data-area="0">
+  <text x="48" y="320" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">0</text>
+  <text x="48" y="278.92" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">50</text>
+  <text x="48" y="237.84" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">100</text>
+  <text x="48" y="196.76" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">150</text>
+  <text x="48" y="155.68" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">200</text>
+  <text x="48" y="114.6" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">250</text>
+  <text x="48" y="73.52" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">300</text>
+  </g>
+</svg>

@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="rp5fa2d8b0" viewBox="0 0 500 400" role="img" style="width:100%;height:auto;max-width:500px;display:block;">
+<svg xmlns="http://www.w3.org/2000/svg" id="rp8c07013d" viewBox="0 0 500 400" role="img" style="width:100%;height:auto;max-width:500px;display:block;">
   <title>Residuals look normal</title>
   <desc>Residuals look normal. Scatter shows a strong positive correlation (r = 1.0, n = 200). Sample quantiles increased by 196.7% (from -2.69 to 2.6), peaking at 2.6.</desc>
   <defs>
-    <clipPath id="rp5fa2d8b0-clip-1"><rect x="74" y="41.5" width="394" height="302.5" /></clipPath>
+    <clipPath id="rp8c07013d-clip-1"><rect x="74" y="41.5" width="394" height="302.5" /></clipPath>
   </defs>
   <rect x="0" y="0" width="500" height="400" fill="#ffffff" />
   <text x="22" y="31.18" fill="#142033" font-size="15.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="700" letter-spacing="-0.02em">Residuals look normal</text>
@@ -19,7 +19,7 @@
   <line x1="74" y1="71.05" x2="468" y2="71.05" stroke="#e3e8ee" stroke-width="0.75" />
   <line x1="74" y1="195.71" x2="468" y2="195.71" stroke="#4a545c" stroke-width="1" stroke-opacity="0.9" />
   </g>
-  <g clip-path="url(#rp5fa2d8b0-clip-1)">
+  <g clip-path="url(#rp8c07013d-clip-1)">
   <g class="rp-series" data-series-id="s-0-s0" data-area="0" data-series-color="#0078b0">
   <circle cx="91.91" cy="325.43" r="3.6" fill="#0078b0" opacity="0.88"><title>(-2.7348, -3.1216)</title></circle>
   <circle cx="113.59" cy="307.32" r="3.6" fill="#0078b0" opacity="0.88"><title>(-2.4037, -2.6858)</title></circle>

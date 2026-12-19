@@ -422,5 +422,3 @@ module Rbplot
     end
   end
 end
-
-require_relative "theme_styles"

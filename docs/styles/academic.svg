@@ -1,0 +1,474 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="rp9e0e95ce" viewBox="0 0 960 620" role="img" style="width:100%;height:auto;max-width:960px;display:block;">
+  <title>Coffee, 2025</title>
+  <desc>Coffee, 2025. Arabica increased by 11.7% (from 210 to 234.47), peaking at 237.49. Robusta increased by 20.3% (from 162 to 194.84), peaking at 194.84.</desc>
+  <defs>
+    <clipPath id="rp9e0e95ce-clip-1"><rect x="56" y="91" width="383.2" height="183.72" /></clipPath>
+    <clipPath id="rp9e0e95ce-clip-2"><rect x="544.8" y="91" width="383.2" height="183.72" /></clipPath>
+    <clipPath id="rp9e0e95ce-clip-3"><rect x="24" y="396.28" width="423.2" height="201.72" /></clipPath>
+    <clipPath id="rp9e0e95ce-clip-4"><rect x="544.8" y="372.28" width="383.2" height="207.72" /></clipPath>
+  </defs>
+  <rect x="0" y="0" width="960" height="620" fill="#ffffff" />
+  <text x="480" y="24.2" fill="#000000" font-size="18" font-family="&#39;Times New Roman&#39;, &#39;Nimbus Roman&#39;, &#39;STIX Two Text&#39;, Times, serif" text-anchor="middle" font-weight="700">Coffee, 2025</text>
+  <text x="247.6" y="57.05" fill="#000000" font-size="13" font-family="&#39;Times New Roman&#39;, &#39;Nimbus Roman&#39;, &#39;STIX Two Text&#39;, Times, serif" text-anchor="middle" font-weight="700">Exports (million tonnes)</text>
+  <g class="rp-legend-item" data-series-id="s-0-s0" data-legend-label="2024">
+  <rect x="196.25" y="69.5" width="12" height="9" fill="#000000" rx="2" />
+  <text x="216.25" y="74" fill="#111111" font-size="10.5" font-family="&#39;Times New Roman&#39;, &#39;Nimbus Roman&#39;, &#39;STIX Two Text&#39;, Times, serif" text-anchor="start" font-weight="500" dominant-baseline="central">2024</text>
+  </g>
+  <g class="rp-legend-item" data-series-id="s-0-s0" data-legend-label="2025">
+  <rect x="257.6" y="69.5" width="12" height="9" fill="#999999" rx="2" />
+  <text x="277.6" y="74" fill="#111111" font-size="10.5" font-family="&#39;Times New Roman&#39;, &#39;Nimbus Roman&#39;, &#39;STIX Two Text&#39;, Times, serif" text-anchor="start" font-weight="500" dominant-baseline="central">2025</text>
+  </g>
+  <g class="rp-axes-bg" data-area="0">
+  <rect x="56" y="91" width="383.2" height="183.72" fill="#ffffff" />
+  </g>
+  <g class="rp-grid" data-area="0">
+  </g>
+  <g clip-path="url(#rp9e0e95ce-clip-1)">
+  <g class="rp-series" data-series-id="s-0-s0" data-area="0">
+  <rect x="83.2" y="111.39" width="32.09" height="163.33" fill="#000000" fill-opacity="0.92" stroke="#000000" stroke-width="0.8"><title>2024: 3.9</title></rect>
+  <line x1="87.2" y1="111.39" x2="83.2" y2="115.39" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="91.2" y1="111.39" x2="83.2" y2="119.39" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="95.2" y1="111.39" x2="83.2" y2="123.39" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="99.2" y1="111.39" x2="83.2" y2="127.39" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="103.2" y1="111.39" x2="83.2" y2="131.39" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="107.2" y1="111.39" x2="83.2" y2="135.39" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="111.2" y1="111.39" x2="83.2" y2="139.39" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="115.2" y1="111.39" x2="83.2" y2="143.39" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="83.2" y1="147.39" x2="115.28" y2="115.31" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="83.2" y1="151.39" x2="115.28" y2="119.31" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="83.2" y1="155.39" x2="115.28" y2="123.31" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="83.2" y1="159.39" x2="115.28" y2="127.31" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="83.2" y1="163.39" x2="115.28" y2="131.31" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="83.2" y1="167.39" x2="115.28" y2="135.31" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="83.2" y1="171.39" x2="115.28" y2="139.31" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="83.2" y1="175.39" x2="115.28" y2="143.31" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="83.2" y1="179.39" x2="115.28" y2="147.31" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="83.2" y1="183.39" x2="115.28" y2="151.31" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="83.2" y1="187.39" x2="115.28" y2="155.31" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="83.2" y1="191.39" x2="115.28" y2="159.31" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="83.2" y1="195.39" x2="115.28" y2="163.31" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="83.2" y1="199.39" x2="115.28" y2="167.31" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="83.2" y1="203.39" x2="115.28" y2="171.31" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="83.2" y1="207.39" x2="115.28" y2="175.31" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="83.2" y1="211.39" x2="115.28" y2="179.31" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="83.2" y1="215.39" x2="115.28" y2="183.31" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="83.2" y1="219.39" x2="115.28" y2="187.31" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="83.2" y1="223.39" x2="115.28" y2="191.31" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="83.2" y1="227.39" x2="115.28" y2="195.31" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="83.2" y1="231.39" x2="115.28" y2="199.31" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="83.2" y1="235.39" x2="115.28" y2="203.31" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="83.2" y1="239.39" x2="115.28" y2="207.31" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="83.2" y1="243.39" x2="115.28" y2="211.31" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="83.2" y1="247.39" x2="115.28" y2="215.31" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="83.2" y1="251.39" x2="115.28" y2="219.31" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="83.2" y1="255.39" x2="115.28" y2="223.31" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="83.2" y1="259.39" x2="115.28" y2="227.31" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="83.2" y1="263.39" x2="115.28" y2="231.31" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="83.2" y1="267.39" x2="115.28" y2="235.31" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="83.2" y1="271.39" x2="115.28" y2="239.31" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="83.87" y1="274.72" x2="115.28" y2="243.31" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="87.87" y1="274.72" x2="115.28" y2="247.31" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="91.87" y1="274.72" x2="115.28" y2="251.31" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="95.87" y1="274.72" x2="115.28" y2="255.31" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="99.87" y1="274.72" x2="115.28" y2="259.31" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="103.87" y1="274.72" x2="115.28" y2="263.31" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="107.87" y1="274.72" x2="115.28" y2="267.31" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="111.87" y1="274.72" x2="115.28" y2="271.31" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <rect x="117.33" y="103.02" width="32.09" height="171.7" fill="#999999" fill-opacity="0.92" stroke="#000000" stroke-width="0.8"><title>2025: 4.1</title></rect>
+  <line x1="121.33" y1="103.02" x2="117.33" y2="107.02" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="125.33" y1="103.02" x2="117.33" y2="111.02" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="129.33" y1="103.02" x2="117.33" y2="115.02" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="133.33" y1="103.02" x2="117.33" y2="119.02" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="137.33" y1="103.02" x2="117.33" y2="123.02" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="141.33" y1="103.02" x2="117.33" y2="127.02" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="145.33" y1="103.02" x2="117.33" y2="131.02" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="149.33" y1="103.02" x2="117.33" y2="135.02" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="117.33" y1="139.02" x2="149.42" y2="106.93" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="117.33" y1="143.02" x2="149.42" y2="110.93" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="117.33" y1="147.02" x2="149.42" y2="114.93" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="117.33" y1="151.02" x2="149.42" y2="118.93" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="117.33" y1="155.02" x2="149.42" y2="122.93" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="117.33" y1="159.02" x2="149.42" y2="126.93" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="117.33" y1="163.02" x2="149.42" y2="130.93" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="117.33" y1="167.02" x2="149.42" y2="134.93" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="117.33" y1="171.02" x2="149.42" y2="138.93" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="117.33" y1="175.02" x2="149.42" y2="142.93" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="117.33" y1="179.02" x2="149.42" y2="146.93" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="117.33" y1="183.02" x2="149.42" y2="150.93" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="117.33" y1="187.02" x2="149.42" y2="154.93" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="117.33" y1="191.02" x2="149.42" y2="158.93" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="117.33" y1="195.02" x2="149.42" y2="162.93" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="117.33" y1="199.02" x2="149.42" y2="166.93" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="117.33" y1="203.02" x2="149.42" y2="170.93" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="117.33" y1="207.02" x2="149.42" y2="174.93" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="117.33" y1="211.02" x2="149.42" y2="178.93" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="117.33" y1="215.02" x2="149.42" y2="182.93" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="117.33" y1="219.02" x2="149.42" y2="186.93" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="117.33" y1="223.02" x2="149.42" y2="190.93" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="117.33" y1="227.02" x2="149.42" y2="194.93" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="117.33" y1="231.02" x2="149.42" y2="198.93" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="117.33" y1="235.02" x2="149.42" y2="202.93" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="117.33" y1="239.02" x2="149.42" y2="206.93" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="117.33" y1="243.02" x2="149.42" y2="210.93" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="117.33" y1="247.02" x2="149.42" y2="214.93" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="117.33" y1="251.02" x2="149.42" y2="218.93" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="117.33" y1="255.02" x2="149.42" y2="222.93" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="117.33" y1="259.02" x2="149.42" y2="226.93" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="117.33" y1="263.02" x2="149.42" y2="230.93" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="117.33" y1="267.02" x2="149.42" y2="234.93" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="117.33" y1="271.02" x2="149.42" y2="238.93" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="117.63" y1="274.72" x2="149.42" y2="242.93" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="121.63" y1="274.72" x2="149.42" y2="246.93" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="125.63" y1="274.72" x2="149.42" y2="250.93" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="129.63" y1="274.72" x2="149.42" y2="254.93" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="133.63" y1="274.72" x2="149.42" y2="258.93" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="137.63" y1="274.72" x2="149.42" y2="262.93" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="141.63" y1="274.72" x2="149.42" y2="266.93" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="145.63" y1="274.72" x2="149.42" y2="270.93" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <rect x="170.72" y="199.34" width="32.09" height="75.38" fill="#000000" fill-opacity="0.92" stroke="#000000" stroke-width="0.8"><title>2024: 1.8</title></rect>
+  <line x1="174.72" y1="199.34" x2="170.72" y2="203.34" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="178.72" y1="199.34" x2="170.72" y2="207.34" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="182.72" y1="199.34" x2="170.72" y2="211.34" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="186.72" y1="199.34" x2="170.72" y2="215.34" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="190.72" y1="199.34" x2="170.72" y2="219.34" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="194.72" y1="199.34" x2="170.72" y2="223.34" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="198.72" y1="199.34" x2="170.72" y2="227.34" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="202.72" y1="199.34" x2="170.72" y2="231.34" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="170.72" y1="235.34" x2="202.81" y2="203.25" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="170.72" y1="239.34" x2="202.81" y2="207.25" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="170.72" y1="243.34" x2="202.81" y2="211.25" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="170.72" y1="247.34" x2="202.81" y2="215.25" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="170.72" y1="251.34" x2="202.81" y2="219.25" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="170.72" y1="255.34" x2="202.81" y2="223.25" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="170.72" y1="259.34" x2="202.81" y2="227.25" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="170.72" y1="263.34" x2="202.81" y2="231.25" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="170.72" y1="267.34" x2="202.81" y2="235.25" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="170.72" y1="271.34" x2="202.81" y2="239.25" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="171.34" y1="274.72" x2="202.81" y2="243.25" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="175.34" y1="274.72" x2="202.81" y2="247.25" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="179.34" y1="274.72" x2="202.81" y2="251.25" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="183.34" y1="274.72" x2="202.81" y2="255.25" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="187.34" y1="274.72" x2="202.81" y2="259.25" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="191.34" y1="274.72" x2="202.81" y2="263.25" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="195.34" y1="274.72" x2="202.81" y2="267.25" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="199.34" y1="274.72" x2="202.81" y2="271.25" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <rect x="204.86" y="203.53" width="32.09" height="71.19" fill="#999999" fill-opacity="0.92" stroke="#000000" stroke-width="0.8"><title>2025: 1.7</title></rect>
+  <line x1="208.86" y1="203.53" x2="204.86" y2="207.53" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="212.86" y1="203.53" x2="204.86" y2="211.53" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="216.86" y1="203.53" x2="204.86" y2="215.53" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="220.86" y1="203.53" x2="204.86" y2="219.53" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="224.86" y1="203.53" x2="204.86" y2="223.53" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="228.86" y1="203.53" x2="204.86" y2="227.53" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="232.86" y1="203.53" x2="204.86" y2="231.53" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="236.86" y1="203.53" x2="204.86" y2="235.53" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="204.86" y1="239.53" x2="236.95" y2="207.44" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="204.86" y1="243.53" x2="236.95" y2="211.44" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="204.86" y1="247.53" x2="236.95" y2="215.44" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="204.86" y1="251.53" x2="236.95" y2="219.44" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="204.86" y1="255.53" x2="236.95" y2="223.44" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="204.86" y1="259.53" x2="236.95" y2="227.44" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="204.86" y1="263.53" x2="236.95" y2="231.44" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="204.86" y1="267.53" x2="236.95" y2="235.44" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="204.86" y1="271.53" x2="236.95" y2="239.44" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="205.67" y1="274.72" x2="236.95" y2="243.44" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="209.67" y1="274.72" x2="236.95" y2="247.44" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="213.67" y1="274.72" x2="236.95" y2="251.44" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="217.67" y1="274.72" x2="236.95" y2="255.44" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="221.67" y1="274.72" x2="236.95" y2="259.44" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="225.67" y1="274.72" x2="236.95" y2="263.44" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="229.67" y1="274.72" x2="236.95" y2="267.44" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="233.67" y1="274.72" x2="236.95" y2="271.44" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <rect x="258.25" y="241.22" width="32.09" height="33.5" fill="#000000" fill-opacity="0.92" stroke="#000000" stroke-width="0.8"><title>2024: 0.8</title></rect>
+  <line x1="262.25" y1="241.22" x2="258.25" y2="245.22" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="266.25" y1="241.22" x2="258.25" y2="249.22" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="270.25" y1="241.22" x2="258.25" y2="253.22" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="274.25" y1="241.22" x2="258.25" y2="257.22" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="278.25" y1="241.22" x2="258.25" y2="261.22" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="282.25" y1="241.22" x2="258.25" y2="265.22" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="286.25" y1="241.22" x2="258.25" y2="269.22" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="290.25" y1="241.22" x2="258.25" y2="273.22" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="260.75" y1="274.72" x2="290.34" y2="245.13" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="264.75" y1="274.72" x2="290.34" y2="249.13" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="268.75" y1="274.72" x2="290.34" y2="253.13" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="272.75" y1="274.72" x2="290.34" y2="257.13" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="276.75" y1="274.72" x2="290.34" y2="261.13" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="280.75" y1="274.72" x2="290.34" y2="265.13" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="284.75" y1="274.72" x2="290.34" y2="269.13" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="288.75" y1="274.72" x2="290.34" y2="273.13" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <rect x="292.39" y="237.03" width="32.09" height="37.69" fill="#999999" fill-opacity="0.92" stroke="#000000" stroke-width="0.8"><title>2025: 0.9</title></rect>
+  <line x1="296.39" y1="237.03" x2="292.39" y2="241.03" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="300.39" y1="237.03" x2="292.39" y2="245.03" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="304.39" y1="237.03" x2="292.39" y2="249.03" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="308.39" y1="237.03" x2="292.39" y2="253.03" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="312.39" y1="237.03" x2="292.39" y2="257.03" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="316.39" y1="237.03" x2="292.39" y2="261.03" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="320.39" y1="237.03" x2="292.39" y2="265.03" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="324.39" y1="237.03" x2="292.39" y2="269.03" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="292.39" y1="273.03" x2="324.48" y2="240.94" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="294.7" y1="274.72" x2="324.48" y2="244.94" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="298.7" y1="274.72" x2="324.48" y2="248.94" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="302.7" y1="274.72" x2="324.48" y2="252.94" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="306.7" y1="274.72" x2="324.48" y2="256.94" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="310.7" y1="274.72" x2="324.48" y2="260.94" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="314.7" y1="274.72" x2="324.48" y2="264.94" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="318.7" y1="274.72" x2="324.48" y2="268.94" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="322.7" y1="274.72" x2="324.48" y2="272.94" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <rect x="345.78" y="237.03" width="32.09" height="37.69" fill="#000000" fill-opacity="0.92" stroke="#000000" stroke-width="0.8"><title>2024: 0.9</title></rect>
+  <line x1="349.78" y1="237.03" x2="345.78" y2="241.03" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="353.78" y1="237.03" x2="345.78" y2="245.03" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="357.78" y1="237.03" x2="345.78" y2="249.03" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="361.78" y1="237.03" x2="345.78" y2="253.03" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="365.78" y1="237.03" x2="345.78" y2="257.03" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="369.78" y1="237.03" x2="345.78" y2="261.03" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="373.78" y1="237.03" x2="345.78" y2="265.03" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="377.78" y1="237.03" x2="345.78" y2="269.03" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="345.78" y1="273.03" x2="377.87" y2="240.94" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="348.09" y1="274.72" x2="377.87" y2="244.94" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="352.09" y1="274.72" x2="377.87" y2="248.94" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="356.09" y1="274.72" x2="377.87" y2="252.94" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="360.09" y1="274.72" x2="377.87" y2="256.94" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="364.09" y1="274.72" x2="377.87" y2="260.94" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="368.09" y1="274.72" x2="377.87" y2="264.94" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="372.09" y1="274.72" x2="377.87" y2="268.94" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="376.09" y1="274.72" x2="377.87" y2="272.94" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <rect x="379.92" y="228.65" width="32.09" height="46.07" fill="#999999" fill-opacity="0.92" stroke="#000000" stroke-width="0.8"><title>2025: 1.1</title></rect>
+  <line x1="383.92" y1="228.65" x2="379.92" y2="232.65" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="387.92" y1="228.65" x2="379.92" y2="236.65" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="391.92" y1="228.65" x2="379.92" y2="240.65" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="395.92" y1="228.65" x2="379.92" y2="244.65" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="399.92" y1="228.65" x2="379.92" y2="248.65" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="403.92" y1="228.65" x2="379.92" y2="252.65" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="407.92" y1="228.65" x2="379.92" y2="256.65" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="411.92" y1="228.65" x2="379.92" y2="260.65" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="379.92" y1="264.65" x2="412" y2="232.57" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="379.92" y1="268.65" x2="412" y2="236.57" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="379.92" y1="272.65" x2="412" y2="240.57" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="381.85" y1="274.72" x2="412" y2="244.57" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="385.85" y1="274.72" x2="412" y2="248.57" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="389.85" y1="274.72" x2="412" y2="252.57" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="393.85" y1="274.72" x2="412" y2="256.57" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="397.85" y1="274.72" x2="412" y2="260.57" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="401.85" y1="274.72" x2="412" y2="264.57" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="405.85" y1="274.72" x2="412" y2="268.57" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  <line x1="409.85" y1="274.72" x2="412" y2="272.57" stroke="#000000" stroke-width="0.6" stroke-opacity="0.45" />
+  </g>
+  </g>
+  <line x1="56" y1="274.72" x2="439.2" y2="274.72" stroke="#111111" stroke-width="0.8" />
+  <line x1="56" y1="91" x2="56" y2="274.72" stroke="#111111" stroke-width="0.8" />
+  <line x1="56" y1="91" x2="439.2" y2="91" stroke="#111111" stroke-width="0.8" />
+  <line x1="439.2" y1="91" x2="439.2" y2="274.72" stroke="#111111" stroke-width="0.8" />
+  <g class="rp-xaxis" data-area="0">
+  <line x1="116.31" y1="274.72" x2="116.31" y2="278.72" stroke="#111111" stroke-width="0.9" />
+  <text x="116.31" y="291.22" fill="#111111" font-size="10.5" font-family="&#39;Times New Roman&#39;, &#39;Nimbus Roman&#39;, &#39;STIX Two Text&#39;, Times, serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">Brazil</text>
+  <line x1="203.84" y1="274.72" x2="203.84" y2="278.72" stroke="#111111" stroke-width="0.9" />
+  <text x="203.84" y="291.22" fill="#111111" font-size="10.5" font-family="&#39;Times New Roman&#39;, &#39;Nimbus Roman&#39;, &#39;STIX Two Text&#39;, Times, serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">Vietnam</text>
+  <line x1="291.36" y1="274.72" x2="291.36" y2="278.72" stroke="#111111" stroke-width="0.9" />
+  <text x="291.36" y="291.22" fill="#111111" font-size="10.5" font-family="&#39;Times New Roman&#39;, &#39;Nimbus Roman&#39;, &#39;STIX Two Text&#39;, Times, serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">Colombia</text>
+  <line x1="378.89" y1="274.72" x2="378.89" y2="278.72" stroke="#111111" stroke-width="0.9" />
+  <text x="378.89" y="291.22" fill="#111111" font-size="10.5" font-family="&#39;Times New Roman&#39;, &#39;Nimbus Roman&#39;, &#39;STIX Two Text&#39;, Times, serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">Ethiopia</text>
+  </g>
+  <g class="rp-yaxis" data-area="0">
+  <line x1="52" y1="274.72" x2="56" y2="274.72" stroke="#111111" stroke-width="0.9" />
+  <text x="48" y="274.72" fill="#111111" font-size="10.5" font-family="&#39;Times New Roman&#39;, &#39;Nimbus Roman&#39;, &#39;STIX Two Text&#39;, Times, serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">0</text>
+  <line x1="52" y1="232.84" x2="56" y2="232.84" stroke="#111111" stroke-width="0.9" />
+  <text x="48" y="232.84" fill="#111111" font-size="10.5" font-family="&#39;Times New Roman&#39;, &#39;Nimbus Roman&#39;, &#39;STIX Two Text&#39;, Times, serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">1</text>
+  <line x1="52" y1="190.96" x2="56" y2="190.96" stroke="#111111" stroke-width="0.9" />
+  <text x="48" y="190.96" fill="#111111" font-size="10.5" font-family="&#39;Times New Roman&#39;, &#39;Nimbus Roman&#39;, &#39;STIX Two Text&#39;, Times, serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">2</text>
+  <line x1="52" y1="149.09" x2="56" y2="149.09" stroke="#111111" stroke-width="0.9" />
+  <text x="48" y="149.09" fill="#111111" font-size="10.5" font-family="&#39;Times New Roman&#39;, &#39;Nimbus Roman&#39;, &#39;STIX Two Text&#39;, Times, serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">3</text>
+  <line x1="52" y1="107.21" x2="56" y2="107.21" stroke="#111111" stroke-width="0.9" />
+  <text x="48" y="107.21" fill="#111111" font-size="10.5" font-family="&#39;Times New Roman&#39;, &#39;Nimbus Roman&#39;, &#39;STIX Two Text&#39;, Times, serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">4</text>
+  </g>
+  <text x="736.4" y="57.05" fill="#000000" font-size="13" font-family="&#39;Times New Roman&#39;, &#39;Nimbus Roman&#39;, &#39;STIX Two Text&#39;, Times, serif" text-anchor="middle" font-weight="700">Price (US cents per lb)</text>
+  <g class="rp-legend-item" data-series-id="s-0-arabica" data-legend-label="Arabica">
+  <line x1="669.05" y1="74" x2="685.05" y2="74" stroke="#000000" stroke-width="2.2" />
+  <text x="691.05" y="74" fill="#111111" font-size="10.5" font-family="&#39;Times New Roman&#39;, &#39;Nimbus Roman&#39;, &#39;STIX Two Text&#39;, Times, serif" text-anchor="start" font-weight="500" dominant-baseline="central">Arabica</text>
+  </g>
+  <g class="rp-legend-item" data-series-id="s-1-robusta" data-legend-label="Robusta">
+  <line x1="742.65" y1="74" x2="758.65" y2="74" stroke="#999999" stroke-width="2.2" />
+  <text x="764.65" y="74" fill="#111111" font-size="10.5" font-family="&#39;Times New Roman&#39;, &#39;Nimbus Roman&#39;, &#39;STIX Two Text&#39;, Times, serif" text-anchor="start" font-weight="500" dominant-baseline="central">Robusta</text>
+  </g>
+  <g class="rp-axes-bg" data-area="1">
+  <rect x="544.8" y="91" width="383.2" height="183.72" fill="#ffffff" />
+  </g>
+  <g class="rp-grid" data-area="1">
+  </g>
+  <g clip-path="url(#rp9e0e95ce-clip-2)">
+  <g class="rp-series" data-series-id="s-0-arabica" data-area="1" data-series-label="Arabica" data-series-color="#000000">
+  <path d="M562.22,160.97 L594.55,135.26 L623.76,114.78 L656.09,103.33 L687.38,102.28 L719.71,110.18 L751,123.17 L783.34,135.98 L815.67,143.42 L846.96,141.74 L879.29,129.67 L910.58,108.73" fill="none" stroke="#000000" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g class="rp-series" data-series-id="s-1-robusta" data-area="1" data-series-label="Robusta" data-series-color="#999999">
+  <path d="M562.22,263.44 L594.55,257.28 L623.76,255.45 L656.09,256.69 L687.38,259.19 L719.71,260.89 L751,259.89 L783.34,254.78 L815.67,244.92 L846.96,230.57 L879.29,212.8 L910.58,193.33" fill="none" stroke="#999999" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  </g>
+  <line x1="544.8" y1="274.72" x2="928" y2="274.72" stroke="#111111" stroke-width="0.8" />
+  <line x1="544.8" y1="91" x2="544.8" y2="274.72" stroke="#111111" stroke-width="0.8" />
+  <line x1="544.8" y1="91" x2="928" y2="91" stroke="#111111" stroke-width="0.8" />
+  <line x1="928" y1="91" x2="928" y2="274.72" stroke="#111111" stroke-width="0.8" />
+  <g class="rp-xaxis" data-area="1">
+  <line x1="562.22" y1="274.72" x2="562.22" y2="278.72" stroke="#111111" stroke-width="0.9" />
+  <text x="562.22" y="291.22" fill="#111111" font-size="10.5" font-family="&#39;Times New Roman&#39;, &#39;Nimbus Roman&#39;, &#39;STIX Two Text&#39;, Times, serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">2025</text>
+  <line x1="623.76" y1="274.72" x2="623.76" y2="278.72" stroke="#111111" stroke-width="0.9" />
+  <line x1="687.38" y1="274.72" x2="687.38" y2="278.72" stroke="#111111" stroke-width="0.9" />
+  <text x="687.38" y="291.22" fill="#111111" font-size="10.5" font-family="&#39;Times New Roman&#39;, &#39;Nimbus Roman&#39;, &#39;STIX Two Text&#39;, Times, serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">May</text>
+  <line x1="751" y1="274.72" x2="751" y2="278.72" stroke="#111111" stroke-width="0.9" />
+  <line x1="815.67" y1="274.72" x2="815.67" y2="278.72" stroke="#111111" stroke-width="0.9" />
+  <text x="815.67" y="291.22" fill="#111111" font-size="10.5" font-family="&#39;Times New Roman&#39;, &#39;Nimbus Roman&#39;, &#39;STIX Two Text&#39;, Times, serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">Sep</text>
+  <line x1="879.29" y1="274.72" x2="879.29" y2="278.72" stroke="#111111" stroke-width="0.9" />
+  </g>
+  <g class="rp-yaxis" data-area="1">
+  <line x1="540.8" y1="267.71" x2="544.8" y2="267.71" stroke="#111111" stroke-width="0.9" />
+  <text x="536.8" y="267.71" fill="#111111" font-size="10.5" font-family="&#39;Times New Roman&#39;, &#39;Nimbus Roman&#39;, &#39;STIX Two Text&#39;, Times, serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">160</text>
+  <line x1="540.8" y1="225.01" x2="544.8" y2="225.01" stroke="#111111" stroke-width="0.9" />
+  <text x="536.8" y="225.01" fill="#111111" font-size="10.5" font-family="&#39;Times New Roman&#39;, &#39;Nimbus Roman&#39;, &#39;STIX Two Text&#39;, Times, serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">180</text>
+  <line x1="540.8" y1="182.32" x2="544.8" y2="182.32" stroke="#111111" stroke-width="0.9" />
+  <text x="536.8" y="182.32" fill="#111111" font-size="10.5" font-family="&#39;Times New Roman&#39;, &#39;Nimbus Roman&#39;, &#39;STIX Two Text&#39;, Times, serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">200</text>
+  <line x1="540.8" y1="139.62" x2="544.8" y2="139.62" stroke="#111111" stroke-width="0.9" />
+  <text x="536.8" y="139.62" fill="#111111" font-size="10.5" font-family="&#39;Times New Roman&#39;, &#39;Nimbus Roman&#39;, &#39;STIX Two Text&#39;, Times, serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">220</text>
+  <line x1="540.8" y1="96.92" x2="544.8" y2="96.92" stroke="#111111" stroke-width="0.9" />
+  <text x="536.8" y="96.92" fill="#111111" font-size="10.5" font-family="&#39;Times New Roman&#39;, &#39;Nimbus Roman&#39;, &#39;STIX Two Text&#39;, Times, serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">240</text>
+  </g>
+  <text x="235.6" y="362.33" fill="#000000" font-size="13" font-family="&#39;Times New Roman&#39;, &#39;Nimbus Roman&#39;, &#39;STIX Two Text&#39;, Times, serif" text-anchor="middle" font-weight="700">Share of world exports (%)</text>
+  <g class="rp-legend-item" data-series-id="s-0-s0" data-legend-label="Brazil">
+  <rect x="60.15" y="374.78" width="12" height="9" fill="#000000" rx="2" stroke="#ffffff" stroke-width="0.6" />
+  <text x="80.15" y="379.28" fill="#111111" font-size="10.5" font-family="&#39;Times New Roman&#39;, &#39;Nimbus Roman&#39;, &#39;STIX Two Text&#39;, Times, serif" text-anchor="start" font-weight="500" dominant-baseline="central">Brazil</text>
+  </g>
+  <g class="rp-legend-item" data-series-id="s-0-s0" data-legend-label="Vietnam">
+  <rect x="124.4" y="374.78" width="12" height="9" fill="#999999" rx="2" stroke="#ffffff" stroke-width="0.6" />
+  <text x="144.4" y="379.28" fill="#111111" font-size="10.5" font-family="&#39;Times New Roman&#39;, &#39;Nimbus Roman&#39;, &#39;STIX Two Text&#39;, Times, serif" text-anchor="start" font-weight="500" dominant-baseline="central">Vietnam</text>
+  </g>
+  <g class="rp-legend-item" data-series-id="s-0-s0" data-legend-label="Colombia">
+  <rect x="200.92" y="374.78" width="12" height="9" fill="#7f2704" rx="2" stroke="#ffffff" stroke-width="0.6" />
+  <text x="220.92" y="379.28" fill="#111111" font-size="10.5" font-family="&#39;Times New Roman&#39;, &#39;Nimbus Roman&#39;, &#39;STIX Two Text&#39;, Times, serif" text-anchor="start" font-weight="500" dominant-baseline="central">Colombia</text>
+  </g>
+  <g class="rp-legend-item" data-series-id="s-0-s0" data-legend-label="Indonesia">
+  <rect x="283.26" y="374.78" width="12" height="9" fill="#1f4e79" rx="2" stroke="#ffffff" stroke-width="0.6" />
+  <text x="303.26" y="379.28" fill="#111111" font-size="10.5" font-family="&#39;Times New Roman&#39;, &#39;Nimbus Roman&#39;, &#39;STIX Two Text&#39;, Times, serif" text-anchor="start" font-weight="500" dominant-baseline="central">Indonesia</text>
+  </g>
+  <g class="rp-legend-item" data-series-id="s-0-s0" data-legend-label="Other">
+  <rect x="366.79" y="374.78" width="12" height="9" fill="#555555" rx="2" stroke="#ffffff" stroke-width="0.6" />
+  <text x="386.79" y="379.28" fill="#111111" font-size="10.5" font-family="&#39;Times New Roman&#39;, &#39;Nimbus Roman&#39;, &#39;STIX Two Text&#39;, Times, serif" text-anchor="start" font-weight="500" dominant-baseline="central">Other</text>
+  </g>
+  <g clip-path="url(#rp9e0e95ce-clip-3)">
+  <g class="rp-series" data-series-id="s-0-s0" data-area="1">
+  <path d="M235.6,497.14 L235.6,412.42 A84.72,84.72 0 0,1 293.6,558.9 Z" fill="#000000" fill-opacity="0.95" stroke="#000000" stroke-width="0.8" stroke-linejoin="round"><title>Brazil: 38 (38.0%)</title></path>
+  <text x="286.01" y="477.18" fill="#fdfdfb" font-size="10.5" font-family="&#39;Times New Roman&#39;, &#39;Nimbus Roman&#39;, &#39;STIX Two Text&#39;, Times, serif" text-anchor="middle" font-weight="600" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">38%</text>
+  <path d="M235.6,497.14 L293.6,558.9 A84.72,84.72 0 0,1 209.42,577.72 Z" fill="#999999" fill-opacity="0.95" stroke="#000000" stroke-width="0.8" stroke-linejoin="round"><title>Vietnam: 17 (17.0%)</title></path>
+  <text x="247.43" y="550.06" fill="#141416" font-size="10.5" font-family="&#39;Times New Roman&#39;, &#39;Nimbus Roman&#39;, &#39;STIX Two Text&#39;, Times, serif" text-anchor="middle" font-weight="600" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">17%</text>
+  <path d="M235.6,497.14 L209.42,577.72 A84.72,84.72 0 0,1 170.32,551.14 Z" fill="#7f2704" fill-opacity="0.95" stroke="#000000" stroke-width="0.8" stroke-linejoin="round"><title>Colombia: 9 (9.0%)</title></path>
+  <text x="205.12" y="541.99" fill="#fdfdfb" font-size="10.5" font-family="&#39;Times New Roman&#39;, &#39;Nimbus Roman&#39;, &#39;STIX Two Text&#39;, Times, serif" text-anchor="middle" font-weight="600" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">9%</text>
+  <path d="M235.6,497.14 L170.32,551.14 A84.72,84.72 0 0,1 152.38,513.02 Z" fill="#1f4e79" fill-opacity="0.95" stroke="#000000" stroke-width="0.8" stroke-linejoin="round"><title>Indonesia: 8 (8.0%)</title></path>
+  <text x="186.54" y="520.23" fill="#fdfdfb" font-size="10.5" font-family="&#39;Times New Roman&#39;, &#39;Nimbus Roman&#39;, &#39;STIX Two Text&#39;, Times, serif" text-anchor="middle" font-weight="600" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">8%</text>
+  <path d="M235.6,497.14 L152.38,513.02 A84.72,84.72 0 0,1 235.6,412.42 Z" fill="#555555" fill-opacity="0.95" stroke="#000000" stroke-width="0.8" stroke-linejoin="round"><title>Other: 28 (28.0%)</title></path>
+  <text x="193.82" y="462.58" fill="#fdfdfb" font-size="10.5" font-family="&#39;Times New Roman&#39;, &#39;Nimbus Roman&#39;, &#39;STIX Two Text&#39;, Times, serif" text-anchor="middle" font-weight="600" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">28%</text>
+  </g>
+  </g>
+  <text x="736.4" y="362.33" fill="#000000" font-size="13" font-family="&#39;Times New Roman&#39;, &#39;Nimbus Roman&#39;, &#39;STIX Two Text&#39;, Times, serif" text-anchor="middle" font-weight="700">Farm altitude (m) and cup score</text>
+  <g class="rp-axes-bg" data-area="2">
+  <rect x="544.8" y="372.28" width="383.2" height="207.72" fill="#ffffff" />
+  </g>
+  <g class="rp-grid" data-area="2">
+  </g>
+  <g clip-path="url(#rp9e0e95ce-clip-4)">
+  <g class="rp-series" data-series-id="s-0-s0" data-area="2" data-series-color="#000000">
+  <circle cx="754.99" cy="476.13" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(1571.1171, 83.0486)</title></circle>
+  <circle cx="812.57" cy="428.55" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(1791.407, 84.4829)</title></circle>
+  <circle cx="659.89" cy="509.66" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(1207.2666, 82.0377)</title></circle>
+  <circle cx="740.37" cy="460.95" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(1515.1586, 83.5063)</title></circle>
+  <circle cx="880.19" cy="441.16" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(2050.1257, 84.1027)</title></circle>
+  <circle cx="881.42" cy="428.9" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(2054.8103, 84.4725)</title></circle>
+  <circle cx="599.4" cy="556.55" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(975.8194, 80.6241)</title></circle>
+  <circle cx="629.28" cy="529.04" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(1090.14, 81.4534)</title></circle>
+  <circle cx="572.28" cy="474.59" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(872.0541, 83.0949)</title></circle>
+  <circle cx="714.75" cy="503.13" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(1417.1338, 82.2346)</title></circle>
+  <circle cx="564.38" cy="504.97" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(841.8267, 82.179)</title></circle>
+  <circle cx="720.61" cy="459.49" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(1439.5665, 83.5503)</title></circle>
+  <circle cx="790.98" cy="429.85" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(1708.8017, 84.4438)</title></circle>
+  <circle cx="655.35" cy="497.64" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(1189.8822, 82.4)</title></circle>
+  <circle cx="800.9" cy="439.37" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(1746.7569, 84.1569)</title></circle>
+  <circle cx="769.65" cy="501.99" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(1627.2079, 82.2689)</title></circle>
+  <circle cx="562.22" cy="567.25" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(833.5746, 80.3016)</title></circle>
+  <circle cx="757.94" cy="492.57" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(1582.3957, 82.5529)</title></circle>
+  <circle cx="648.31" cy="532.04" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(1162.9534, 81.363)</title></circle>
+  <circle cx="705.34" cy="519.1" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(1381.1417, 81.7532)</title></circle>
+  <circle cx="657.19" cy="531.47" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(1196.9351, 81.3802)</title></circle>
+  <circle cx="807.08" cy="441.73" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(1770.3931, 84.0858)</title></circle>
+  <circle cx="714.61" cy="507.43" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(1416.6352, 82.105)</title></circle>
+  <circle cx="610.84" cy="464.3" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(1019.6148, 83.4053)</title></circle>
+  <circle cx="752.74" cy="446.19" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(1562.5086, 83.9511)</title></circle>
+  <circle cx="838.98" cy="432.82" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(1892.4407, 84.3542)</title></circle>
+  <circle cx="665.55" cy="471.31" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(1228.9089, 83.1938)</title></circle>
+  <circle cx="634.66" cy="525.22" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(1110.741, 81.5685)</title></circle>
+  <circle cx="695.41" cy="439.99" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(1343.1598, 84.1381)</title></circle>
+  <circle cx="896.09" cy="385.03" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(2110.9371, 85.7949)</title></circle>
+  <circle cx="910.58" cy="391.67" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(2166.3936, 85.5949)</title></circle>
+  <circle cx="799.48" cy="451.4" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(1741.3371, 83.7941)</title></circle>
+  <circle cx="883.81" cy="388.64" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(2063.9678, 85.6862)</title></circle>
+  <circle cx="862.92" cy="404.95" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(1984.0512, 85.1944)</title></circle>
+  <circle cx="691.76" cy="467.66" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(1329.1917, 83.304)</title></circle>
+  <circle cx="587.19" cy="475.6" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(929.1038, 83.0647)</title></circle>
+  <circle cx="792.54" cy="438.34" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(1714.7753, 84.1879)</title></circle>
+  <circle cx="757.57" cy="476.07" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(1580.9771, 83.0503)</title></circle>
+  <circle cx="685.75" cy="480.26" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(1306.1907, 82.924)</title></circle>
+  <circle cx="635.8" cy="531.58" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(1115.0763, 81.3768)</title></circle>
+  <circle cx="702.2" cy="510.94" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(1369.1279, 81.999)</title></circle>
+  <circle cx="725.04" cy="450.6" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(1456.5163, 83.8183)</title></circle>
+  <circle cx="651.96" cy="467.89" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(1176.9298, 83.2971)</title></circle>
+  <circle cx="660.22" cy="446.64" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(1208.5099, 83.9376)</title></circle>
+  <circle cx="720.92" cy="439.44" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(1440.761, 84.1548)</title></circle>
+  <circle cx="868.33" cy="423.26" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(2004.7475, 84.6427)</title></circle>
+  <circle cx="767.97" cy="500.25" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(1620.7541, 82.3213)</title></circle>
+  <circle cx="657.18" cy="495.69" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(1196.883, 82.4588)</title></circle>
+  <circle cx="655.16" cy="452.64" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(1189.1685, 83.7567)</title></circle>
+  <circle cx="719.8" cy="446.1" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(1436.4709, 83.954)</title></circle>
+  <circle cx="628.61" cy="505.13" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(1087.5745, 82.1742)</title></circle>
+  <circle cx="627.13" cy="508.57" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(1081.9302, 82.0707)</title></circle>
+  <circle cx="741.54" cy="495.88" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(1519.6491, 82.4531)</title></circle>
+  <circle cx="585.36" cy="549.49" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(922.1211, 80.8369)</title></circle>
+  <circle cx="730.4" cy="513.78" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(1477.0197, 81.9134)</title></circle>
+  <circle cx="685.97" cy="446.4" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(1307.0467, 83.9448)</title></circle>
+  <circle cx="812.4" cy="431.39" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(1790.7613, 84.3974)</title></circle>
+  <circle cx="826.69" cy="476.29" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(1845.4447, 83.0436)</title></circle>
+  <circle cx="806.33" cy="455.81" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(1767.5301, 83.6612)</title></circle>
+  <circle cx="805.63" cy="492.35" r="4.2" fill="#000000" stroke="#000000" stroke-width="0.8" opacity="0.88"><title>(1764.8526, 82.5595)</title></circle>
+  </g>
+  </g>
+  <line x1="544.8" y1="580" x2="928" y2="580" stroke="#111111" stroke-width="0.8" />
+  <line x1="544.8" y1="372.28" x2="544.8" y2="580" stroke="#111111" stroke-width="0.8" />
+  <line x1="544.8" y1="372.28" x2="928" y2="372.28" stroke="#111111" stroke-width="0.8" />
+  <line x1="928" y1="372.28" x2="928" y2="580" stroke="#111111" stroke-width="0.8" />
+  <g class="rp-xaxis" data-area="2">
+  <line x1="553.44" y1="580" x2="553.44" y2="584" stroke="#111111" stroke-width="0.9" />
+  <text x="553.44" y="596.5" fill="#111111" font-size="10.5" font-family="&#39;Times New Roman&#39;, &#39;Nimbus Roman&#39;, &#39;STIX Two Text&#39;, Times, serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">800</text>
+  <line x1="605.72" y1="580" x2="605.72" y2="584" stroke="#111111" stroke-width="0.9" />
+  <text x="605.72" y="596.5" fill="#111111" font-size="10.5" font-family="&#39;Times New Roman&#39;, &#39;Nimbus Roman&#39;, &#39;STIX Two Text&#39;, Times, serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">1000</text>
+  <line x1="657.99" y1="580" x2="657.99" y2="584" stroke="#111111" stroke-width="0.9" />
+  <text x="657.99" y="596.5" fill="#111111" font-size="10.5" font-family="&#39;Times New Roman&#39;, &#39;Nimbus Roman&#39;, &#39;STIX Two Text&#39;, Times, serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">1200</text>
+  <line x1="710.27" y1="580" x2="710.27" y2="584" stroke="#111111" stroke-width="0.9" />
+  <text x="710.27" y="596.5" fill="#111111" font-size="10.5" font-family="&#39;Times New Roman&#39;, &#39;Nimbus Roman&#39;, &#39;STIX Two Text&#39;, Times, serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">1400</text>
+  <line x1="762.54" y1="580" x2="762.54" y2="584" stroke="#111111" stroke-width="0.9" />
+  <text x="762.54" y="596.5" fill="#111111" font-size="10.5" font-family="&#39;Times New Roman&#39;, &#39;Nimbus Roman&#39;, &#39;STIX Two Text&#39;, Times, serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">1600</text>
+  <line x1="814.82" y1="580" x2="814.82" y2="584" stroke="#111111" stroke-width="0.9" />
+  <text x="814.82" y="596.5" fill="#111111" font-size="10.5" font-family="&#39;Times New Roman&#39;, &#39;Nimbus Roman&#39;, &#39;STIX Two Text&#39;, Times, serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">1800</text>
+  <line x1="867.09" y1="580" x2="867.09" y2="584" stroke="#111111" stroke-width="0.9" />
+  <text x="867.09" y="596.5" fill="#111111" font-size="10.5" font-family="&#39;Times New Roman&#39;, &#39;Nimbus Roman&#39;, &#39;STIX Two Text&#39;, Times, serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">2000</text>
+  <line x1="919.37" y1="580" x2="919.37" y2="584" stroke="#111111" stroke-width="0.9" />
+  <text x="919.37" y="596.5" fill="#111111" font-size="10.5" font-family="&#39;Times New Roman&#39;, &#39;Nimbus Roman&#39;, &#39;STIX Two Text&#39;, Times, serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">2200</text>
+  </g>
+  <g class="rp-yaxis" data-area="2">
+  <line x1="540.8" y1="577.25" x2="544.8" y2="577.25" stroke="#111111" stroke-width="0.9" />
+  <text x="536.8" y="577.25" fill="#111111" font-size="10.5" font-family="&#39;Times New Roman&#39;, &#39;Nimbus Roman&#39;, &#39;STIX Two Text&#39;, Times, serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">80</text>
+  <line x1="540.8" y1="544.08" x2="544.8" y2="544.08" stroke="#111111" stroke-width="0.9" />
+  <text x="536.8" y="544.08" fill="#111111" font-size="10.5" font-family="&#39;Times New Roman&#39;, &#39;Nimbus Roman&#39;, &#39;STIX Two Text&#39;, Times, serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">81</text>
+  <line x1="540.8" y1="510.91" x2="544.8" y2="510.91" stroke="#111111" stroke-width="0.9" />
+  <text x="536.8" y="510.91" fill="#111111" font-size="10.5" font-family="&#39;Times New Roman&#39;, &#39;Nimbus Roman&#39;, &#39;STIX Two Text&#39;, Times, serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">82</text>
+  <line x1="540.8" y1="477.74" x2="544.8" y2="477.74" stroke="#111111" stroke-width="0.9" />
+  <text x="536.8" y="477.74" fill="#111111" font-size="10.5" font-family="&#39;Times New Roman&#39;, &#39;Nimbus Roman&#39;, &#39;STIX Two Text&#39;, Times, serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">83</text>
+  <line x1="540.8" y1="444.57" x2="544.8" y2="444.57" stroke="#111111" stroke-width="0.9" />
+  <text x="536.8" y="444.57" fill="#111111" font-size="10.5" font-family="&#39;Times New Roman&#39;, &#39;Nimbus Roman&#39;, &#39;STIX Two Text&#39;, Times, serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">84</text>
+  <line x1="540.8" y1="411.4" x2="544.8" y2="411.4" stroke="#111111" stroke-width="0.9" />
+  <text x="536.8" y="411.4" fill="#111111" font-size="10.5" font-family="&#39;Times New Roman&#39;, &#39;Nimbus Roman&#39;, &#39;STIX Two Text&#39;, Times, serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">85</text>
+  <line x1="540.8" y1="378.23" x2="544.8" y2="378.23" stroke="#111111" stroke-width="0.9" />
+  <text x="536.8" y="378.23" fill="#111111" font-size="10.5" font-family="&#39;Times New Roman&#39;, &#39;Nimbus Roman&#39;, &#39;STIX Two Text&#39;, Times, serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">86</text>
+  </g>
+</svg>

@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cross-filtering dashboard · rbplot</title>
+  <meta name="description" content="Filtering happens in the page, with no server round trip.">
+  <link rel="canonical" href="https://pranavgarg.in/rbplot/demos/dashboard.html">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#0e2240">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Cross-filtering dashboard · rbplot">
+  <meta property="og:description" content="Filtering happens in the page, with no server round trip.">
+  <meta property="og:url" content="https://pranavgarg.in/rbplot/demos/dashboard.html">
+  <meta property="og:image" content="https://pranavgarg.in/rbplot/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="alternate" type="text/plain" href="../llms.txt" title="llms.txt">
+  <link rel="preload" href="../assets/fonts/MPLUS1-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/site.css">
+  <script src="../assets/site.js"></script>
+  
+</head>
+<body data-line="red">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="mast">
+    <div class="wrap">
+      <a class="brand" href="../index.html" aria-label="rbplot home"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 22.5h7.5l5.5-9h13" fill="none" stroke="#e23b35" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="13.5" r="5" fill="#fff" stroke="#0e2240" stroke-width="2.4"/></svg><span>rbplot</span><span class="ver">1.0.0</span></a>
+      <nav class="route" aria-label="Site"><a href="../guides/rails-dashboards.html">Guides</a><a href="../cookbook/index.html">Cookbook</a><a href="../styles/index.html">Styles</a><a href="../features/index.html">Features</a><a href="../reference.html">Reference</a><a href="../playground.html">Playground</a></nav>
+      <div class="tools">
+        <button class="icon-btn" type="button" data-search="../" aria-label="Search the site (press /)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between light and dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17Z" fill="currentColor"/></svg></button>
+        <a class="icon-btn" href="https://github.com/pgtgrly/rbplot" aria-label="rbplot on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.35 1.09 2.92.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg></a>
+      </div>
+    </div>
+  </header>
+  <div class="band" aria-hidden="true"></div>
+  <dialog class="search-dialog" id="search" aria-label="Search"><input type="search" placeholder="Search recipes, guides, methods, styles" aria-label="Search"><ol></ol></dialog>
+  <main id="main">
+<div class="wrap demo-page" style="padding-bottom:56px">
+  <header class="page-head"><h1>Cross-filtering dashboard</h1><p>Filtering happens in the page, with no server round trip.</p></header>
+  <figure><div class="chart"><section class="rpd-root" id="rpd-63g" aria-label="Revenue">
+  <style>
+    #rpd-63g{--rpd-bg:#ffffff;--rpd-card:#faf9f7;--rpd-border:#e4e4e7;--rpd-text:#18181b;--rpd-muted:#64748b;--rpd-grid:#e4e4e7;--rpd-accent:#0f766e;--rpd-accent-soft:rgba(15,118,110,0.12);}
+@media (prefers-color-scheme:dark){#rpd-63g{--rpd-bg:#0d1016;--rpd-card:#131722;--rpd-border:#232938;--rpd-text:#f1f5f9;--rpd-muted:#94a3b8;--rpd-grid:#222836;--rpd-accent:#2dd4bf;--rpd-accent-soft:rgba(45,212,191,0.14);}}
+.dark #rpd-63g,[data-theme="dark"] #rpd-63g{--rpd-bg:#0d1016;--rpd-card:#131722;--rpd-border:#232938;--rpd-text:#f1f5f9;--rpd-muted:#94a3b8;--rpd-grid:#222836;--rpd-accent:#2dd4bf;--rpd-accent-soft:rgba(45,212,191,0.14);}
+.light #rpd-63g,[data-theme="light"] #rpd-63g{--rpd-bg:#ffffff;--rpd-card:#faf9f7;--rpd-border:#e4e4e7;--rpd-text:#18181b;--rpd-muted:#64748b;--rpd-grid:#e4e4e7;--rpd-accent:#0f766e;--rpd-accent-soft:rgba(15,118,110,0.12);}
+    #rpd-63g{background:var(--rpd-bg);color:var(--rpd-text);border:1px solid var(--rpd-border);border-radius:14px;padding:20px;font-family:'Plus Jakarta Sans', 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;box-sizing:border-box;}
+    #rpd-63g *{box-sizing:border-box;}
+    #rpd-63g .rpd-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px;}
+    #rpd-63g .rpd-title{margin:0;font-size:17px;font-weight:700;letter-spacing:-0.02em;color:var(--rpd-text);}
+    #rpd-63g .rpd-sub{margin:3px 0 0;font-size:12.5px;color:var(--rpd-muted);}
+    #rpd-63g .rpd-status{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--rpd-muted);font-variant-numeric:tabular-nums;}
+    #rpd-63g .rpd-clear{display:none;padding:3px 9px;border-radius:999px;border:1px solid var(--rpd-accent);background:var(--rpd-accent-soft);color:var(--rpd-accent);font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;}
+    #rpd-63g .rpd-filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px;}
+    #rpd-63g .rpd-fgrp{display:flex;align-items:center;gap:5px;flex-wrap:wrap;}
+    #rpd-63g .rpd-flbl{font-size:11px;font-weight:600;color:var(--rpd-muted);text-transform:uppercase;letter-spacing:0.05em;margin-right:2px;}
+    #rpd-63g .rpd-chip{padding:4px 10px;border-radius:999px;border:1px solid var(--rpd-border);background:var(--rpd-card);color:var(--rpd-text);font-size:11.5px;cursor:pointer;font-family:inherit;transition:all 120ms ease;}
+    #rpd-63g .rpd-chip:hover{border-color:var(--rpd-accent);}
+    #rpd-63g .rpd-chip[aria-pressed="true"]{background:var(--rpd-accent);color:#0b1117;border-color:var(--rpd-accent);font-weight:600;}
+    #rpd-63g .rpd-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px;}
+    #rpd-63g .rpd-kpi{background:var(--rpd-card);border:1px solid var(--rpd-border);border-radius:10px;padding:12px 14px;}
+    #rpd-63g .rpd-kpi-lbl{font-size:11px;font-weight:600;color:var(--rpd-muted);text-transform:uppercase;letter-spacing:0.04em;}
+    #rpd-63g .rpd-kpi-val{font-size:22px;font-weight:700;letter-spacing:-0.025em;font-variant-numeric:tabular-nums;margin-top:4px;color:var(--rpd-text);}
+    #rpd-63g .rpd-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+    @media (max-width:740px){#rpd-63g .rpd-grid{grid-template-columns:1fr;}}
+    #rpd-63g .rpd-panel{background:var(--rpd-card);border:1px solid var(--rpd-border);border-radius:10px;padding:12px 14px;position:relative;}
+    #rpd-63g .rpd-panel.rpd-span-2{grid-column:span 2;}
+    @media (max-width:740px){#rpd-63g .rpd-panel.rpd-span-2{grid-column:span 1;}}
+    #rpd-63g .rpd-ptitle{font-size:13px;font-weight:650;margin:0 0 8px;display:flex;justify-content:space-between;align-items:center;color:var(--rpd-text);}
+    #rpd-63g .rpd-phint{font-size:10.5px;font-weight:400;color:var(--rpd-muted);}
+    #rpd-63g .rpd-panel svg{width:100%;height:auto;display:block;overflow:visible;}
+    #rpd-63g .rpd-bar-hit{cursor:pointer;transition:opacity 120ms ease;}
+    #rpd-63g .rpd-bar-hit:hover{opacity:0.86;}
+    #rpd-63g .rpd-tbl-wrap{margin-top:14px;background:var(--rpd-card);border:1px solid var(--rpd-border);border-radius:10px;overflow:auto;}
+    #rpd-63g .rpd-tbl-wrap table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums;}
+    #rpd-63g .rpd-tbl-wrap th{text-align:left;padding:8px 11px;font-size:11px;text-transform:uppercase;letter-spacing:0.04em;color:var(--rpd-muted);border-bottom:1px solid var(--rpd-border);}
+    #rpd-63g .rpd-tbl-wrap td{padding:7px 11px;border-bottom:1px solid var(--rpd-border);color:var(--rpd-text);}
+    #rpd-63g .rpd-tbl-wrap tr:last-child td{border-bottom:none;}
+  </style>
+  <div class="rpd-head">
+    <div>
+      <h3 class="rpd-title">Revenue</h3>
+      <p class="rpd-sub">Click a bar or a chip to filter everything</p>
+    </div>
+    <div class="rpd-status">
+      <span class="rpd-count"></span>
+      <button type="button" class="rpd-clear">Clear filters</button>
+    </div>
+  </div>
+  <div class="rpd-filters"></div>
+  <div class="rpd-kpis"></div>
+  <div class="rpd-grid"></div>
+  <div class="rpd-tbl-slot"></div>
+  <script>
+  (function(){
+    var root = document.getElementById("rpd-63g");
+    if (!root) return;
+    var cfg = {"rows":[{"month":"Jan","region":"Americas","plan":"Starter","mrr":12600},{"month":"Jan","region":"Americas","plan":"Pro","mrr":39000},{"month":"Jan","region":"Europe","plan":"Starter","mrr":10920},{"month":"Jan","region":"Europe","plan":"Pro","mrr":33800},{"month":"Jan","region":"Asia-Pacific","plan":"Starter","mrr":9240},{"month":"Jan","region":"Asia-Pacific","plan":"Pro","mrr":28600},{"month":"Jan","region":"Africa","plan":"Starter","mrr":3780},{"month":"Jan","region":"Africa","plan":"Pro","mrr":11700},{"month":"Feb","region":"Americas","plan":"Starter","mrr":13860},{"month":"Feb","region":"Americas","plan":"Pro","mrr":42900},{"month":"Feb","region":"Europe","plan":"Starter","mrr":11760},{"month":"Feb","region":"Europe","plan":"Pro","mrr":36400},{"month":"Feb","region":"Asia-Pacific","plan":"Starter","mrr":11340},{"month":"Feb","region":"Asia-Pacific","plan":"Pro","mrr":35100},{"month":"Feb","region":"Africa","plan":"Starter","mrr":5460},{"month":"Feb","region":"Africa","plan":"Pro","mrr":16900},{"month":"Mar","region":"Americas","plan":"Starter","mrr":15120},{"month":"Mar","region":"Americas","plan":"Pro","mrr":46800},{"month":"Mar","region":"Europe","plan":"Starter","mrr":12600},{"month":"Mar","region":"Europe","plan":"Pro","mrr":39000},{"month":"Mar","region":"Asia-Pacific","plan":"Starter","mrr":13440},{"month":"Mar","region":"Asia-Pacific","plan":"Pro","mrr":41600},{"month":"Mar","region":"Africa","plan":"Starter","mrr":7140},{"month":"Mar","region":"Africa","plan":"Pro","mrr":22100},{"month":"Apr","region":"Americas","plan":"Starter","mrr":16380},{"month":"Apr","region":"Americas","plan":"Pro","mrr":50700},{"month":"Apr","region":"Europe","plan":"Starter","mrr":13440},{"month":"Apr","region":"Europe","plan":"Pro","mrr":41600},{"month":"Apr","region":"Asia-Pacific","plan":"Starter","mrr":15540},{"month":"Apr","region":"Asia-Pacific","plan":"Pro","mrr":48100},{"month":"Apr","region":"Africa","plan":"Starter","mrr":8820},{"month":"Apr","region":"Africa","plan":"Pro","mrr":27300},{"month":"May","region":"Americas","plan":"Starter","mrr":17640},{"month":"May","region":"Americas","plan":"Pro","mrr":54600},{"month":"May","region":"Europe","plan":"Starter","mrr":14280},{"month":"May","region":"Europe","plan":"Pro","mrr":44200},{"month":"May","region":"Asia-Pacific","plan":"Starter","mrr":17640},{"month":"May","region":"Asia-Pacific","plan":"Pro","mrr":54600},{"month":"May","region":"Africa","plan":"Starter","mrr":10500},{"month":"May","region":"Africa","plan":"Pro","mrr":32500},{"month":"Jun","region":"Americas","plan":"Starter","mrr":18900},{"month":"Jun","region":"Americas","plan":"Pro","mrr":58500},{"month":"Jun","region":"Europe","plan":"Starter","mrr":15120},{"month":"Jun","region":"Europe","plan":"Pro","mrr":46800},{"month":"Jun","region":"Asia-Pacific","plan":"Starter","mrr":19740},{"month":"Jun","region":"Asia-Pacific","plan":"Pro","mrr":61100},{"month":"Jun","region":"Africa","plan":"Starter","mrr":12180},{"month":"Jun","region":"Africa","plan":"Pro","mrr":37700}],"filters":[{"field":"plan","label":"Plan","values":["Starter","Pro"]}],"kpis":[{"label":"MRR","field":"mrr","agg":"sum","format":"currency","prefix":"","suffix":""}],"panels":[{"kind":"bar","x":"region","y":"mrr","title":"MRR by region","agg":"sum","format":"currency","order":["Americas","Europe","Asia-Pacific","Africa"],"span":1},{"kind":"line","x":"month","y":"mrr","title":"MRR by month","agg":"sum","format":"currency","area":true,"order":["Jan","Feb","Mar","Apr","May","Jun"],"span":1}],"table":null,"palette":["#0f766e","#c2410c","#1d4ed8","#475569","#7e22ce","#be123c","#b45309","#15803d"]};
+    var active = {};
+    var countEl = root.querySelector(".rpd-count");
+    var clearBtn = root.querySelector(".rpd-clear");
+    var filterBar = root.querySelector(".rpd-filters");
+    var kpiBar = root.querySelector(".rpd-kpis");
+    var gridEl = root.querySelector(".rpd-grid");
+    var tblSlot = root.querySelector(".rpd-tbl-slot");
+
+    function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]; }); }
+    function fmtNum(v, mode, prefix, suffix){
+      prefix = prefix || ""; suffix = suffix || "";
+      if (!isFinite(v)) return prefix + "0" + suffix;
+      if (mode === "currency") {
+        if (Math.abs(v) >= 1e6) return "$" + (v/1e6).toFixed(2) + "M";
+        if (Math.abs(v) >= 1e3) return "$" + (v/1e3).toFixed(1) + "k";
+        return "$" + Math.round(v).toLocaleString();
+      }
+      if (mode === "percent") return (v <= 1 && v >= -1 ? (v*100).toFixed(1) : v.toFixed(1)) + "%";
+      if (mode === "integer") return prefix + Math.round(v).toLocaleString() + suffix;
+      if (Math.abs(v) >= 1e6) return prefix + (v/1e6).toFixed(2) + "M" + suffix;
+      if (Math.abs(v) >= 1e3) return prefix + (v/1e3).toFixed(1) + "k" + suffix;
+      return prefix + (Number.isInteger(v) ? String(v) : v.toFixed(1)) + suffix;
+    }
+    function reduce(vals, agg){
+      if (!vals.length) return 0;
+      if (agg === "count") return vals.length;
+      if (agg === "mean") return vals.reduce(function(a,b){return a+b;},0)/vals.length;
+      if (agg === "min") return Math.min.apply(null, vals);
+      if (agg === "max") return Math.max.apply(null, vals);
+      if (agg === "median") {
+        var s = vals.slice().sort(function(a,b){return a-b;});
+        var m = Math.floor(s.length/2);
+        return s.length % 2 ? s[m] : (s[m-1]+s[m])/2;
+      }
+      return vals.reduce(function(a,b){return a+b;},0);
+    }
+    function filteredRows(exceptField){
+      return cfg.rows.filter(function(r){
+        for (var k in active) {
+          if (k === exceptField) continue;
+          if (active[k] && String(r[k]) !== active[k]) return false;
+        }
+        return true;
+      });
+    }
+    function toggleFilter(field, value){
+      if (active[field] === value) { delete active[field]; } else { active[field] = value; }
+      render();
+      root.dispatchEvent(new CustomEvent("rbplot:filter", { bubbles: true, detail: { filters: Object.assign({}, active) } }));
+    }
+
+    clearBtn.addEventListener("click", function(){ active = {}; render(); });
+
+    function renderFilters(){
+      if (!cfg.filters.length) { filterBar.style.display = "none"; return; }
+      filterBar.innerHTML = cfg.filters.map(function(f){
+        var chips = f.values.map(function(v){
+          var on = active[f.field] === v;
+          return '<button type="button" class="rpd-chip" data-field="' + esc(f.field) + '" data-val="' + esc(v) + '" aria-pressed="' + (on ? "true" : "false") + '">' + esc(v) + '</button>';
+        }).join("");
+        return '<div class="rpd-fgrp"><span class="rpd-flbl">' + esc(f.label) + '</span>' + chips + '</div>';
+      }).join("");
+      filterBar.querySelectorAll(".rpd-chip").forEach(function(btn){
+        btn.addEventListener("click", function(){ toggleFilter(btn.getAttribute("data-field"), btn.getAttribute("data-val")); });
+      });
+    }
+
+    function renderKpis(rows){
+      if (!cfg.kpis.length) { kpiBar.style.display = "none"; return; }
+      kpiBar.innerHTML = cfg.kpis.map(function(k){
+        var vals = k.field ? rows.map(function(r){ return Number(r[k.field]) || 0; }) : rows.map(function(){ return 1; });
+        var val = reduce(vals, k.agg);
+        return '<div class="rpd-kpi"><div class="rpd-kpi-lbl">' + esc(k.label) + '</div><div class="rpd-kpi-val">' + esc(fmtNum(val, k.format, k.prefix, k.suffix)) + '</div></div>';
+      }).join("");
+    }
+
+    function renderBarSvg(panel, rows){
+      var buckets = {};
+      panel.order.forEach(function(c){ buckets[c] = []; });
+      rows.forEach(function(r){
+        var k = String(r[panel.x]);
+        if (!buckets[k]) buckets[k] = [];
+        buckets[k].push(Number(r[panel.y]) || 0);
+      });
+      var cats = panel.order.length ? panel.order : Object.keys(buckets);
+      var vals = cats.map(function(c){ return reduce(buckets[c] || [], panel.agg); });
+      var maxV = Math.max.apply(null, vals.concat([1])) * 1.16;
+      var W = 420, H = 210, pl = 44, pr = 12, pt = 14, pb = 30;
+      var pw = W - pl - pr, ph = H - pt - pb;
+      var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(panel.title) + '">';
+      for (var g = 0; g <= 3; g++) {
+        var gy = pt + ph - (g/3)*ph;
+        var gv = (g/3)*maxV;
+        svg += '<line x1="' + pl + '" y1="' + gy.toFixed(1) + '" x2="' + (W-pr) + '" y2="' + gy.toFixed(1) + '" stroke="var(--rpd-grid)" stroke-width="1"/>';
+        svg += '<text x="' + (pl-6) + '" y="' + (gy+3).toFixed(1) + '" text-anchor="end" font-size="9.5" fill="var(--rpd-muted)">' + esc(fmtNum(gv, panel.format)) + '</text>';
+      }
+      var bw = Math.min(46, (pw / Math.max(cats.length, 1)) * 0.62);
+      var step = pw / Math.max(cats.length, 1);
+      var sel = active[panel.x];
+      cats.forEach(function(c, i){
+        var v = vals[i];
+        var bh = Math.max(2, (v / maxV) * ph);
+        var bx = pl + i * step + (step - bw) / 2;
+        var by = pt + ph - bh;
+        var op = (sel && sel !== c) ? 0.28 : 0.94;
+        var col = (sel === c) ? "var(--rpd-accent)" : (cfg.palette[i % cfg.palette.length] || "#0f766e");
+        svg += '<g class="rpd-bar-hit" data-field="' + esc(panel.x) + '" data-val="' + esc(c) + '" opacity="' + op + '">';
+        svg += '<title>' + esc(c + ": " + fmtNum(v, panel.format)) + ' (click to filter)</title>';
+        svg += '<rect x="' + bx.toFixed(1) + '" y="' + by.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="4" fill="' + col + '"/>';
+        svg += '<text x="' + (bx+bw/2).toFixed(1) + '" y="' + (by-5).toFixed(1) + '" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--rpd-text)">' + esc(fmtNum(v, panel.format)) + '</text>';
+        svg += '<text x="' + (bx+bw/2).toFixed(1) + '" y="' + (H-10) + '" text-anchor="middle" font-size="10" fill="var(--rpd-muted)">' + esc(c) + '</text>';
+        svg += '</g>';
+      });
+      svg += '</svg>';
+      return svg;
+    }
+
+    function renderLineSvg(panel, rows){
+      var buckets = {};
+      panel.order.forEach(function(c){ buckets[c] = []; });
+      rows.forEach(function(r){
+        var k = String(r[panel.x]);
+        if (!buckets[k]) buckets[k] = [];
+        buckets[k].push(Number(r[panel.y]) || 0);
+      });
+      var cats = panel.order.length ? panel.order : Object.keys(buckets);
+      var vals = cats.map(function(c){ return reduce(buckets[c] || [], panel.agg); });
+      var maxV = Math.max.apply(null, vals.concat([1])) * 1.15;
+      var W = 420, H = 210, pl = 44, pr = 16, pt = 14, pb = 30;
+      var pw = W - pl - pr, ph = H - pt - pb;
+      var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(panel.title) + '">';
+      for (var g = 0; g <= 3; g++) {
+        var gy = pt + ph - (g/3)*ph;
+        svg += '<line x1="' + pl + '" y1="' + gy.toFixed(1) + '" x2="' + (W-pr) + '" y2="' + gy.toFixed(1) + '" stroke="var(--rpd-grid)" stroke-width="1"/>';
+        svg += '<text x="' + (pl-6) + '" y="' + (gy+3).toFixed(1) + '" text-anchor="end" font-size="9.5" fill="var(--rpd-muted)">' + esc(fmtNum((g/3)*maxV, panel.format)) + '</text>';
+      }
+      var pts = cats.map(function(c, i){
+        var x = pl + (cats.length > 1 ? (i / (cats.length - 1)) * pw : pw / 2);
+        var y = pt + ph - (vals[i] / maxV) * ph;
+        return [x, y, c, vals[i]];
+      });
+      if (pts.length > 1) {
+        var poly = pts.map(function(p){ return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" ");
+        if (panel.area) {
+          var areaPts = pl + "," + (pt+ph) + " " + poly + " " + pts[pts.length-1][0].toFixed(1) + "," + (pt+ph);
+          svg += '<polygon points="' + areaPts + '" fill="var(--rpd-accent)" opacity="0.14"/>';
+        }
+        svg += '<polyline points="' + poly + '" fill="none" stroke="var(--rpd-accent)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>';
+      }
+      var stride = Math.max(1, Math.ceil(pts.length / 7));
+      pts.forEach(function(p, i){
+        svg += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.6" fill="var(--rpd-accent)"><title>' + esc(p[2] + ": " + fmtNum(p[3], panel.format)) + '</title></circle>';
+        if (i % stride === 0 || i === pts.length - 1) {
+          svg += '<text x="' + p[0].toFixed(1) + '" y="' + (H-10) + '" text-anchor="middle" font-size="10" fill="var(--rpd-muted)">' + esc(p[2]) + '</text>';
+        }
+      });
+      svg += '</svg>';
+      return svg;
+    }
+
+    function renderScatterSvg(panel, rows){
+      var xs = rows.map(function(r){ return Number(r[panel.x]) || 0; });
+      var ys = rows.map(function(r){ return Number(r[panel.y]) || 0; });
+      var minX = Math.min.apply(null, xs.concat([0])), maxX = Math.max.apply(null, xs.concat([1]));
+      var minY = Math.min.apply(null, ys.concat([0])), maxY = Math.max.apply(null, ys.concat([1]));
+      if (maxX === minX) maxX = minX + 1;
+      if (maxY === minY) maxY = minY + 1;
+      var W = 420, H = 210, pl = 44, pr = 16, pt = 14, pb = 30;
+      var pw = W - pl - pr, ph = H - pt - pb;
+      var colorMap = {}, cIdx = 0;
+      var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(panel.title) + '">';
+      for (var g = 0; g <= 3; g++) {
+        var gy = pt + ph - (g/3)*ph;
+        svg += '<line x1="' + pl + '" y1="' + gy.toFixed(1) + '" x2="' + (W-pr) + '" y2="' + gy.toFixed(1) + '" stroke="var(--rpd-grid)" stroke-width="1"/>';
+        svg += '<text x="' + (pl-6) + '" y="' + (gy+3).toFixed(1) + '" text-anchor="end" font-size="9.5" fill="var(--rpd-muted)">' + esc(fmtNum(minY + (g/3)*(maxY-minY), panel.yformat)) + '</text>';
+      }
+      rows.forEach(function(r){
+        var xv = Number(r[panel.x]) || 0, yv = Number(r[panel.y]) || 0;
+        var px = pl + ((xv - minX) / (maxX - minX)) * pw;
+        var py = pt + ph - ((yv - minY) / (maxY - minY)) * ph;
+        var grp = panel.color ? String(r[panel.color]) : "_";
+        if (!colorMap[grp]) { colorMap[grp] = cfg.palette[cIdx % cfg.palette.length] || "#0f766e"; cIdx++; }
+        svg += '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="4.5" fill="' + colorMap[grp] + '" opacity="0.86"><title>' + esc((panel.color ? grp + " · " : "") + panel.x + "=" + fmtNum(xv, panel.xformat) + ", " + panel.y + "=" + fmtNum(yv, panel.yformat)) + '</title></circle>';
+      });
+      svg += '<text x="' + pl + '" y="' + (H-10) + '" font-size="9.5" fill="var(--rpd-muted)">' + esc(fmtNum(minX, panel.xformat)) + '</text>';
+      svg += '<text x="' + (W-pr) + '" y="' + (H-10) + '" text-anchor="end" font-size="9.5" fill="var(--rpd-muted)">' + esc(fmtNum(maxX, panel.xformat)) + '</text>';
+      svg += '</svg>';
+      return svg;
+    }
+
+    function renderTable(rows){
+      if (!cfg.table) return;
+      var cols = cfg.table.columns;
+      var slice = rows.slice(0, cfg.table.limit);
+      var html = '<div class="rpd-tbl-wrap"><table><thead><tr>' + cols.map(function(c){ return '<th scope="col">' + esc(c) + '</th>'; }).join("") + '</tr></thead><tbody>';
+      slice.forEach(function(r){
+        html += '<tr>' + cols.map(function(c){ return '<td>' + esc(r[c] == null ? "" : r[c]) + '</td>'; }).join("") + '</tr>';
+      });
+      html += '</tbody></table></div>';
+      tblSlot.innerHTML = html;
+    }
+
+    function render(){
+      var rows = filteredRows(null);
+      var activeKeys = Object.keys(active);
+      countEl.textContent = "Showing " + rows.length + " of " + cfg.rows.length + " records" + (activeKeys.length ? " · " + activeKeys.map(function(k){ return k + "=" + active[k]; }).join(", ") : "");
+      clearBtn.style.display = activeKeys.length ? "inline-block" : "none";
+      renderFilters();
+      renderKpis(rows);
+      gridEl.innerHTML = cfg.panels.map(function(p){
+        var spanCls = p.span >= 2 ? " rpd-span-2" : "";
+        var panelRows = (p.kind === "bar" || p.kind === "barh") ? filteredRows(p.x) : rows;
+        var body = p.kind === "line" ? renderLineSvg(p, panelRows) : (p.kind === "scatter" ? renderScatterSvg(p, panelRows) : renderBarSvg(p, panelRows));
+        var hint = (p.kind === "bar" || p.kind === "barh") ? '<span class="rpd-phint">Click bar to cross-filter</span>' : '';
+        return '<div class="rpd-panel' + spanCls + '"><h4 class="rpd-ptitle"><span>' + esc(p.title) + '</span>' + hint + '</h4>' + body + '</div>';
+      }).join("");
+      gridEl.querySelectorAll(".rpd-bar-hit").forEach(function(g){
+        g.addEventListener("click", function(){ toggleFilter(g.getAttribute("data-field"), g.getAttribute("data-val")); });
+      });
+      renderTable(rows);
+    }
+    render();
+  })();
+  </script>
+</section>
+</div></figure>
+  <div class="code"><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code class="lang-ruby"><span class="t-const">Rbplot</span>.dashboard(rows, <span class="t-key">title:</span> <span class="t-str">&quot;Revenue&quot;</span>) <span class="t-kw">do</span> |d|
+  d.filter(<span class="t-sym">:plan</span>, <span class="t-key">label:</span> <span class="t-str">&quot;Plan&quot;</span>)
+  d.kpi(<span class="t-str">&quot;MRR&quot;</span>, <span class="t-sym">:mrr</span>, <span class="t-key">agg:</span> <span class="t-sym">:sum</span>, <span class="t-key">format:</span> <span class="t-sym">:currency</span>)
+  d.bar(<span class="t-key">x:</span> <span class="t-sym">:region</span>, <span class="t-key">y:</span> <span class="t-sym">:mrr</span>, <span class="t-key">format:</span> <span class="t-sym">:currency</span>)
+  d.line(<span class="t-key">x:</span> <span class="t-sym">:month</span>, <span class="t-key">y:</span> <span class="t-sym">:mrr</span>, <span class="t-key">format:</span> <span class="t-sym">:currency</span>)
+<span class="t-kw">end</span>.to_html</code></pre></div>
+</div>
+
+  </main>
+  <footer>
+  <div class="wrap">
+    <div>
+      <a class="brand" href="../index.html"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 22.5h7.5l5.5-9h13" fill="none" stroke="#e23b35" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="13.5" r="5" fill="#fff" stroke="#0e2240" stroke-width="2.4"/></svg><span>rbplot</span></a>
+      <p style="max-width:36ch;margin-top:14px">Charts for Ruby, drawn by Ruby. MIT licensed. Built by <a href="https://pranavgarg.in/" style="display:inline">Pranav Garg</a>. Set in M PLUS 1 (SIL Open Font License).</p>
+    </div>
+    <div><h3>Guides</h3><a href="../guides/rails-dashboards.html">Rails dashboards</a><a href="../guides/rails-emails.html">Charts in emails</a><a href="../guides/pdf-reports.html">PDF reports</a><a href="../guides/maps-and-networks.html">Maps and networks</a><a href="../guides/admin-panels.html">Admin panels</a><a href="../guides/big-data.html">Big data</a></div>
+    <div><h3>Explore</h3><a href="../styles/index.html">Design styles</a><a href="../features/outputs.html">Outputs</a><a href="../features/chart-forms.html">New chart forms</a><a href="../features/honest.html">Honest charts</a><a href="../features/agents.html">For agents</a><a href="../features/arena.html">Arena</a></div>
+    <div><h3>Reference</h3><a href="../reference.html">API reference</a><a href="../cookbook/index.html">Cookbook</a><a href="../schemas/spec.v1.json">Chart Spec schema</a><a href="../llms.txt">llms.txt</a><a href="../playground.html">Playground</a></div>
+    <div><h3>Project</h3><a href="https://github.com/pgtgrly/rbplot">GitHub</a><a href="https://github.com/pgtgrly/rbplot/blob/main/CHANGELOG.md">Changelog</a><a href="https://github.com/pgtgrly/rbplot/blob/main/ROADMAP.md">Roadmap</a><a href="https://github.com/pgtgrly/rbplot/blob/main/SECURITY.md">Security</a></div>
+  </div>
+</footer>
+
+</body>
+</html>

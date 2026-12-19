@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="rp004df6a6" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
+<svg xmlns="http://www.w3.org/2000/svg" id="rp4ad31baf" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
   <desc>Data visualization. Series increased by 160.0% (from 5 to 13), peaking at 14.</desc>
   <defs>
-    <clipPath id="rp004df6a6-clip-1"><rect x="56" y="26" width="512" height="284" /></clipPath>
+    <clipPath id="rp4ad31baf-clip-1"><rect x="56" y="26" width="512" height="284" /></clipPath>
   </defs>
   <rect x="0" y="0" width="600" height="350" fill="#ffffff" />
   <g class="rp-axes-bg" data-area="0">
@@ -14,7 +14,7 @@
   <line x1="56" y1="98.8" x2="568" y2="98.8" stroke="#e3e8ee" stroke-width="0.75" />
   <line x1="56" y1="43.44" x2="568" y2="43.44" stroke="#e3e8ee" stroke-width="0.75" />
   </g>
-  <g clip-path="url(#rp004df6a6-clip-1)">
+  <g clip-path="url(#rp4ad31baf-clip-1)">
   <g class="rp-series" data-series-id="s-0-s0" data-area="0" data-series-color="#0078b0">
   <path d="M79.27,292.56 L156.85,237.2 L234.42,264.88 L312,181.84 L389.58,43.44 L467.15,98.8 L544.73,71.12" fill="none" stroke="#0078b0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
   </g>

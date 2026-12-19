@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="rp2af52c31" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
+<svg xmlns="http://www.w3.org/2000/svg" id="rp9a702959" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
   <title>Cost grows faster than users</title>
   <desc>Cost grows faster than users. Scatter shows a strong positive correlation (r = 0.99, n = 50).</desc>
   <defs>
-    <clipPath id="rp2af52c31-clip-1"><rect x="63.95" y="41.5" width="504.05" height="268.5" /></clipPath>
+    <clipPath id="rp9a702959-clip-1"><rect x="63.95" y="41.5" width="504.05" height="268.5" /></clipPath>
   </defs>
   <rect x="0" y="0" width="600" height="350" fill="#ffffff" />
   <text x="22" y="31.18" fill="#142033" font-size="15.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="700" letter-spacing="-0.02em">Cost grows faster than users</text>
@@ -14,7 +14,7 @@
   <line x1="63.95" y1="148.29" x2="568" y2="148.29" stroke="#e3e8ee" stroke-width="0.75" />
   <line x1="63.95" y1="55.87" x2="568" y2="55.87" stroke="#e3e8ee" stroke-width="0.75" />
   </g>
-  <g clip-path="url(#rp2af52c31-clip-1)">
+  <g clip-path="url(#rp9a702959-clip-1)">
   <g class="rp-series" data-series-id="s-0-s0" data-area="0" data-series-color="#0078b0">
   <circle cx="86.86" cy="293.51" r="4.2" fill="#0078b0" opacity="0.88"><title>(20, 268.328)</title></circle>
   <circle cx="168.05" cy="251.78" r="4.2" fill="#0078b0" opacity="0.88"><title>(40, 758.947)</title></circle>

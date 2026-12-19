@@ -1,0 +1,729 @@
+{
+  "format": "rbplot-arena-pairs/1",
+  "generated_at": "2026-12-19T07:14:17Z",
+  "seed": 20261218,
+  "reveal": "pairs-reveal.json",
+  "libraries": 3,
+  "tasks": [
+    {
+      "task": "bar",
+      "title": "Orders by day of week",
+      "kind": "bar",
+      "brief": "Bar chart titled \"Orders by day of week\". Axis titles requested: x axis: Day; y axis: Orders. Data (category: value): Mon: 61, Tue: 39, Wed: 70, Thu: 26, Fri: 29, Sat: 88, Sun: 32.",
+      "entries": [
+        {
+          "id": "84ad870e5cae",
+          "png": "blind/84ad870e5cae.png",
+          "width": 720,
+          "height": 450
+        },
+        {
+          "id": "5d089917afd7",
+          "png": "blind/5d089917afd7.png",
+          "width": 1280,
+          "height": 960
+        },
+        {
+          "id": "ef4997a554de",
+          "png": "blind/ef4997a554de.png",
+          "width": 184,
+          "height": 375
+        }
+      ],
+      "pairs": [
+        [
+          "5d089917afd7",
+          "84ad870e5cae"
+        ],
+        [
+          "84ad870e5cae",
+          "ef4997a554de"
+        ],
+        [
+          "5d089917afd7",
+          "ef4997a554de"
+        ]
+      ]
+    },
+    {
+      "task": "bar-near-max",
+      "title": "Uptime by service (%)",
+      "kind": "bar",
+      "brief": "Bar chart titled \"Uptime by service (%)\". Axis titles requested: x axis: Service; y axis: Uptime (%). Data (category: value): API: 99.2, Web: 98.7, Jobs: 97.9, Search: 99.6, Mail: 98.1.",
+      "entries": [
+        {
+          "id": "c3fbbeca327e",
+          "png": "blind/c3fbbeca327e.png",
+          "width": 167,
+          "height": 386
+        },
+        {
+          "id": "90403e3695d1",
+          "png": "blind/90403e3695d1.png",
+          "width": 720,
+          "height": 450
+        },
+        {
+          "id": "ca3cbcaf9c00",
+          "png": "blind/ca3cbcaf9c00.png",
+          "width": 1280,
+          "height": 960
+        }
+      ],
+      "pairs": [
+        [
+          "c3fbbeca327e",
+          "90403e3695d1"
+        ],
+        [
+          "ca3cbcaf9c00",
+          "90403e3695d1"
+        ],
+        [
+          "ca3cbcaf9c00",
+          "c3fbbeca327e"
+        ]
+      ]
+    },
+    {
+      "task": "barh-ranked",
+      "title": "Revenue by product",
+      "kind": "barh",
+      "brief": "Horizontal bar chart titled \"Revenue by product\". Axis titles requested: x axis: Revenue (USD). Data (category: value): Enterprise analytics suite: 482000, Starter plan: 391500, Data connectors add-on: 210250, Premium support: 188000, Training & certification: 96400, Professional services: 88900, Marketplace apps: 41200, Hardware appliances: 12700.",
+      "entries": [
+        {
+          "id": "bcfa0bc6463e",
+          "png": "blind/bcfa0bc6463e.png",
+          "width": 430,
+          "height": 219
+        },
+        {
+          "id": "5e308c146003",
+          "png": "blind/5e308c146003.png",
+          "width": 720,
+          "height": 450
+        },
+        {
+          "id": "4581460e8790",
+          "png": "blind/4581460e8790.png",
+          "width": 1280,
+          "height": 960
+        }
+      ],
+      "pairs": [
+        [
+          "4581460e8790",
+          "5e308c146003"
+        ],
+        [
+          "5e308c146003",
+          "bcfa0bc6463e"
+        ],
+        [
+          "bcfa0bc6463e",
+          "4581460e8790"
+        ]
+      ]
+    },
+    {
+      "task": "line-dates",
+      "title": "Monthly active users",
+      "kind": "line",
+      "brief": "Line chart titled \"Monthly active users\". Axis titles requested: y axis: Users. 24 points, from 2024-01-01 to 2025-12-01, y from 11737 to 26988.",
+      "entries": [
+        {
+          "id": "2bfa77cc1694",
+          "png": "blind/2bfa77cc1694.png",
+          "width": 720,
+          "height": 450
+        },
+        {
+          "id": "8b8f9c02bfaa",
+          "png": "blind/8b8f9c02bfaa.png",
+          "width": 1280,
+          "height": 960
+        },
+        {
+          "id": "c2de677a5351",
+          "png": "blind/c2de677a5351.png",
+          "width": 365,
+          "height": 344
+        }
+      ],
+      "pairs": [
+        [
+          "c2de677a5351",
+          "2bfa77cc1694"
+        ],
+        [
+          "c2de677a5351",
+          "8b8f9c02bfaa"
+        ],
+        [
+          "8b8f9c02bfaa",
+          "2bfa77cc1694"
+        ]
+      ]
+    },
+    {
+      "task": "multi-line",
+      "title": "Revenue by region",
+      "kind": "multi_line",
+      "brief": "Line chart with several series titled \"Revenue by region\". Axis titles requested: y axis: Revenue (USD). 5 series (North, South, East, West, Central), 24 monthly points each from 2024-01-01 to 2025-12-01; values from 38930 to 108844.",
+      "entries": [
+        {
+          "id": "bd97ba281023",
+          "png": "blind/bd97ba281023.png",
+          "width": 1280,
+          "height": 960
+        },
+        {
+          "id": "6ba11863ee93",
+          "png": "blind/6ba11863ee93.png",
+          "width": 720,
+          "height": 450
+        },
+        {
+          "id": "0e94e8e39b76",
+          "png": "blind/0e94e8e39b76.png",
+          "width": 438,
+          "height": 349
+        }
+      ],
+      "pairs": [
+        [
+          "6ba11863ee93",
+          "0e94e8e39b76"
+        ],
+        [
+          "bd97ba281023",
+          "0e94e8e39b76"
+        ],
+        [
+          "bd97ba281023",
+          "6ba11863ee93"
+        ]
+      ]
+    },
+    {
+      "task": "line-gaps",
+      "title": "Sensor temperature (two outages)",
+      "kind": "line",
+      "brief": "Line chart titled \"Sensor temperature (two outages)\". Axis titles requested: y axis: °C. 48 points, from 2024-06-01T00:00:00+00:00 to 2024-06-02T23:00:00+00:00, y from 16.89 to 25.48. 6 values are missing (gaps in the record) and should not be drawn as if measured.",
+      "entries": [
+        {
+          "id": "2cfdfd4f2fee",
+          "png": "blind/2cfdfd4f2fee.png",
+          "width": 1280,
+          "height": 960
+        },
+        {
+          "id": "3571fdbb1373",
+          "png": "blind/3571fdbb1373.png",
+          "width": 346,
+          "height": 344
+        },
+        {
+          "id": "9bdb80c4c7be",
+          "png": "blind/9bdb80c4c7be.png",
+          "width": 720,
+          "height": 450
+        }
+      ],
+      "pairs": [
+        [
+          "9bdb80c4c7be",
+          "3571fdbb1373"
+        ],
+        [
+          "9bdb80c4c7be",
+          "2cfdfd4f2fee"
+        ],
+        [
+          "3571fdbb1373",
+          "2cfdfd4f2fee"
+        ]
+      ]
+    },
+    {
+      "task": "scatter",
+      "title": "Height and weight",
+      "kind": "scatter",
+      "brief": "Scatter plot titled \"Height and weight\". Axis titles requested: x axis: Height (cm); y axis: Weight (kg). 300 points, x from 150.0 to 194.9, y from 40.2 to 99.7.",
+      "entries": [
+        {
+          "id": "c664636ea54b",
+          "png": "blind/c664636ea54b.png",
+          "width": 720,
+          "height": 450
+        },
+        {
+          "id": "48c02d94a66a",
+          "png": "blind/48c02d94a66a.png",
+          "width": 1280,
+          "height": 960
+        },
+        {
+          "id": "58f4c3f2ed03",
+          "png": "blind/58f4c3f2ed03.png",
+          "width": 350,
+          "height": 364
+        }
+      ],
+      "pairs": [
+        [
+          "58f4c3f2ed03",
+          "48c02d94a66a"
+        ],
+        [
+          "58f4c3f2ed03",
+          "c664636ea54b"
+        ],
+        [
+          "48c02d94a66a",
+          "c664636ea54b"
+        ]
+      ]
+    },
+    {
+      "task": "scatter-dense",
+      "title": "20,000 transactions",
+      "kind": "scatter",
+      "brief": "Scatter plot titled \"20,000 transactions\". Axis titles requested: x axis: Basket size; y axis: Value (USD). 20000 points, x from 0.0 to 40.0, y from 0.38 to 1298.22.",
+      "entries": [
+        {
+          "id": "cff39f09ff6e",
+          "png": "blind/cff39f09ff6e.png",
+          "width": 1280,
+          "height": 960
+        },
+        {
+          "id": "7e67bc36a657",
+          "png": "blind/7e67bc36a657.png",
+          "width": 363,
+          "height": 364
+        },
+        {
+          "id": "5d34cd12bd30",
+          "png": "blind/5d34cd12bd30.png",
+          "width": 720,
+          "height": 450
+        }
+      ],
+      "pairs": [
+        [
+          "7e67bc36a657",
+          "5d34cd12bd30"
+        ],
+        [
+          "cff39f09ff6e",
+          "7e67bc36a657"
+        ],
+        [
+          "cff39f09ff6e",
+          "5d34cd12bd30"
+        ]
+      ]
+    },
+    {
+      "task": "histogram",
+      "title": "Response time",
+      "kind": "hist",
+      "brief": "Histogram titled \"Response time\". Axis titles requested: x axis: Milliseconds; y axis: Requests. 2000 values from 21.1 to 440.7, median 100.3; right-skewed.",
+      "entries": [
+        {
+          "id": "d53e78066ecb",
+          "png": "blind/d53e78066ecb.png",
+          "width": 720,
+          "height": 450
+        },
+        {
+          "id": "9a9f453cf97d",
+          "png": "blind/9a9f453cf97d.png",
+          "width": 1280,
+          "height": 960
+        },
+        {
+          "id": "7c6e543086c9",
+          "png": "blind/7c6e543086c9.png",
+          "width": 350,
+          "height": 364
+        }
+      ],
+      "pairs": [
+        [
+          "9a9f453cf97d",
+          "d53e78066ecb"
+        ],
+        [
+          "9a9f453cf97d",
+          "7c6e543086c9"
+        ],
+        [
+          "7c6e543086c9",
+          "d53e78066ecb"
+        ]
+      ]
+    },
+    {
+      "task": "stacked",
+      "title": "Tickets by priority per quarter",
+      "kind": "stacked_bar",
+      "brief": "Stacked bar chart titled \"Tickets by priority per quarter\". Axis titles requested: y axis: Tickets. Categories Q1, Q2, Q3, Q4. Series Low: Q1: 120, Q2: 135, Q3: 128, Q4: 150; Medium: Q1: 80, Q2: 92, Q3: 101, Q4: 96; High: Q1: 24, Q2: 31, Q3: 22, Q4: 40; Urgent: Q1: 6, Q2: 9, Q3: 4, Q4: 12.",
+      "entries": [
+        {
+          "id": "f76a8da85eb5",
+          "png": "blind/f76a8da85eb5.png",
+          "width": 212,
+          "height": 353
+        },
+        {
+          "id": "37f81583a3cb",
+          "png": "blind/37f81583a3cb.png",
+          "width": 720,
+          "height": 450
+        },
+        {
+          "id": "96b177358cdf",
+          "png": "blind/96b177358cdf.png",
+          "width": 1280,
+          "height": 960
+        }
+      ],
+      "pairs": [
+        [
+          "f76a8da85eb5",
+          "37f81583a3cb"
+        ],
+        [
+          "96b177358cdf",
+          "f76a8da85eb5"
+        ],
+        [
+          "96b177358cdf",
+          "37f81583a3cb"
+        ]
+      ]
+    },
+    {
+      "task": "grouped",
+      "title": "Signups by channel, 2023 vs 2024",
+      "kind": "grouped_bar",
+      "brief": "Grouped bar chart titled \"Signups by channel, 2023 vs 2024\". Axis titles requested: y axis: Signups. Categories Search, Social, Email, Referral, Direct. Series 2023: Search: 420, Social: 310, Email: 180, Referral: 95, Direct: 260; 2024: Search: 460, Social: 240, Email: 210, Referral: 150, Direct: 255.",
+      "entries": [
+        {
+          "id": "4471a9c92c80",
+          "png": "blind/4471a9c92c80.png",
+          "width": 720,
+          "height": 450
+        },
+        {
+          "id": "924950f80b53",
+          "png": "blind/924950f80b53.png",
+          "width": 366,
+          "height": 375
+        },
+        {
+          "id": "a58fa489565c",
+          "png": "blind/a58fa489565c.png",
+          "width": 1280,
+          "height": 960
+        }
+      ],
+      "pairs": [
+        [
+          "a58fa489565c",
+          "924950f80b53"
+        ],
+        [
+          "a58fa489565c",
+          "4471a9c92c80"
+        ],
+        [
+          "4471a9c92c80",
+          "924950f80b53"
+        ]
+      ]
+    },
+    {
+      "task": "pie",
+      "title": "Traffic share by device",
+      "kind": "pie",
+      "brief": "Pie chart titled \"Traffic share by device\". Shares (label: percent): Mobile: 58.2, Desktop: 36.1, Tablet: 5.7.",
+      "entries": [
+        {
+          "id": "9d1ce79841d0",
+          "png": "blind/9d1ce79841d0.png",
+          "width": 720,
+          "height": 450
+        },
+        {
+          "id": "9e8e06e33921",
+          "png": "blind/9e8e06e33921.png",
+          "width": 381,
+          "height": 327
+        },
+        {
+          "id": "2d3ced7649c5",
+          "png": "blind/2d3ced7649c5.png",
+          "width": 1280,
+          "height": 960
+        }
+      ],
+      "pairs": [
+        [
+          "2d3ced7649c5",
+          "9d1ce79841d0"
+        ],
+        [
+          "9e8e06e33921",
+          "2d3ced7649c5"
+        ],
+        [
+          "9d1ce79841d0",
+          "9e8e06e33921"
+        ]
+      ]
+    },
+    {
+      "task": "heatmap",
+      "title": "Orders by weekday and hour",
+      "kind": "heatmap",
+      "brief": "Heatmap titled \"Orders by weekday and hour\". Axis titles requested: x axis: Hour. 7 rows (Mon, Tue, Wed, Thu, Fri, Sat, Sun) by 13 columns (08:00 to 20:00); values from 27 to 92.",
+      "entries": [
+        {
+          "id": "740efc00b5fe",
+          "png": "blind/740efc00b5fe.png",
+          "width": 1280,
+          "height": 960
+        },
+        {
+          "id": "dab5594d5f64",
+          "png": "blind/dab5594d5f64.png",
+          "width": 346,
+          "height": 215
+        },
+        {
+          "id": "65ed4264cba5",
+          "png": "blind/65ed4264cba5.png",
+          "width": 720,
+          "height": 450
+        }
+      ],
+      "pairs": [
+        [
+          "65ed4264cba5",
+          "740efc00b5fe"
+        ],
+        [
+          "740efc00b5fe",
+          "dab5594d5f64"
+        ],
+        [
+          "dab5594d5f64",
+          "65ed4264cba5"
+        ]
+      ]
+    },
+    {
+      "task": "area",
+      "title": "Storage used",
+      "kind": "area",
+      "brief": "Area chart titled \"Storage used\". Axis titles requested: y axis: TB. 24 points, from 2024-01-01 to 2025-12-01, y from 2.28 to 9.35.",
+      "entries": [
+        {
+          "id": "ff39c9cb5fcb",
+          "png": "blind/ff39c9cb5fcb.png",
+          "width": 1280,
+          "height": 960
+        },
+        {
+          "id": "6e3be0756f87",
+          "png": "blind/6e3be0756f87.png",
+          "width": 344,
+          "height": 349
+        },
+        {
+          "id": "4f3c2e3c44c8",
+          "png": "blind/4f3c2e3c44c8.png",
+          "width": 720,
+          "height": 450
+        }
+      ],
+      "pairs": [
+        [
+          "ff39c9cb5fcb",
+          "6e3be0756f87"
+        ],
+        [
+          "6e3be0756f87",
+          "4f3c2e3c44c8"
+        ],
+        [
+          "ff39c9cb5fcb",
+          "4f3c2e3c44c8"
+        ]
+      ]
+    },
+    {
+      "task": "negative-bar",
+      "title": "Profit by store",
+      "kind": "bar",
+      "brief": "Bar chart titled \"Profit by store\". Axis titles requested: x axis: Store; y axis: Profit (USD). Data (category: value): Delhi: 42000, Mumbai: 38500, Pune: -12400, Jaipur: 8100, Kochi: -3900, Indore: 15600.",
+      "entries": [
+        {
+          "id": "5329c778e424",
+          "png": "blind/5329c778e424.png",
+          "width": 720,
+          "height": 450
+        },
+        {
+          "id": "2a1982b4f701",
+          "png": "blind/2a1982b4f701.png",
+          "width": 1280,
+          "height": 960
+        },
+        {
+          "id": "5539c1ba570a",
+          "png": "blind/5539c1ba570a.png",
+          "width": 189,
+          "height": 385
+        }
+      ],
+      "pairs": [
+        [
+          "2a1982b4f701",
+          "5539c1ba570a"
+        ],
+        [
+          "5329c778e424",
+          "5539c1ba570a"
+        ],
+        [
+          "2a1982b4f701",
+          "5329c778e424"
+        ]
+      ]
+    },
+    {
+      "task": "log-scatter",
+      "title": "Company size and revenue",
+      "kind": "scatter_log",
+      "brief": "Scatter plot with logarithmic axes titled \"Company size and revenue\". Axis titles requested: x axis: Employees; y axis: Revenue (USD). 120 points, x from 10 to 95333, y from 1394598 to 16753416664. Both variables span several orders of magnitude.",
+      "entries": [
+        {
+          "id": "f2200fc44e43",
+          "png": "blind/f2200fc44e43.png",
+          "width": 1280,
+          "height": 960
+        },
+        {
+          "id": "40b2412315bd",
+          "png": "blind/40b2412315bd.png",
+          "width": 412,
+          "height": 364
+        },
+        {
+          "id": "b6a9489b6395",
+          "png": "blind/b6a9489b6395.png",
+          "width": 720,
+          "height": 450
+        }
+      ],
+      "pairs": [
+        [
+          "f2200fc44e43",
+          "40b2412315bd"
+        ],
+        [
+          "b6a9489b6395",
+          "f2200fc44e43"
+        ],
+        [
+          "40b2412315bd",
+          "b6a9489b6395"
+        ]
+      ]
+    },
+    {
+      "task": "boxplot",
+      "title": "Delivery time by courier",
+      "kind": "boxplot",
+      "brief": "Box plot titled \"Delivery time by courier\". Axis titles requested: y axis: Hours. Distributions per group: Swift (n=80, median 30.5), Parcelo (n=80, median 24.7), ShipIt (n=80, median 40.7), Dakghar (n=80, median 35.5).",
+      "entries": [
+        {
+          "id": "c3cbcac25455",
+          "png": "blind/c3cbcac25455.png",
+          "width": 158,
+          "height": 372
+        },
+        {
+          "id": "69cd08b108a3",
+          "png": "blind/69cd08b108a3.png",
+          "width": 720,
+          "height": 450
+        },
+        {
+          "id": "8ad768ea59be",
+          "png": "blind/8ad768ea59be.png",
+          "width": 1280,
+          "height": 960
+        }
+      ],
+      "pairs": [
+        [
+          "8ad768ea59be",
+          "69cd08b108a3"
+        ],
+        [
+          "c3cbcac25455",
+          "69cd08b108a3"
+        ],
+        [
+          "c3cbcac25455",
+          "8ad768ea59be"
+        ]
+      ]
+    },
+    {
+      "task": "line-dense",
+      "title": "CPU load, one week at 10 s resolution",
+      "kind": "line",
+      "brief": "Line chart titled \"CPU load, one week at 10 s resolution\". Axis titles requested: y axis: Load (%). 60480 points, x from 0 to 604790, y from 15.0 to 101.0.",
+      "entries": [
+        {
+          "id": "90ae948bf754",
+          "png": "blind/90ae948bf754.png",
+          "width": 720,
+          "height": 450
+        },
+        {
+          "id": "9d2ce8d194d5",
+          "png": "blind/9d2ce8d194d5.png",
+          "width": 349,
+          "height": 349
+        },
+        {
+          "id": "df2cb3f01ed2",
+          "png": "blind/df2cb3f01ed2.png",
+          "width": 1280,
+          "height": 960
+        }
+      ],
+      "pairs": [
+        [
+          "90ae948bf754",
+          "df2cb3f01ed2"
+        ],
+        [
+          "90ae948bf754",
+          "9d2ce8d194d5"
+        ],
+        [
+          "9d2ce8d194d5",
+          "df2cb3f01ed2"
+        ]
+      ]
+    }
+  ]
+}

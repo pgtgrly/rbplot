@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Honest charts · rbplot</title>
+  <meta name="description" content="rbplot's chart linter, verification manifest, receipts, chart history and recommendations.">
+  <link rel="canonical" href="https://pranavgarg.in/rbplot/features/honest.html">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#0e2240">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Honest charts · rbplot">
+  <meta property="og:description" content="rbplot's chart linter, verification manifest, receipts, chart history and recommendations.">
+  <meta property="og:url" content="https://pranavgarg.in/rbplot/features/honest.html">
+  <meta property="og:image" content="https://pranavgarg.in/rbplot/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="alternate" type="text/plain" href="../llms.txt" title="llms.txt">
+  <link rel="preload" href="../assets/fonts/MPLUS1-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/site.css">
+  <script src="../assets/site.js"></script>
+  
+</head>
+<body data-line="purple">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="mast">
+    <div class="wrap">
+      <a class="brand" href="../index.html" aria-label="rbplot home"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 22.5h7.5l5.5-9h13" fill="none" stroke="#e23b35" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="13.5" r="5" fill="#fff" stroke="#0e2240" stroke-width="2.4"/></svg><span>rbplot</span><span class="ver">1.0.0</span></a>
+      <nav class="route" aria-label="Site"><a href="../guides/rails-dashboards.html">Guides</a><a href="../cookbook/index.html">Cookbook</a><a href="../styles/index.html">Styles</a><a href="../features/index.html" aria-current="page">Features</a><a href="../reference.html">Reference</a><a href="../playground.html">Playground</a></nav>
+      <div class="tools">
+        <button class="icon-btn" type="button" data-search="../" aria-label="Search the site (press /)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between light and dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17Z" fill="currentColor"/></svg></button>
+        <a class="icon-btn" href="https://github.com/pgtgrly/rbplot" aria-label="rbplot on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.35 1.09 2.92.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg></a>
+      </div>
+    </div>
+  </header>
+  <div class="band" aria-hidden="true"></div>
+  <dialog class="search-dialog" id="search" aria-label="Search"><input type="search" placeholder="Search recipes, guides, methods, styles" aria-label="Search"><ol></ol></dialog>
+  <main id="main">
+<div class="wrap doc"><aside class="rail" aria-label="Stations on this line"><h2>Features</h2><ol><li><a href="outputs.html">Outputs and interaction</a></li><li><a href="chart-forms.html">New chart forms</a></li><li><a href="honest.html" aria-current="page">Honest charts</a></li><li><a href="agents.html">Charts for agents</a></li><li><a href="arena.html">The Arena</a></li><li><a href="speed.html">Speed</a></li></ol><h2>More</h2><ol><li><a href="../styles/index.html">Design styles</a></li><li><a href="../cookbook/index.html">Cookbook</a></li><li><a href="../guides/rails-dashboards.html">Guides</a></li><li><a href="../playground.html">Playground</a></li></ol></aside><article class="prose"><h1>Honest charts</h1>
+<p class="lede">A chart can be well drawn and still mislead. rbplot reads what it drew and says so: a linter across nine layers, a verification manifest that separates checked facts from judgement calls, a receipt on the chart itself, and version history you can undo.</p>
+<h2>The linter</h2>
+<p><code>Rbplot::Critic.analyze</code> takes an rbplot figure, a Chart Spec, or a Vega-Lite spec from another tool, and checks perceptual, accessibility, layout, data-integrity, time-axis, statistical, units and privacy problems. It returns suggested fixes and a repaired copy.</p>
+<div class="two"><figure><div class="chart"><svg xmlns="http://www.w3.org/2000/svg" id="rp68bdbbb2" viewBox="0 0 600 360" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
+  <title>Average delivery time (contact: ops@example.com)</title>
+  <desc>Average delivery time (contact: ops@example.com). Average delivery time (contact: ops@example.com) leads with Lima (33.8) vs lowest Nairobi (31.2).</desc>
+  <style>#rp68bdbbb2{--rbp-bg:#faf9f6;--rbp-title:#18181b;--rbp-ink:#27272a;--rbp-muted:#52525b;--rbp-spine:#a1a1aa;--rbp-zero:#71717a;--rbp-grid:#e4e2dc;--rbp-mgrid:#eeece6;--rbp-legborder:#d4d4d8;--rbp-c0:#0f766e;--rbp-c1:#c2410c;--rbp-c2:#1d4ed8;--rbp-c3:#b45309;--rbp-c4:#7e22ce;--rbp-c5:#15803d;--rbp-c6:#be123c;--rbp-c7:#475569;}@media(prefers-color-scheme:dark){#rp68bdbbb2{--rbp-bg:#111318;--rbp-title:#f9fafb;--rbp-ink:#e5e7eb;--rbp-muted:#9ca3af;--rbp-spine:#3f4451;--rbp-zero:#6b7280;--rbp-grid:#262b36;--rbp-mgrid:#1f242e;--rbp-legborder:#374151;--rbp-c0:#2dd4bf;--rbp-c1:#fb923c;--rbp-c2:#60a5fa;--rbp-c3:#fbbf24;--rbp-c4:#c084fc;--rbp-c5:#4ade80;--rbp-c6:#fb7185;--rbp-c7:#94a3b8;}}.dark #rp68bdbbb2,[data-theme="dark"] #rp68bdbbb2{--rbp-bg:#111318;--rbp-title:#f9fafb;--rbp-ink:#e5e7eb;--rbp-muted:#9ca3af;--rbp-spine:#3f4451;--rbp-zero:#6b7280;--rbp-grid:#262b36;--rbp-mgrid:#1f242e;--rbp-legborder:#374151;--rbp-c0:#2dd4bf;--rbp-c1:#fb923c;--rbp-c2:#60a5fa;--rbp-c3:#fbbf24;--rbp-c4:#c084fc;--rbp-c5:#4ade80;--rbp-c6:#fb7185;--rbp-c7:#94a3b8;}.light #rp68bdbbb2,[data-theme="light"] #rp68bdbbb2{--rbp-bg:#faf9f6;--rbp-title:#18181b;--rbp-ink:#27272a;--rbp-muted:#52525b;--rbp-spine:#a1a1aa;--rbp-zero:#71717a;--rbp-grid:#e4e2dc;--rbp-mgrid:#eeece6;--rbp-legborder:#d4d4d8;--rbp-c0:#0f766e;--rbp-c1:#c2410c;--rbp-c2:#1d4ed8;--rbp-c3:#b45309;--rbp-c4:#7e22ce;--rbp-c5:#15803d;--rbp-c6:#be123c;--rbp-c7:#475569;}</style>
+  <defs>
+    <clipPath id="rp68bdbbb2-clip-1"><rect x="56" y="41.5" width="512" height="278.5" /></clipPath>
+  </defs>
+  <rect x="0" y="0" width="600" height="360" fill="var(--rbp-bg, #faf9f6)" />
+  <text x="22" y="31.18" fill="var(--rbp-title, #18181b)" font-size="15.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="700" letter-spacing="-0.02em">Average delivery time (contact: ops@example.com)</text>
+  <g class="rp-axes-bg" data-area="0">
+  <rect x="56" y="41.5" width="512" height="278.5" fill="var(--rbp-bg, #faf9f6)" />
+  </g>
+  <g class="rp-grid" data-area="0">
+  <line x1="56" y1="320" x2="568" y2="320" stroke="var(--rbp-grid, #e4e2dc)" stroke-width="0.75" />
+  <line x1="56" y1="264.3" x2="568" y2="264.3" stroke="var(--rbp-grid, #e4e2dc)" stroke-width="0.75" />
+  <line x1="56" y1="208.6" x2="568" y2="208.6" stroke="var(--rbp-grid, #e4e2dc)" stroke-width="0.75" />
+  <line x1="56" y1="152.9" x2="568" y2="152.9" stroke="var(--rbp-grid, #e4e2dc)" stroke-width="0.75" />
+  <line x1="56" y1="97.2" x2="568" y2="97.2" stroke="var(--rbp-grid, #e4e2dc)" stroke-width="0.75" />
+  <line x1="56" y1="41.5" x2="568" y2="41.5" stroke="var(--rbp-grid, #e4e2dc)" stroke-width="0.75" />
+  </g>
+  <g clip-path="url(#rp68bdbbb2-clip-1)">
+  <g class="rp-series" data-series-id="s-0-s0" data-area="0" data-series-color="#0f766e">
+  <rect x="79.27" y="253.16" width="86.01" height="1737.84" fill="var(--rbp-c0, #0f766e)" rx="2" fill-opacity="0.92"><title>31.2</title></rect>
+  <rect x="205.75" y="108.34" width="86.01" height="1882.66" fill="var(--rbp-c0, #0f766e)" rx="2" fill-opacity="0.92"><title>33.8</title></rect>
+  <rect x="332.24" y="180.75" width="86.01" height="1810.25" fill="var(--rbp-c0, #0f766e)" rx="2" fill-opacity="0.92"><title>32.5</title></rect>
+  </g>
+  </g>
+  <line x1="56" y1="320" x2="568" y2="320" stroke="var(--rbp-spine, #a1a1aa)" stroke-width="0.9" />
+  <g class="rp-xaxis" data-area="0">
+  <line x1="122.28" y1="320" x2="122.28" y2="324" stroke="var(--rbp-spine, #a1a1aa)" stroke-width="0.9" />
+  <text x="122.28" y="336.5" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">Nairobi</text>
+  <line x1="248.76" y1="320" x2="248.76" y2="324" stroke="var(--rbp-spine, #a1a1aa)" stroke-width="0.9" />
+  <text x="248.76" y="336.5" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">Lima</text>
+  <line x1="375.24" y1="320" x2="375.24" y2="324" stroke="var(--rbp-spine, #a1a1aa)" stroke-width="0.9" />
+  <text x="375.24" y="336.5" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">Hanoi</text>
+  <line x1="501.72" y1="320" x2="501.72" y2="324" stroke="var(--rbp-spine, #a1a1aa)" stroke-width="0.9" />
+  <text x="501.72" y="336.5" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">Oslo</text>
+  </g>
+  <g class="rp-yaxis" data-area="0">
+  <text x="48" y="320" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">30</text>
+  <text x="48" y="264.3" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">31</text>
+  <text x="48" y="208.6" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">32</text>
+  <text x="48" y="152.9" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">33</text>
+  <text x="48" y="97.2" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">34</text>
+  <text x="48" y="41.5" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">35</text>
+  </g>
+</svg></div><div class="code"><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code class="lang-ruby">fig, ax = <span class="t-const">Rbplot</span>.subplots(<span class="t-key">figsize:</span> [<span class="t-num">6</span>, <span class="t-num">3.6</span>])
+ax.title = <span class="t-str">&quot;Average delivery time (contact: ops@example.com)&quot;</span>
+ax.bar(%w[<span class="t-const">Nairobi</span> <span class="t-const">Lima</span> <span class="t-const">Hanoi</span> <span class="t-const">Oslo</span>], [<span class="t-num">31.2</span>, <span class="t-num">33.8</span>, <span class="t-num">32.5</span>, <span class="t-kw">nil</span>])
+ax.set_ylim(<span class="t-num">30</span>, <span class="t-num">35</span>)
+fig</code></pre></div></figure>
+<div><ul class="critique"><li><span class="sev error">perceptual</span><span>Axes #1 bar chart truncates the zero baseline (30.0..35.0), distorting visual magnitude.</span></li><li><span class="sev info">editorial</span><span>Axes #1 has neither xlabel nor ylabel.</span></li><li><span class="sev warning">data integrity</span><span>Axes #1 series #1 has 1 missing or non-numeric value (25.0%) that are not drawn, and the chart doesn't say so.</span></li><li><span class="sev info">statistical</span><span>Axes #1 shows average values without error bars or intervals.</span></li><li><span class="sev warning">privacy</span><span>The chart prints 1 email in its text (e.g. o***@example.com).</span></li></ul><div class="code"><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code class="lang-ruby">report = <span class="t-const">Rbplot</span>:<span class="t-sym">:Critic</span>.analyze(fig)   <span class="t-com"># or fig.lint</span>
+report.diagnostics
+report.suggested_fixes
+report.corrected_spec      <span class="t-com"># or corrected_vega_lite</span></code></pre></div></div></div>
+<h2>Repaired, with a receipt</h2>
+<p>The corrected copy restores the zero baseline, masks the email address, and its footer says how many values are drawn and missing, which data it shows, and how many checks passed.</p>
+<figure class="chart"><svg xmlns="http://www.w3.org/2000/svg" id="rp962bedfb" viewBox="0 0 600 360" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
+  <title>Average delivery time (contact: o***@example.com)</title>
+  <desc>Average delivery time (contact: o***@example.com). Average delivery time (contact: o***@example.com) leads with Lima (33.8) vs lowest Nairobi (31.2).</desc>
+  <style>#rp962bedfb{--rbp-bg:#faf9f6;--rbp-title:#18181b;--rbp-ink:#27272a;--rbp-muted:#52525b;--rbp-spine:#a1a1aa;--rbp-zero:#71717a;--rbp-grid:#e4e2dc;--rbp-mgrid:#eeece6;--rbp-legborder:#d4d4d8;--rbp-c0:#0f766e;--rbp-c1:#c2410c;--rbp-c2:#1d4ed8;--rbp-c3:#b45309;--rbp-c4:#7e22ce;--rbp-c5:#15803d;--rbp-c6:#be123c;--rbp-c7:#475569;}@media(prefers-color-scheme:dark){#rp962bedfb{--rbp-bg:#111318;--rbp-title:#f9fafb;--rbp-ink:#e5e7eb;--rbp-muted:#9ca3af;--rbp-spine:#3f4451;--rbp-zero:#6b7280;--rbp-grid:#262b36;--rbp-mgrid:#1f242e;--rbp-legborder:#374151;--rbp-c0:#2dd4bf;--rbp-c1:#fb923c;--rbp-c2:#60a5fa;--rbp-c3:#fbbf24;--rbp-c4:#c084fc;--rbp-c5:#4ade80;--rbp-c6:#fb7185;--rbp-c7:#94a3b8;}}.dark #rp962bedfb,[data-theme="dark"] #rp962bedfb{--rbp-bg:#111318;--rbp-title:#f9fafb;--rbp-ink:#e5e7eb;--rbp-muted:#9ca3af;--rbp-spine:#3f4451;--rbp-zero:#6b7280;--rbp-grid:#262b36;--rbp-mgrid:#1f242e;--rbp-legborder:#374151;--rbp-c0:#2dd4bf;--rbp-c1:#fb923c;--rbp-c2:#60a5fa;--rbp-c3:#fbbf24;--rbp-c4:#c084fc;--rbp-c5:#4ade80;--rbp-c6:#fb7185;--rbp-c7:#94a3b8;}.light #rp962bedfb,[data-theme="light"] #rp962bedfb{--rbp-bg:#faf9f6;--rbp-title:#18181b;--rbp-ink:#27272a;--rbp-muted:#52525b;--rbp-spine:#a1a1aa;--rbp-zero:#71717a;--rbp-grid:#e4e2dc;--rbp-mgrid:#eeece6;--rbp-legborder:#d4d4d8;--rbp-c0:#0f766e;--rbp-c1:#c2410c;--rbp-c2:#1d4ed8;--rbp-c3:#b45309;--rbp-c4:#7e22ce;--rbp-c5:#15803d;--rbp-c6:#be123c;--rbp-c7:#475569;}</style>
+  <defs>
+    <clipPath id="rp962bedfb-clip-1"><rect x="56" y="41.5" width="512" height="262.5" /></clipPath>
+  </defs>
+  <rect x="0" y="0" width="600" height="360" fill="var(--rbp-bg, #faf9f6)" />
+  <text x="22" y="31.18" fill="var(--rbp-title, #18181b)" font-size="15.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="700" letter-spacing="-0.02em">Average delivery time (contact: o***@example.com)</text>
+  <g class="rp-axes-bg" data-area="0">
+  <rect x="56" y="41.5" width="512" height="262.5" fill="var(--rbp-bg, #faf9f6)" />
+  </g>
+  <g class="rp-grid" data-area="0">
+  <line x1="56" y1="304" x2="568" y2="304" stroke="var(--rbp-grid, #e4e2dc)" stroke-width="0.75" />
+  <line x1="56" y1="266.5" x2="568" y2="266.5" stroke="var(--rbp-grid, #e4e2dc)" stroke-width="0.75" />
+  <line x1="56" y1="229" x2="568" y2="229" stroke="var(--rbp-grid, #e4e2dc)" stroke-width="0.75" />
+  <line x1="56" y1="191.5" x2="568" y2="191.5" stroke="var(--rbp-grid, #e4e2dc)" stroke-width="0.75" />
+  <line x1="56" y1="154" x2="568" y2="154" stroke="var(--rbp-grid, #e4e2dc)" stroke-width="0.75" />
+  <line x1="56" y1="116.5" x2="568" y2="116.5" stroke="var(--rbp-grid, #e4e2dc)" stroke-width="0.75" />
+  <line x1="56" y1="79" x2="568" y2="79" stroke="var(--rbp-grid, #e4e2dc)" stroke-width="0.75" />
+  <line x1="56" y1="41.5" x2="568" y2="41.5" stroke="var(--rbp-grid, #e4e2dc)" stroke-width="0.75" />
+  </g>
+  <g clip-path="url(#rp962bedfb-clip-1)">
+  <g class="rp-series" data-series-id="s-0-s0" data-area="0" data-series-color="#0f766e">
+  <rect x="79.27" y="70" width="86.01" height="234" fill="var(--rbp-c0, #0f766e)" rx="2" fill-opacity="0.92"><title>31.2</title></rect>
+  <rect x="205.75" y="50.5" width="86.01" height="253.5" fill="var(--rbp-c0, #0f766e)" rx="2" fill-opacity="0.92"><title>33.8</title></rect>
+  <rect x="332.24" y="60.25" width="86.01" height="243.75" fill="var(--rbp-c0, #0f766e)" rx="2" fill-opacity="0.92"><title>32.5</title></rect>
+  </g>
+  </g>
+  <line x1="56" y1="304" x2="568" y2="304" stroke="var(--rbp-spine, #a1a1aa)" stroke-width="0.9" />
+  <g class="rp-xaxis" data-area="0">
+  <line x1="122.28" y1="304" x2="122.28" y2="308" stroke="var(--rbp-spine, #a1a1aa)" stroke-width="0.9" />
+  <text x="122.28" y="320.5" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">Nairobi</text>
+  <line x1="248.76" y1="304" x2="248.76" y2="308" stroke="var(--rbp-spine, #a1a1aa)" stroke-width="0.9" />
+  <text x="248.76" y="320.5" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">Lima</text>
+  <line x1="375.24" y1="304" x2="375.24" y2="308" stroke="var(--rbp-spine, #a1a1aa)" stroke-width="0.9" />
+  <text x="375.24" y="320.5" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">Hanoi</text>
+  <line x1="501.72" y1="304" x2="501.72" y2="308" stroke="var(--rbp-spine, #a1a1aa)" stroke-width="0.9" />
+  <text x="501.72" y="320.5" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">Oslo</text>
+  </g>
+  <g class="rp-yaxis" data-area="0">
+  <text x="48" y="304" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">0</text>
+  <text x="48" y="266.5" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">5</text>
+  <text x="48" y="229" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">10</text>
+  <text x="48" y="191.5" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">15</text>
+  <text x="48" y="154" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">20</text>
+  <text x="48" y="116.5" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">25</text>
+  <text x="48" y="79" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">30</text>
+  <text x="48" y="41.5" fill="var(--rbp-muted, #52525b)" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">35</text>
+  </g>
+  <text x="22" y="352" fill="var(--rbp-muted, #52525b)" font-size="9.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start">Source: Logistics data, illustrative · 3 of 4 values drawn · 1 missing · data caa186352c · 2/3 checks passed, 1 with warnings</text>
+</svg></figure>
+<h2>Verification manifest</h2>
+<p><code>fig.verify</code> checks properties exhaustively at render time: every value is drawn or accounted for, scales keep order, bar lengths are proportional from zero, stacks add up, downsampling keeps the extremes, nothing leaves the canvas. Judgements such as readability are labelled heuristic. Nothing here claims to be a proof. <code>fig.to_svg(manifest: true)</code> embeds it.</p>
+<div class="code"><button type="button" class="copy" aria-label="Copy code">Copy</button><pre aria-label="fig.verify.to_h[:properties]"><code class="lang-json">{
+  <span class="t-str">&quot;data_accounting&quot;</span>: {
+    <span class="t-str">&quot;status&quot;</span>: <span class="t-str">&quot;warning&quot;</span>,
+    <span class="t-str">&quot;method&quot;</span>: <span class="t-str">&quot;exhaustive&quot;</span>
+  },
+  <span class="t-str">&quot;scale_monotonicity&quot;</span>: {
+    <span class="t-str">&quot;status&quot;</span>: <span class="t-str">&quot;not_applicable&quot;</span>,
+    <span class="t-str">&quot;method&quot;</span>: <span class="t-str">&quot;exhaustive&quot;</span>
+  },
+  <span class="t-str">&quot;bar_lengths_proportional&quot;</span>: {
+    <span class="t-str">&quot;status&quot;</span>: <span class="t-str">&quot;passed&quot;</span>,
+    <span class="t-str">&quot;method&quot;</span>: <span class="t-str">&quot;exhaustive&quot;</span>
+  },
+  <span class="t-str">&quot;stack_totals_preserved&quot;</span>: {
+    <span class="t-str">&quot;status&quot;</span>: <span class="t-str">&quot;not_applicable&quot;</span>,
+    <span class="t-str">&quot;method&quot;</span>: <span class="t-str">&quot;exhaustive&quot;</span>
+  },
+  <span class="t-str">&quot;downsampling_keeps_extrema&quot;</span>: {
+    <span class="t-str">&quot;status&quot;</span>: <span class="t-str">&quot;not_applicable&quot;</span>,
+    <span class="t-str">&quot;method&quot;</span>: <span class="t-str">&quot;exhaustive&quot;</span>
+  },
+  <span class="t-str">&quot;geometry_within_canvas&quot;</span>: {
+    <span class="t-str">&quot;status&quot;</span>: <span class="t-str">&quot;passed&quot;</span>,
+    <span class="t-str">&quot;method&quot;</span>: <span class="t-str">&quot;exhaustive&quot;</span>
+  },
+  <span class="t-str">&quot;readability&quot;</span>: {
+    <span class="t-str">&quot;status&quot;</span>: <span class="t-str">&quot;passed&quot;</span>,
+    <span class="t-str">&quot;method&quot;</span>: <span class="t-str">&quot;heuristic&quot;</span>
+  }
+}</code></pre></div>
+<h2>History</h2>
+<p>Charts are versioned like code. Revisions are Chart Specs, stored as JSON Patches, so a <code>.rbplot</code> file diffs cleanly in git.</p>
+<div class="code"><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code class="lang-ruby">fig.commit(<span class="t-str">&quot;First draft&quot;</span>)
+fig.gca.title = <span class="t-str">&quot;Average delivery time, days&quot;</span>
+fig.commit(<span class="t-str">&quot;Clearer title&quot;</span>)
+fig.log          <span class="t-com"># revisions with what changed</span>
+fig.undo         <span class="t-com"># back to the first draft</span>
+fig.save(<span class="t-str">&quot;delivery.rbplot&quot;</span>)                     <span class="t-com"># spec, history, fingerprint, checks</span>
+fig.save(<span class="t-str">&quot;shareable.rbplot&quot;</span>, <span class="t-key">embed_data:</span> <span class="t-kw">false</span>) <span class="t-com"># the same without the numbers</span></code></pre></div>
+<h2>Recommendations, with reasons</h2>
+<p><code>Rbplot.recommend(rows, intent: :compare_growth, ...)</code> profiles the data and ranks charts without a model call, explaining each pick and each rejection. <code>Rbplot.explore</code> draws the top candidates side by side.</p>
+<ol class="plain"><li><strong>1. Multi-series line</strong> (100): Fits the compare growth intent; One line per country (4) over 8 periods; Direct labels can replace the legend</li><li><strong>2. Small multiples</strong> (86): Fits the compare growth intent; One small panel per country with a shared y axis; Works for 4 groups without overlap</li><li><strong>3. Highlighted line</strong> (72): Fits the compare growth intent; The leading country in colour, the other 3 in grey for context; Avoids a tangle of 4 coloured lines</li></ol><p class="muted">Not recommended:</p><ul class="plain"><li>Dumbbell chart: year has 8 values; a dumbbell compares exactly two</li></ul>
+</article></div>
+  </main>
+  <footer>
+  <div class="wrap">
+    <div>
+      <a class="brand" href="../index.html"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 22.5h7.5l5.5-9h13" fill="none" stroke="#e23b35" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="13.5" r="5" fill="#fff" stroke="#0e2240" stroke-width="2.4"/></svg><span>rbplot</span></a>
+      <p style="max-width:36ch;margin-top:14px">Charts for Ruby, drawn by Ruby. MIT licensed. Built by <a href="https://pranavgarg.in/" style="display:inline">Pranav Garg</a>. Set in M PLUS 1 (SIL Open Font License).</p>
+    </div>
+    <div><h3>Guides</h3><a href="../guides/rails-dashboards.html">Rails dashboards</a><a href="../guides/rails-emails.html">Charts in emails</a><a href="../guides/pdf-reports.html">PDF reports</a><a href="../guides/maps-and-networks.html">Maps and networks</a><a href="../guides/admin-panels.html">Admin panels</a><a href="../guides/big-data.html">Big data</a></div>
+    <div><h3>Explore</h3><a href="../styles/index.html">Design styles</a><a href="../features/outputs.html">Outputs</a><a href="../features/chart-forms.html">New chart forms</a><a href="../features/honest.html">Honest charts</a><a href="../features/agents.html">For agents</a><a href="../features/arena.html">Arena</a></div>
+    <div><h3>Reference</h3><a href="../reference.html">API reference</a><a href="../cookbook/index.html">Cookbook</a><a href="../schemas/spec.v1.json">Chart Spec schema</a><a href="../llms.txt">llms.txt</a><a href="../playground.html">Playground</a></div>
+    <div><h3>Project</h3><a href="https://github.com/pgtgrly/rbplot">GitHub</a><a href="https://github.com/pgtgrly/rbplot/blob/main/CHANGELOG.md">Changelog</a><a href="https://github.com/pgtgrly/rbplot/blob/main/ROADMAP.md">Roadmap</a><a href="https://github.com/pgtgrly/rbplot/blob/main/SECURITY.md">Security</a></div>
+  </div>
+</footer>
+
+</body>
+</html>

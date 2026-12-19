@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Arena · rbplot</title>
+  <meta name="description" content="rbplot, matplotlib and Vega-Lite drawing the same charts with their defaults, scored on checkable properties.">
+  <link rel="canonical" href="https://pranavgarg.in/rbplot/features/arena.html">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#0e2240">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="The Arena · rbplot">
+  <meta property="og:description" content="rbplot, matplotlib and Vega-Lite drawing the same charts with their defaults, scored on checkable properties.">
+  <meta property="og:url" content="https://pranavgarg.in/rbplot/features/arena.html">
+  <meta property="og:image" content="https://pranavgarg.in/rbplot/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="alternate" type="text/plain" href="../llms.txt" title="llms.txt">
+  <link rel="preload" href="../assets/fonts/MPLUS1-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/site.css">
+  <script src="../assets/site.js"></script>
+  
+</head>
+<body data-line="purple">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="mast">
+    <div class="wrap">
+      <a class="brand" href="../index.html" aria-label="rbplot home"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 22.5h7.5l5.5-9h13" fill="none" stroke="#e23b35" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="13.5" r="5" fill="#fff" stroke="#0e2240" stroke-width="2.4"/></svg><span>rbplot</span><span class="ver">1.0.0</span></a>
+      <nav class="route" aria-label="Site"><a href="../guides/rails-dashboards.html">Guides</a><a href="../cookbook/index.html">Cookbook</a><a href="../styles/index.html">Styles</a><a href="../features/index.html" aria-current="page">Features</a><a href="../reference.html">Reference</a><a href="../playground.html">Playground</a></nav>
+      <div class="tools">
+        <button class="icon-btn" type="button" data-search="../" aria-label="Search the site (press /)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between light and dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17Z" fill="currentColor"/></svg></button>
+        <a class="icon-btn" href="https://github.com/pgtgrly/rbplot" aria-label="rbplot on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.35 1.09 2.92.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg></a>
+      </div>
+    </div>
+  </header>
+  <div class="band" aria-hidden="true"></div>
+  <dialog class="search-dialog" id="search" aria-label="Search"><input type="search" placeholder="Search recipes, guides, methods, styles" aria-label="Search"><ol></ol></dialog>
+  <main id="main">
+<div class="wrap doc"><aside class="rail" aria-label="Stations on this line"><h2>Features</h2><ol><li><a href="outputs.html">Outputs and interaction</a></li><li><a href="chart-forms.html">New chart forms</a></li><li><a href="honest.html">Honest charts</a></li><li><a href="agents.html">Charts for agents</a></li><li><a href="arena.html" aria-current="page">The Arena</a></li><li><a href="speed.html">Speed</a></li></ol><h2>More</h2><ol><li><a href="../styles/index.html">Design styles</a></li><li><a href="../cookbook/index.html">Cookbook</a></li><li><a href="../guides/rails-dashboards.html">Guides</a></li><li><a href="../playground.html">Playground</a></li></ol></aside><article class="prose"><h1>The Arena</h1><p class="lede">The same charts drawn by rbplot, matplotlib and Vega-Lite with each library's defaults, scored on things anyone can check in the files. Adapters are small scripts, so other libraries can join.</p><div class="table"><table><thead><tr><th>Library</th><th>ms</th><th>KB</th><th>Deterministic</th><th>Title as text</th><th>Accessible name</th><th>Description</th><th>Dark mode</th><th>Responsive</th></tr></thead><tbody><tr><td>matplotlib 3.11.2</td><td class="num">56.6</td><td class="num">27.1</td><td class="num">0/18</td><td class="num">0/18</td><td class="num">0/18</td><td class="num">0/18</td><td class="num">0/18</td><td class="num">0/18</td></tr><tr><td>rbplot 1.0.0</td><td class="num">2.3</td><td class="num">8.2</td><td class="num">18/18</td><td class="num">18/18</td><td class="num">18/18</td><td class="num">18/18</td><td class="num">0/18</td><td class="num">18/18</td></tr><tr><td>vega_lite 1.9.0</td><td class="num">35.6</td><td class="num">10.7</td><td class="num">17/18</td><td class="num">18/18</td><td class="num">0/18</td><td class="num">0/18</td><td class="num">0/18</td><td class="num">0/18</td></tr></tbody></table></div><p class="muted">Median of three in-process renders to SVG on one machine (x86_64-linux), excluding start-up. rbplot fails the dark-mode check by default: only <code>theme: :adaptive</code> follows the reader's setting.</p><h2>Vote blind</h2>
+<p>Two charts of the same task, unlabelled. Pick the one you would rather publish; the libraries are revealed after you vote. Votes stay in your browser. Copy them into a GitHub issue to share them.</p>
+<div class="vote" id="vote" aria-live="polite">
+  <p class="vote-brief" id="vote-brief">Loading…</p>
+  <div class="vote-pair"><button type="button" class="vote-pick" data-side="0"><img alt="Chart A" id="vote-a"><span>A</span></button><button type="button" class="vote-pick" data-side="1"><img alt="Chart B" id="vote-b"><span>B</span></button></div>
+  <p class="vote-result" id="vote-result"></p>
+  <p><button type="button" class="btn" id="vote-next">Next pair</button> <button type="button" class="btn" id="vote-copy">Copy my votes</button> <span class="muted" id="vote-count"></span></p>
+</div>
+<script>
+(function(){
+  var data, reveal, pairs = [], at = 0, votes = [];
+  try { votes = JSON.parse(localStorage.getItem("rbplot-arena-votes") || "[]"); } catch (e) {}
+  var $ = function(id){ return document.getElementById(id); };
+  function save(){ try { localStorage.setItem("rbplot-arena-votes", JSON.stringify(votes)); } catch (e) {} $("vote-count").textContent = votes.length + " votes"; }
+  function show(){
+    var p = pairs[at % pairs.length], t = p.task, byId = {};
+    t.entries.forEach(function(e){ byId[e.id] = e; });
+    $("vote-brief").textContent = t.title + ". " + t.brief;
+    $("vote-a").src = "../arena/" + byId[p.ids[0]].png; $("vote-b").src = "../arena/" + byId[p.ids[1]].png;
+    $("vote-result").textContent = "";
+    document.querySelectorAll(".vote-pick").forEach(function(b){ b.disabled = false; b.removeAttribute("aria-pressed"); });
+  }
+  function name(id){ var r = (reveal.ids || reveal)[id]; return r ? (r.library + " " + (r.version || "")) : id; }
+  fetch("../arena/pairs.json").then(function(r){ return r.json(); }).then(function(d){
+    data = d;
+    d.tasks.forEach(function(t){ t.pairs.forEach(function(ids){ pairs.push({ task: t, ids: ids }); }); });
+    for (var i = pairs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var x = pairs[i]; pairs[i] = pairs[j]; pairs[j] = x; }
+    save(); show();
+  });
+  document.querySelectorAll(".vote-pick").forEach(function(b){
+    b.addEventListener("click", function(){
+      var p = pairs[at % pairs.length], side = +b.dataset.side;
+      document.querySelectorAll(".vote-pick").forEach(function(o){ o.disabled = true; });
+      b.setAttribute("aria-pressed", "true");
+      (reveal ? Promise.resolve(reveal) : fetch("../arena/pairs-reveal.json").then(function(r){ return r.json(); })).then(function(rv){
+        reveal = rv;
+        votes.push({ task: p.task.task, winner: name(p.ids[side]).trim(), loser: name(p.ids[1 - side]).trim() });
+        save();
+        $("vote-result").textContent = "A: " + name(p.ids[0]) + " · B: " + name(p.ids[1]);
+      });
+    });
+  });
+  $("vote-next").addEventListener("click", function(){ at++; show(); });
+  $("vote-copy").addEventListener("click", function(){ navigator.clipboard.writeText(JSON.stringify(votes, null, 1)); $("vote-copy").textContent = "Copied"; });
+})();
+</script>
+<p><a class="go" href="https://github.com/pgtgrly/rbplot/tree/main/benchmarks/arena">Run it yourself <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></p></article></div>
+  </main>
+  <footer>
+  <div class="wrap">
+    <div>
+      <a class="brand" href="../index.html"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 22.5h7.5l5.5-9h13" fill="none" stroke="#e23b35" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="13.5" r="5" fill="#fff" stroke="#0e2240" stroke-width="2.4"/></svg><span>rbplot</span></a>
+      <p style="max-width:36ch;margin-top:14px">Charts for Ruby, drawn by Ruby. MIT licensed. Built by <a href="https://pranavgarg.in/" style="display:inline">Pranav Garg</a>. Set in M PLUS 1 (SIL Open Font License).</p>
+    </div>
+    <div><h3>Guides</h3><a href="../guides/rails-dashboards.html">Rails dashboards</a><a href="../guides/rails-emails.html">Charts in emails</a><a href="../guides/pdf-reports.html">PDF reports</a><a href="../guides/maps-and-networks.html">Maps and networks</a><a href="../guides/admin-panels.html">Admin panels</a><a href="../guides/big-data.html">Big data</a></div>
+    <div><h3>Explore</h3><a href="../styles/index.html">Design styles</a><a href="../features/outputs.html">Outputs</a><a href="../features/chart-forms.html">New chart forms</a><a href="../features/honest.html">Honest charts</a><a href="../features/agents.html">For agents</a><a href="../features/arena.html">Arena</a></div>
+    <div><h3>Reference</h3><a href="../reference.html">API reference</a><a href="../cookbook/index.html">Cookbook</a><a href="../schemas/spec.v1.json">Chart Spec schema</a><a href="../llms.txt">llms.txt</a><a href="../playground.html">Playground</a></div>
+    <div><h3>Project</h3><a href="https://github.com/pgtgrly/rbplot">GitHub</a><a href="https://github.com/pgtgrly/rbplot/blob/main/CHANGELOG.md">Changelog</a><a href="https://github.com/pgtgrly/rbplot/blob/main/ROADMAP.md">Roadmap</a><a href="https://github.com/pgtgrly/rbplot/blob/main/SECURITY.md">Security</a></div>
+  </div>
+</footer>
+
+</body>
+</html>

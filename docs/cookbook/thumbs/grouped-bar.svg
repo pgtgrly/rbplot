@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="rp4e70478d" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
+<svg xmlns="http://www.w3.org/2000/svg" id="rp6a00d70b" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
   <title>Orders (thousands)</title>
   <desc>Orders (thousands). Contains 1 panel(s) and 1 plotted series.</desc>
   <defs>
-    <clipPath id="rp4e70478d-clip-1"><rect x="56" y="65.5" width="512" height="244.5" /></clipPath>
+    <clipPath id="rp6a00d70b-clip-1"><rect x="56" y="65.5" width="512" height="244.5" /></clipPath>
   </defs>
   <rect x="0" y="0" width="600" height="350" fill="#ffffff" />
   <text x="22" y="31.18" fill="#142033" font-size="15.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="700" letter-spacing="-0.02em">Orders (thousands)</text>
@@ -24,7 +24,7 @@
   <line x1="56" y1="146.78" x2="568" y2="146.78" stroke="#e3e8ee" stroke-width="0.75" />
   <line x1="56" y1="92.38" x2="568" y2="92.38" stroke="#e3e8ee" stroke-width="0.75" />
   </g>
-  <g clip-path="url(#rp4e70478d-clip-1)">
+  <g clip-path="url(#rp6a00d70b-clip-1)">
   <g class="rp-series" data-series-id="s-0-s0" data-area="0">
   <rect x="92.34" y="179.43" width="42.87" height="130.57" fill="#0078b0" rx="2" fill-opacity="0.92"><title>2024: 12</title></rect>
   <rect x="137.95" y="146.78" width="42.87" height="163.22" fill="#d4561c" rx="2" fill-opacity="0.92"><title>2025: 15</title></rect>

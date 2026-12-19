@@ -1,6 +1,6 @@
 {
   "name": "@rbplot/wasm",
-  "version": "0.7.0",
+  "version": "1.0.0",
   "description": "Render rbplot Chart Spec JSON to SVG, PNG, PDF or interactive HTML in the browser or Node, with Ruby running on WebAssembly.",
   "type": "module",
   "exports": {

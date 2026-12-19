@@ -1,0 +1,275 @@
+{
+  "format": "rbplot-arena-pairs/1",
+  "ids": {
+    "0e94e8e39b76": {
+      "library": "vega-lite (vl-convert)",
+      "version": "1.9.0",
+      "task": "multi-line"
+    },
+    "2a1982b4f701": {
+      "library": "matplotlib",
+      "version": "3.11.2",
+      "task": "negative-bar"
+    },
+    "2bfa77cc1694": {
+      "library": "rbplot",
+      "version": "1.0.0",
+      "task": "line-dates"
+    },
+    "2cfdfd4f2fee": {
+      "library": "matplotlib",
+      "version": "3.11.2",
+      "task": "line-gaps"
+    },
+    "2d3ced7649c5": {
+      "library": "matplotlib",
+      "version": "3.11.2",
+      "task": "pie"
+    },
+    "3571fdbb1373": {
+      "library": "vega-lite (vl-convert)",
+      "version": "1.9.0",
+      "task": "line-gaps"
+    },
+    "37f81583a3cb": {
+      "library": "rbplot",
+      "version": "1.0.0",
+      "task": "stacked"
+    },
+    "40b2412315bd": {
+      "library": "vega-lite (vl-convert)",
+      "version": "1.9.0",
+      "task": "log-scatter"
+    },
+    "4471a9c92c80": {
+      "library": "rbplot",
+      "version": "1.0.0",
+      "task": "grouped"
+    },
+    "4581460e8790": {
+      "library": "matplotlib",
+      "version": "3.11.2",
+      "task": "barh-ranked"
+    },
+    "48c02d94a66a": {
+      "library": "matplotlib",
+      "version": "3.11.2",
+      "task": "scatter"
+    },
+    "4f3c2e3c44c8": {
+      "library": "rbplot",
+      "version": "1.0.0",
+      "task": "area"
+    },
+    "5329c778e424": {
+      "library": "rbplot",
+      "version": "1.0.0",
+      "task": "negative-bar"
+    },
+    "5539c1ba570a": {
+      "library": "vega-lite (vl-convert)",
+      "version": "1.9.0",
+      "task": "negative-bar"
+    },
+    "58f4c3f2ed03": {
+      "library": "vega-lite (vl-convert)",
+      "version": "1.9.0",
+      "task": "scatter"
+    },
+    "5d089917afd7": {
+      "library": "matplotlib",
+      "version": "3.11.2",
+      "task": "bar"
+    },
+    "5d34cd12bd30": {
+      "library": "rbplot",
+      "version": "1.0.0",
+      "task": "scatter-dense"
+    },
+    "5e308c146003": {
+      "library": "rbplot",
+      "version": "1.0.0",
+      "task": "barh-ranked"
+    },
+    "65ed4264cba5": {
+      "library": "rbplot",
+      "version": "1.0.0",
+      "task": "heatmap"
+    },
+    "69cd08b108a3": {
+      "library": "rbplot",
+      "version": "1.0.0",
+      "task": "boxplot"
+    },
+    "6ba11863ee93": {
+      "library": "rbplot",
+      "version": "1.0.0",
+      "task": "multi-line"
+    },
+    "6e3be0756f87": {
+      "library": "vega-lite (vl-convert)",
+      "version": "1.9.0",
+      "task": "area"
+    },
+    "740efc00b5fe": {
+      "library": "matplotlib",
+      "version": "3.11.2",
+      "task": "heatmap"
+    },
+    "7c6e543086c9": {
+      "library": "vega-lite (vl-convert)",
+      "version": "1.9.0",
+      "task": "histogram"
+    },
+    "7e67bc36a657": {
+      "library": "vega-lite (vl-convert)",
+      "version": "1.9.0",
+      "task": "scatter-dense"
+    },
+    "84ad870e5cae": {
+      "library": "rbplot",
+      "version": "1.0.0",
+      "task": "bar"
+    },
+    "8ad768ea59be": {
+      "library": "matplotlib",
+      "version": "3.11.2",
+      "task": "boxplot"
+    },
+    "8b8f9c02bfaa": {
+      "library": "matplotlib",
+      "version": "3.11.2",
+      "task": "line-dates"
+    },
+    "90403e3695d1": {
+      "library": "rbplot",
+      "version": "1.0.0",
+      "task": "bar-near-max"
+    },
+    "90ae948bf754": {
+      "library": "rbplot",
+      "version": "1.0.0",
+      "task": "line-dense"
+    },
+    "924950f80b53": {
+      "library": "vega-lite (vl-convert)",
+      "version": "1.9.0",
+      "task": "grouped"
+    },
+    "96b177358cdf": {
+      "library": "matplotlib",
+      "version": "3.11.2",
+      "task": "stacked"
+    },
+    "9a9f453cf97d": {
+      "library": "matplotlib",
+      "version": "3.11.2",
+      "task": "histogram"
+    },
+    "9bdb80c4c7be": {
+      "library": "rbplot",
+      "version": "1.0.0",
+      "task": "line-gaps"
+    },
+    "9d1ce79841d0": {
+      "library": "rbplot",
+      "version": "1.0.0",
+      "task": "pie"
+    },
+    "9d2ce8d194d5": {
+      "library": "vega-lite (vl-convert)",
+      "version": "1.9.0",
+      "task": "line-dense"
+    },
+    "9e8e06e33921": {
+      "library": "vega-lite (vl-convert)",
+      "version": "1.9.0",
+      "task": "pie"
+    },
+    "a58fa489565c": {
+      "library": "matplotlib",
+      "version": "3.11.2",
+      "task": "grouped"
+    },
+    "b6a9489b6395": {
+      "library": "rbplot",
+      "version": "1.0.0",
+      "task": "log-scatter"
+    },
+    "bcfa0bc6463e": {
+      "library": "vega-lite (vl-convert)",
+      "version": "1.9.0",
+      "task": "barh-ranked"
+    },
+    "bd97ba281023": {
+      "library": "matplotlib",
+      "version": "3.11.2",
+      "task": "multi-line"
+    },
+    "c2de677a5351": {
+      "library": "vega-lite (vl-convert)",
+      "version": "1.9.0",
+      "task": "line-dates"
+    },
+    "c3cbcac25455": {
+      "library": "vega-lite (vl-convert)",
+      "version": "1.9.0",
+      "task": "boxplot"
+    },
+    "c3fbbeca327e": {
+      "library": "vega-lite (vl-convert)",
+      "version": "1.9.0",
+      "task": "bar-near-max"
+    },
+    "c664636ea54b": {
+      "library": "rbplot",
+      "version": "1.0.0",
+      "task": "scatter"
+    },
+    "ca3cbcaf9c00": {
+      "library": "matplotlib",
+      "version": "3.11.2",
+      "task": "bar-near-max"
+    },
+    "cff39f09ff6e": {
+      "library": "matplotlib",
+      "version": "3.11.2",
+      "task": "scatter-dense"
+    },
+    "d53e78066ecb": {
+      "library": "rbplot",
+      "version": "1.0.0",
+      "task": "histogram"
+    },
+    "dab5594d5f64": {
+      "library": "vega-lite (vl-convert)",
+      "version": "1.9.0",
+      "task": "heatmap"
+    },
+    "df2cb3f01ed2": {
+      "library": "matplotlib",
+      "version": "3.11.2",
+      "task": "line-dense"
+    },
+    "ef4997a554de": {
+      "library": "vega-lite (vl-convert)",
+      "version": "1.9.0",
+      "task": "bar"
+    },
+    "f2200fc44e43": {
+      "library": "matplotlib",
+      "version": "3.11.2",
+      "task": "log-scatter"
+    },
+    "f76a8da85eb5": {
+      "library": "vega-lite (vl-convert)",
+      "version": "1.9.0",
+      "task": "stacked"
+    },
+    "ff39c9cb5fcb": {
+      "library": "matplotlib",
+      "version": "3.11.2",
+      "task": "area"
+    }
+  }
+}

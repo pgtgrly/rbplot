@@ -75,10 +75,10 @@
 - `rails generate rbplot:install [--theme=adaptive]`: initializer (`Rbplot::Rails.default_theme`) and a Stimulus `rbplot-brush` controller that reloads a Turbo Frame with `xmin`/`xmax` after drag-to-zoom.
 
 ## Features (v0.3.0+)
-- **Channel-Based Grammar of Graphics** (`Rbplot.grammar(data).mark(:bar).encode(x:, y:, color:, size:, label:, facet:, sort: :calendar, aggregate: :sum, yformatter: :currency)` and declarative `Rbplot.from_spec({ data:, mark:, encode: })`): eliminates LLM encoding-mismatch failures (arXiv:2610.01873).
+- **Channel-Based Grammar of Graphics** (`Rbplot.grammar(data).mark(:bar).encode(x:, y:, color:, size:, label:, facet:, sort: :calendar, aggregate: :sum, yformatter: :currency)` and declarative `Rbplot.from_spec({ data:, mark:, encode: })`): encodings are explicit, so a spec says what it draws.
 - **Natural / Calendar Category Sorting**: `Mon..Sun`, `Jan..Dec`, `Q1 2025..Q4 2026`, `Low..Critical`, `XS..XXL`, and natural numeric prefixes automatically sort semantically instead of alphabetically (`Fri, Mon, Sat...`).
 - **Strict Unknown-Key Rejection + `fig.resolved_spec`**: Unknown keys raise `Rbplot::SpecError` with Levenshtein `Did you mean...?` suggestions; `fig.resolved_spec` materializes all computed defaults (`xlim`, `ylim`, theme, formatters, scales).
-- **Calibrated No-Revision Gate (arXiv:2611.38442)**: `report.should_revise?` / `report.revision_scope` (`:none | :minor_style | :structural`) stops `auto_fix!` from over-editing already-A+ charts unless `force: true`.
+- **No-revision gate**: `report.should_revise?` / `report.revision_scope` (`:none | :minor_style | :structural`) stops `auto_fix!` from over-editing already-A+ charts unless `force: true`.
 - **Pure-Ruby `ggrepel` 2D Force-Directed Label Placement**: `ax.scatter(xs, ys, point_labels: names, repel: true)` and `Rbplot::Layout::Repel.solve` eliminate crowded scatter & annotation collisions with hairline leader lines.
 - **Chartability / CMU Data Navigator Accessibility**: `fig.to_interactive_html` includes `tabindex="0"`, `ArrowLeft`/`ArrowRight` point stepping, `ArrowUp`/`ArrowDown` series switching, `Home`/`End` jumps, `aria-live="polite"` readouts, `T` toggle for a semantic HTML `<table>`, snapping tooltips, brush-zoom (`rbplot:brush`), and mobile reflow.
 - **Mosaic-Style Cross-Filtering Dashboards**: `Rbplot.dashboard(rows) { |d| d.filter(:tier); d.kpi(...); d.bar(...); d.line(...); d.scatter(...); d.table(...) }` compiles to one zero-CDN client-side cross-filtering HTML widget (< 2ms updates).
@@ -151,6 +151,13 @@ Docs, a 100-recipe cookbook and a live playground: **https://pranavgarg.in/rbplo
 bundle add rbplot --github pgtgrly/rbplot   # Bundler / Rails
 gem install rbplot                          # once published to RubyGems
 ```
+
+The `rbplot` gem is the core: every chart type except maps, all backends, Chart Spec,
+the MCP server and the Rails helpers, still with zero runtime dependencies. Three optional
+gems, released with the same version, add the rest; put them in the Gemfile and rbplot
+loads them on first use: `rbplot-maps` (choropleths, geo scatter and hexbin, dot density,
+cartograms, map tiles and `Rbplot::Geo`), `rbplot-admin` (ActiveAdmin, Avo, Administrate
+and Blazer adapters) and `rbplot-native` (a C accelerator; same pictures, faster).
 
 Rails apps can then run `rails generate rbplot:install` to add an initializer (default
 theme) and, with Stimulus, a controller that turns drag-to-zoom into Turbo navigation.
@@ -405,6 +412,205 @@ end %>
 
 Strict CSP works out of the box: the helpers pass `content_security_policy_nonce` to the
 inline script and style.
+
+
+---
+
+# Coming from Chartkick
+
+rbplot ships Chartkick's helpers: `line_chart`, `pie_chart`, `column_chart`, `bar_chart`,
+`area_chart`, `scatter_chart`, `geo_chart` and `timeline`, with the same data shapes and
+options. The difference is where the chart is drawn: Chartkick hands your data to Chart.js
+(or Google Charts, or Highcharts) in the browser; rbplot draws an SVG on the server. The
+page gets a finished chart with no JavaScript, so the same view works in emails, PDFs,
+Turbo Stream updates and with scripts turned off.
+
+Migrating is a gem swap. Views stay as they are.
+
+## 1. Swap the gem
+
+```ruby
+# Gemfile
+# gem "chartkick"
+gem "rbplot", github: "pgtgrly/rbplot"
+```
+
+Remove the Chartkick JavaScript: the `chartkick` and `Chart.bundle` pins in
+`config/importmap.rb`, the `import "chartkick"` lines in `app/javascript/application.js`
+(or the `//= require` lines with Sprockets), and the `chartkick`/`chart.js` packages if you
+installed them with a JavaScript bundler.
+
+## 2. Turn the helpers on
+
+The helpers are off until you ask for them, so an app that still has the chartkick gem is
+not affected by installing rbplot. Either set a flag:
+
+```ruby
+# config/application.rb
+config.rbplot.chartkick = true
+```
+
+or require them at the top of your existing initializer:
+
+```ruby
+# config/initializers/chartkick.rb
+require "rbplot/chartkick"
+
+Chartkick.options = {
+  height: "400px",
+  colors: ["#b00", "#666"]
+}
+```
+
+With the chartkick gem gone, rbplot defines a small `Chartkick` module so
+`Chartkick.options` (and `Hash#chart_json` / `Array#chart_json`) keep working. If the
+chartkick gem is still loaded, rbplot prints one warning and leaves its helpers alone.
+
+`Rbplot::Chartkick.options` is the same hash, for new code.
+
+## 3. What stays the same
+
+```erb
+<%= line_chart User.group_by_day(:created_at).count %>
+<%= pie_chart Goal.group(:name).count, donut: true %>
+<%= column_chart Task.group_by_hour_of_day(:created_at, format: "%l %P").count %>
+<%= bar_chart Shirt.group(:size).sum(:price), prefix: "$", thousands: "," %>
+<%= area_chart Visit.group_by_minute(:created_at).maximum(:load_time) %>
+<%= scatter_chart City.pluck(:size, :population) %>
+<%= geo_chart Medal.group(:country).count %>
+<%= timeline [["Washington", "1789-04-29", "1797-03-03"], ["Adams", "1797-03-03", "1801-03-03"]] %>
+<%= line_chart Feat.group(:goal_id).group_by_week(:created_at).count %>
+<%= line_chart [{name: "Workout", data: {"2026-01-01" => 3}}, {name: "Call parents", data: {"2026-01-01" => 5}}] %>
+```
+
+Data shapes, as in Chartkick:
+
+- a Hash `{x => y}` or an Array of `[x, y]` pairs: one series;
+- an Array of series hashes `{name:, data:, color:}` (string or symbol keys), each series
+  also taking `points:`, `curve:` and `dataset:`;
+- a Hash with two-element Array keys, `{[series, x] => y}`, as `group(:a).group_by_day(:b)`
+  returns: one series per first key;
+- a String: a URL (see below).
+
+The x axis is typed the way chartkick.js types it: all numbers make a number axis; all
+dates (`Date`, `Time`, `DateTime`, `ActiveSupport::TimeWithZone`, or strings like
+`"2026-01-01"`) make a date axis; anything else is a list of categories. Column and bar
+charts always use categories (dates are labelled `Jan 5`, `Mar 2026` and so on). Pass
+`discrete: true` or `xtype: "string"` / `"number"` / `"datetime"` to choose.
+
+`min` defaults to 0 when no value is negative; pass `min: nil` to let the axis decide.
+Series are drawn with a legend at the top when there is more than one; a single series has
+no legend unless you pass `legend: true`. Lines are curved and show their points, as in
+Chart.js; above 60 points per series the point markers are left off unless you pass
+`points: true`.
+
+## 4. Options
+
+| Option | Chartkick | rbplot |
+| --- | --- | --- |
+| `id`, `width`, `height` | Container size, e.g. `"500px"`, `"100%"` | Same. Defaults `100%` × `300px`. A relative width draws at 760 px and scales the SVG to the container. |
+| `min`, `max` | Value axis range | Same (the x axis on bar charts) |
+| `xmin`, `xmax` | x range (Chart.js) | Same, for date and number axes |
+| `colors` | Series colours | Same; one colour per bar for a single-series column or bar chart |
+| `stacked` | Stacked columns and bars | Columns, bars, lines and areas |
+| `discrete`, `xtype` | Category axis | Same |
+| `label` | Single series name | Same |
+| `title`, `xtitle`, `ytitle` | Titles | Same |
+| `legend` | `true`, `false`, `"top"`, `"bottom"`, `"left"`, `"right"` | Same. `"left"` puts the legend inside the plot, top left. |
+| `donut` | Donut pie | Same |
+| `prefix`, `suffix`, `thousands`, `decimal` | Number format | Same, on axis ticks and value labels |
+| `precision`, `round`, `zeros` | Tooltip number format | Applied to value labels (`data_labels: true`); axis ticks are not rounded, as in Chartkick |
+| `bytes` | `1.5 MB` | Same; byte axes step in halves of the largest unit |
+| `curve`, `points` | Line shape | Same, per chart or per series |
+| `dataset` | Chart.js dataset options | `borderWidth`, `borderDash`, `borderColor`, `pointRadius` and `tension: 0` are used; others are ignored |
+| `download` | PNG download button | A "Download" link to the SVG; `filename:` and `background:` are honoured |
+| `empty`, `messages: {empty:}` | Message for no data | Same (default "No data") |
+| `loading` | Message while a URL loads | Same |
+| `refresh` | Reload URL data every n seconds | Same, for URL data sources |
+| `html` | Container template | Same placeholders; `%{loading}` is replaced by the chart |
+| `library`, `adapter`, `defer`, `code`, `content_for`, `nonce` | JavaScript settings | Accepted and ignored |
+
+Options only rbplot has:
+
+| Option | Effect |
+| --- | --- |
+| `theme:` | Any rbplot theme, e.g. `:adaptive` (follows the reader's light or dark mode), `:dark`. Default: `Rbplot::Rails.default_theme`. |
+| `interactive: true` | The interactive SVG widget: hover readout, legend toggles, zoom. Adds an inline script (CSP nonce handled). |
+| `data_labels: true` | Values printed on columns and bars, using `prefix`, `suffix`, `round` and the rest. |
+| `format: :png` | An `<img>` with a PNG instead of inline SVG. |
+| `map:`, `cmap:` | `geo_chart`: another bundled map (e.g. `:india`) and colour scale (e.g. `:blues`). |
+
+## 5. What differs
+
+**No client-side tooltips by default.** Hovering a point shows the browser's native
+tooltip (each mark has an SVG `<title>`), not a Chart.js popup. Pass `interactive: true`
+for a crosshair readout, or use the `rbplot_interactive_chart` helper.
+
+**No JavaScript API.** `Chartkick.charts["id"].updateData(...)` has no equivalent: redraw
+on the server instead. Each chart's wrapper `<div>` carries its `id`, so a Turbo Stream can
+replace it:
+
+```ruby
+Turbo::StreamsChannel.broadcast_replace_to(
+  "dashboard", target: "signups",
+  html: Rbplot::Chartkick.line_chart(User.group_by_day(:created_at).count, id: "signups")
+)
+```
+
+**URL data sources need Turbo and a one-line controller change.** Chartkick fetches a
+String data source as JSON in the browser. rbplot writes a `<turbo-frame>` whose `src` is
+your URL plus a signed token holding the chart type and options; Turbo loads it and the
+endpoint answers with the drawn chart. Change `render json:` to `render_chartkick`:
+
+```ruby
+class ChartsController < ApplicationController
+  def completed_tasks
+    render_chartkick Task.group_by_day(:completed_at).count
+    # was: render json: Task.group_by_day(:completed_at).count
+  end
+end
+```
+
+```erb
+<%= line_chart completed_tasks_charts_path, refresh: 60 %>
+```
+
+`render_chartkick` answers the frame request with the chart and any other request with
+Chartkick's JSON, so other clients of the endpoint keep working. `refresh: 60` reloads the
+frame every minute with a few lines of inline script (no library). Turbo comes with Rails 7
+and later through turbo-rails; on a page without Turbo the frame keeps showing its loading
+message. Outside Rails, answer with `Rbplot::Chartkick::Remote.frame(data, params["_rbplot_chart"])`.
+
+**Emails work.** In a mailer view the helpers attach the chart as an inline PNG and
+emit an `<img src="cid:...">` with alt text, which Gmail, Outlook and Apple Mail show:
+
+```erb
+<%# app/views/report_mailer/weekly.html.erb %>
+<%= line_chart @signups, title: "Signups this week" %>
+```
+
+**The SVG scales with its container.** With a relative width the chart is drawn at 760 px
+wide and scaled to fit, text included. In a narrow column, give a pixel width
+(`width: "360px"`) so the chart is laid out for that size.
+
+**`geo_chart` uses rbplot's maps.** Countries match by name or ISO code; the names Google's
+GeoChart uses ("United States", "UK", "Czech Republic") are mapped to the map's own. The
+`colors:` option takes an rbplot colour scale name; other values are ignored.
+
+**`timeline` rows** are `[label, start, end]`, or `[row, bar label, start, end]` to put
+several labelled bars in one row.
+
+## 6. Outside Rails
+
+```ruby
+require "rbplot/chartkick"
+
+Rbplot::Chartkick.line_chart({ "2026-01-01" => 2, "2026-01-02" => 3 }, prefix: "$")
+# => "<div id=\"chart-1\" class=\"rbplot-chartkick\" ...><svg ...>...</svg></div>"
+
+# Sinatra
+helpers Rbplot::Chartkick::Helper
+```
 
 
 ---
@@ -753,6 +959,193 @@ turns it off.
 
 ---
 
+# Big data sources: charts over billions of rows
+
+A chart is a few hundred pixels wide. A line chart can show at most one value range per pixel
+column, and a density image one count per pixel. So the work to draw it should depend on the
+pixels, not on the rows behind them. rbplot's sources send the aggregation to where the data
+lives and receive about one bucket per pixel back.
+
+| Source | What runs where | Good for |
+|---|---|---|
+| `Rbplot::SQL` (ActiveRecord) | `GROUP BY` in PostgreSQL, MySQL, SQLite | app tables |
+| `Rbplot::Sources::OpenSearch` | aggregations in OpenSearch or Elasticsearch | logs, metrics, traces, events |
+| `Rbplot::Sources::DuckDB` | SQL in DuckDB over Parquet, CSV, JSON or tables | files, data lake exports, notebooks |
+
+All three return plain Ruby objects with arrays you can plot yourself, and `ax.plot_source`
+draws them with sensible defaults.
+
+## Pixels, not rows
+
+Take 30 days of request latency at 1,000 requests a second: 2.6 billion rows. Plotted 1,000
+pixels wide, the chart needs 1,000 buckets. Each bucket keeps:
+
+- the aggregate you asked for (average, maximum, a percentile, a count or a sum), drawn as the line;
+- the minimum and maximum of the raw values, drawn as a band behind it.
+
+The band is what keeps the chart honest. An average over 43 minutes hides a 30-second outage;
+the maximum in that bucket does not. This is the idea behind M4 (Jugel et al., VLDB 2014): a
+line drawn from the first, last, minimum and maximum value in each pixel column looks the same
+as a line drawn from every row. DuckDB supports exact M4 (`agg: :m4`); OpenSearch gives the
+min/max envelope.
+
+The response is the same size whether the index holds a thousand documents or a billion, so
+rendering takes the same time. The cost moves to the store, which is built for it.
+
+## OpenSearch
+
+```ruby
+os = Rbplot::Sources::OpenSearch.new("https://search.internal:9200", api_key: ENV["OPENSEARCH_API_KEY"])
+```
+
+The client uses `net/http` from the standard library. It also works with Elasticsearch and
+other servers that speak the same REST API.
+
+Authentication is `user:`/`password:` (basic), `api_key:` (sent as `Authorization: ApiKey ...`)
+or `bearer:`. TLS certificates are always verified; pass `ca_file:` for a private CA.
+Credentials never appear in error messages or `inspect`, and the client refuses to send them
+over plain `http://` to anything but localhost. Timeouts are `open_timeout:` (5 s) and
+`read_timeout:` (60 s).
+
+Field and index names are checked, and every query is built as JSON. Your own filter goes in
+`query:`, either as a Query DSL hash or as a `query_string` string such as
+`"service:checkout AND status:>=500"`.
+
+### Service latency (observability)
+
+```ruby
+p99 = os.line(index: "traces-*", time_field: "@timestamp", value_field: "duration_ms",
+              from: Time.now - 7 * 86_400, to: Time.now, pixels: 1000, agg: :p99,
+              query: { "term" => { "service.name" => "checkout" } })
+
+fig, ax = Rbplot.subplots(width: 1000, height: 360)
+ax.title = "Checkout p99 latency, last 7 days"
+ax.plot_source(p99)          # the p99 line, with the per-bucket min/max as a band
+ax.ylabel = "ms"
+fig.save("checkout_p99.svg")
+```
+
+`line` picks a round `date_histogram` interval (1 s, 5 s, 1 min, 5 min, 1 h, 1 d, ...) that
+gives at most `pixels` buckets: 7 days over 1,000 pixels is 672 buckets of 15 minutes. Empty buckets
+become gaps in averages and zeros in counts. `agg:` is `:avg`, `:max`, `:min`, `:sum`,
+`:count`, `:p50`, `:p90`, `:p95` or `:p99`. Pass `interval: "1m"` to choose the interval
+yourself.
+
+### Error rate per region (log analytics)
+
+```ruby
+errors = os.line(index: "nginx-logs-*", time_field: "@timestamp", from: Time.now - 86_400,
+                 to: Time.now, pixels: 800, agg: :count, query: "status:>=500",
+                 split_by: "cloud.region", series: 6)
+ax.plot_source(errors)       # one line per region: eu-west-1, ap-southeast-2, sa-east-1, ...
+```
+
+`split_by:` adds a `terms` aggregation (top `series` values by document count) around the
+histogram and returns an array of series. The client checks that buckets times series stays
+under the cluster's `search.max_buckets` (65,535 by default; pass `max_buckets:` if yours is
+different).
+
+### Cluster metrics, histograms and top values
+
+```ruby
+heap = os.line(index: "metrics-node-*", time_field: "@timestamp", value_field: "jvm.mem.heap_used_percent",
+               from: Time.now - 3600, to: Time.now, agg: :max, split_by: "host.name", series: 12)
+
+sizes = os.histogram(index: "nginx-logs-*", field: "bytes_sent", bins: 40)
+ax.hist(sizes)                                     # bins and counts computed by the cluster
+
+talkers = os.terms(index: "vpc-flow-*", field: "src_country", size: 15, value_field: "bytes", agg: :sum)
+ax.barh(talkers.labels, talkers.values)            # Germany, Brazil, Japan, Kenya, ...
+talkers.other                                      # documents outside the top 15
+```
+
+### Density maps
+
+For two numeric fields, `density` returns counts on a pixel grid from a composite aggregation
+of two histograms. It pages through the composite results, so it never trips `max_buckets`.
+For a `geo_point` field it uses `geotile_grid` at the zoom where a tile is about a pixel, with
+longitude on x and latitude on y:
+
+```ruby
+fig, ax = Rbplot.subplots(width: 900, height: 450)
+ax.datashade(os.points(index: "ride-requests", geo_field: "pickup.location"), how: :eq_hist)
+ax.title = "Ride requests worldwide"   # Lagos, São Paulo, Jakarta and London stand out
+```
+
+`os.points` is lazy. It asks for the bounds (`stats` or `geo_bounds`) when the chart lays out
+and for counts when it draws, at the plot's exact pixel size, including HiDPI PNG.
+`os.density(...)` returns a `Grid` (`counts`, `width`, `height`, `xlim`, `ylim`) in the
+layout `datashade` uses, if you want the numbers.
+
+Numeric cells are aligned to multiples of the cell width, which can place a cell up to half a
+pixel from the requested edges. In a density image you cannot see this.
+
+## DuckDB over Parquet
+
+```ruby
+gem "duckdb"          # links libduckdb; rbplot itself has no dependency on it
+```
+
+```ruby
+duck = Rbplot::Sources::DuckDB.new                  # in-memory; DuckDB.new("warehouse.duckdb") for a file
+trips = "data/yellow_tripdata_2024-*.parquet"        # also s3://... and https://... with httpfs
+
+fig, (a1, a2) = Rbplot.subplots(1, 2, width: 1200, height: 420)
+fares = duck.line(trips, time_field: :tpep_pickup_datetime, value_field: :fare_amount,
+                  from: Time.utc(2024, 1, 1), to: Time.utc(2025, 1, 1), pixels: 560, agg: :m4)
+a1.plot_source(fares)
+a1.title = "Every New York taxi fare in 2024 (M4)"
+
+a2.datashade(duck.points(trips, x_field: :trip_distance, y_field: :fare_amount,
+                         xlim: [0, 30], ylim: [0, 150]), how: :log)
+a2.title = "Fare against distance"
+```
+
+The source is a file path or glob (read with `read_parquet`, `read_csv_auto` or
+`read_json_auto` by extension), a table name (`:trips`, `"analytics.trips"`), or an explicit
+`{ parquet: "..." }`, `{ csv: "..." }`, `{ json: "..." }` or `{ table: "..." }`.
+
+Every value is a bound parameter: paths, time bounds, cell sizes and `where:` values. Column
+and table names are quoted as identifiers. `where:` takes a hash
+(`{ vendor_id: [1, 2], passenger_count: 1..4 }`), `["payment_type = ? AND tip_amount > ?", 1, 0]`,
+or a SQL string you wrote yourself.
+
+Time-like `from:`/`to:` (Time, Date, ISO 8601 strings) treat `time_field:` as a TIMESTAMP
+column; numbers treat it as a numeric column. The same methods as OpenSearch are there:
+`line` (with `split_by:`), `density`, `points`, `histogram` and `terms`. They use the same
+bin rules as `Rbplot::SQL`, so a histogram from DuckDB, PostgreSQL or memory has the same
+edges. `agg: :m4` returns up to four points per pixel column in time order; the other
+aggregates return exactly `pixels` buckets with the min/max band.
+
+## Arrow, Parquet and data frames
+
+rbplot does not read Arrow IPC or Parquet itself. A Ruby reader would need a heavy native
+dependency, and DuckDB already reads both and does the binning in the same pass. For data
+already in memory:
+
+- Polars and Daru: `df.rbplot.line(x: "date", y: "mrr", color: "plan")` charts a data frame
+  directly (`Rbplot::FrameAccessor`). For billions of rows, aggregate first in Polars
+  (`group_by_dynamic`) or query the Parquet files through DuckDB.
+- Arrow tables from another process: write them to Parquet and use `Rbplot::Sources::DuckDB`.
+
+## Which one
+
+- Data in OpenSearch or Elasticsearch (logs, APM, metrics, security events): `Sources::OpenSearch`.
+  Nothing leaves the cluster but the buckets.
+- Files on disk or in object storage, or a DuckDB database: `Sources::DuckDB`. DuckDB scans
+  Parquet in parallel and skips row groups outside the time range, and `agg: :m4` gives the
+  exact line.
+- Tables in your Rails database: pass the relation to `ax.hist`, `ax.boxplot` or
+  `ax.datashade` (`Rbplot::SQL`).
+- Arrays already in Ruby: `ax.plot(t, v, downsample: :minmax)` and `ax.datashade(xs, ys)`, as
+  in the [big data guide](big-data.md).
+
+In every case the chart file stays small: a line is at most a few thousand points, and a
+density image is one picture the size of the plot.
+
+
+---
+
 # Stability and deprecation policy
 
 rbplot follows [Semantic Versioning](https://semver.org/). Before 1.0, minor
@@ -761,9 +1154,10 @@ and removals go through a deprecation first.
 
 ## What counts as public API
 
-- Everything declared in [`sig/rbplot.rbs`](sig/rbplot.rbs). That file is generated
-  from the code (`ruby script/generate_rbs.rb`) and CI fails if it is stale, so the
-  documented surface and the real one cannot drift.
+- Everything declared in [`sig/rbplot.rbs`](sig/rbplot.rbs) and, for maps,
+  [`gems/rbplot-maps/sig/rbplot-maps.rbs`](gems/rbplot-maps/sig/rbplot-maps.rbs). Both are
+  generated from the code (`ruby script/generate_rbs.rb`) and CI fails if they are stale,
+  so the documented surface and the real one cannot drift.
 - Chart Spec v1 (`rbplot.spec.v1`): keys accepted by `Rbplot.validate_spec`, and the
   rule that a series is a plotting call whose keys are the Ruby method's parameter
   names. New optional keys may be added in minor releases; existing keys keep their
@@ -784,6 +1178,15 @@ dashboard and digest templates. The PDF/A, PDF/UA and font options of `to_pdf` a
 Behaviour change in 0.7: `Rbplot.from_spec` no longer reads local files named as a
 choropleth `map:` (a security fix). Register such files with `Rbplot::Geo.register`, or
 pass `allow_files: true` for specs you wrote yourself.
+
+Packaging change after 0.7.0: maps (`Rbplot::Geo`, `choropleth`, `geo_scatter`,
+`geo_hexbin`, `dot_density`, `cartogram`, `tiles` and the bundled boundaries) moved to the
+`rbplot-maps` gem, and the admin-panel adapters (`Rbplot::Admin`) to `rbplot-admin`. Both
+are released in lockstep with `rbplot` (same version, exact dependency) and are loaded
+automatically when installed. This is not an API change: with the gem added, every method,
+option, Chart Spec type and CLI command works as before. Without it, those calls raise
+`Rbplot::MissingExtensionError` naming the gem to add, and `Rbplot.validate_spec` reports
+the same message for map series.
 
 Not public: anything under `Rbplot::Backends`, `Rbplot::Artist`, `Rbplot::Agent`
 internals not listed in the signatures, private methods, and the exact pixels of

@@ -3,7 +3,7 @@
   "name": "io.github.pgtgrly/rbplot",
   "title": "rbplot",
   "description": "Charts for agents in pure Ruby: render Chart Specs to SVG, PNG and PDF, critique, describe.",
-  "version": "0.7.0",
+  "version": "1.0.0",
   "websiteUrl": "https://pranavgarg.in/rbplot/",
   "repository": {
     "url": "https://github.com/pgtgrly/rbplot",
@@ -14,7 +14,7 @@
       "registryType": "rubygems",
       "registryBaseUrl": "https://rubygems.org",
       "identifier": "rbplot",
-      "version": "0.7.0",
+      "version": "1.0.0",
       "runtimeHint": "gem",
       "runtimeArguments": [
         { "type": "positional", "value": "exec" }

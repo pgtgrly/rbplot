@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="rp6de59f4e" viewBox="0 0 600 450" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
+<svg xmlns="http://www.w3.org/2000/svg" id="rp88a6de30" viewBox="0 0 600 450" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
   <desc>Data visualization. Contains 1 panel(s) and 1 plotted series.</desc>
   <defs>
-    <clipPath id="rp6de59f4e-clip-1"><rect x="24" y="26" width="544" height="404" /></clipPath>
+    <clipPath id="rp88a6de30-clip-1"><rect x="24" y="26" width="544" height="404" /></clipPath>
   </defs>
   <rect x="0" y="0" width="600" height="450" fill="#ffffff" />
   <g class="rp-axes-bg" data-area="0">
@@ -9,7 +9,7 @@
   </g>
   <g class="rp-grid" data-area="0">
   </g>
-  <g clip-path="url(#rp6de59f4e-clip-1)">
+  <g clip-path="url(#rp88a6de30-clip-1)">
   <g class="rp-series" data-series-id="s-0-s0" data-area="0">
   <line x1="338.78" y1="264.6" x2="282.77" y2="119.48" stroke="#e3e8ee" stroke-width="2.4" stroke-opacity="0.45" />
   <line x1="338.78" y1="264.6" x2="484.77" y2="362.86" stroke="#e3e8ee" stroke-width="2.4" stroke-opacity="0.45" />

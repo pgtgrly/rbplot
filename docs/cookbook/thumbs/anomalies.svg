@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="rp24c3d1e3" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
+<svg xmlns="http://www.w3.org/2000/svg" id="rp20b9934e" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
   <title>Checkout latency</title>
   <desc>Checkout latency. Series increased by 46.5% (from 50 to 73.23), peaking at 82.88.</desc>
   <defs>
-    <clipPath id="rp24c3d1e3-clip-1"><rect x="56" y="65.5" width="512" height="244.5" /></clipPath>
+    <clipPath id="rp20b9934e-clip-1"><rect x="56" y="65.5" width="512" height="244.5" /></clipPath>
   </defs>
   <rect x="0" y="0" width="600" height="350" fill="#ffffff" />
   <text x="22" y="31.18" fill="#142033" font-size="15.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="700" letter-spacing="-0.02em">Checkout latency</text>
@@ -23,7 +23,7 @@
   <line x1="56" y1="99.31" x2="568" y2="99.31" stroke="#e3e8ee" stroke-width="0.75" />
   <line x1="56" y1="66.7" x2="568" y2="66.7" stroke="#e3e8ee" stroke-width="0.75" />
   </g>
-  <g clip-path="url(#rp24c3d1e3-clip-1)">
+  <g clip-path="url(#rp20b9934e-clip-1)">
   <g class="rp-series" data-series-id="s-0-s0" data-area="0" data-series-color="#0078b0">
   <path d="M79.27,294.99 L84.5,287.85 L89.73,280.91 L94.96,274.39 L100.19,268.44 L105.42,263.25 L110.65,258.93 L115.88,255.58 L121.11,253.25 L126.34,251.97 L131.57,251.7 L136.8,252.37 L142.03,253.88 L147.26,256.1 L152.49,258.85 L157.72,261.95 L162.95,265.2 L168.18,268.39 L173.41,271.31 L178.64,273.77 L183.87,275.6 L189.1,276.63 L194.33,276.77 L199.56,275.91 L204.79,274.01 L210.02,271.09 L215.25,267.16 L220.48,262.32 L225.71,256.67 L230.94,250.36 L236.17,80.51 L241.4,236.5 L246.63,229.33 L251.86,222.29 L257.09,215.57 L262.32,209.36 L267.55,203.84 L272.78,199.14 L278.01,195.38 L283.24,192.62 L288.47,190.91 L293.7,190.22 L298.93,190.51 L304.16,191.69 L309.39,193.63 L314.61,196.18 L319.84,199.16 L325.07,202.37 L330.3,205.61 L335.53,208.67 L340.76,211.34 L345.99,213.45 L351.22,214.83 L356.45,215.35 L361.68,214.92 L366.91,213.46 L372.14,210.96 L377.37,207.44 L382.6,202.96 L387.83,197.63 L393.06,191.58 L398.29,184.97 L403.52,177.99 L408.75,170.84 L413.98,163.72 L419.21,156.84 L424.44,150.4 L429.67,144.57 L434.9,139.51 L440.13,135.35 L445.36,132.17 L450.59,273.51 L455.82,128.91 L461.05,128.8 L466.28,129.62 L471.51,131.27 L476.74,133.58 L481.97,136.41 L487.2,139.55 L492.43,142.8 L497.66,145.96 L502.89,148.82 L508.12,151.18 L513.35,152.88 L518.58,153.78 L523.81,153.75 L529.04,152.72 L534.27,150.65 L539.5,147.55 L544.73,143.46" fill="none" stroke="#0078b0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
   </g>

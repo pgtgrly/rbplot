@@ -263,6 +263,7 @@ jobs:
         run: |
           ruby script/build_wasm_bundle.rb
           node test/browser/playground.test.js docs
+          node test/browser/recipe_editor.test.js docs
 
       - name: NL-to-chart benchmark reference answers
         run: |

@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="rp2e0d850f" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
+<svg xmlns="http://www.w3.org/2000/svg" id="rpa88654b1" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
   <title>Where trial users activate (%)</title>
-  <desc>Where trial users activate (%). Where trial users activate (%) leads with 0.0 (38) vs lowest 4.0 (9).</desc>
+  <desc>Where trial users activate (%). Where trial users activate (%) leads with 4.0 (38) vs lowest 0.0 (9).</desc>
   <defs>
-    <clipPath id="rp2e0d850f-clip-1"><rect x="108.87" y="41.5" width="459.13" height="268.5" /></clipPath>
+    <clipPath id="rpa88654b1-clip-1"><rect x="108.87" y="41.5" width="459.13" height="268.5" /></clipPath>
   </defs>
   <rect x="0" y="0" width="600" height="350" fill="#ffffff" />
   <text x="22" y="31.18" fill="#142033" font-size="15.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="700" letter-spacing="-0.02em">Where trial users activate (%)</text>
@@ -10,20 +10,19 @@
   <rect x="108.87" y="41.5" width="459.13" height="268.5" fill="#ffffff" />
   </g>
   <g class="rp-grid" data-area="0">
-  <line x1="108.87" y1="276.4" x2="568" y2="276.4" stroke="#e3e8ee" stroke-width="0.75" />
-  <line x1="108.87" y1="226.08" x2="568" y2="226.08" stroke="#e3e8ee" stroke-width="0.75" />
-  <line x1="108.87" y1="175.75" x2="568" y2="175.75" stroke="#e3e8ee" stroke-width="0.75" />
-  <line x1="108.87" y1="125.42" x2="568" y2="125.42" stroke="#e3e8ee" stroke-width="0.75" />
   <line x1="108.87" y1="75.1" x2="568" y2="75.1" stroke="#e3e8ee" stroke-width="0.75" />
-  <line x1="108.87" y1="276.4" x2="568" y2="276.4" stroke="#4a545c" stroke-width="1" stroke-opacity="0.9" />
+  <line x1="108.87" y1="125.42" x2="568" y2="125.42" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="108.87" y1="175.75" x2="568" y2="175.75" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="108.87" y1="226.08" x2="568" y2="226.08" stroke="#e3e8ee" stroke-width="0.75" />
+  <line x1="108.87" y1="276.4" x2="568" y2="276.4" stroke="#e3e8ee" stroke-width="0.75" />
   </g>
-  <g clip-path="url(#rp2e0d850f-clip-1)">
+  <g clip-path="url(#rpa88654b1-clip-1)">
   <g class="rp-series" data-series-id="s-0-s0" data-area="0" data-series-color="#0078b0">
-  <rect x="129.74" y="259.29" width="417.39" height="34.22" fill="#0078b0" rx="2" fill-opacity="0.92"><title>38</title></rect>
-  <rect x="129.74" y="208.97" width="296.57" height="34.22" fill="#0078b0" rx="2" fill-opacity="0.92"><title>27</title></rect>
+  <rect x="129.74" y="57.99" width="417.39" height="34.22" fill="#0078b0" rx="2" fill-opacity="0.92"><title>38</title></rect>
+  <rect x="129.74" y="108.31" width="296.57" height="34.22" fill="#0078b0" rx="2" fill-opacity="0.92"><title>27</title></rect>
   <rect x="129.74" y="158.64" width="208.7" height="34.22" fill="#0078b0" rx="2" fill-opacity="0.92"><title>19</title></rect>
-  <rect x="129.74" y="108.31" width="131.81" height="34.22" fill="#0078b0" rx="2" fill-opacity="0.92"><title>12</title></rect>
-  <rect x="129.74" y="57.99" width="98.86" height="34.22" fill="#0078b0" rx="2" fill-opacity="0.92"><title>9</title></rect>
+  <rect x="129.74" y="208.97" width="131.81" height="34.22" fill="#0078b0" rx="2" fill-opacity="0.92"><title>12</title></rect>
+  <rect x="129.74" y="259.29" width="98.86" height="34.22" fill="#0078b0" rx="2" fill-opacity="0.92"><title>9</title></rect>
   </g>
   </g>
   <line x1="108.87" y1="310" x2="568" y2="310" stroke="#e3e8ee" stroke-width="0.9" />
@@ -46,10 +45,10 @@
   <text x="514.18" y="326.5" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums;">35</text>
   </g>
   <g class="rp-yaxis" data-area="0">
-  <text x="100.87" y="276.4" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">Onboarding email</text>
-  <text x="100.87" y="226.08" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">In-app tour</text>
+  <text x="100.87" y="75.1" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">Onboarding email</text>
+  <text x="100.87" y="125.42" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">In-app tour</text>
   <text x="100.87" y="175.75" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">Webinar</text>
-  <text x="100.87" y="125.42" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">Help centre</text>
-  <text x="100.87" y="75.1" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">Sales call</text>
+  <text x="100.87" y="226.08" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">Help centre</text>
+  <text x="100.87" y="276.4" fill="#46556b" font-size="10.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="end" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">Sales call</text>
   </g>
 </svg>

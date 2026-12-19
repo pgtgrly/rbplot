@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="rp34d7cd66" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
+<svg xmlns="http://www.w3.org/2000/svg" id="rpf7883568" viewBox="0 0 600 350" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
   <title>Temperature over a day (°C)</title>
   <desc>Temperature over a day (°C). range increased by 1.0% (from 14 to 14.14), peaking at 22. mean increased by 0.8% (from 17.5 to 17.64), peaking at 25.5.</desc>
   <defs>
-    <clipPath id="rp34d7cd66-clip-1"><rect x="56" y="65.5" width="512" height="244.5" /></clipPath>
+    <clipPath id="rpf7883568-clip-1"><rect x="56" y="65.5" width="512" height="244.5" /></clipPath>
   </defs>
   <rect x="0" y="0" width="600" height="350" fill="#ffffff" />
   <text x="22" y="31.18" fill="#142033" font-size="15.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="700" letter-spacing="-0.02em">Temperature over a day (°C)</text>
@@ -23,7 +23,7 @@
   <line x1="56" y1="137.71" x2="568" y2="137.71" stroke="#e3e8ee" stroke-width="0.75" />
   <line x1="56" y1="66.21" x2="568" y2="66.21" stroke="#e3e8ee" stroke-width="0.75" />
   </g>
-  <g clip-path="url(#rp34d7cd66-clip-1)">
+  <g clip-path="url(#rpf7883568-clip-1)">
   <g class="rp-series" data-series-id="s-0-range" data-area="0" data-series-label="range" data-series-color="#0078b0">
   <polygon points="79.27,294.99 99.51,293.04 119.75,287.32 139.98,278.24 160.22,266.39 180.46,252.6 200.7,237.79 220.93,222.99 241.17,209.2 261.41,197.35 281.64,188.26 301.88,182.55 322.12,180.6 342.36,182.55 362.59,188.26 382.83,197.35 403.07,209.2 423.3,222.99 443.54,237.79 463.78,252.6 484.02,266.39 504.25,278.24 524.49,287.32 544.73,293.04 544.73,192.95 524.49,187.24 504.25,178.15 484.02,166.3 463.78,152.51 443.54,137.71 423.3,122.9 403.07,109.11 382.83,97.26 362.59,88.18 342.36,82.46 322.12,80.51 301.88,82.46 281.64,88.18 261.41,97.26 241.17,109.11 220.93,122.9 200.7,137.71 180.46,152.51 160.22,166.3 139.98,178.15 119.75,187.24 99.51,192.95 79.27,194.9" fill="#0078b0" fill-opacity="0.3" />
   <path d="M79.27,294.99 L99.51,293.04 L119.75,287.32 L139.98,278.24 L160.22,266.39 L180.46,252.6 L200.7,237.79 L220.93,222.99 L241.17,209.2 L261.41,197.35 L281.64,188.26 L301.88,182.55 L322.12,180.6 L342.36,182.55 L362.59,188.26 L382.83,197.35 L403.07,209.2 L423.3,222.99 L443.54,237.79 L463.78,252.6 L484.02,266.39 L504.25,278.24 L524.49,287.32 L544.73,293.04" fill="none" stroke="#0078b0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.9" />

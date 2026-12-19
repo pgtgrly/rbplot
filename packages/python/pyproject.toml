@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "rbplot"
-version = "0.7.0"
+version = "1.0.0"
 description = "Python client for rbplot: render Chart Spec v1 charts, lint Vega-Lite and get chart recommendations through the rbplot CLI and MCP server"
 readme = "README.md"
 license = "MIT"

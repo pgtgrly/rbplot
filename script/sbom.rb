@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 # Writes a CycloneDX 1.5 software bill of materials for one of the rbplot gems:
-#   ruby script/sbom.rb [pkg/rbplot-0.7.0.gem] > rbplot.cdx.json
-#   ruby script/sbom.rb pkg/rbplot-maps-0.7.0.gem > rbplot-maps.cdx.json     (or --name rbplot-maps)
+#   ruby script/sbom.rb [pkg/rbplot-1.0.0.gem] > rbplot.cdx.json
+#   ruby script/sbom.rb pkg/rbplot-maps-1.0.0.gem > rbplot-maps.cdx.json     (or --name rbplot-maps)
 # rbplot has no runtime gem dependencies; its SBOM lists the optional extension gems and
 # integrations that are loaded only when present. rbplot-maps and rbplot-admin depend on
 # rbplot (same version); rbplot-maps also lists its bundled map data (with hashes and provenance).

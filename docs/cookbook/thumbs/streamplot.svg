@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="rp1581c80f" viewBox="0 0 500 400" role="img" style="width:100%;height:auto;max-width:500px;display:block;">
+<svg xmlns="http://www.w3.org/2000/svg" id="rp15f02c3b" viewBox="0 0 500 400" role="img" style="width:100%;height:auto;max-width:500px;display:block;">
   <desc>Data visualization. Contains 1 panel(s) and 1 plotted series.</desc>
   <defs>
-    <clipPath id="rp1581c80f-clip-1"><rect x="56" y="26" width="412" height="334" /></clipPath>
+    <clipPath id="rp15f02c3b-clip-1"><rect x="56" y="26" width="412" height="334" /></clipPath>
   </defs>
   <rect x="0" y="0" width="500" height="400" fill="#ffffff" />
   <g class="rp-axes-bg" data-area="0">
@@ -15,7 +15,7 @@
   <line x1="56" y1="26" x2="468" y2="26" stroke="#e3e8ee" stroke-width="0.75" />
   <line x1="56" y1="193" x2="468" y2="193" stroke="#4a545c" stroke-width="1" stroke-opacity="0.9" />
   </g>
-  <g clip-path="url(#rp1581c80f-clip-1)">
+  <g clip-path="url(#rp15f02c3b-clip-1)">
   <g class="rp-series" data-series-id="s-0-s0" data-area="0">
   <path d="M92.28,357.38 L87.25,352.55 L82.02,347.85 L76.6,343.3 L70.99,338.9 L65.2,334.67 L59.23,330.59" fill="none" stroke="#0078b0" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.92" />
   <line x1="82.73" y1="348.44" x2="78.81" y2="345.15" stroke="#0078b0" stroke-width="1.4" stroke-opacity="0.92" />

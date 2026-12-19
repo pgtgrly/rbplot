@@ -13,6 +13,7 @@ require "json"
 require "benchmark"
 require "fileutils"
 require_relative "site/layout"
+require_relative "site/showcase"
 require_relative "cookbook/recipes"
 
 DOCS = File.expand_path("../docs", __dir__)
@@ -153,49 +154,32 @@ dau_code = <<~RUBY
   ax.yformatter = :grouped
   fig
 RUBY
-dau_html = run_snippet(dau_code).to_interactive_html
+dau_fig = run_snippet(dau_code)
+dau_alt = dau_fig.describe.alt_text
 
-dash_rows = %w[Jan Feb Mar Apr May Jun].each_with_index.flat_map do |m, i|
-  %w[Americas Europe India].flat_map do |region|
-    %w[Starter Pro].map do |plan|
-      { month: m, region: region, plan: plan,
-        mrr: ((region == "India" ? 18 : 30) + i * (region == "India" ? 6 : 3)) * (plan == "Pro" ? 1300 : 420) }
-    end
-  end
-end
-dashboard_html = Rbplot.dashboard(dash_rows, title: "Revenue", subtitle: "Click a bar or a chip to filter everything",
-                                             theme: :adaptive, palette: %w[#0078b0 #d4561c #3a8a25 #cf2f29]) do |d|
-  d.filter(:plan, label: "Plan")
-  d.kpi("MRR", :mrr, agg: :sum, format: :currency)
-  d.bar(x: :region, y: :mrr, title: "MRR by region", format: :currency)
-  d.line(x: :month, y: :mrr, title: "MRR by month", format: :currency)
-end.to_html
 
 # ---------------------------------------------------------------------------
 # Home: scripts and number formats
 # ---------------------------------------------------------------------------
 
-hindi_code = <<~RUBY
-  fig, ax = Rbplot.subplots(figsize: [6.4, 4])
-  ax.title = "क्षेत्रवार बिक्री (₹ करोड़)"
-  ax.bar(%w[उत्तर दक्षिण पूर्व पश्चिम], [120, 95, 140, 80], show_values: true)
-  # Shaped with HarfBuzz; fig.to_pdf(pdfa: true) embeds the font.
-  fig.to_png(scale: 2)
+scripts_code = <<~RUBY
+  fig, axes = Rbplot.subplots(2, 2, width: 960, height: 620)
+  tokyo, cairo, delhi, bangkok = axes.flatten
+  tokyo.bar(%w[東京 大阪 名古屋 福岡], [1400, 880, 230, 160]);   tokyo.title = "都市別の売上（百万円）"
+  cairo.bar(["القاهرة", "الرياض", "دبي", "الدار البيضاء"], [120, 95, 140, 80]); cairo.title = "المبيعات حسب المدينة"
+  delhi.bar(%w[उत्तर दक्षिण पूर्व पश्चिम], [120, 95, 140, 80]);    delhi.title = "क्षेत्रवार बिक्री"
+  bangkok.bar(%w[กรุงเทพ เชียงใหม่ ภูเก็ต ขอนแก่น], [310, 140, 120, 60]); bangkok.title = "ยอดขายตามเมือง"
+  fig.to_png(scale: 2)   # shaped with HarfBuzz; fig.to_pdf(pdfa: true) embeds the fonts
 RUBY
 Rbplot::Style.use(:site_light)
-hindi_png = run_snippet(hindi_code.sub(/^  fig\.to_png.*$|^fig\.to_png.*$/, "fig")).to_png(scale: 2)
+scripts_png = run_snippet(scripts_code.sub(/^  fig\.to_png.*$|^fig\.to_png.*$/, "fig")).to_png(scale: 2)
 Rbplot::Style.use(:adaptive)
-inr_code = <<~RUBY
-  fig, ax = Rbplot.subplots(figsize: [6.4, 3.6])
-  ax.title = "Quarterly GMV"
-  quarters = (0...8).map { |i| Date.new(2024, 4, 1) >> (i * 3) }
-  crore = [4.2, 5.1, 6.8, 8.4, 9.0, 10.6, 12.9, 15.2]
-  ax.bar(quarters, crore.map { |c| c * 1_00_00_000 })
-  ax.fiscal_year_start = 4   # April to March
-  ax.yformatter = :inr       # ₹1.5 Cr, ₹42 L
-  fig
-RUBY
-inr_svg = run_snippet(inr_code).to_svg
+locale_rows = [["en", "US dollar", :usd], ["de", "Euro", :eur], ["fr", "Euro", :eur], ["ja", "Yen", :jpy],
+               ["pt", "Real", :brl], ["in", "Rupee (lakh, crore)", :inr]].map do |loc, cur, style|
+  plain = Rbplot::NumberFormat.plain(1_234_567.89, group: true, locale: loc, max_decimals: 2)
+  money = Rbplot::Ticker.format_number(12_345_678, style: style) rescue "–"
+  %(<tr><td><code>#{loc}</code></td><td class="num">#{h(plain)}</td><td>#{h(cur)}</td><td class="num">#{h(money)}</td></tr>)
+end.join
 
 # ---------------------------------------------------------------------------
 # Home: agents and honesty
@@ -246,7 +230,7 @@ latency_fig = lambda do |n, figsize|
   ax.legend(false)
   fig
 end
-webgl_home = latency_fig.call(50_000, [11.6, 4.4]).to_webgl_html
+webgl_preview = latency_fig.call(50_000, [11.6, 4.4])
 webgl_demo = latency_fig.call(400_000, [12, 6.2]).to_webgl_html
 
 # ---------------------------------------------------------------------------
@@ -287,18 +271,30 @@ Cookbook::RECIPES.each_with_index do |r, i|
   prev_r = i.positive? ? Cookbook::RECIPES[i - 1] : nil
   next_r = Cookbook::RECIPES[i + 1]
   svg, spec = recipe_svgs[r.slug]
+  lines = r.code.rstrip.lines
+  rails = if lines.last.strip == "fig"
+            helper = "module ChartsHelper\n  def #{r.slug.tr('-', '_')}_chart\n" +
+                     lines[0...-1].map { |l| "    #{l}" }.join + "    fig.to_html.html_safe\n  end\nend"
+            %(<details class="spec"><summary>Copy as a Rails view</summary>#{code_block(helper, 'ruby', label: 'app/helpers/charts_helper.rb')}#{code_block("<%= #{r.slug.tr('-', '_')}_chart %>", 'erb', label: 'In any view')}</details>)
+          else
+            ""
+          end
   body = <<~HTML
     <h1>#{h(r.title)}</h1>
     <p class="lede">#{h(r.summary)}</p>
-    <figure class="chart">#{svg}</figure>
+    <figure class="chart" data-recipe-out>#{svg}</figure>
+    <div class="recipe-run"><button class="btn" type="button" data-recipe-edit>Edit and run in your browser</button> <span class="status" data-recipe-status role="status"></span></div>
+    <textarea class="recipe-editor" data-recipe-code spellcheck="false" aria-label="Ruby code for this chart" hidden>#{h(r.code)}</textarea>
     #{code_block(r.code)}
+    #{rails}
     <details class="spec"><summary>The same chart as Chart Spec JSON (long data lists shortened)</summary>#{code_block(spec, 'json')}</details>
   HTML
   pages["cookbook/#{r.slug}.html"] = page(
     title: "#{r.title} · rbplot cookbook", description: "#{r.summary} The Ruby code and the Chart Spec JSON for it.",
     path: "cookbook/#{r.slug}.html", active: :cookbook, depth: 1,
     body: document(rail: cook_rail.call(r.slug, ""), body: body,
-                   prev_link: prev_r && ["#{prev_r.slug}.html", prev_r.title], next_link: next_r && ["#{next_r.slug}.html", next_r.title])
+                   prev_link: prev_r && ["#{prev_r.slug}.html", prev_r.title], next_link: next_r && ["#{next_r.slug}.html", next_r.title]),
+    extra_head: %(<script src="../assets/runner.js" defer></script>)
   )
 end
 cook_index = Cookbook::CATEGORIES.map do |cat|
@@ -318,7 +314,7 @@ pages["cookbook/index.html"] = page(
     </div>
   HTML
 )
-thumb_picks = %w[direct-labels survival india-states sankey waterfall forecast ridgeline cartogram heatmap fan-chart treemap surface]
+thumb_picks = %w[direct-labels survival cartogram sankey waterfall forecast ridgeline dot-density heatmap fan-chart treemap surface]
 thumbs_html = thumb_picks.map do |slug|
   r = Cookbook::RECIPES.find { |x| x.slug == slug }
   %(<a href="cookbook/#{slug}.html"><img src="cookbook/thumbs/#{slug}.#{thumb_ext[slug]}" alt="#{h(r.title)}" loading="lazy" width="300" height="200"><span>#{h(r.title)}</span></a>)
@@ -379,6 +375,8 @@ home = <<~HTML
       <div class="head"><h2>Made for Rails.</h2><p class="say">Server-rendered charts with no JavaScript build: in the view, in the inbox, in the PDF, and live.</p></div>
       <div class="two wide-right">
         <ol class="stops">
+          <li><h3>Swap Chartkick, keep your views</h3><p><code>line_chart</code>, <code>column_chart</code>, <code>pie_chart</code> and the rest take Chartkick's data and options and draw on the server, with no JavaScript. #{go('guides/from-chartkick.html', 'Migration guide')}</p>#{code_block(%(<%= line_chart User.group_by_day(:created_at).count,
+               prefix: "$", thousands: "," %>), 'erb')}</li>
           <li><h3>A helper in the view</h3><p>Hashes from ActiveRecord or groupdate go straight in; grammar charts on a relation run their GROUP BY in the database.</p>#{code_block(%(<%= rbplot_line_chart(\n      Order.group_by_day(:created_at).sum(:total),\n      title: "Revenue per day", yformatter: :currency) %>), 'erb')}</li>
           <li><h3>Live over Turbo Streams</h3><p>New points append to the WebGL buffers in place; no page reload.</p>#{code_block(%(<%= rbplot_live_chart(stream: :queue_depth) do |fig, ax|\n      ax.plot(@times, @depths)\n    end %>\n<%# and from a job: %>\n<% Rbplot::Live.broadcast(:queue_depth,\n                         x: Time.now, y: queue.size) %>), 'erb')}</li>
           <li><h3>Emails that respect dark mode</h3><p>Inline retina PNGs with a dark variant for the clients that support it.</p>#{code_block(%(attach_rbplot(fig, name: "signups", dark: true)))}</li>
@@ -386,20 +384,27 @@ home = <<~HTML
           <li><h3>Inside the admin you already run</h3><p>A component for ActiveAdmin, a field for Avo and Administrate, charts for Blazer's saved queries, and a dashboard generator.</p></li>
         </ol>
         <div>
-          <figure class="chart">#{dau_html}</figure>
-          <figcaption>Interactive by default: drag to zoom and the axis re-ticks, press <kbd>T</kbd> for the data table, <kbd>S</kbd> to hear the series.</figcaption>
+          <figure><img src="assets/dau.png" width="720" height="420" loading="lazy" alt="#{h(dau_alt)}" style="display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:14px;background:#fff"></figure>
+          <figcaption>The same chart as an interactive widget: drag to zoom and the axis re-ticks, press <kbd>T</kbd> for the data table, <kbd>S</kbd> to hear it. #{go('demos/interactive.html', 'Try it')} #{go('demos/dashboard.html', 'A cross-filtering dashboard')}</figcaption>
         </div>
       </div>
-      <figure class="gap-top"><div class="chart">#{dashboard_html}</div><figcaption>A cross-filtering dashboard from one block of Ruby (<code>Rbplot.dashboard</code>), filtered in the page with no server round trip.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="stop" id="styles">
+    <div class="wrap">
+      <div class="head"><h2>Two dozen design languages.</h2><p class="say">Brutalist, punk, boho, Swiss, risograph, synthwave, wabi-sabi and more: styles that set type, surface, outlines, shadows, hatching and texture, not just colours. Each keeps text accessible and colours distinguishable.</p></div>
+      <div class="style-strip">#{%i[brutalist punk boho swiss risograph synthwave].map { |n| %(<a href="styles/index.html"><img src="styles/#{n}.svg" alt="The coffee dashboard in the #{n.to_s.tr('_', ' ')} style" loading="lazy" width="320" height="207"><span>#{n.to_s.tr('_', ' ').capitalize}</span></a>) }.join}</div>
+      <p style="margin-top:20px">#{go('styles/index.html', 'See all the styles')}</p>
     </div>
   </section>
 
   <section class="stop" id="scripts">
     <div class="wrap">
-      <div class="head"><h2>Every script. Every notation.</h2><p class="say">Devanagari, Tamil, Bengali and Arabic are shaped with HarfBuzz in PNG and PDF, and the font is embedded. Lakh and crore, fiscal years that start in April, and the reader's own locale are formatters, not workarounds.</p></div>
-      <div class="two">
-        <figure><img src="assets/hindi.png" width="640" height="400" alt="A bar chart titled 'क्षेत्रवार बिक्री (₹ करोड़)' with four regions labelled in Hindi: उत्तर 120, दक्षिण 95, पूर्व 140, पश्चिम 80." style="display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:14px;background:#fff">#{code_block(hindi_code)}</figure>
-        <figure><div class="chart">#{inr_svg}</div>#{code_block(inr_code)}</figure>
+      <div class="head"><h2>Every script. Every notation.</h2><p class="say">Japanese, Arabic (right to left), Devanagari and Thai, shaped with HarfBuzz in PNG and PDF, with the fonts embedded. Complex scripts need the system HarfBuzz library; Latin, Greek, Cyrillic and CJK text works without it. Numbers follow the reader's locale.</p></div>
+      <div class="two wide-left">
+        <figure><img src="assets/scripts.png" width="960" height="620" loading="lazy" alt="Four bar charts: Japanese city sales, Arabic city sales, Hindi regional sales and Thai city sales, each titled in its own script." style="display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:14px;background:#fff">#{code_block(scripts_code)}</figure>
+        <div class="timetable compact"><table><thead><tr><th>Locale</th><th class="num">1234567.89</th><th>Currency</th><th class="num">12345678</th></tr></thead><tbody>#{locale_rows}</tbody></table></div>
       </div>
     </div>
   </section>
@@ -420,7 +425,7 @@ home = <<~HTML
 
   <section class="stop" id="honest">
     <div class="wrap">
-      <div class="head"><h2>Honest by default.</h2><p class="say"><code>fig.critique</code> reads the chart and flags what misleads: cropped baselines, colliding labels, poor contrast. <code>fig.polish!</code> fixes what it safely can.</p></div>
+      <div class="head"><h2>Honest by default.</h2><p class="say"><code>fig.lint</code> reads the chart, or a Vega-Lite spec from another tool, and flags what misleads: cropped baselines, hidden missing values, mixed units, personal data in labels, poor contrast. <code>fig.verify</code> checks that every value was drawn and every bar is to scale. #{go('features/honest.html', 'How it works')}</p></div>
       <div class="two">
         <figure><div class="chart">#{bad_svg}</div><figcaption>Before: a cropped axis makes a 0.7-point gap look like a chasm.</figcaption>#{code_block(honest_code)}</figure>
         <div>
@@ -433,8 +438,16 @@ home = <<~HTML
 
   <section class="stop" id="fast">
     <div class="wrap">
-      <div class="head"><h2>Every point, on the GPU.</h2><p class="say"><code>fig.to_webgl_html</code> keeps all 50,000 requests below: scroll to zoom, drag to pan, and the axes re-tick as you go. Long lines are downsampled without losing peaks, a million points datashade in about a second, and the optional <code>rbplot-native</code> gem makes the heavy paths 2 to 20 times faster with identical output.</p></div>
-      <figure><div class="chart">#{webgl_home}</div><figcaption>#{go('demos/webgl.html', 'Try 400,000 points')}</figcaption></figure>
+      <div class="head"><h2>A million points in under a second.</h2><p class="say">In pure Ruby. Large scatters become density images and long lines keep their extremes at pixel resolution, so output stays small; the optional <code>rbplot-native</code> gem is about five times faster again. In the browser, <code>fig.to_webgl_html</code> keeps every point on the GPU.</p></div>
+      <figure><img src="assets/webgl-preview.png" width="1160" height="440" loading="lazy" alt="50,000 request latencies over a day on a log scale, drawn as a density of points." style="display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:14px;background:#fff"><figcaption>#{go('demos/webgl.html', 'Pan and zoom 400,000 points')} #{go('features/speed.html', 'Benchmarks')}</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="stop" id="forms">
+    <div class="wrap">
+      <div class="head"><h2>Charts that didn't exist.</h2><p class="say">Revision charts for numbers that get restated, rank probabilities for league tables, evidence bars that show how sure an estimate is, driver bridges that explain why revenue moved, agent traces, and charts that sit inside a sentence.</p></div>
+      <p class="sentence-demo">#{Rbplot.sentence("Revenue rose {spark:12,14,13,18,21} to €4.2 million, {bar:42/50} of target, {delta:+12%} on last month.")}</p>
+      <p>#{go('features/chart-forms.html', 'See the new chart forms')}</p>
     </div>
   </section>
 
@@ -456,7 +469,7 @@ HTML
 
 pages["index.html"] = page(
   title: "rbplot: charts in Ruby, drawn by Ruby",
-  description: "A plotting library for Ruby and Rails with no runtime dependencies: SVG, PNG, PDF/A, interactive HTML, WebGL and terminal charts, maps, reports, Indic scripts, and a JSON chart format for AI agents.",
+  description: "A plotting library for Ruby and Rails with no runtime dependencies: SVG, PNG, PDF/A, interactive HTML, WebGL and terminal charts, two dozen design styles, a chart linter, and a JSON chart format for AI agents.",
   body: home, active: :home
 )
 
@@ -547,7 +560,7 @@ pages["reference.html"] = page(
 # Guides (Markdown in docs/guides)
 # ---------------------------------------------------------------------------
 
-GUIDE_ORDER = %w[rails-dashboards rails-emails pdf-reports admin-panels maps-and-networks big-data].freeze
+GUIDE_ORDER = %w[rails-dashboards from-chartkick rails-emails pdf-reports admin-panels maps-and-networks big-data big-data-sources].freeze
 guides = Dir[File.join(DOCS, "guides/*.md")].map do |path|
   md = File.read(path, encoding: "UTF-8")
   [File.basename(path, ".md"), md[/^#\s+(.+)$/, 1], md]
@@ -667,10 +680,29 @@ pages["demos/webgl.html"] = page(
 # ---------------------------------------------------------------------------
 
 %w[assets assets/fonts guides demos schemas].each { |d| FileUtils.mkdir_p(File.join(DOCS, d)) }
+Showcase.build(pages, DOCS)
+
+# Search index: pages, recipes, guides, plotting methods and styles.
+search = []
+search << { t: "Home", u: "index.html", k: "page", s: "Charts in Ruby, drawn by Ruby" }
+Cookbook::RECIPES.each { |r| search << { t: r.title, u: "cookbook/#{r.slug}.html", k: "recipe", s: "#{r.category}: #{r.summary}" } }
+guides.each { |slug, title, md| search << { t: title, u: "guides/#{slug}.html", k: "guide", s: md.lines.find { |l| l.strip.length > 40 && !l.start_with?("#") }.to_s.strip[0, 140] } }
+REF_CATEGORIES.each { |cat, names| names.each { |n| search << { t: "ax.#{n}", u: "reference.html#ax-#{n}", k: "method", s: "#{cat}. #{doc_for.call(n)[0, 120]}" } } }
+Rbplot::Theme.design_styles.each { |n| search << { t: "theme: :#{n}", u: "styles/index.html", k: "style", s: Showcase::STYLE_NOTES[n].to_s } }
+Showcase::FEATURES.each { |f, t| search << { t: t, u: "features/#{f}", k: "page", s: "Features" } }
+search << { t: "Playground", u: "playground.html", k: "page", s: "Run rbplot in your browser" }
+search << { t: "API reference", u: "reference.html", k: "page", s: "Every plotting method" }
+File.write(File.join(DOCS, "search.json"), JSON.generate(search))
+File.write(File.join(DOCS, "assets/runner.js"), File.read(File.join(__dir__, "site/runner.js")).sub("__VERSION__", Rbplot::VERSION))
 File.write(File.join(DOCS, "assets/site.css"), Site::CSS)
 File.write(File.join(DOCS, "assets/site.js"), Site::JS)
 Dir[File.join(__dir__, "site/fonts/*")].each { |f| FileUtils.cp(f, File.join(DOCS, "assets/fonts", File.basename(f))) }
-File.binwrite(File.join(DOCS, "assets/hindi.png"), hindi_png)
+File.binwrite(File.join(DOCS, "assets/scripts.png"), scripts_png)
+Rbplot::Style.use(:site_light)
+File.binwrite(File.join(DOCS, "assets/dau.png"), run_snippet(dau_code).to_png(scale: 2))
+Rbplot::Style.use(:adaptive)
+File.binwrite(File.join(DOCS, "assets/webgl-preview.png"), webgl_preview.to_png)
+FileUtils.rm_f(File.join(DOCS, "assets/hindi.png"))
 pages.each do |path, html|
   FileUtils.mkdir_p(File.dirname(File.join(DOCS, path)))
   File.write(File.join(DOCS, path), html)
@@ -686,7 +718,8 @@ File.write(File.join(DOCS, "favicon.svg"), <<~SVG)
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#0e2240"/><path d="M5 22.5h6.5l5-9H27" fill="none" stroke="#e23b35" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16.5" cy="13.5" r="4.4" fill="#fff" stroke="#0e2240" stroke-width="2"/></svg>
 SVG
 
-urls = ["", "reference.html", "playground.html", "demos/webgl.html", "cookbook/index.html"] +
+urls = ["", "reference.html", "playground.html", "demos/webgl.html", "demos/interactive.html", "demos/dashboard.html",
+        "cookbook/index.html", "styles/index.html", "features/index.html"] + Showcase::FEATURES.map { |f, _| "features/#{f}" } +
        guides.map { |slug, _, _| "guides/#{slug}.html" } + Cookbook::RECIPES.map { |r| "cookbook/#{r.slug}.html" } +
        %w[llms.txt llms-full.txt schemas/spec.v1.json]
 File.write(File.join(DOCS, "sitemap.xml"), <<~XML)

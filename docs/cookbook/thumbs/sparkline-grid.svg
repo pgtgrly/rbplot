@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="rpc23f5a9f" viewBox="0 0 900 260" role="img" style="width:100%;height:auto;max-width:900px;display:block;">
+<svg xmlns="http://www.w3.org/2000/svg" id="rp8c2f0e9b" viewBox="0 0 900 260" role="img" style="width:100%;height:auto;max-width:900px;display:block;">
   <title>North</title>
   <desc>North. Series increased by 40.3% (from 50 to 70.13), peaking at 70.13. Series contains 1 statistical outlier(s) (|z| &gt; 2.5).</desc>
   <defs>
-    <clipPath id="rpc23f5a9f-clip-1"><rect x="56" y="41.5" width="201.87" height="178.5" /></clipPath>
-    <clipPath id="rpc23f5a9f-clip-2"><rect x="329.07" y="41.5" width="233.87" height="178.5" /></clipPath>
-    <clipPath id="rpc23f5a9f-clip-3"><rect x="634.13" y="41.5" width="233.87" height="178.5" /></clipPath>
+    <clipPath id="rp8c2f0e9b-clip-1"><rect x="56" y="41.5" width="201.87" height="178.5" /></clipPath>
+    <clipPath id="rp8c2f0e9b-clip-2"><rect x="329.07" y="41.5" width="233.87" height="178.5" /></clipPath>
+    <clipPath id="rp8c2f0e9b-clip-3"><rect x="634.13" y="41.5" width="233.87" height="178.5" /></clipPath>
   </defs>
   <rect x="0" y="0" width="900" height="260" fill="#ffffff" />
   <text x="22" y="31.18" fill="#142033" font-size="15.5" font-family="&#39;Plus Jakarta Sans&#39;, &#39;DM Sans&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" text-anchor="start" font-weight="700" letter-spacing="-0.02em">North</text>
@@ -18,7 +18,7 @@
   <line x1="56" y1="91.27" x2="257.87" y2="91.27" stroke="#e3e8ee" stroke-width="0.75" />
   <line x1="56" y1="53.21" x2="257.87" y2="53.21" stroke="#e3e8ee" stroke-width="0.75" />
   </g>
-  <g clip-path="url(#rpc23f5a9f-clip-1)">
+  <g clip-path="url(#rp8c2f0e9b-clip-1)">
   <g class="rp-series" data-series-id="s-0-s0" data-area="0" data-series-color="#0078b0">
   <path d="M65.18,205.45 L73.15,180.31 L81.13,174.35 L89.11,148.96 L97.09,135.34 L105.07,122.5 L113.05,131.66 L121.03,106.11 L129.01,124.85 L136.99,132.33 L144.96,131.5 L152.94,114.93 L160.92,124.93 L168.9,104.55 L176.88,78.67 L184.86,90.21 L192.84,81.96 L200.82,100.58 L208.8,101.96 L216.78,118.97 L224.75,94.31 L232.73,93.42 L240.71,69.11 L248.69,52.23" fill="none" stroke="#0078b0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
   </g>
@@ -54,7 +54,7 @@
   <line x1="329.07" y1="91.27" x2="562.93" y2="91.27" stroke="#e3e8ee" stroke-width="0.75" />
   <line x1="329.07" y1="53.21" x2="562.93" y2="53.21" stroke="#e3e8ee" stroke-width="0.75" />
   </g>
-  <g clip-path="url(#rpc23f5a9f-clip-2)">
+  <g clip-path="url(#rp8c2f0e9b-clip-2)">
   <g class="rp-series" data-series-id="s-0-s0" data-area="1" data-series-color="#0078b0">
   <path d="M339.7,205.45 L348.94,184.91 L358.18,196.03 L367.43,211.64 L376.67,203.23 L385.92,214.59 L395.16,200.13 L404.4,200.5 L413.65,195.42 L422.89,171.63 L432.13,166.83 L441.38,180.92 L450.62,192.73 L459.87,186.86 L469.11,181.94 L478.35,171.84 L487.6,172.54 L496.84,161.89 L506.08,162.79 L515.33,153.33 L524.57,137.31 L533.82,148.17 L543.06,150.04 L552.3,146.12" fill="none" stroke="#0078b0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
   </g>
@@ -85,7 +85,7 @@
   <line x1="634.13" y1="91.27" x2="868" y2="91.27" stroke="#e3e8ee" stroke-width="0.75" />
   <line x1="634.13" y1="53.21" x2="868" y2="53.21" stroke="#e3e8ee" stroke-width="0.75" />
   </g>
-  <g clip-path="url(#rpc23f5a9f-clip-3)">
+  <g clip-path="url(#rp8c2f0e9b-clip-3)">
   <g class="rp-series" data-series-id="s-0-s0" data-area="2" data-series-color="#0078b0">
   <path d="M644.76,205.45 L654.01,193.12 L663.25,200.56 L672.49,194.25 L681.74,184.74 L690.98,162.87 L700.23,165.33 L709.47,155.24 L718.71,165.53 L727.96,161.82 L737.2,172.52 L746.44,149.61 L755.69,148.92 L764.93,130.03 L774.18,130.02 L783.42,107.74 L792.66,108.28 L801.91,112.18 L811.15,105.08 L820.39,85.5 L829.64,65.21 L838.88,57.03 L848.13,72.19 L857.37,63.95" fill="none" stroke="#0078b0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
   </g>
