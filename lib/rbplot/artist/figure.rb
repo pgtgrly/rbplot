@@ -571,7 +571,7 @@ module Rbplot
       bg = @facecolor ? Color.resolve(@facecolor) : @theme.figure_facecolor
       desc = @accessible_desc || @subtitle || @axes.first&.subtitle
       if desc.nil? && defined?(Agent::Describe) && !renderer.is_a?(Backends::SceneGraphBackend) && !@axes.empty?
-        desc = Agent::Describe.summarize(self).alt_text
+        desc = Agent::Describe.summarize(self, median: false).alt_text
       end
 
       renderer.begin_figure(
