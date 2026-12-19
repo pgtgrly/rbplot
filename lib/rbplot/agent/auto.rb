@@ -10,7 +10,7 @@ module Rbplot
   module Agent
     # Intent-driven Smart Auto-Charting (`Rbplot.auto(data, ...)`).
     # Profiles raw Ruby/Rails/CSV/JSON data (column types, cardinality, temporal patterns,
-    # currency/percent semantics) and synthesizes a publication-grade Impeccable Figure
+    # currency/percent semantics) and builds a Figure with the default theme
     # with transparent `auto_rationale` explaining every choice.
     module Auto
       CURRENCY_RE = /(?<![a-z0-9])(rev|revenue|mrr|arr|gmv|price|cost|usd|eur|sales|profit|spend|budget|amount|income)(?![a-z0-9])/i.freeze

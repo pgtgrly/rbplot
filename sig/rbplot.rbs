@@ -224,7 +224,7 @@ module Rbplot
     def to_iruby: () -> untyped
     def to_iruby_mimebundle: (?include: untyped) -> untyped
     def to_pdf: (?tagged: untyped, ?pdfa: untyped, ?pdfua: untyped, ?color: untyped, ?icc_profile: untyped, ?embed_fonts: untyped, ?lang: untyped, ?alt: untyped, ?title: untyped) -> untyped
-    def to_png: (?native: untyped, ?scale: untyped, ?embed_spec: untyped) -> untyped
+    def to_png: (?native: untyped, ?scale: untyped, ?embed_spec: untyped, ?transparent: untyped) -> untyped
     def to_png_data_uri: (?native: untyped, ?scale: untyped) -> untyped
     def to_scene_json: (?pretty: untyped) -> untyped
     def to_spec: () -> untyped
@@ -363,6 +363,7 @@ module Rbplot
     def pie: (untyped values_or_hash, ?labels: untyped, ?colors: untyped, ?donut: untyped, ?explode: untyped, ?startangle: untyped, ?autopct: untyped, ?edgecolor: untyped, ?edgewidth: untyped, ?alpha: untyped) -> untyped
     def plot: (untyped x_or_y, ?untyped y_vals, ?untyped fmt, ?x: untyped, ?y: untyped, ?hue: untyped, ?color: untyped, ?line_color: untyped, ?linewidth: untyped, ?line_width: untyped, ?lw: untyped, ?linestyle: untyped, ?line_type: untyped, ?ls: untyped, ?marker: untyped, ?marker_type: untyped, ?markersize: untyped, ?marker_size: untyped, ?ms: untyped, ?markercolor: untyped, ?marker_color: untyped, ?step: untyped, ?smooth: untyped, ?downsample: untyped, ?alpha: untyped, ?label: untyped, ?zorder: untyped, ?tooltips: untyped, ?tooltip: untyped, ?href: untyped) -> untyped
     def plot3d: (untyped x_vals, untyped y_vals, untyped z_vals, ?color: untyped, ?linewidth: untyped, ?linestyle: untyped, ?marker: untyped, ?markersize: untyped, ?alpha: untyped, ?label: untyped, ?zorder: untyped) -> untyped
+    def plot_source: (untyped result, ?envelope: untyped, **untyped) -> untyped
     def plot_surface: (untyped x_vals, untyped y_vals, untyped z_vals, ?cmap: untyped, ?edgecolor: untyped, ?edgewidth: untyped, ?shade: untyped, ?colorbar: untyped, ?colorbar_label: untyped, ?vmin: untyped, ?vmax: untyped, ?alpha: untyped, ?zorder: untyped) -> untyped
     def plot_wireframe: (untyped x_vals, untyped y_vals, untyped z_vals, ?color: untyped, ?linewidth: untyped, ?rstride: untyped, ?cstride: untyped, ?alpha: untyped, ?label: untyped, ?zorder: untyped) -> untyped
     def polar?: () -> untyped

@@ -6,7 +6,7 @@ require "tmpdir"
 require "open3"
 require_relative "test_helper"
 
-class TestAgenticSota < Minitest::Test
+class TestCritiqueAndSpec < Minitest::Test
   # --- 1. OKLab Perceptual Distance & Color Vision Deficiency Simulation ---
 
   def test_oklab_delta_e_and_cvd_simulation

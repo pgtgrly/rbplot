@@ -389,7 +389,14 @@ module Rbplot
     end
 
     # Zero-dependency pure-Ruby RGBA PNG binary string (supports `scale: 2` for Retina HiDPI).
-    def to_png(native: :auto, scale: 1, embed_spec: Rbplot.config.embed_spec)
+    # transparent: true leaves the figure and plot backgrounds clear (alpha 0), for slides
+    # and pages with their own colour; it renders twice and recovers exact alpha.
+    def to_png(native: false, scale: 1, embed_spec: Rbplot.config.embed_spec, transparent: false)
+      if transparent
+        png = transparent_png(scale.to_f)
+        return embed_spec ? ImageSpec.embed_png(png, to_spec) : png
+      end
+
       backend_instance = Backends.build(:png, self)
       backend_instance.native = native if backend_instance.respond_to?(:native=)
       backend_instance.scale = scale.to_f if backend_instance.respond_to?(:scale=)
@@ -399,7 +406,7 @@ module Rbplot
     end
 
     # Base64 PNG data URI — works universally in Gmail, Outlook, Apple Mail, Slack, and `<img src>`.
-    def to_png_data_uri(native: :auto, scale: 1)
+    def to_png_data_uri(native: false, scale: 1)
       "data:image/png;base64,#{[to_png(native: native, scale: scale)].pack('m0')}"
     end
 
@@ -421,7 +428,7 @@ module Rbplot
       ["image/svg+xml", to_svg]
     end
 
-    # --- SOTA Agentic Introspection, Visual QA & Serialization ---
+    # --- Introspection, checks and serialization ---
 
     # Deterministic Vector Scene Graph Hash (every rendered bbox, text node, color, and plot area).
     def scene_graph
@@ -443,7 +450,7 @@ module Rbplot
     alias audit critique
 
     # Automatically repairs fixable visual issues (bar baseline, overplotting, collisions, CVD palette).
-    # Respects the Calibrated No-Revision Gate (arXiv:2611.38442) unless `force: true`.
+    # Leaves charts that already score well alone unless `force: true`.
     def auto_fix!(max_passes: 2, force: false)
       Agent::Critique.auto_fix!(self, max_passes: max_passes, force: force)
     end
@@ -566,7 +573,7 @@ module Rbplot
       when :pdf
         File.binwrite(path, to_pdf(**pdf_opts.slice(:tagged, :pdfa, :pdfua, :color, :icc_profile, :embed_fonts, :lang, :alt, :title)))
       when :png
-        File.binwrite(path, to_png(scale: png_scale, embed_spec: embed_spec))
+        File.binwrite(path, to_png(scale: png_scale, embed_spec: embed_spec, transparent: pdf_opts.fetch(:transparent, false)))
       when :html
         backend_instance = Backends.build(:html, self)
         backend_instance.save(path) { render_to(backend_instance) }
@@ -778,6 +785,41 @@ module Rbplot
       Digest::SHA256.hexdigest(parts.inspect)[0, 8]
     end
     public :dom_seed
+
+    # Renders on black and on white; for "over" compositing, white - black = 255 * (1 - alpha)
+    # per channel, and the colour is black / alpha. Exact for everything rbplot draws.
+    def transparent_png(scale)
+      saved_face = @facecolor
+      saved_theme = @theme
+      buffers = %w[#000000 #ffffff].map do |bg|
+        @facecolor = bg
+        @theme = saved_theme.with(axes_facecolor: bg)
+        backend = Backends::PngBackend.new(self, native: false, scale: scale)
+        render_to(backend)
+        [backend.rgba_buffer, backend.instance_variable_get(:@width), backend.instance_variable_get(:@height)]
+      end
+      (black, w, h), (white, _, _) = buffers
+      b = black.unpack("C*")
+      wh = white.unpack("C*")
+      out = Array.new(b.length, 0)
+      i = 0
+      while i < b.length
+        a = 255.0 - ((wh[i] - b[i]) + (wh[i + 1] - b[i + 1]) + (wh[i + 2] - b[i + 2])) / 3.0
+        if a >= 0.5
+          a = 255.0 if a > 255.0
+          k = 255.0 / a
+          out[i] = (b[i] * k).round.clamp(0, 255)
+          out[i + 1] = (b[i + 1] * k).round.clamp(0, 255)
+          out[i + 2] = (b[i + 2] * k).round.clamp(0, 255)
+          out[i + 3] = a.round
+        end
+        i += 4
+      end
+      Raster.encode_png(w, h, out.pack("C*"))
+    ensure
+      @facecolor = saved_face
+      @theme = saved_theme
+    end
 
     def embed_manifest(svg)
       json = JSON.generate(verify.to_h).gsub("<", "\\u003c").gsub("]]>", "]]\\u003e")

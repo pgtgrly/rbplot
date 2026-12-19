@@ -75,8 +75,9 @@ module Rbplot
             width: round2(box[:width]),
             height: round2(box[:height])
           },
-          xlim: xlim.map { |v| v.to_f.round(6) },
-          ylim: ylim.map { |v| v.to_f.round(6) },
+          # Significant digits, not decimal places: data around 1e-27 keeps its limits.
+          xlim: xlim.map { |v| sig(v) },
+          ylim: ylim.map { |v| sig(v) },
           xscale: xscale.to_sym,
           yscale: yscale.to_sym,
           polar: polar
@@ -277,6 +278,11 @@ module Rbplot
           in_legend: @in_legend ? true : false,
           series_id: @current_series ? @current_series[:id] : nil
         )
+      end
+
+      def sig(v)
+        f = v.to_f
+        f.zero? || !f.finite? ? f : f.round(9 - Math.log10(f.abs).floor)
       end
 
       def bbox_from_coords(xs, ys)

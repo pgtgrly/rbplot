@@ -4,7 +4,7 @@ require_relative "artist/figure"
 require_relative "data"
 
 module Rbplot
-  # Seaborn-grade Small Multiples / FacetGrid engine (`Rbplot.facet`).
+  # Small multiples / facet grid (`Rbplot.facet`).
   # Automatically partitions tabular data (Array<Hash>, columnar Hash, ActiveRecord::Relation,
   # Polars/Rover DataFrame) by `col:` and/or `row:` into a clean shared-axis GridSpec Figure.
   module FacetGrid

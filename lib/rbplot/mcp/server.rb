@@ -17,7 +17,8 @@ module Rbplot
     # - Standard newline-delimited JSON-RPC AND LSP Content-Length framing
     class Server
       PROTOCOL_VERSION = "2026-07-28"
-      SUPPORTED_PROTOCOLS = %w[2026-07-28 2025-03-26 2024-11-05].freeze
+      SUPPORTED_PROTOCOLS = %w[2026-07-28 2025-11-25 2025-06-18 2025-03-26 2024-11-05].freeze
+      PARSE_ERROR = Object.new.freeze
       MCP_APPS_EXTENSION = "io.modelcontextprotocol/ui"
       MCP_APPS_VERSION = "2026-01-26"
 
@@ -33,14 +34,18 @@ module Rbplot
       def run
         @output.sync = true if @output.respond_to?(:sync=)
         while (msg = read_message)
-          response = handle_message(msg)
+          # JSON-RPC 2.0: a line that isn't JSON gets a -32700 reply and the session goes on.
+          response = if msg.equal?(PARSE_ERROR) then error_response(nil, -32_700, "Parse error")
+                     elsif msg.is_a?(Array) then batch(msg)
+                     else handle_message(msg)
+                     end
           write_message(response) if response
         end
       end
 
       # Dispatches a single parsed JSON-RPC 2.0 message Hash and returns a response Hash (or nil for notifications).
       def handle_message(msg)
-        return nil unless msg.is_a?(Hash)
+        return error_response(nil, -32_600, "Invalid Request") unless msg.is_a?(Hash)
 
         id = msg["id"]
         method = msg["method"].to_s
@@ -52,12 +57,14 @@ module Rbplot
             "protocolVersions" => SUPPORTED_PROTOCOLS,
             "serverInfo" => server_info,
             "capabilities" => server_capabilities,
-            "instructions" => "Use rbplot_auto_plot for raw JSON data, rbplot_render for Chart Spec v1 (classic or Channel Grammar data/mark/encode), and rbplot_refine for 50-token surgical edits on a session figure_id."
+            "instructions" => "Use rbplot_auto_plot for raw JSON data, rbplot_render for Chart Spec v1 (classic or Channel Grammar data/mark/encode), and rbplot_refine to edit a session figure_id with small patches instead of resending the chart."
           })
         when "initialize"
-          client_ver = params["protocolVersion"] || PROTOCOL_VERSION
+          # Echo the client's version only when we speak it; otherwise offer our latest and
+          # let the client decide whether to continue.
+          asked = params["protocolVersion"]
           ok_response(id, {
-            "protocolVersion" => client_ver,
+            "protocolVersion" => SUPPORTED_PROTOCOLS.include?(asked) ? asked : PROTOCOL_VERSION,
             "capabilities" => server_capabilities,
             "serverInfo" => server_info
           })
@@ -81,7 +88,7 @@ module Rbplot
               {
                 "uri" => "rbplot://schema.json",
                 "name" => "Rbplot Chart Spec v1 JSON Schema",
-                "description" => "Draft 2020-12 JSON Schema for zero-hallucination chart specs",
+                "description" => "Draft 2020-12 JSON Schema for Chart Spec v1",
                 "mimeType" => "application/schema+json"
               },
               {
@@ -240,7 +247,15 @@ module Rbplot
         end
       rescue JSON::ParserError => e
         @err.puts("[rbplot mcp] Invalid JSON input: #{e.message}") if @err
-        nil
+        PARSE_ERROR
+      end
+
+      # A JSON-RPC batch: the responses to its requests, in an array (nothing for notifications only).
+      def batch(messages)
+        return error_response(nil, -32_600, "Invalid Request") if messages.empty?
+
+        out = messages.filter_map { |m| handle_message(m) }
+        out.empty? ? nil : out
       end
 
       def write_message(payload)

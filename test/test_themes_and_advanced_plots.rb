@@ -2,7 +2,7 @@
 
 require_relative "test_helper"
 
-class TestImpeccableAndAdvancedPlots < Minitest::Test
+class TestThemesAndAdvancedPlots < Minitest::Test
   def test_all_builtin_themes_pass_wcag_aa_contrast
     Rbplot::Theme::BUILTINS.each_key do |name|
       t = Rbplot::Theme.resolve(name)

@@ -78,7 +78,7 @@ module Rbplot
                 [bins.to_i, 1].max
               end
       width = (hi - lo) / nbins.to_f
-      edges = (0..nbins).map { |i| lo + i * width }
+      edges = (0..nbins).map { |i| i == nbins ? hi : lo + i * width }
       expr = "CASE WHEN #{c} >= #{num(hi)} THEN #{nbins - 1} ELSE #{floor(rel, "(#{c} - #{num(lo)}) / #{num(width)}")} END"
       counts = Array.new(nbins, 0)
       scoped.group(sql(expr)).pluck(sql(expr), sql("COUNT(*)")).each do |b, n|

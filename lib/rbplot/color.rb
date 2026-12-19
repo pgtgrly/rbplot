@@ -14,7 +14,7 @@ module Rbplot
       "#aaffc3", "#808000", "#ffd8b1", "#000080", "#808080"
     ].freeze
 
-    # Impeccable editorial palette: high-contrast, colorblind-conscious, no AI-slop indigo defaults.
+    # The default palette: high contrast and colour-blind conscious.
     # Every swatch passes >= 4.5:1 contrast on warm alabaster (#faf9f6) and white (#ffffff).
     # Ordered so the first colours stay far apart (OKLab distance >= 0.105 for any four, and
     # >= 0.068 under deuteranopia and protanopia); terracotta and ochre are never neighbours.
@@ -35,7 +35,7 @@ module Rbplot
       "#8c564b", "#e377c2", "#7f7f7f", "#bcbd22", "#17becf"
     ].freeze
 
-    # Rails dashboard palette (inherits Impeccable editorial clarity)
+    # Rails dashboard palette (the default palette)
     RAILS_PALETTE = IMPECCABLE_PALETTE
 
     # Colorblind-safe Okabe-Ito publication palette

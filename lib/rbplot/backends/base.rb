@@ -105,7 +105,7 @@ module Rbplot
         raise NotImplementedError
       end
 
-      # Subtle vertical fade-out area fill (Impeccable editorial area chart treatment).
+      # Area fill that fades out towards the baseline.
       # Backends without native gradient polygons inherit a clean translucent fallback.
       def draw_area_gradient(points, color:, top_alpha: 0.22, bottom_alpha: 0.0)
         draw_polygon(points, fill: color, stroke: nil, alpha: (top_alpha + bottom_alpha) * 0.65)

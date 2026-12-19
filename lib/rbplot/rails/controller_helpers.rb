@@ -21,7 +21,7 @@ module Rbplot
         send_data(figure.to_pdf, filename: filename, type: "application/pdf", disposition: disposition)
       end
 
-      def send_rbplot_png(figure, filename: "chart.png", disposition: "inline", native: :auto)
+      def send_rbplot_png(figure, filename: "chart.png", disposition: "inline", native: false)
         send_data(figure.to_png(native: native), filename: filename, type: "image/png", disposition: disposition)
       end
 

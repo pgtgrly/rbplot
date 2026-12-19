@@ -177,7 +177,7 @@ module Rbplot
               "FROM #{src_sql} WHERE #{scope} GROUP BY ALL", hi, nbins - 1, lo, width, *src_binds, lo, hi, *w_binds).each do |b, n|
           counts[b.to_i.clamp(0, nbins - 1)] += n.to_i
         end
-        Histogram.new(edges: (0..nbins).map { |i| lo + i * width }, counts: counts, total: counts.sum)
+        Histogram.new(edges: (0..nbins).map { |i| i == nbins ? hi : lo + i * width }, counts: counts, total: counts.sum)
       end
 
       # Top values of field by row count, or by agg (sum, avg, max, min) of value_field.

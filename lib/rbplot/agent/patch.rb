@@ -8,7 +8,7 @@ require_relative "critique"
 module Rbplot
   module Agent
     # Surgical Chart Patching (`fig.patch(ops)`) & Deterministic Auto-Storytelling (`fig.annotate_insights!`).
-    # Enables AI agents and interactive workflows to refine an existing Figure in ~50 tokens
+    # Lets AI agents and interactive workflows refine an existing Figure with a few short operations
     # (highlight focal series, switch theme, add target line, annotate anomalies/changepoints)
     # without ever re-emitting datasets or full specs.
     module Patch

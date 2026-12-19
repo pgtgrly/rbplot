@@ -26,8 +26,9 @@ module Rbplot
         @tx_max = @xscale.transform(@xlim[1])
         @ty_min = @yscale.transform(@ylim[0])
         @ty_max = @yscale.transform(@ylim[1])
-        @tx_span = (@tx_max - @tx_min).abs < 1e-15 ? 1.0 : (@tx_max - @tx_min)
-        @ty_span = (@ty_max - @ty_min).abs < 1e-15 ? 1.0 : (@ty_max - @ty_min)
+        # A span is empty only relative to the values' size, so data around 1e-27 still has one.
+        @tx_span = flat?(@tx_min, @tx_max) ? 1.0 : (@tx_max - @tx_min)
+        @ty_span = flat?(@ty_min, @ty_max) ? 1.0 : (@ty_max - @ty_min)
       end
 
       def polar?
@@ -53,6 +54,11 @@ module Rbplot
 
       def valid_point?(x, y)
         @xscale.valid_value?(x) && @yscale.valid_value?(y)
+      end
+
+      def flat?(lo, hi)
+        span = (hi - lo).abs
+        !span.finite? || span.zero? || span <= 1e-12 * [lo.abs, hi.abs].max
       end
 
       def data_to_px(x, y)

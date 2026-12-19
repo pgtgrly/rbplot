@@ -14,7 +14,8 @@ module Rbplot
     # Critical for Rails ActionMailer emails (Gmail & Outlook strip inline SVG),
     # Slack webhooks, OpenGraph previews, and headless CI image exports.
     #
-    # Optionally delegates to `rsvg-convert` when installed and `native: :auto | true`;
+    # Pure Ruby by default, so the same chart gives the same pixels on every machine. Pass
+    # `native: true` (or :auto) to hand the work to `rsvg-convert` when it is installed;
     # otherwise renders 100% in pure Ruby with anti-aliased strokes, scanline polygon fill,
     # vertical alpha gradients, clipping, and crisp anti-aliased proportional vector typography.
     class PngBackend < Base
@@ -22,7 +23,7 @@ module Rbplot
 
       attr_accessor :native, :scale
 
-      def initialize(figure, native: :auto, scale: 1.0)
+      def initialize(figure, native: false, scale: 1.0)
         super(figure)
         @native = native
         @scale = scale.to_f.clamp(1.0, 4.0)
@@ -453,8 +454,19 @@ module Rbplot
 
         width = x1 - x0 + 1
         sub = 4
+        # Active edge table: edges sorted by top y join the active list as the scanline
+        # reaches them and leave once it passes their bottom, so each row only looks at the
+        # edges that cross it (not every edge of a big map or area).
+        edges.sort_by! { |e| e[1] }
+        next_edge = 0
+        active = []
         (y0..y1).each do |py|
-          row = edges.select { |e| e[1] < py + 1 && e[3] > py }
+          while next_edge < edges.length && edges[next_edge][1] < py + 1
+            active << edges[next_edge]
+            next_edge += 1
+          end
+          active.reject! { |e| e[3] <= py }
+          row = active
           next if row.empty?
 
           cov = Array.new(width, 0.0)
@@ -481,7 +493,12 @@ module Rbplot
               end
             end
           end
-          cov.each_with_index do |c, i|
+          lo = row.map { |e| e[0] < e[2] ? e[0] : e[2] }.min.floor - x0
+          hi = row.map { |e| e[0] > e[2] ? e[0] : e[2] }.max.ceil - x0
+          lo = 0 if lo.negative?
+          hi = width - 1 if hi >= width
+          (lo..hi).each do |i|
+            c = cov[i]
             blend_pixel(x0 + i, py, rgb, alpha * (c > 1.0 ? 1.0 : c)) if c > 0.004
           end
         end
@@ -689,23 +706,43 @@ module Rbplot
       def fill_polygon_scanline(points, rgb, alpha)
         return if points.any? { |px, py| !px.to_f.finite? || !py.to_f.finite? }
 
-        ys = points.map(&:last)
         clip = @clip_stack.last
-        y_start = [ys.min.floor, clip[1]].max
-        y_end = [ys.max.ceil, clip[3]].min
         n = points.length
+        # Edges as [ymin, ymax, x at ymin, dx/dy], sorted by ymin. Each scanline keeps only the
+        # edges that cross it (an active edge table), so cost grows with crossings, not with
+        # rows times all edges.
+        edges = []
+        ys_min = Float::INFINITY
+        ys_max = -Float::INFINITY
+        n.times do |i|
+          x0, y0 = points[i]
+          x1, y1 = points[(i + 1) % n]
+          y0 = y0.to_f
+          y1 = y1.to_f
+          ys_min = y0 if y0 < ys_min
+          ys_max = y0 if y0 > ys_max
+          next if y0 == y1
 
+          edges << (y0 < y1 ? [y0, y1, x0.to_f, (x1 - x0).to_f / (y1 - y0)] : [y1, y0, x1.to_f, (x0 - x1).to_f / (y0 - y1)])
+        end
+        return if edges.empty?
+
+        edges.sort_by!(&:first)
+        y_start = [ys_min.floor, clip[1]].max
+        y_end = [ys_max.ceil, clip[3]].min
+        next_edge = 0
+        active = []
         (y_start..y_end).each do |py|
           sy = py + 0.5
-          xs = []
-          n.times do |i|
-            x0, y0 = points[i]
-            x1, y1 = points[(i + 1) % n]
-            next if (y0 > sy && y1 > sy) || (y0 <= sy && y1 <= sy)
-
-            t = (sy - y0) / (y1 - y0).to_f
-            xs << (x0 + t * (x1 - x0))
+          # Half-open [ymin, ymax): matches the old "one end above, one at or below" test.
+          while next_edge < edges.length && edges[next_edge][0] <= sy
+            active << edges[next_edge]
+            next_edge += 1
           end
+          active.reject! { |e| e[1] <= sy }
+          next if active.length < 2
+
+          xs = active.map { |ey0, _ey1, ex0, slope| ex0 + (sy - ey0) * slope }.select { |x| x }
           next if xs.length < 2
 
           xs.sort!

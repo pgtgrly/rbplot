@@ -5,7 +5,7 @@ require "stringio"
 require "tmpdir"
 require_relative "test_helper"
 
-class TestV3ResearchSota < Minitest::Test
+class TestGrammarAndAccessibility < Minitest::Test
   # --- 1. Natural / Calendar Category Sorting & DuckDB / ActiveRecord Bridges ---
 
   def test_natural_sort_categories_prevents_alphabetical_calendar_bugs
@@ -108,7 +108,7 @@ class TestV3ResearchSota < Minitest::Test
     assert_includes joined, '"smooth"'
   end
 
-  # --- 3. Calibrated No-Revision Gate (arXiv:2611.38442) ---
+  # --- 3. Calibrated No-Revision Gate ---
 
   def test_calibrated_no_revision_gate_avoids_mutating_high_scoring_charts
     fig, ax = Rbplot.subplots(1, 1, width: 760, height: 440, theme: :impeccable)

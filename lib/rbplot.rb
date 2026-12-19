@@ -111,7 +111,7 @@ module Rbplot
     Seaborn.pairplot(data, **opts)
   end
 
-  # Seaborn-grade Small Multiples / FacetGrid (`Rbplot.facet(df, col: :region, kind: :line, x: :month, y: :mrr)`).
+  # Small multiples / facet grid (`Rbplot.facet(df, col: :region, kind: :line, x: :month, y: :mrr)`).
   def self.facet(data, **opts, &block)
     FacetGrid.build(data, **opts, &block)
   end
@@ -138,7 +138,7 @@ module Rbplot
     Style
   end
 
-  # --- SOTA Agent-Native APIs ---
+  # --- Chart Spec and agent APIs ---
 
   # Compiles a declarative Chart Spec v1 (Hash or JSON string) into a full `Rbplot::Figure`.
   #

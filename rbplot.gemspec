@@ -8,14 +8,14 @@ Gem::Specification.new do |spec|
   spec.authors       = ["Pranav Garg"]
   spec.email         = ["pgtgrly@users.noreply.github.com"]
 
-  spec.summary       = "SOTA agent-native, Matplotlib-grade, zero-dependency plotting library for Ruby & Rails."
+  spec.summary       = "Charts for Ruby and Rails with no runtime dependencies: SVG, PNG, PDF, HTML and a JSON chart format."
   spec.description   = <<~DESC.tr("\n", " ").strip
-    rbplot is an agent-native plotting library for Ruby and Rails with zero runtime
-    dependencies and zero C extensions. Features 40+ 2D/3D/statistical/SaaS plot types, 6 pure-Ruby
-    backends (SVG, PDF 1.4, RGBA PNG, interactive HTML, Unicode Braille terminal, SceneGraph JSON),
-    WCAG AA Impeccable themes, declarative JSON Chart Spec + JSON Schema, zero-vision-token visual
-    critique & auto-fix, statistical insight extraction, intent-driven auto-charting, deterministic
-    snapshot diffing, Rails Railtie helpers, and a built-in zero-dependency MCP server (`rbplot mcp`).
+    rbplot draws charts in pure Ruby with no runtime dependencies. One figure renders to SVG,
+    PNG, PDF (including PDF/A and PDF/UA), interactive HTML, WebGL and the terminal. It has
+    Rails helpers, a JSON chart format with a published schema, a linter that reports
+    misleading or inaccessible charts, and an MCP server for AI agents. Text shaping for
+    complex scripts (Devanagari, Arabic and others) uses the system HarfBuzz library when it
+    is installed. Maps and admin-panel adapters are in the rbplot-maps and rbplot-admin gems.
   DESC
 
   spec.homepage      = "https://github.com/pgtgrly/rbplot"

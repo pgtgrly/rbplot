@@ -4,7 +4,7 @@ require "json"
 require "stringio"
 require_relative "test_helper"
 
-class TestV2SotaBeyondMatplotlib < Minitest::Test
+class TestExtendedChartsAndWidgets < Minitest::Test
   # --- 1. Extended Unicode VectorFont & 2x Retina HiDPI PNG ---
 
   def test_vector_font_international_currency_and_greek_and_2x_retina_png
@@ -139,7 +139,7 @@ class TestV2SotaBeyondMatplotlib < Minitest::Test
 
   # --- 5. Surgical `fig.patch`, `highlight_series`, Auto-Storytelling & 15-Check Critique ---
 
-  def test_surgical_patch_highlight_and_auto_storytelling_cusum
+  def test_patch_highlight_and_auto_storytelling_cusum
     fig, ax = Rbplot.subplots(1, 1, width: 760, height: 420)
     ax.title = "Daily Signups"
     ax.ylabel = "Users"

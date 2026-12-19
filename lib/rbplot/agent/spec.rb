@@ -14,8 +14,8 @@ module Rbplot
   module Agent
     # Declarative Chart Spec v1 compiler, validator, JSON Schema generator, and round-trip exporter.
     # Supports both classic series/axes specs and explicit Channel-Based Grammar specs (`data` + `mark` + `encode`),
-    # strict unknown-key rejection with "Did you mean...?" diagnostics, and `resolved_spec` default readback
-    # (solving the 3 primary LLM DSL failure modes documented in arXiv:2610.01873).
+    # strict unknown-key rejection with "Did you mean...?" diagnostics, and `resolved_spec` default readback,
+    # so a spec written by a person or a model fails loudly instead of rendering something else.
     module Spec
       SPEC_VERSION = "rbplot.spec.v1"
 
@@ -161,8 +161,8 @@ module Rbplot
       end
 
       # Returns the complete resolved configuration (all implicit defaults materialized: theme, computed
-      # xlim/ylim, scales, formatters, direct_labels, and resolved series colors/types) so agents never
-      # suffer from silent renderer defaults (arXiv:2610.01873).
+      # xlim/ylim, scales, formatters, direct_labels, and resolved series colors/types), so a caller can
+      # see every default the renderer chose.
       def resolved_spec(figure)
         axes_resolved = figure.subplots_list.map do |ax|
           xlim = ax.xlim || ax.compute_limits(:x)

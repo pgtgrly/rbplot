@@ -214,7 +214,7 @@ module Rbplot
           i = ((b["key"].to_f - lo) / width).round.clamp(0, nbins - 1)
           counts[i] += b["doc_count"].to_i
         end
-        Histogram.new(edges: (0..nbins).map { |i| lo + i * width }, counts: counts, total: counts.sum)
+        Histogram.new(edges: (0..nbins).map { |i| i == nbins ? hi : lo + i * width }, counts: counts, total: counts.sum)
       end
 
       # Top values of a field by document count, or by agg of value_field (e.g. bytes per host).

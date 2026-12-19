@@ -6,8 +6,7 @@ require_relative "facet"
 
 module Rbplot
   # Explicit Channel-Based Grammar of Graphics (`Rbplot.grammar(data).mark(:bar).encode(...)`).
-  # Directly addresses the #1 LLM visualization failure mode documented in arXiv:2610.01873
-  # (Encoding Mismatch) by separating Data, Mark, Channels (`x`, `y`, `color`, `size`, `label`, `facet`),
+  # Keeps encodings explicit and checkable by separating Data, Mark, Channels (`x`, `y`, `color`, `size`, `label`, `facet`),
   # Aggregation (`sum`, `mean`, `median`, `count`, `min`, `max`), and Semantic Calendar/Natural Sorting.
   class Grammar
     SUPPORTED_MARKS = %i[line area bar barh scatter hist kde boxplot violin regplot pie].freeze

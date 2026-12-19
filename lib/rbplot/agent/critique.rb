@@ -53,8 +53,8 @@ module Rbplot
           errors.empty? && @score >= 75
         end
 
-        # Calibrated No-Revision Gate (arXiv:2611.38442): prevents agents from over-editing
-        # already-clean figures over minor cosmetic nits.
+        # Stops automatic fixing from rewriting a chart that already scores well over
+        # minor cosmetic notes.
         def should_revise?
           !errors.empty? || @score < 92
         end

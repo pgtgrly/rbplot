@@ -788,6 +788,8 @@ module Rbplot
                   end
           bin_w = (hi - lo) / nbins.to_f
           @edges = (0..nbins).map { |i| lo + i * bin_w }
+          # lo + nbins * w can round to just below the maximum, which would then be dropped.
+          @edges[-1] = hi
         end
 
         raw_counts = Array.new(@edges.length - 1, 0)

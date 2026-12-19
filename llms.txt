@@ -75,10 +75,10 @@
 - `rails generate rbplot:install [--theme=adaptive]`: initializer (`Rbplot::Rails.default_theme`) and a Stimulus `rbplot-brush` controller that reloads a Turbo Frame with `xmin`/`xmax` after drag-to-zoom.
 
 ## Features (v0.3.0+)
-- **Channel-Based Grammar of Graphics** (`Rbplot.grammar(data).mark(:bar).encode(x:, y:, color:, size:, label:, facet:, sort: :calendar, aggregate: :sum, yformatter: :currency)` and declarative `Rbplot.from_spec({ data:, mark:, encode: })`): eliminates LLM encoding-mismatch failures (arXiv:2610.01873).
+- **Channel-Based Grammar of Graphics** (`Rbplot.grammar(data).mark(:bar).encode(x:, y:, color:, size:, label:, facet:, sort: :calendar, aggregate: :sum, yformatter: :currency)` and declarative `Rbplot.from_spec({ data:, mark:, encode: })`): encodings are explicit, so a spec says what it draws.
 - **Natural / Calendar Category Sorting**: `Mon..Sun`, `Jan..Dec`, `Q1 2025..Q4 2026`, `Low..Critical`, `XS..XXL`, and natural numeric prefixes automatically sort semantically instead of alphabetically (`Fri, Mon, Sat...`).
 - **Strict Unknown-Key Rejection + `fig.resolved_spec`**: Unknown keys raise `Rbplot::SpecError` with Levenshtein `Did you mean...?` suggestions; `fig.resolved_spec` materializes all computed defaults (`xlim`, `ylim`, theme, formatters, scales).
-- **Calibrated No-Revision Gate (arXiv:2611.38442)**: `report.should_revise?` / `report.revision_scope` (`:none | :minor_style | :structural`) stops `auto_fix!` from over-editing already-A+ charts unless `force: true`.
+- **No-revision gate**: `report.should_revise?` / `report.revision_scope` (`:none | :minor_style | :structural`) stops `auto_fix!` from over-editing already-A+ charts unless `force: true`.
 - **Pure-Ruby `ggrepel` 2D Force-Directed Label Placement**: `ax.scatter(xs, ys, point_labels: names, repel: true)` and `Rbplot::Layout::Repel.solve` eliminate crowded scatter & annotation collisions with hairline leader lines.
 - **Chartability / CMU Data Navigator Accessibility**: `fig.to_interactive_html` includes `tabindex="0"`, `ArrowLeft`/`ArrowRight` point stepping, `ArrowUp`/`ArrowDown` series switching, `Home`/`End` jumps, `aria-live="polite"` readouts, `T` toggle for a semantic HTML `<table>`, snapping tooltips, brush-zoom (`rbplot:brush`), and mobile reflow.
 - **Mosaic-Style Cross-Filtering Dashboards**: `Rbplot.dashboard(rows) { |d| d.filter(:tier); d.kpi(...); d.bar(...); d.line(...); d.scatter(...); d.table(...) }` compiles to one zero-CDN client-side cross-filtering HTML widget (< 2ms updates).

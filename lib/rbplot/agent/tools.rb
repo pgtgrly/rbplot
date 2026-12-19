@@ -22,7 +22,7 @@ module Rbplot
       DEFINITIONS = [
         {
           name: "rbplot_render",
-          description: "Render a publication-grade chart from a declarative Rbplot Chart Spec v1 into SVG, PNG (base64 image, supports HiDPI scale: 2), PDF, interactive HTML, or terminal Braille, returning a stateful `figure_id` for 50-token iterative edits via `rbplot_refine`, plus visual audit & statistical summary.",
+          description: "Render a chart from a Rbplot Chart Spec v1 into SVG, PNG (base64 image, supports HiDPI scale: 2), PDF, interactive HTML, or terminal Braille, returning a stateful `figure_id` for 50-token iterative edits via `rbplot_refine`, plus visual audit & statistical summary.",
           input_schema: {
             "type" => "object",
             "properties" => {
@@ -40,7 +40,7 @@ module Rbplot
         },
         {
           name: "rbplot_refine",
-          description: "Surgically refine an existing session chart (`figure_id`) in ~50 tokens without re-sending data or the full spec. `ops` may be RFC 6902 JSON Patch operations on the chart's Chart Spec (e.g. [{op: 'replace', path: '/title', value: 'Revenue'}, {op: 'add', path: '/series/-', value: {type: 'line', y: [1,2]}}]), or named operations: `set_theme`, `set_title`, `set_subtitle`, `set_caption`, `set_labels`, `set_limits`, `set_formatters`, `set_direct_labels`, `resize`, `add_hline`, `add_vline`, `add_annotation`, `add_series`, `remove_series`, `highlight_series`, `annotate_insights`, and `auto_fix`.",
+          description: "Refine an existing session chart (`figure_id`) with small operations, without re-sending data or the full spec. `ops` may be RFC 6902 JSON Patch operations on the chart's Chart Spec (e.g. [{op: 'replace', path: '/title', value: 'Revenue'}, {op: 'add', path: '/series/-', value: {type: 'line', y: [1,2]}}]), or named operations: `set_theme`, `set_title`, `set_subtitle`, `set_caption`, `set_labels`, `set_limits`, `set_formatters`, `set_direct_labels`, `resize`, `add_hline`, `add_vline`, `add_annotation`, `add_series`, `remove_series`, `highlight_series`, `annotate_insights`, and `auto_fix`.",
           input_schema: {
             "type" => "object",
             "required" => %w[figure_id ops],
@@ -48,7 +48,7 @@ module Rbplot
               "figure_id" => { "type" => "string", "description" => "Session figure_id returned by rbplot_render or rbplot_auto_plot." },
               "ops" => {
                 "type" => "array",
-                "description" => "Ordered list of surgical patch operations (e.g. [{ op: 'set_theme', theme: 'dark' }, { op: 'highlight_series', label: 'Enterprise', color: '#2dd4bf' }]).",
+                "description" => "Ordered list of patch operations (e.g. [{ op: 'set_theme', theme: 'dark' }, { op: 'highlight_series', label: 'Enterprise', color: '#2dd4bf' }]).",
                 "items" => { "type" => "object" }
               },
               "format" => { "type" => "string", "enum" => %w[svg png html pdf terminal scene_graph], "default" => "png" },
@@ -60,7 +60,7 @@ module Rbplot
         },
         {
           name: "rbplot_auto_plot",
-          description: "Automatically profile raw JSON data (rows, columns, key-value map, 1D distribution, or 2D matrix), choose the statistically optimal chart type and WCAG AA Impeccable formatting, auto-fix visual issues, and render (returns stateful `figure_id`).",
+          description: "Automatically profile raw JSON data (rows, columns, key-value map, 1D distribution, or 2D matrix), choose a suitable chart type with readable, accessible formatting, auto-fix visual issues, and render (returns stateful `figure_id`).",
           input_schema: {
             "type" => "object",
             "required" => ["data"],

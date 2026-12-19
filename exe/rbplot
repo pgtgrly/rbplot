@@ -16,7 +16,7 @@ require "rbplot"
 module Rbplot
   class CLI
     HELP = <<~TXT
-      rbplot #{Rbplot::VERSION} — SOTA agent-native, zero-dependency plotting library for Ruby & Rails
+      rbplot #{Rbplot::VERSION}: charts for Ruby and Rails, with no runtime dependencies
 
       Usage:
         rbplot version                         Print rbplot version

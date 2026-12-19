@@ -687,7 +687,7 @@ module Rbplot
 
     # Sorts categorical labels using semantic calendar/ordinal ordering when detected
     # (Mon..Sun, Jan..Dec, Q1..Q4, Low..Critical, XS..XXL, or natural numeric suffixes),
-    # preventing Vega-Lite's classic alphabetical "Fri, Mon, Sat..." failure mode (arXiv:2610.01873).
+    # so weekdays and months don't come out alphabetical ("Fri, Mon, Sat...").
     def natural_sort_categories(labels)
       strs = labels.map(&:to_s)
       return strs if strs.length <= 1
