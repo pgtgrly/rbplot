@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "json"
+require "zlib"
 require_relative "color"
 require_relative "data"
 require_relative "theme"
@@ -107,7 +108,6 @@ module Rbplot
 
     # Embeddable zero-CDN interactive HTML dashboard widget (returns `html_safe` in Rails).
     def to_html
-      uid = "rpd-#{object_id.abs.to_s(36)}"
       config = {
         rows: @rows,
         filters: @filters,
@@ -117,6 +117,8 @@ module Rbplot
         palette: @palette.first(8)
       }
       cfg_json = Rbplot.script_json(config)
+      # Derived from the content, so the same dashboard renders the same HTML every time.
+      uid = "rpd-#{Zlib.crc32("#{@title}|#{@subtitle}|#{cfg_json}").to_s(36)}"
       dark_default = Color.relative_luminance(@theme.figure_facecolor) < 0.25
       adaptive = @theme.adaptive?
 

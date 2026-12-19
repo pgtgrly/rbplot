@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "zlib"
 require_relative "color"
 require_relative "data"
 require_relative "theme"
@@ -27,6 +28,11 @@ module Rbplot
       @endpoint = endpoint
       @stroke_width = stroke_width.to_f
       @accessible_title = accessible_title
+    end
+
+    # Content-derived id prefix for the SVG backend, so the same sparkline gives the same bytes.
+    def dom_seed
+      Zlib.crc32([@values, @width, @height, @color, @fill, @smooth, @accessible_title].inspect).to_s(16)
     end
 
     def to_svg

@@ -288,7 +288,7 @@ fig</code></pre></div>
   <div class="wrap">
     <div class="head"><h2>One figure, every format.</h2><p class="say">The same chart, written every way rbplot writes. Sizes and times were measured when this page was built (Ruby 3.3.6, one core, pure Ruby).</p></div>
     <div class="two wide-left">
-      <div class="timetable"><table><thead><tr><th>Format</th><th>Call</th><th class="num">Size</th><th class="num">Time</th></tr></thead><tbody><tr><td><span class="dot" style="background:#00a0d8"></span>SVG</td><td><code>fig.to_svg</code></td><td class="num">9.8 KB</td><td class="num">2 ms</td></tr><tr><td><span class="dot" style="background:#ef6c24"></span>PNG at 2x</td><td><code>fig.to_png(scale: 2)</code></td><td class="num">36.7 KB</td><td class="num">0.22 s</td></tr><tr><td><span class="dot" style="background:#e23b35"></span>PDF</td><td><code>fig.to_pdf</code></td><td class="num">2.4 KB</td><td class="num">3 ms</td></tr><tr><td><span class="dot" style="background:#e23b35"></span>PDF/A-2b, tagged</td><td><code>fig.to_pdf(pdfa: true)</code></td><td class="num">30.9 KB</td><td class="num">60 ms</td></tr><tr><td><span class="dot" style="background:#5fae3c"></span>Interactive HTML</td><td><code>fig.to_interactive_html</code></td><td class="num">38.2 KB</td><td class="num">3 ms</td></tr><tr><td><span class="dot" style="background:#5fae3c"></span>WebGL</td><td><code>fig.to_webgl_html</code></td><td class="num">53.0 KB</td><td class="num">5 ms</td></tr><tr><td><span class="dot" style="background:#f2c200"></span>Terminal</td><td><code>fig.to_terminal</code></td><td class="num">3.0 KB</td><td class="num">5 ms</td></tr><tr><td><span class="dot" style="background:#a8b8cf"></span>Chart Spec JSON</td><td><code>fig.to_spec</code></td><td class="num">259 B</td><td class="num"><1 ms</td></tr></tbody></table></div>
+      <div class="timetable"><table><thead><tr><th>Format</th><th>Call</th><th class="num">Size</th><th class="num">Time</th></tr></thead><tbody><tr><td><span class="dot" style="background:#00a0d8"></span>SVG</td><td><code>fig.to_svg</code></td><td class="num">9.8 KB</td><td class="num">1 ms</td></tr><tr><td><span class="dot" style="background:#ef6c24"></span>PNG at 2x</td><td><code>fig.to_png(scale: 2)</code></td><td class="num">36.7 KB</td><td class="num">0.22 s</td></tr><tr><td><span class="dot" style="background:#e23b35"></span>PDF</td><td><code>fig.to_pdf</code></td><td class="num">2.4 KB</td><td class="num">3 ms</td></tr><tr><td><span class="dot" style="background:#e23b35"></span>PDF/A-2b, tagged</td><td><code>fig.to_pdf(pdfa: true)</code></td><td class="num">30.9 KB</td><td class="num">61 ms</td></tr><tr><td><span class="dot" style="background:#5fae3c"></span>Interactive HTML</td><td><code>fig.to_interactive_html</code></td><td class="num">38.2 KB</td><td class="num">8 ms</td></tr><tr><td><span class="dot" style="background:#5fae3c"></span>WebGL</td><td><code>fig.to_webgl_html</code></td><td class="num">53.0 KB</td><td class="num">10 ms</td></tr><tr><td><span class="dot" style="background:#f2c200"></span>Terminal</td><td><code>fig.to_terminal</code></td><td class="num">2.8 KB</td><td class="num">3 ms</td></tr><tr><td><span class="dot" style="background:#a8b8cf"></span>Chart Spec JSON</td><td><code>fig.to_spec</code></td><td class="num">259 B</td><td class="num"><1 ms</td></tr></tbody></table></div>
       <div>
         <figure class="chart"><svg xmlns="http://www.w3.org/2000/svg" id="rp2ecd6178" viewBox="0 0 600 380" role="img" style="width:100%;height:auto;max-width:600px;display:block;">
   <title>Weekly signups</title>
@@ -352,21 +352,21 @@ fig</code></pre></div>
 
   Weekly signups
 
-   300 ⠁⠈ ⠁⠈ ⠁⠈ ⠁⠈ ⠁⠈ ⠁⠈ ⠁⠈ ⠁⠈ ⠁⠈ ⠁⠈ ⠁⠈ ⠁⠈ ⠁⠈ ⠁⠈ 284⠁⠈ ⠁⠈
+   300· · · · · · · · · · · · · · · · · · · · · ·284· · ·
                                                ⢸⣿⣿⣿⣿⣿⣿⡇
-     ⢀ ⡀⢀ ⡀⢀ ⡀⢀ ⡀⢀ ⡀⢀ ⡀⢀ ⡀⢀ ⡀⢀ ⡀⢀ ⡀⢀ ⡀⢀ ⡀⢀ ⡀⢀ ⡀⢸⣿⣿⣿⣿⣿⣿⡇⡀⢀
-   250                                         ⢸⣿⣿⣿⣿⣿⣿⡇
+   250· · · · · · · · · · · · · · · · · · · · ·⢸⣿⣿⣿⣿⣿⣿⡇ ·
+                              218              ⢸⣿⣿⣿⣿⣿⣿⡇
                            ⢀⣀⣀⣀⣀⣀⣀⣀            ⢸⣿⣿⣿⣿⣿⣿⡇
-   200 ⡀⢀ ⡀⢀ ⡀⢀ ⡀⢀ ⡀⢀ ⡀⢀ ⡀⢀⢸⣿⣿⣿⣿⣿⣿⣿⢀ ⡀⢀ ⡀⢀ ⡀⢀ ⡀⢸⣿⣿⣿⣿⣿⣿⡇⡀⢀
-                           ⢸⣿⣿⣿⣿⣿⣿⣿  ⢰⣶⣶⣶⣶⣶⣶⡆  ⢸⣿⣿⣿⣿⣿⣿⡇
+   200· · · · · · · · · · ·⢸⣿⣿⣿⣿⣿⣿⣿ · ·190· · ·⢸⣿⣿⣿⣿⣿⣿⡇ ·
+                    165    ⢸⣿⣿⣿⣿⣿⣿⣿  ⢰⣶⣶⣶⣶⣶⣶⡆  ⢸⣿⣿⣿⣿⣿⣿⡇
                  ⢀⣀⣀⣀⣀⣀⣀⣀  ⢸⣿⣿⣿⣿⣿⣿⣿  ⢸⣿⣿⣿⣿⣿⣿⡇  ⢸⣿⣿⣿⣿⣿⣿⡇
-   150 ⠄⠠ ⠄⠠ ⠄⠠ ⠄⢸⣿⣿⣿⣿⣿⣿⣿⠄⠠⢸⣿⣿⣿⣿⣿⣿⣿⠠ ⢼⣿⣿⣿⣿⣿⣿⡧ ⠄⢸⣿⣿⣿⣿⣿⣿⡇⠄⠠
-                 ⢸⣿⣿⣿⣿⣿⣿⣿  ⢸⣿⣿⣿⣿⣿⣿⣿  ⢸⣿⣿⣿⣿⣿⣿⡇  ⢸⣿⣿⣿⣿⣿⣿⡇
+   150· · · · · ·⢸⣿⣿⣿⣿⣿⣿⣿ ·⢸⣿⣿⣿⣿⣿⣿⣿ ·⢸⣿⣿⣿⣿⣿⣿⡇ ·⢸⣿⣿⣿⣿⣿⣿⡇ ·
+          120    ⢸⣿⣿⣿⣿⣿⣿⣿  ⢸⣿⣿⣿⣿⣿⣿⣿  ⢸⣿⣿⣿⣿⣿⣿⡇  ⢸⣿⣿⣿⣿⣿⣿⡇
         ⣶⣶⣶⣶⣶⣶⣶  ⢸⣿⣿⣿⣿⣿⣿⣿  ⢸⣿⣿⣿⣿⣿⣿⣿  ⢸⣿⣿⣿⣿⣿⣿⡇  ⢸⣿⣿⣿⣿⣿⣿⡇
-   100 ⠄⣿⣿⣿⣿⣿⣿⣿ ⠄⢸⣿⣿⣿⣿⣿⣿⣿⠄⠠⢸⣿⣿⣿⣿⣿⣿⣿⠠ ⢼⣿⣿⣿⣿⣿⣿⡧ ⠄⢸⣿⣿⣿⣿⣿⣿⡇⠄⠠
+   100· ⣿⣿⣿⣿⣿⣿⣿ ·⢸⣿⣿⣿⣿⣿⣿⣿ ·⢸⣿⣿⣿⣿⣿⣿⣿ ·⢸⣿⣿⣿⣿⣿⣿⡇ ·⢸⣿⣿⣿⣿⣿⣿⡇ ·
         ⣿⣿⣿⣿⣿⣿⣿  ⢸⣿⣿⣿⣿⣿⣿⣿  ⢸⣿⣿⣿⣿⣿⣿⣿  ⢸⣿⣿⣿⣿⣿⣿⡇  ⢸⣿⣿⣿⣿⣿⣿⡇
         ⣿⣿⣿⣿⣿⣿⣿  ⢸⣿⣿⣿⣿⣿⣿⣿  ⢸⣿⣿⣿⣿⣿⣿⣿  ⢸⣿⣿⣿⣿⣿⣿⡇  ⢸⣿⣿⣿⣿⣿⣿⡇
-    50 ⠂⣿⣿⣿⣿⣿⣿⣿ ⠂⢸⣿⣿⣿⣿⣿⣿⣿⠂⠐⢸⣿⣿⣿⣿⣿⣿⣿⠐ ⢺⣿⣿⣿⣿⣿⣿⡗ ⠂⢸⣿⣿⣿⣿⣿⣿⡇⠂⠐
+    50· ⣿⣿⣿⣿⣿⣿⣿ ·⢸⣿⣿⣿⣿⣿⣿⣿ ·⢸⣿⣿⣿⣿⣿⣿⣿ ·⢸⣿⣿⣿⣿⣿⣿⡇ ·⢸⣿⣿⣿⣿⣿⣿⡇ ·
         ⣿⣿⣿⣿⣿⣿⣿  ⢸⣿⣿⣿⣿⣿⣿⣿  ⢸⣿⣿⣿⣿⣿⣿⣿  ⢸⣿⣿⣿⣿⣿⣿⡇  ⢸⣿⣿⣿⣿⣿⣿⡇
         ⣿⣿⣿⣿⣿⣿⣿  ⢸⣿⣿⣿⣿⣿⣿⣿  ⢸⣿⣿⣿⣿⣿⣿⣿  ⢸⣿⣿⣿⣿⣿⣿⡇  ⢸⣿⣿⣿⣿⣿⣿⡇
      0⠒⠒⠛⠛⠛⠟⠛⠛⠛⠒⠒⠚⠛⠛⠛⠟⠛⠛⠛⠒⠒⠚⠛⠛⠛⠟⠛⠛⠛⠒⠒⠚⠛⠛⠛⠟⠛⠛⠓⠒⠒⠚⠛⠛⠻⠛⠛⠛⠓⠒⠒
@@ -673,9 +673,9 @@ fig.critique.issues        <span class="t-com"># what rbplot reports</span></cod
 <section class="stop" id="forms">
   <div class="wrap">
     <div class="head"><h2>Charts that didn't exist.</h2><p class="say">Revision charts for numbers that get restated, rank probabilities for league tables, evidence bars that show how sure an estimate is, driver bridges that explain why revenue moved, agent traces, and charts that sit inside a sentence.</p></div>
-    <p class="sentence-demo"><span class="rbplot-sentence">Revenue rose <svg role="img" aria-label="trend from 12 to 21" style="display:inline-block;vertical-align:-0.15em;margin:0 0.2em" xmlns="http://www.w3.org/2000/svg" id="rp1a03e345" viewBox="0 0 50.4 18" role="img" width="50.4" height="18">
+    <p class="sentence-demo"><span class="rbplot-sentence">Revenue rose <svg role="img" aria-label="trend from 12 to 21" style="display:inline-block;vertical-align:-0.15em;margin:0 0.2em" xmlns="http://www.w3.org/2000/svg" id="rp82f220a2" viewBox="0 0 50.4 18" role="img" width="50.4" height="18">
   
-  <style>#rp1a03e345{--rbp-bg:#faf9f6;--rbp-title:#18181b;--rbp-ink:#27272a;--rbp-muted:#52525b;--rbp-spine:#a1a1aa;--rbp-zero:#71717a;--rbp-grid:#e4e2dc;--rbp-mgrid:#eeece6;--rbp-legborder:#d4d4d8;--rbp-c0:#0f766e;--rbp-c1:#c2410c;--rbp-c2:#1d4ed8;--rbp-c3:#b45309;--rbp-c4:#7e22ce;--rbp-c5:#15803d;--rbp-c6:#be123c;--rbp-c7:#475569;}@media(prefers-color-scheme:dark){#rp1a03e345{--rbp-bg:#111318;--rbp-title:#f9fafb;--rbp-ink:#e5e7eb;--rbp-muted:#9ca3af;--rbp-spine:#3f4451;--rbp-zero:#6b7280;--rbp-grid:#262b36;--rbp-mgrid:#1f242e;--rbp-legborder:#374151;--rbp-c0:#2dd4bf;--rbp-c1:#fb923c;--rbp-c2:#60a5fa;--rbp-c3:#fbbf24;--rbp-c4:#c084fc;--rbp-c5:#4ade80;--rbp-c6:#fb7185;--rbp-c7:#94a3b8;}}.dark #rp1a03e345,[data-theme="dark"] #rp1a03e345{--rbp-bg:#111318;--rbp-title:#f9fafb;--rbp-ink:#e5e7eb;--rbp-muted:#9ca3af;--rbp-spine:#3f4451;--rbp-zero:#6b7280;--rbp-grid:#262b36;--rbp-mgrid:#1f242e;--rbp-legborder:#374151;--rbp-c0:#2dd4bf;--rbp-c1:#fb923c;--rbp-c2:#60a5fa;--rbp-c3:#fbbf24;--rbp-c4:#c084fc;--rbp-c5:#4ade80;--rbp-c6:#fb7185;--rbp-c7:#94a3b8;}.light #rp1a03e345,[data-theme="light"] #rp1a03e345{--rbp-bg:#faf9f6;--rbp-title:#18181b;--rbp-ink:#27272a;--rbp-muted:#52525b;--rbp-spine:#a1a1aa;--rbp-zero:#71717a;--rbp-grid:#e4e2dc;--rbp-mgrid:#eeece6;--rbp-legborder:#d4d4d8;--rbp-c0:#0f766e;--rbp-c1:#c2410c;--rbp-c2:#1d4ed8;--rbp-c3:#b45309;--rbp-c4:#7e22ce;--rbp-c5:#15803d;--rbp-c6:#be123c;--rbp-c7:#475569;}</style>
+  <style>#rp82f220a2{--rbp-bg:#faf9f6;--rbp-title:#18181b;--rbp-ink:#27272a;--rbp-muted:#52525b;--rbp-spine:#a1a1aa;--rbp-zero:#71717a;--rbp-grid:#e4e2dc;--rbp-mgrid:#eeece6;--rbp-legborder:#d4d4d8;--rbp-c0:#0f766e;--rbp-c1:#c2410c;--rbp-c2:#1d4ed8;--rbp-c3:#b45309;--rbp-c4:#7e22ce;--rbp-c5:#15803d;--rbp-c6:#be123c;--rbp-c7:#475569;}@media(prefers-color-scheme:dark){#rp82f220a2{--rbp-bg:#111318;--rbp-title:#f9fafb;--rbp-ink:#e5e7eb;--rbp-muted:#9ca3af;--rbp-spine:#3f4451;--rbp-zero:#6b7280;--rbp-grid:#262b36;--rbp-mgrid:#1f242e;--rbp-legborder:#374151;--rbp-c0:#2dd4bf;--rbp-c1:#fb923c;--rbp-c2:#60a5fa;--rbp-c3:#fbbf24;--rbp-c4:#c084fc;--rbp-c5:#4ade80;--rbp-c6:#fb7185;--rbp-c7:#94a3b8;}}.dark #rp82f220a2,[data-theme="dark"] #rp82f220a2{--rbp-bg:#111318;--rbp-title:#f9fafb;--rbp-ink:#e5e7eb;--rbp-muted:#9ca3af;--rbp-spine:#3f4451;--rbp-zero:#6b7280;--rbp-grid:#262b36;--rbp-mgrid:#1f242e;--rbp-legborder:#374151;--rbp-c0:#2dd4bf;--rbp-c1:#fb923c;--rbp-c2:#60a5fa;--rbp-c3:#fbbf24;--rbp-c4:#c084fc;--rbp-c5:#4ade80;--rbp-c6:#fb7185;--rbp-c7:#94a3b8;}.light #rp82f220a2,[data-theme="light"] #rp82f220a2{--rbp-bg:#faf9f6;--rbp-title:#18181b;--rbp-ink:#27272a;--rbp-muted:#52525b;--rbp-spine:#a1a1aa;--rbp-zero:#71717a;--rbp-grid:#e4e2dc;--rbp-mgrid:#eeece6;--rbp-legborder:#d4d4d8;--rbp-c0:#0f766e;--rbp-c1:#c2410c;--rbp-c2:#1d4ed8;--rbp-c3:#b45309;--rbp-c4:#7e22ce;--rbp-c5:#15803d;--rbp-c6:#be123c;--rbp-c7:#475569;}</style>
   <path d="M3.5,14 L14.35,11.78 L25.2,12.89 L36.05,7.33 L46.9,4" fill="none" stroke="var(--rbp-c0, #0f766e)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
   <circle cx="46.9" cy="4" r="2.6" fill="var(--rbp-c0, #0f766e)"></circle>
 </svg> to €4.2 million, <svg role="img" aria-label="42 of 50 (84%)" style="display:inline-block;vertical-align:-0.15em;margin:0 0.2em" xmlns="http://www.w3.org/2000/svg" width="56.0" height="14.0" viewBox="0 0 56.0 14.0"><rect x="0" y="3.5" width="56.0" height="7.0" rx="2" fill="#e4e2dc"/><rect x="0" y="3.5" width="47.0" height="7.0" rx="2" fill="#0f766e"/></svg> of target, <span style="color:#0f766e;white-space:nowrap"><svg role="img" aria-label="up 12%" style="display:inline-block;vertical-align:-0.15em;margin:0 0.2em" xmlns="http://www.w3.org/2000/svg" width="11.2" height="11.2" viewBox="0 0 14.0 14.0"><path d="M0,14.0 L7.0,2.8000000000000003 L14.0,14.0Z" fill="#0f766e"/></svg>+12%</span> on last month.</span></p>

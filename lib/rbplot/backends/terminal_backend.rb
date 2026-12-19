@@ -49,10 +49,18 @@ module Rbplot
         @clip = [0, 0, @sub_w - 1, @sub_h - 1]
         @clip_stack = [@clip]
         @in_series = false
+        @grid_cells = {}
       end
 
       def end_figure
-        lines = (0...@rows).map do |r|
+        @grid_cells.each do |(r, c), rgb|
+          next if @text_cells[r][c] || !@dots[r][c].zero?
+
+          @text_cells[r][c] = "\u00b7"
+          @text_color[r][c] = rgb
+        end
+        separate_legend_swatches
+        lines =(0...@rows).map do |r|
           buf = +""
           last_rgb = nil
           @cols.times do |c|
@@ -138,9 +146,13 @@ module Rbplot
 
         sx1, sy1 = map_sub(x1, y1)
         sx2, sy2 = map_sub(x2, y2)
-        # Draw subtle dotted gridlines on every 3rd pixel so data stands out cleanly
-        step = prio.zero? ? 3 : 1
-        plot_line(sx1, sy1, sx2, sy2, Color.hex_to_rgb(stroke), prio, step: step)
+        if prio.zero?
+          # Gridlines become a faint dotted rule of text dots in otherwise empty cells, drawn
+          # last, so they never nick the data or the Braille of a bar.
+          grid_rule(sx1, sy1, sx2, sy2, Color.hex_to_rgb(stroke))
+          return
+        end
+        plot_line(sx1, sy1, sx2, sy2, Color.hex_to_rgb(stroke), prio)
       end
 
       def draw_polyline(points, stroke:, stroke_width: 1.5, dasharray: nil, alpha: 1.0)
@@ -278,7 +290,9 @@ module Rbplot
         return if str.empty?
 
         col = ((x.to_f / @width) * (@cols - 1)).round
-        row = ((y.to_f / @height) * (@rows - 1)).round.clamp(0, @rows - 1)
+        # The same mapping as the Braille dots (sub-pixel row / 4), so a label sits on the
+        # same row as the gridline, tick or legend swatch it belongs to.
+        row = (map_sub(x, y)[1] / 4).clamp(0, @rows - 1)
         start_c = case anchor.to_sym
                   when :middle then col - str.length / 2
                   when :end then col - str.length + 1
@@ -299,6 +313,10 @@ module Rbplot
           row += 1 if next_clear
         end
 
+        # A label that would land on data (a value label on a bar top) moves up a row.
+        on_data = ->(r) { (0...str.length).any? { |i| (tc = start_c + i).between?(0, @cols - 1) && @cell_prio[r][tc] >= 2 } }
+        row -= 1 if on_data.call(row) && row.positive? && !on_data.call(row - 1)
+
         str.each_char.with_index do |ch, i|
           tc = start_c + i
           next if tc < 0 || tc >= @cols
@@ -311,6 +329,36 @@ module Rbplot
       end
 
       private
+
+      # Terminal glyphs are wider than the font the layout measured, so a legend reads
+      # "sin⠠⠤cos". Where a label is followed by a short stroke and then another label,
+      # blank the first cell of the stroke so each swatch sits with its own label.
+      def separate_legend_swatches
+        label = ->(r, c) { (t = @text_cells[r][c]) && t != "\u00b7" && t != " " }
+        @rows.times do |r|
+          (1...@cols).each do |c|
+            next unless label.call(r, c - 1) && @text_cells[r][c].nil? && !@dots[r][c].zero?
+            next unless ((c + 1)..(c + 3)).any? { |k| k < @cols && label.call(r, k) }
+
+            @dots[r][c] = 0
+          end
+        end
+      end
+
+      # Records a horizontal or vertical gridline as cells for end_figure: every other column
+      # on a row, every row on a column.
+      def grid_rule(sx1, sy1, sx2, sy2, rgb)
+        clip = @clip_stack.last
+        if (sy1 - sy2).abs <= (sx1 - sx2).abs
+          r = (sy1 / 4).clamp(0, @rows - 1)
+          c0, c1 = [sx1, sx2].minmax.map { |v| (v.clamp(clip[0], clip[2]) / 2) }
+          (c0..c1).each { |c| @grid_cells[[r, c]] = rgb if c.even? && c.between?(0, @cols - 1) }
+        else
+          c = (sx1 / 2).clamp(0, @cols - 1)
+          r0, r1 = [sy1, sy2].minmax.map { |v| (v.clamp(clip[1], clip[3]) / 4) }
+          (r0..r1).each { |r| @grid_cells[[r, c]] = rgb if r.between?(0, @rows - 1) }
+        end
+      end
 
       def map_sub(x, y)
         [
