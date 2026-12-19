@@ -16,11 +16,15 @@ module Rbplot
       HOWS = %i[log linear eq_hist].freeze
 
       def initialize(x, y, kind: :points, how: :log, cmap: :viridis, spread: 0, label: nil, zorder: 2, alpha: 1.0,
-                     sql: nil)
+                     sql: nil, source: nil)
         super(zorder: zorder, alpha: alpha, label: label)
         @sql = sql # { relation:, x:, y: }: counts come from a GROUP BY at draw time
-        @x = sql ? [] : Data.to_array(x).map { |v| v.nil? ? Float::NAN : v.to_f }
-        @y = sql ? [] : Data.to_array(y).map { |v| v.nil? ? Float::NAN : v.to_f }
+        # Any object with datashade_bounds and datashade_counts(xlim:, ylim:, width:, height:)
+        # (Rbplot::Sources): counts come from the store at the plot's pixel size.
+        @source = source
+        lazy = sql || source
+        @x = lazy ? [] : Data.to_array(x).map { |v| v.nil? ? Float::NAN : v.to_f }
+        @y = lazy ? [] : Data.to_array(y).map { |v| v.nil? ? Float::NAN : v.to_f }
         raise InvalidDataError, "datashade needs x and y of equal length" unless @x.length == @y.length
         raise InvalidStyleError, "how must be one of #{HOWS.join(', ')}" unless HOWS.include?(how.to_sym)
 
@@ -36,6 +40,8 @@ module Rbplot
       end
 
       def compute_bounds
+        return @source.datashade_bounds if @source
+
         xmin, xmax = @sql ? SQL.minmax(@sql[:relation], @sql[:x]) : Data.finite_minmax(@x)
         ymin, ymax = @sql ? SQL.minmax(@sql[:relation], @sql[:y]) : Data.finite_minmax(@y)
         return nil if xmin.nil? || ymin.nil?
@@ -54,14 +60,19 @@ module Rbplot
         s = renderer.supports_images? ? renderer.raster_scale.to_f : 1.0
         w = (box[:width] * s).ceil
         h = (box[:height] * s).ceil
-        return if !@sql && draw_native(renderer, transform, box, s, w, h)
+        return if !@sql && !@source && draw_native(renderer, transform, box, s, w, h)
 
-        if @sql
-          raise InvalidStyleError, "datashade from SQL needs linear axes" unless transform.linear_params
+        if @sql || @source
+          raise InvalidStyleError, "datashade from a database needs linear axes" unless transform.linear_params
 
           xlim = transform.xlim.minmax
           ylim = transform.ylim.minmax
-          counts = SQL.bin2d(@sql[:relation], @sql[:x], @sql[:y], xlim: xlim, ylim: ylim, width: w, height: h)
+          counts = if @sql
+                     SQL.bin2d(@sql[:relation], @sql[:x], @sql[:y], xlim: xlim, ylim: ylim, width: w, height: h)
+                   else
+                     Array(@source.datashade_counts(xlim: xlim, ylim: ylim, width: w, height: h)).map(&:to_i)
+                   end
+          raise InvalidDataError, "datashade source returned #{counts.length} counts for #{w}x#{h}" unless counts.length == w * h
         else
           counts = Array.new(w * h, 0)
           aggregate(counts, w, h, s, box, transform)

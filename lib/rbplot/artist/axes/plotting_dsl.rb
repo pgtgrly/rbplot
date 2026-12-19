@@ -314,6 +314,7 @@ module Rbplot
         resolved_color = (color == :default || color.nil?) ? next_color : color
         resolved_edge = edgecolor.nil? ? theme.axes_facecolor : edgecolor
         binned = SQL.histogram(values, column, bins: bins, range: range) if column && SQL.relation?(values)
+        binned = values.to_binned if values.is_a?(Sources::Histogram)
         self.xlabel ||= column.to_s.tr("_", " ").capitalize if binned
         artist = Artist::HistogramSeries.new(
           values, color: resolved_color, bins: bins, range: range, density: density,
@@ -541,20 +542,35 @@ module Rbplot
       #   ax.datashade(ts, values, kind: :line)        # many overlapping series (NaN breaks lines)
       #   how: :log (default) | :linear | :eq_hist
       #   ax.datashade(Ride.all, x: :lng, y: :lat)    # binned in the database (Rbplot::SQL)
+      #   ax.datashade(os.points(index: "rides", geo_field: "pickup"))   # binned in OpenSearch (Rbplot::Sources)
       def datashade(x_vals, y_vals = nil, kind: :points, how: :log, cmap: :viridis, spread: 0,
                     colorbar: false, colorbar_label: "Count", label: nil, alpha: 1.0, zorder: 2, x: nil, y: nil)
         sql = SQL.relation?(x_vals) && x && y ? { relation: x_vals, x: x, y: y } : nil
-        raise InvalidDataError, "datashade needs x and y values (or a relation with x: and y: columns)" if sql.nil? && y_vals.nil?
+        source = x_vals if y_vals.nil? && x_vals.respond_to?(:datashade_counts)
+        if sql.nil? && source.nil? && y_vals.nil?
+          raise InvalidDataError, "datashade needs x and y values (or a relation with x: and y: columns)"
+        end
 
-        artist = Artist::DatashadeSeries.new(x_vals, y_vals, kind: kind, how: how, cmap: cmap, sql: sql,
+        artist = Artist::DatashadeSeries.new(x_vals, y_vals, kind: kind, how: how, cmap: cmap, sql: sql, source: source,
                                                              spread: spread, label: label, alpha: alpha, zorder: zorder)
         if sql
           self.xlabel ||= x.to_s.tr("_", " ").capitalize
           self.ylabel ||= y.to_s.tr("_", " ").capitalize
+        elsif source
+          self.xlabel ||= source.x_label.to_s.tr("_", " ").capitalize if source.respond_to?(:x_label) && source.x_label
+          self.ylabel ||= source.y_label.to_s.tr("_", " ").capitalize if source.respond_to?(:y_label) && source.y_label
         end
         @colorbar_config = { visible: true, label: colorbar_label, cmap: artist.cmap, vmin: 0, vmax: 1 } if colorbar
         @series << artist
         artist
+      end
+
+      # Draws what a Rbplot::Sources adapter returned: a Series (line plus its min/max band),
+      # an Array of Series, a Histogram, Bars, or a Grid / points source (datashade).
+      #   ax.plot_source(os.line(index: "metrics-*", time_field: "@timestamp", value_field: "cpu",
+      #                          from: 1.day.ago, to: Time.now))
+      def plot_source(result, envelope: true, **opts)
+        Sources.draw(self, result, envelope: envelope, **opts)
       end
 
       def hexbin(x_vals, y_vals, c: nil, gridsize: 16, cmap: :viridis, mincnt: 1,
