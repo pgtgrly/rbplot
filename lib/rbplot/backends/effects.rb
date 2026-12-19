@@ -27,6 +27,9 @@ module Rbplot
         new(renderer, fx, theme)
       end
 
+      # Set by bars just before they draw: which side holds the value (:top, :bottom, :left, :right).
+      attr_writer :bar_end
+
       def initialize(renderer, fx, theme)
         super(renderer)
         @fx = fx
@@ -81,8 +84,23 @@ module Rbplot
       def draw_rect(x, y, width, height, fill:, stroke: nil, stroke_width: 0.0, alpha: 1.0, rx: 0.0, tooltip: nil)
         return __getobj__.draw_rect(x, y, width, height, fill: fill, stroke: stroke, stroke_width: stroke_width, alpha: alpha, rx: rx, tooltip: tooltip) unless mark?(fill) && width.abs >= 2 && height.abs >= 1
 
+        bar_end = @bar_end
+        @bar_end = nil
         rx = @fx[:radius].to_f if @fx.key?(:radius)
-        rx = [rx, width.abs / 4.0, height.abs / 2.0].min
+        rx = 0.0 if bar_end == :none
+        rx = [rx, width.abs / 2.0, height.abs / 2.0].min
+        if bar_end && bar_end != :none && rx > 0.5 && !@fx[:sketch]
+          # Round the value end only, so bars stay anchored square on their baseline.
+          pts = rounded_end_points(x, y, width, height, rx, bar_end)
+          if (s = shadow) && !@in_legend
+            __getobj__.draw_polygon(pts.map { |px, py| [px + s[:dx], py + s[:dy]] }, fill: s[:color], alpha: s[:alpha])
+          end
+          st, sw = outline(stroke, stroke_width)
+          __getobj__.draw_polygon(pts, fill: fill, stroke: st, stroke_width: sw, alpha: alpha)
+          draw_hatch(x, y, width, height) if @fx[:hatch] && !@in_legend
+          return
+        end
+        rx = [rx, width.abs / 4.0].min
         if (s = shadow) && !@in_legend
           __getobj__.draw_rect(x + s[:dx], y + s[:dy], width, height, fill: s[:color], alpha: s[:alpha], rx: rx)
         end
@@ -190,6 +208,18 @@ module Rbplot
           end.uniq
           __getobj__.draw_line(pts[0][0], pts[0][1], pts[1][0], pts[1][1], stroke: color, stroke_width: lw, alpha: a) if pts.length >= 2
           c += spacing
+        end
+      end
+
+      def rounded_end_points(x, y, w, h, r, side)
+        x0, x1 = [x, x + w].minmax
+        y0, y1 = [y, y + h].minmax
+        arc = ->(cx, cy, start) { (0..6).map { |k| a = (start + k * 15) * Math::PI / 180; [cx + r * Math.cos(a), cy + r * Math.sin(a)] } }
+        case side
+        when :top then arc.call(x0 + r, y0 + r, 180) + arc.call(x1 - r, y0 + r, 270) + [[x1, y1], [x0, y1]]
+        when :bottom then [[x0, y0], [x1, y0]] + arc.call(x1 - r, y1 - r, 0) + arc.call(x0 + r, y1 - r, 90)
+        when :right then [[x0, y0]] + arc.call(x1 - r, y0 + r, 270) + arc.call(x1 - r, y1 - r, 0) + [[x0, y1]]
+        else arc.call(x0 + r, y1 - r, 90) + arc.call(x0 + r, y0 + r, 180) + [[x1, y0], [x1, y1]]
         end
       end
 

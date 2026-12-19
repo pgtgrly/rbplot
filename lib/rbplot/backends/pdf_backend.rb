@@ -384,7 +384,7 @@ module Rbplot
         bold = weight.to_i >= 600
         if truetype_text?(unicode, family, bold)
           return draw_truetype_text(x, y, unicode, color: color, size: size, bold: bold, anchor: anchor,
-                                                   baseline: baseline, rotate: rotate, alpha: alpha)
+                                                   baseline: baseline, rotate: rotate, alpha: alpha, family: family)
         end
 
         str = sanitize_pdf_text(unicode)
@@ -447,18 +447,18 @@ module Rbplot
       # it (Devanagari, Arabic, CJK...) or when every font must be embedded (PDF/A).
       def truetype_text?(str, family, bold)
         embed_all = @options[:embed_fonts] || @options[:pdfa] || @options[:pdfua]
+        return true if !Fonts.needed?(str) && Fonts.for_family(family, bold: bold)
         return false unless embed_all || Fonts.needed?(str)
 
         if embed_all && !Fonts.available?
           raise BackendUnavailableError, "PDF/A and embed_fonts: need a TrueType font: install Liberation Sans or Noto Sans, or call Rbplot.register_font"
         end
-        _ = family
         Fonts.available? && (embed_all || Fonts.covers?(str, bold: bold))
       end
 
-      def draw_truetype_text(x, y, str, color:, size:, bold:, anchor:, baseline:, rotate:, alpha:)
+      def draw_truetype_text(x, y, str, color:, size:, bold:, anchor:, baseline:, rotate:, alpha:, family: nil)
         sz = size.to_f
-        font = Fonts.needed?(str) ? nil : Fonts.latin_font(bold: bold)
+        font = Fonts.needed?(str) ? nil : (Fonts.for_family(family, bold: bold) || Fonts.latin_font(bold: bold))
         layout = Fonts.layout(str, size: sz, bold: bold, font: font)
         dx = case anchor.to_sym
              when :middle then -layout.width * 0.5

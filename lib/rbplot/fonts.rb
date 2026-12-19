@@ -116,6 +116,39 @@ module Rbplot
       end
 
       # A font able to stand in for Helvetica (metric-compatible when Liberation Sans is installed).
+      # A theme's CSS font stack as an installed TrueType font, for PNG and PDF: monospace,
+      # serif and condensed stacks map to common free fonts; nil means "use the default".
+      FAMILY_FILES = {
+        mono: [%w[JetBrainsMono-Regular.ttf JetBrainsMono-Bold.ttf], %w[LiberationMono-Regular.ttf LiberationMono-Bold.ttf],
+               %w[DejaVuSansMono.ttf DejaVuSansMono-Bold.ttf], %w[consola.ttf consolab.ttf]],
+        serif: [%w[LiberationSerif-Regular.ttf LiberationSerif-Bold.ttf], %w[DejaVuSerif.ttf DejaVuSerif-Bold.ttf],
+                %w[FreeSerif.ttf FreeSerifBold.ttf], %w[times.ttf timesbd.ttf], %w[georgia.ttf georgiab.ttf]],
+        condensed: [%w[LiberationSansNarrow-Regular.ttf LiberationSansNarrow-Bold.ttf],
+                    %w[DejaVuSansCondensed.ttf DejaVuSansCondensed-Bold.ttf], %w[arialn.ttf arialnb.ttf]]
+      }.freeze
+
+      def family_kind(stack)
+        s = stack.to_s
+        return :mono if s.match?(/monospace|\bMono\b|Consolas|Menlo|Courier/i)
+        return :condensed if s.match?(/Oswald|Bebas|Narrow|Condensed|Impact/i)
+        return :serif if s.match?(/(?<!sans-)serif|Georgia|Times|Palatino|Bodoni|Didot|Garamond/i)
+
+        nil
+      end
+
+      def for_family(stack, bold: false)
+        kind = family_kind(stack) or return nil
+        @family_fonts ||= {}
+        key = [kind, bold]
+        return @family_fonts[key] if @family_fonts.key?(key)
+
+        index = system_index
+        path = FAMILY_FILES[kind].filter_map { |pair| index[pair[bold ? 1 : 0]] || index[pair[0]] }.first
+        @family_fonts[key] = path ? load_path(path) : nil
+      rescue StandardError
+        @family_fonts[key] = nil
+      end
+
       def latin_font(bold: false)
         chain(bold: bold).find { |f| f.family.to_s.match?(/Liberation Sans|Arimo|Arial|Helvetica/i) } || font_for("A", bold: bold)
       end

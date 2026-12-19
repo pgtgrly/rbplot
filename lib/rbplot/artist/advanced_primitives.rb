@@ -953,6 +953,7 @@ module Rbplot
             col = @colors[j % @colors.length]
             lbl = @labels ? @labels[j] : "Series #{j + 1}"
             tip = @tooltips ? "#{lbl}: #{Ticker.trim_float(val, 3)}" : nil
+            renderer.bar_end = (y1 <= y0 ? :top : :bottom) if renderer.respond_to?(:bar_end=)
 
             renderer.draw_rect(
               rx, ry, rw, rh,

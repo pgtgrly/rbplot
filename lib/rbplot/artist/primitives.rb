@@ -510,6 +510,10 @@ module Rbplot
           rw = (x1 - x0).abs
           rh = (y1 - y0).abs
           tip = @tooltips ? "#{@label ? "#{@label}: " : ""}#{Ticker.trim_float(val, 3)}" : nil
+          # Styles that round bars round only the end that carries the value (Backends::Effects).
+          if renderer.respond_to?(:bar_end=)
+            renderer.bar_end = @orientation == :horizontal ? (x1 >= x0 ? :right : :left) : (y1 <= y0 ? :top : :bottom)
+          end
 
           renderer.draw_rect(
             rx, ry, rw, rh,
@@ -663,6 +667,11 @@ module Rbplot
             col = @colors[j % @colors.length]
             lbl = @labels ? @labels[j] : "Series #{j + 1}"
             tip = @tooltips ? "#{lbl}: #{Ticker.trim_float(v, 3)}" : nil
+            if renderer.respond_to?(:bar_end=)
+              # Only the outermost segment of a stack is rounded; inner joins stay square.
+              outer = @rows[(j + 1)..].none? { |r| r[i].is_a?(Numeric) && r[i].finite? && (v >= 0 ? r[i].positive? : r[i].negative?) }
+              renderer.bar_end = outer ? (v >= 0 ? :top : :bottom) : :none
+            end
 
             renderer.draw_rect(
               [x0, x1].min, [py0, py1].min, (x1 - x0).abs, (py1 - py0).abs,

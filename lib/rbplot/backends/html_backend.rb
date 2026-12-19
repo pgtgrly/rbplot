@@ -81,6 +81,17 @@ module Rbplot
         to_html
       end
 
+      # The toolbar floats over the top right unless the title would run underneath it.
+      def toolbar_position_style
+        t = figure.theme
+        title = figure.suptitle || figure.axes.first&.title
+        size = figure.suptitle ? t.suptitle_size : t.title_size
+        text = t.title_text(title).to_s
+        track = t.title_tracking.to_s[/-?[\d.]+(?=em)/].to_f * size * text.length
+        wide = title && (TextMetrics.width(text, size: size, bold: true) + track) * 1.1 + 34 + 250 > figure.width
+        wide ? "position:static;justify-content:flex-end;flex-wrap:wrap;margin:4px 6px 2px;" : "position:absolute;top:8px;right:10px;"
+      end
+
       private
 
       def build_widget_html
@@ -129,7 +140,7 @@ module Rbplot
               }
             </style>
             <div class="rp-sr-live" aria-live="polite" aria-atomic="true"></div>
-            <div class="rp-toolbar" style="position:absolute;top:8px;right:10px;display:flex;gap:5px;align-items:center;z-index:5;">
+            <div class="rp-toolbar" style="#{toolbar_position_style}display:flex;gap:5px;align-items:center;z-index:5;">
               <span class="rp-readout" style="display:none;padding:2px 8px;border-radius:4px;font-size:11px;font-variant-numeric:tabular-nums;background:#{pill_bg};color:#{pill_fg};pointer-events:none;"></span>
               <button type="button" class="rp-btn rp-reset" style="display:none;">Reset</button>
               #{has_data ? %(<button type="button" class="rp-btn rp-listen" title="Hear the series as rising and falling pitch (S)">Listen</button><button type="button" class="rp-btn rp-table-btn" aria-pressed="false" title="Toggle accessible data table (T)">Table</button><button type="button" class="rp-btn rp-csv" title="Export CSV">CSV</button>) : ""}

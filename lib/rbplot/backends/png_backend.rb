@@ -339,6 +339,12 @@ module Rbplot
           return draw_truetype_text(sx, sy, str, rgb, size.to_f * @scale, weight.to_i >= 600, anchor, baseline,
                                     rotate.to_f, alpha.to_f)
         end
+        if family && (face = Fonts.for_family(family, bold: weight.to_i >= 600))
+          # The theme's typeface (monospace, serif, condensed), squeezed to the width layout reserved.
+          fit = TextMetrics.width(str, size: size.to_f, bold: weight.to_i >= 600) * @scale
+          return draw_truetype_text(sx, sy, str, rgb, size.to_f * @scale, weight.to_i >= 600, anchor, baseline,
+                                    rotate.to_f, alpha.to_f, font: face, fit_width: fit)
+        end
 
         sz = [size.to_f, 7.5].max * @scale
         scale = sz / 6.2
@@ -392,11 +398,13 @@ module Rbplot
       private
 
       # Shaped TrueType text (Indic, Arabic, CJK...): glyph outlines filled with anti-aliasing.
-      def draw_truetype_text(sx, sy, str, rgb, sz, bold, anchor, baseline, rotate, alpha)
-        layout = Fonts.layout(str, size: sz, bold: bold)
+      def draw_truetype_text(sx, sy, str, rgb, sz, bold, anchor, baseline, rotate, alpha, font: nil, fit_width: nil)
+        layout = Fonts.layout(str, size: sz, bold: bold, font: font)
+        hscale = fit_width && layout.width > fit_width * 1.02 && layout.width.positive? ? fit_width / layout.width : 1.0
+        width = layout.width * hscale
         dx = case anchor.to_sym
-             when :middle then -layout.width * 0.5
-             when :end then -layout.width
+             when :middle then -width * 0.5
+             when :end then -width
              else 0.0
              end
         dy = baseline.to_sym == :central ? sz * 0.33 : 0.0
@@ -410,7 +418,7 @@ module Rbplot
             next if poly.length < 3
 
             polys << poly.map do |fx, fy|
-              lx = dx + g.x + fx * k
+              lx = dx + (g.x + fx * k) * hscale
               ly = dy - g.y - fy * k
               [sx + lx * cos_r - ly * sin_r, sy + lx * sin_r + ly * cos_r]
             end
