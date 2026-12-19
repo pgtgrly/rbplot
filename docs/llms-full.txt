@@ -1,6 +1,6 @@
 # rbplot
 
-> Zero-dependency, agent-native plotting library for Ruby & Rails (v0.7.0). Pure Ruby with an optional C accelerator, no runtime gem dependencies (Ruby 3.1+). 60+ plot types (2D, 3D, Sankey, treemap, cohort retention, bullet, fan chart, ROC/PR, confusion matrix, model plots, maps, cartograms, facets); backends: SVG with an adaptive light/dark mode, PDF (PDF/A-2b, PDF/UA-1, CMYK, embedded TrueType for Indic/Arabic/CJK), 2x PNG, keyboard-navigable interactive HTML, WebGL, Braille terminal, scene-graph JSON; a channel grammar with calendar-aware sorting; automatic LTTB downsampling and dense-scatter rasterization; lossless Chart Spec v1 JSON round-trip; IRuby display; Rails helpers and generator; an MCP server and `ruby_llm` tools.
+> Plotting library for Ruby and Rails with no runtime dependencies (v1.0.0; the core API is frozen until 2.0, see STABILITY.md). Pure Ruby with an optional C accelerator, no runtime gem dependencies (Ruby 3.1+). 60+ plot types (2D, 3D, Sankey, treemap, cohort retention, bullet, fan chart, ROC/PR, confusion matrix, model plots, maps, cartograms, facets); backends: SVG with an adaptive light/dark mode, PDF (PDF/A-2b, PDF/UA-1, CMYK, embedded TrueType for Indic/Arabic/CJK), 2x PNG, keyboard-navigable interactive HTML, WebGL, Braille terminal, scene-graph JSON; a channel grammar with calendar-aware sorting; automatic LTTB downsampling and dense-scatter rasterization; lossless Chart Spec v1 JSON round-trip; IRuby display; Rails helpers and generator; an MCP server and `ruby_llm` tools.
 
 ## Links
 - [Live Interactive Gallery, Playground & Docs](https://pranavgarg.in/rbplot/)
@@ -33,6 +33,19 @@
 - `fig.to_spec` returns a JSON-safe Hash; `Rbplot.from_spec(spec)` rebuilds a pixel-identical figure. This holds for the object API, pyplot, `Rbplot.grammar`, `Rbplot.facet`, tidy rows with `hue:`, twin axes and shared axes.
 - A series is a plotting call: `type` names the Axes method (`line` = `plot`, `area`, `bar`, `scatter`, `hist`, `heatmap`, ...), positional arguments use stable names (`x`, `y`, `values`, `z`, `data` for tidy rows) and every other key is that method's keyword argument. Example: `{ "type": "scatter", "x": [1,2], "y": [3,4], "c": [0.1, 0.9], "cmap": "viridis", "rasterize": false }`.
 - `Rbplot.validate_spec(spec)` rejects unknown keys with did-you-mean suggestions.
+
+## New in 1.0 (quick reference)
+- Lint any chart (rbplot figure, Chart Spec or Vega-Lite): `Rbplot::Critic.analyze(input)` or `fig.lint` -> `report.diagnostics` (layers: perceptual, accessibility, layout, editorial, data_integrity, temporal, statistical, semantic, privacy), `report.suggested_fixes`, `report.corrected_spec`, `report.corrected_vega_lite`. `fig.redact!` masks personal data in labels.
+- Verify: `fig.verify` -> manifest of properties (`data_accounting`, `scale_monotonicity`, `bar_lengths_proportional`, `stack_totals_preserved`, `downsampling_keeps_extrema`, `geometry_within_canvas`, `readability`), each `status` (:passed/:failed/:warning/:not_applicable) and `method` (:exhaustive or :heuristic). `fig.to_svg(manifest: true)`; `fig.receipt!(source:)`.
+- History: `fig.commit("msg")`, `fig.log`, `fig.undo`, `fig.redo`, `fig.checkout("HEAD~1")`, `fig.spec_diff(ref)` (RFC 6902), `fig.diff_chart(ref)`, `fig.save("x.rbplot", embed_data: false)`, `Rbplot.load_chart(path).figure`.
+- Recommend: `Rbplot.recommend(rows, intent: :compare_growth, measure:, dimension:, time:)` -> candidates with `score` and `reasons`, `rejected` with reasons; `rec.figure`; `Rbplot.explore(rows, intent:)`. Intents: trend, compare, compare_growth, rank, distribution, relationship, composition, change.
+- New chart forms: `ax.vintage(x, { release => values })`, `ax.delta(x, before, after)`, `ax.rank_probabilities({ item => [mean, sd] })`, `ax.evidence_bar(cats, values, n:, sd:)`, `ax.driver_bridge(before:, after:)`, `ax.lens_bar(cats, values)`, `ax.agent_trace(events)`, `Rbplot.sentence("{spark:1,3,2} {bar:42/50} {delta:+12%} {dots:3/5} {range:lo,v,hi}")`.
+- Styles: `theme:` any of brutalist, neo_brutalist, punk, boho, swiss, bauhaus, memphis, art_deco, synthwave, terminal, newsprint, blueprint, risograph, wabi_sabi, y2k, cyberpunk, nordic, retro70s, kawaii, noir, academic, sketch, botanical, monochrome.
+- Chartkick: `config.rbplot.chartkick = true` then `line_chart`, `column_chart`, `bar_chart`, `pie_chart`, `area_chart`, `scatter_chart`, `geo_chart`, `timeline` with Chartkick options.
+- Big data: scatters >50k points render as density images (`aggregate: false` opts out); `Rbplot::Sources::OpenSearch.new(url).line(index:, time_field:, value_field:, from:, to:)`, `Rbplot::Sources::DuckDB`, `ax.plot_source(result)`.
+- Output: `fig.to_png(transparent: true)`, `fig.to_png(native: true)` (rsvg-convert; default is pure Ruby), `fig.to_responsive_html`.
+- MCP tools (18): rbplot_render, rbplot_refine, rbplot_auto_plot, rbplot_critique, rbplot_describe, rbplot_ask, rbplot_app_charts, rbplot_app_chart, rbplot_diff, rbplot_profile_data, rbplot_recommend_chart, rbplot_inspect_scene, rbplot_verify, rbplot_lint, rbplot_compare, rbplot_history, rbplot_spec_schema, rbplot_list_themes.
+- Complex scripts (Devanagari, Arabic, Thai...) need the system HarfBuzz library.
 
 ## New in 0.7 (quick reference)
 - Live charts: `fig.to_webgl_html(live: "stream")`, Rails `rbplot_live_chart(stream:)`, `Rbplot::Live.broadcast(stream, x:, y:)`.
@@ -107,9 +120,9 @@
 [![Ruby](https://img.shields.io/badge/ruby-%3E%3D%203.1-cc342d)](https://www.ruby-lang.org/)
 [![Runtime dependencies](https://img.shields.io/badge/runtime%20deps-0-15803d)](#install)
 
-**Charts in Ruby, drawn by Ruby.** One gem with no runtime dependencies renders
-publication-quality SVG, PNG, PDF (including PDF/A and accessible tagged PDF), interactive
-HTML, WebGL and terminal charts. It needs no Python, Node.js, headless browser or ImageMagick.
+**Charts in Ruby, drawn by Ruby.** One gem with no runtime dependencies renders SVG, PNG,
+PDF (including PDF/A and accessible tagged PDF), interactive HTML, WebGL and terminal charts.
+It needs no Python, Node.js, headless browser or ImageMagick.
 
 ```ruby
 require "rbplot"
@@ -120,30 +133,41 @@ ax.bar(%w[Mon Tue Wed Thu Fri], [120, 165, 218, 190, 284], show_values: true)
 fig.save("signups.svg")   # or .pdf / .png / .html / .txt
 ```
 
-Docs, a 100-recipe cookbook and a live playground: **https://pranavgarg.in/rbplot/**
+Docs, a 100-recipe cookbook you can edit in the browser, and a live playground:
+**https://pranavgarg.in/rbplot/**
 
-## Why rbplot
+## What it is for
 
-- **Works where Ruby runs.** Render charts in a Rails view, a background job, an
-  ActionMailer email, a PDF report, IRuby, or `rails console`. Output is deterministic,
-  so screenshots and snapshot tests stay stable.
-- **Good defaults.** Themes meet WCAG AA contrast. Ticks land on 1/2/2.5/5 steps and
-  date labels print only what changes ("Nov 18, 25, Dec 2"), in your time zone. Numbers
-  read like a person wrote them (`57,500`, `₹12,34,567`, `1.5 MiB`). Text is measured with
-  real font metrics, so labels never collide; `fig.polish!` applies editorial fixes.
-- **Handles real data.** Lines are downsampled (LTTB or min/max envelopes), dense
-  scatters are rasterized into one embedded image, and `ax.datashade` renders a million
-  points in about a second. `fig.to_webgl_html` pans and zooms through millions of points
-  on the GPU, and the optional `rbplot-native` gem makes the heavy paths 2-20x faster with
-  identical output. Grammar charts on ActiveRecord run their `GROUP BY` in the database.
-  NaN, empty and extreme inputs never crash a backend.
-- **Every script, every notation.** Hindi, Tamil, Bengali, Arabic and CJK labels are shaped
-  with HarfBuzz (through Fiddle, nothing to compile) and embedded as fonts in PDF. Lakh and
-  crore, fiscal years that start in April ("Q1 FY26") and Indian holidays are built in.
-- **One chart format for code and agents.** Every figure serializes to Chart Spec v1
-  JSON and rebuilds pixel-identically with `Rbplot.from_spec`. Agents can edit charts with
-  JSON Patch, write Vega-Lite instead, and get honesty checks from `fig.critique`. An MCP
-  server (`rbplot mcp`) and `ruby_llm` tools are built in.
+- **Server-side charts in Rails.** View helpers, emails with dark-mode images, PDF reports,
+  background jobs. Chartkick's helpers (`line_chart`, `column_chart`...) work as a drop-in,
+  drawn on the server with no JavaScript.
+- **Files that last.** PNG rendered in pure Ruby, so the same chart gives the same pixels
+  on every machine; PDF/A-2b and PDF/UA-1 checked with veraPDF.
+- **Charts you can trust.** `fig.lint` flags what misleads (cropped baselines, hidden missing
+  values, mixed units, personal data in labels, poor contrast) and works on Vega-Lite specs
+  from other tools too. `fig.verify` checks that every value was drawn and every bar is to
+  scale, and says which checks are exhaustive and which are judgement calls.
+- **One chart format for code and agents.** Every figure serializes to Chart Spec v1 JSON
+  and rebuilds exactly with `Rbplot.from_spec`. An MCP server (`rbplot mcp`) gives agents
+  18 tools: render, lint, verify, inspect the drawn geometry, patch, and undo.
+
+It also does a lot beyond that core, from maps to WebGL to two dozen design styles. Those
+parts are marked **experimental** in [STABILITY.md](STABILITY.md) where their API may still
+change.
+
+## Good to know
+
+- **Complex scripts need HarfBuzz.** Devanagari, Tamil, Bengali, Arabic, Thai and similar
+  scripts are shaped with the system HarfBuzz library (loaded through Fiddle, nothing to
+  compile; `apt install libharfbuzz0b`, `brew install harfbuzz`). Without it those labels are
+  drawn letter by letter and will look wrong; rbplot warns once. Latin, Greek, Cyrillic and
+  CJK text needs nothing extra. PNG and PDF use installed TrueType fonts for these scripts.
+- **PNG is pure Ruby by default.** `fig.to_png(native: true)` hands the work to
+  `rsvg-convert` if you have it; it is faster for very large images but may differ by a
+  pixel between machines. `fig.to_png(transparent: true)` leaves the background clear.
+- **Large data.** Scatters over 50,000 points are drawn as a density image, and lines over
+  100,000 points keep a min/max envelope at pixel resolution, so a million points render in
+  well under a second. The alt text says so. Opt out with `aggregate: false`.
 
 ## Install
 
@@ -292,10 +316,13 @@ RubyLLM.chat.with_tools(*Rbplot.ruby_llm_tools).ask("Plot monthly MRR and highli
 | **Plot types (40+)** | line, step, area, scatter, bar/barh, grouped and stacked bars, histogram, box, violin, KDE, ECDF, errorbar, candlestick, heatmap, contour, hexbin, quiver, streamplot, ridgeline, pie/donut, waterfall, funnel, Sankey, treemap, cohort retention, bullet, fan chart, ROC/PR, confusion matrix, calendar heatmap, polar, 3D surface/wireframe/scatter, facets, joint and pair plots, and model plots (coefficients, forest, Kaplan-Meier, Q-Q, Bland-Altman, Holt-Winters forecasts, anomalies) |
 | **Outputs** | SVG (with an adaptive light/dark mode and a streaming writer), PDF with PDF/A-2b, PDF/UA-1 and CMYK, PNG (2× Retina), interactive HTML (tooltips, zoom, keyboard navigation, data table view), WebGL HTML for millions of points with live appends and linked brushing, Braille terminal, scene-graph JSON, scrollytelling stories; `@rbplot/wasm` renders specs in Node and the browser |
 | **Data inputs** | Arrays, Hashes (`{ date => value }`), row Hashes, ActiveRecord relations and results (histograms, box plots and datashading run in SQL), DuckDB results, Polars and Rover DataFrames (`df.rbplot.line(...)`), Numo::NArray, ruby-units and Unitwise quantities |
-| **Themes** | `:impeccable` (default), `:rails`, `:adaptive`, `:dark`, `:publication`, `:minimal`, `:matplotlib`, or your own from design tokens, CSS variables or Tailwind (`Theme.from_tokens`); colour-vision simulation and a contrast report |
+| **Themes and styles** | `:impeccable` (default), `:rails`, `:adaptive` (follows the reader's light/dark setting), `:dark`, `:publication`, `:minimal`, `:matplotlib`; 24 design styles from `:brutalist`, `:punk` and `:boho` to `:swiss`, `:risograph` and `:wabi_sabi`, with outlines, shadows, hatching and textures; or your own from design tokens, CSS variables or Tailwind (`Theme.from_tokens`) |
+| **Checks** | `fig.lint` / `Rbplot::Critic` across nine layers, `fig.verify` manifest, `fig.receipt!` footer, `fig.redact!` for personal data, chart history (`commit`, `undo`, `.rbplot` files), `Rbplot.recommend` with reasons |
+| **New chart forms** | revision (vintage) charts, before/after deltas, rank probabilities, evidence bars, price-volume-mix driver bridges, lens bars, agent traces, word-scale charts inside sentences (`Rbplot.sentence`) |
 | **Agent tooling** | MCP server (with your app's named charts as resources), `ruby_llm` tools, OpenAI/Anthropic/Gemini tool schemas, JSON Patch edits, Vega-Lite in and out, `fig.ask` questions answered from the data, specs embedded in SVG and PNG, chart-from-screenshot with Claude, visual and honesty critique, `rbplot audit` GitHub Action, `rbplot from-python` |
 | **Rails** | View helpers with data-keyed caching, `rails g rbplot:install`, `rbplot:dashboard` and `rbplot:digest` generators, live charts over Turbo Streams, ViewComponent and Phlex components, dark-mode email images, PDF reports (in parallel), ActiveStorage attachments, Slack and Teams sharing, `rake rbplot:perf`, CSP nonces, ActiveAdmin / Avo / Administrate / Blazer adapters |
-| **Speed** | Optional `rbplot-native` C extension (precompiled for Linux, macOS and Windows): identical output, 2-20x faster heavy paths |
+| **Speed** | A million points in about 0.6 s in pure Ruby; the optional `rbplot-native` C extension (precompiled for Linux, macOS and Windows) is about five times faster with identical output. OpenSearch and DuckDB sources aggregate at pixel resolution in the database |
+| **Elsewhere** | `@rbplot/wasm` (Node and browsers), a Python client (`packages/python`), the Arena benchmark against matplotlib and Vega-Lite (`benchmarks/arena`) |
 
 ## Development
 
@@ -310,9 +337,10 @@ ruby script/build_map_packs.rb    # rebuild map data from Natural Earth
 ```
 
 Recipes: [the cookbook](https://pranavgarg.in/rbplot/cookbook/) (100 charts, each with Ruby and JSON).
-Guides: [dashboards](docs/guides/rails-dashboards.md), [emails](docs/guides/rails-emails.md),
-[PDF reports](docs/guides/pdf-reports.md), [maps and networks](docs/guides/maps-and-networks.md),
-[admin panels](docs/guides/admin-panels.md), [big data](docs/guides/big-data.md).
+Guides: [dashboards](docs/guides/rails-dashboards.md), [moving from Chartkick](docs/guides/from-chartkick.md),
+[emails](docs/guides/rails-emails.md), [PDF reports](docs/guides/pdf-reports.md),
+[maps and networks](docs/guides/maps-and-networks.md), [admin panels](docs/guides/admin-panels.md),
+[big data](docs/guides/big-data.md), [big data sources](docs/guides/big-data-sources.md).
 Policies: [STABILITY.md](STABILITY.md), [SECURITY.md](SECURITY.md). Typed signatures:
 [`sig/rbplot.rbs`](sig/rbplot.rbs).
 
@@ -1148,9 +1176,15 @@ density image is one picture the size of the plot.
 
 # Stability and deprecation policy
 
-rbplot follows [Semantic Versioning](https://semver.org/). Before 1.0, minor
-releases (0.x) may change behaviour, but every change is listed in the CHANGELOG
-and removals go through a deprecation first.
+rbplot follows [Semantic Versioning](https://semver.org/). From 1.0, the public API below
+changes incompatibly only in a major release (2.0). Minor releases add features and may
+deprecate; patch releases fix bugs. Every change is listed in the CHANGELOG.
+
+## Support
+
+- The latest minor release gets bug fixes and security fixes. Security fixes are also
+  backported to the previous minor release for six months after a new one ships.
+- Report security problems privately as described in [SECURITY.md](SECURITY.md).
 
 ## What counts as public API
 
@@ -1165,28 +1199,47 @@ and removals go through a deprecation first.
 - The CLI commands listed by `rbplot help`, and the MCP tool names and argument
   names.
 
-New in 0.6 and still settling (may change in a minor release without a deprecation
-cycle): the WebGL widget's browser-side API (`element.rbplot`), the admin adapters'
-option names, and the map pack file format.
+### Stable from 1.0
 
-New in 0.7 and still settling in the same way: the live-chart payload and Turbo Stream
-action, `fig.ask` answer fields, the vision prompt and `Rbplot.from_image` options, the
-story-mode markup, the `@rbplot/wasm` JavaScript API, `Rbplot::Share`, and the generated
-dashboard and digest templates. The PDF/A, PDF/UA and font options of `to_pdf` and
-`Rbplot.report` are public API.
+The core is frozen until 2.0: `Figure` and `Axes` plotting methods and their options,
+the SVG, PNG, PDF and HTML outputs, `to_pdf` archival and accessibility options, Chart Spec
+v1, `Rbplot.from_spec` and `validate_spec` (including `allow_files:`), the CLI, the MCP
+tool names and arguments, the Rails helpers (`rbplot_chart` and friends) and the
+Chartkick-compatible helpers, `Rbplot::Critic` / `fig.lint` and `fig.verify` (new
+diagnostic codes and new verification properties may be added in minor releases; existing
+ones keep their meaning), chart history and the `.rbplot` file format (`rbplot/1`), and
+`Rbplot::MissingExtensionError`.
 
-Behaviour change in 0.7: `Rbplot.from_spec` no longer reads local files named as a
-choropleth `map:` (a security fix). Register such files with `Rbplot::Geo.register`, or
-pass `allow_files: true` for specs you wrote yourself.
+### Experimental
 
-Packaging change after 0.7.0: maps (`Rbplot::Geo`, `choropleth`, `geo_scatter`,
-`geo_hexbin`, `dot_density`, `cartogram`, `tiles` and the bundled boundaries) moved to the
-`rbplot-maps` gem, and the admin-panel adapters (`Rbplot::Admin`) to `rbplot-admin`. Both
-are released in lockstep with `rbplot` (same version, exact dependency) and are loaded
-automatically when installed. This is not an API change: with the gem added, every method,
-option, Chart Spec type and CLI command works as before. Without it, those calls raise
-`Rbplot::MissingExtensionError` naming the gem to add, and `Rbplot.validate_spec` reports
-the same message for map series.
+These work and are tested, but their API may change in a minor release without a
+deprecation cycle. Each change is still listed in the CHANGELOG.
+
+- The WebGL widget's browser-side API (`element.rbplot`), live charts over Turbo Streams
+  (payload and stream action), sonification, story mode, and animation.
+- 3D plots (`plot3d`, `plot_surface`, `plot_wireframe`, `scatter3d`).
+- Vega-Lite import and export, `rbplot from-python`, and `Rbplot.from_image` (vision).
+- `Rbplot::Sources` (OpenSearch, DuckDB), SQL pushdown options, and density-image options
+  (`aggregate:` thresholds and colouring).
+- The new chart forms (`vintage`, `delta`, `rank_probabilities`, `evidence_bar`,
+  `driver_bridge`, `lens_bar`, `agent_trace`, `Rbplot.sentence`), `Rbplot.recommend` and
+  `Rbplot.explore` scores, and `to_responsive_html`.
+- The look of the design styles (names are stable; their palettes and effects may be
+  refined), and `Theme` effect keys.
+- `fig.ask` answer fields, `Rbplot::Share`, the generated dashboard and digest templates.
+- The `rbplot-admin` adapters' option names and the map pack file format.
+- The `@rbplot/wasm` JavaScript API, the Python client, and the Arena and benchmark
+  tooling.
+
+### Behaviour changes in 1.0
+
+- `Rbplot.from_spec` does not read local files named as a choropleth `map:` (since 0.7, a
+  security fix). Register such files with `Rbplot::Geo.register`, or pass
+  `allow_files: true` for specs you wrote yourself.
+- `to_png` renders in pure Ruby unless you pass `native: true`; it used to use
+  `rsvg-convert` whenever it was installed.
+- A `nil` bar value is drawn as missing (and counted as missing) rather than as zero.
+- Categorical horizontal bars list the first category at the top.
 
 Not public: anything under `Rbplot::Backends`, `Rbplot::Artist`, `Rbplot::Agent`
 internals not listed in the signatures, private methods, and the exact pixels of
@@ -1195,8 +1248,7 @@ pin them per release).
 
 ## Deprecations
 
-1. A deprecated method or option keeps working for at least one minor release (and
-   until the next major after 1.0).
+1. A deprecated method or option keeps working until the next major release.
 2. It warns once per process on stderr through `Rbplot.deprecate`, naming the
    replacement. (These warnings show even when Ruby's own `:deprecated` category is
    off, since that category is hidden by default.)

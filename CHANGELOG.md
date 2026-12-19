@@ -2,7 +2,98 @@
 
 All notable changes to `rbplot` are documented in this file.
 
-## [0.7.0] - Unreleased
+## [1.0.0] - Unreleased
+
+The first stable release. The core API is frozen until 2.0; see [STABILITY.md](STABILITY.md)
+for what is stable and what is still experimental. 0.7.0 was never published on its own;
+its changes (below) ship in 1.0.0.
+
+### Fixed (from an outside review and from new property tests)
+
+- The MCP server stopped at the first line that wasn't JSON. It now replies with a
+  JSON-RPC -32700 parse error and keeps going, answers batches, rejects non-object messages
+  with -32600, and echoes a client's protocol version only if it supports it.
+- `to_png` used `rsvg-convert` whenever it was installed, so the same chart could differ by
+  machine. PNG is now pure Ruby unless you pass `native: true`.
+- `to_pdf` raised `Encoding::CompatibilityError` for accented text such as "São Paulo".
+- Degree, plus-minus, micro and similar signs printed as "?" in PDFs that use the standard
+  fonts.
+- Values around 1e-27 drew zero-height bars, tick labels for values of 1e15 and up printed
+  every digit, and data below 1e-12 showed "0" on every tick.
+- Histograms (in memory, SQL, OpenSearch, DuckDB) could drop the maximum value to rounding.
+- LTTB downsampling could drop a series' global minimum or maximum (it did in 18 of 50
+  noisy test series); it now always keeps both.
+- A `nil` bar value was drawn as a zero-height bar; it is now missing, and counted as such.
+- SVG ids were random, so the same chart never rendered to the same bytes; they now come
+  from the chart's content.
+- The scene graph marked every element as part of the legend; facet grids used
+  matplotlib-sized gaps and misaligned rows; Vega-Lite import and export dropped
+  `scale.domain`; horizontal bar charts drew a zero line through the first bar.
+- Polygon fills rescanned every edge on every row: a 100,000-point area now fills in 3.3 s
+  instead of 11.8 s, and maps draw faster.
+- Wording: no "SOTA", "zero-hallucination", "-grade" or unverifiable paper citations in
+  the gemspec, comments, CLI or tool descriptions.
+
+### Added
+
+- **Chartkick-compatible helpers**: `line_chart`, `pie_chart`, `column_chart`, `bar_chart`,
+  `area_chart`, `scatter_chart`, `geo_chart` and `timeline` take Chartkick's data shapes and
+  options and render server-side SVG with no JavaScript. Opt in with
+  `config.rbplot.chartkick = true`. URL data sources load through a signed `<turbo-frame>`;
+  mailer views get inline PNGs. Guide: moving from Chartkick.
+- **A million points in under a second** in pure Ruby: scatters above 50,000 points become
+  a density image, lines above 100,000 points keep a min/max envelope at pixel resolution;
+  alt text and the linter say so. `rbplot-native` is about five times faster again.
+  `benchmarks/million.rb` runs in CI, with matplotlib and Plotly comparisons.
+- **Linter** (`Rbplot::Critic.analyze`, `fig.lint`) for rbplot figures, Chart Specs and
+  Vega-Lite specs: perceptual, accessibility, layout, data-integrity, time-axis,
+  statistical, units and privacy checks, suggested fixes, and a corrected spec.
+  `fig.redact!` masks emails, phone, card and ID numbers.
+- **Verification manifest** (`fig.verify`, `to_svg(manifest: true)`): data accounting,
+  scale monotonicity, bar lengths from zero, stack totals, extrema kept when downsampling,
+  geometry inside the canvas; each marked exhaustive or heuristic. `fig.receipt!` prints a
+  footer with values drawn, missing, a data fingerprint and checks passed.
+- **Chart history**: `commit`, `log`, `undo`, `redo`, `checkout`, `spec_diff`, `replay`,
+  and the `.rbplot` file (spec, JSON Patch history, fingerprint, verification; optionally
+  without data).
+- **Recommendations**: `Rbplot.recommend(rows, intent: ...)` ranks charts with reasons and
+  rejections, without a model call; `Rbplot.explore` draws the top candidates.
+- **New chart forms**: `vintage`, `delta` (and `Rbplot.diff_chart`), `rank_probabilities`,
+  `evidence_bar`, `driver_bridge`, `lens_bar`, `agent_trace`, `Rbplot.sentence`.
+- **24 design styles** (`:brutalist`, `:punk`, `:boho`, `:swiss`, `:bauhaus`, `:memphis`,
+  `:art_deco`, `:synthwave`, `:terminal`, `:risograph`, `:wabi_sabi`, `:kawaii`, `:sketch`
+  and more) with outlines, offset shadows, hatching, glow, hand-drawn wobble, textures and
+  frames in every backend, each checked for contrast and colour-blind separation; PNG and
+  PDF use the style's typeface when it is installed.
+- **Agent tools**: `rbplot_profile_data`, `rbplot_recommend_chart`, `rbplot_inspect_scene`,
+  `rbplot_verify`, `rbplot_lint`, `rbplot_compare`, `rbplot_history` (18 tools in all);
+  `server.json` for the MCP registry.
+- **Big data sources**: `Rbplot::Sources::OpenSearch` and `Rbplot::Sources::DuckDB` push
+  pixel-sized aggregations to the database; `ax.plot_source`, lazy `ax.datashade` sources.
+- **Responsive charts**: `fig.to_responsive_html` and `rbplot_chart(responsive: true)`
+  switch to a phone layout with a CSS container query.
+- `to_png(transparent: true)`; Thai text through FreeSerif when no Noto Thai is installed.
+- **The Arena** (`benchmarks/arena`): rbplot, matplotlib and Vega-Lite drawing the same 18
+  tasks with their defaults, objective scores, blind-vote pairs, an optional blind judge,
+  and a monthly workflow. NL-to-chart leaderboard.
+- **Python client** (`packages/python`): `render`, `lint`, `verify`, `recommend`, a
+  persistent MCP session and `from_pandas`.
+- Property, metamorphic and cross-backend tests (`test/test_properties.rb`).
+- Site: design styles, features, the Arena with blind voting, search, recipes you can edit
+  and run in the page and copy as a Rails view, international examples; the home page went
+  from 802 KB to 111 KB.
+
+### Changed
+
+- Maps moved to the `rbplot-maps` gem and admin-panel adapters to `rbplot-admin`, released
+  in lockstep and loaded automatically when installed; without them, those calls raise
+  `Rbplot::MissingExtensionError` naming the gem. The core gem is 31% smaller.
+- The default palette's order keeps the first four colours apart for colour-blind readers;
+  the critique now checks stacked, grouped and pie colours too.
+- Box-plot medians use the theme's ink colour; categorical horizontal bars list the first
+  category at the top; the interactive toolbar moves above long titles.
+
+## [0.7.0] - Not released separately (included in 1.0.0)
 
 Everything 0.6's roadmap left open: live charts, SQL pushdown, fiscal calendars, complex
 scripts, archival and accessible PDF, model plots, more geography, agent features, Rails

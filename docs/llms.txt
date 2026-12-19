@@ -1,6 +1,6 @@
 # rbplot
 
-> Zero-dependency, agent-native plotting library for Ruby & Rails (v0.7.0). Pure Ruby with an optional C accelerator, no runtime gem dependencies (Ruby 3.1+). 60+ plot types (2D, 3D, Sankey, treemap, cohort retention, bullet, fan chart, ROC/PR, confusion matrix, model plots, maps, cartograms, facets); backends: SVG with an adaptive light/dark mode, PDF (PDF/A-2b, PDF/UA-1, CMYK, embedded TrueType for Indic/Arabic/CJK), 2x PNG, keyboard-navigable interactive HTML, WebGL, Braille terminal, scene-graph JSON; a channel grammar with calendar-aware sorting; automatic LTTB downsampling and dense-scatter rasterization; lossless Chart Spec v1 JSON round-trip; IRuby display; Rails helpers and generator; an MCP server and `ruby_llm` tools.
+> Plotting library for Ruby and Rails with no runtime dependencies (v1.0.0; the core API is frozen until 2.0, see STABILITY.md). Pure Ruby with an optional C accelerator, no runtime gem dependencies (Ruby 3.1+). 60+ plot types (2D, 3D, Sankey, treemap, cohort retention, bullet, fan chart, ROC/PR, confusion matrix, model plots, maps, cartograms, facets); backends: SVG with an adaptive light/dark mode, PDF (PDF/A-2b, PDF/UA-1, CMYK, embedded TrueType for Indic/Arabic/CJK), 2x PNG, keyboard-navigable interactive HTML, WebGL, Braille terminal, scene-graph JSON; a channel grammar with calendar-aware sorting; automatic LTTB downsampling and dense-scatter rasterization; lossless Chart Spec v1 JSON round-trip; IRuby display; Rails helpers and generator; an MCP server and `ruby_llm` tools.
 
 ## Links
 - [Live Interactive Gallery, Playground & Docs](https://pranavgarg.in/rbplot/)
@@ -33,6 +33,19 @@
 - `fig.to_spec` returns a JSON-safe Hash; `Rbplot.from_spec(spec)` rebuilds a pixel-identical figure. This holds for the object API, pyplot, `Rbplot.grammar`, `Rbplot.facet`, tidy rows with `hue:`, twin axes and shared axes.
 - A series is a plotting call: `type` names the Axes method (`line` = `plot`, `area`, `bar`, `scatter`, `hist`, `heatmap`, ...), positional arguments use stable names (`x`, `y`, `values`, `z`, `data` for tidy rows) and every other key is that method's keyword argument. Example: `{ "type": "scatter", "x": [1,2], "y": [3,4], "c": [0.1, 0.9], "cmap": "viridis", "rasterize": false }`.
 - `Rbplot.validate_spec(spec)` rejects unknown keys with did-you-mean suggestions.
+
+## New in 1.0 (quick reference)
+- Lint any chart (rbplot figure, Chart Spec or Vega-Lite): `Rbplot::Critic.analyze(input)` or `fig.lint` -> `report.diagnostics` (layers: perceptual, accessibility, layout, editorial, data_integrity, temporal, statistical, semantic, privacy), `report.suggested_fixes`, `report.corrected_spec`, `report.corrected_vega_lite`. `fig.redact!` masks personal data in labels.
+- Verify: `fig.verify` -> manifest of properties (`data_accounting`, `scale_monotonicity`, `bar_lengths_proportional`, `stack_totals_preserved`, `downsampling_keeps_extrema`, `geometry_within_canvas`, `readability`), each `status` (:passed/:failed/:warning/:not_applicable) and `method` (:exhaustive or :heuristic). `fig.to_svg(manifest: true)`; `fig.receipt!(source:)`.
+- History: `fig.commit("msg")`, `fig.log`, `fig.undo`, `fig.redo`, `fig.checkout("HEAD~1")`, `fig.spec_diff(ref)` (RFC 6902), `fig.diff_chart(ref)`, `fig.save("x.rbplot", embed_data: false)`, `Rbplot.load_chart(path).figure`.
+- Recommend: `Rbplot.recommend(rows, intent: :compare_growth, measure:, dimension:, time:)` -> candidates with `score` and `reasons`, `rejected` with reasons; `rec.figure`; `Rbplot.explore(rows, intent:)`. Intents: trend, compare, compare_growth, rank, distribution, relationship, composition, change.
+- New chart forms: `ax.vintage(x, { release => values })`, `ax.delta(x, before, after)`, `ax.rank_probabilities({ item => [mean, sd] })`, `ax.evidence_bar(cats, values, n:, sd:)`, `ax.driver_bridge(before:, after:)`, `ax.lens_bar(cats, values)`, `ax.agent_trace(events)`, `Rbplot.sentence("{spark:1,3,2} {bar:42/50} {delta:+12%} {dots:3/5} {range:lo,v,hi}")`.
+- Styles: `theme:` any of brutalist, neo_brutalist, punk, boho, swiss, bauhaus, memphis, art_deco, synthwave, terminal, newsprint, blueprint, risograph, wabi_sabi, y2k, cyberpunk, nordic, retro70s, kawaii, noir, academic, sketch, botanical, monochrome.
+- Chartkick: `config.rbplot.chartkick = true` then `line_chart`, `column_chart`, `bar_chart`, `pie_chart`, `area_chart`, `scatter_chart`, `geo_chart`, `timeline` with Chartkick options.
+- Big data: scatters >50k points render as density images (`aggregate: false` opts out); `Rbplot::Sources::OpenSearch.new(url).line(index:, time_field:, value_field:, from:, to:)`, `Rbplot::Sources::DuckDB`, `ax.plot_source(result)`.
+- Output: `fig.to_png(transparent: true)`, `fig.to_png(native: true)` (rsvg-convert; default is pure Ruby), `fig.to_responsive_html`.
+- MCP tools (18): rbplot_render, rbplot_refine, rbplot_auto_plot, rbplot_critique, rbplot_describe, rbplot_ask, rbplot_app_charts, rbplot_app_chart, rbplot_diff, rbplot_profile_data, rbplot_recommend_chart, rbplot_inspect_scene, rbplot_verify, rbplot_lint, rbplot_compare, rbplot_history, rbplot_spec_schema, rbplot_list_themes.
+- Complex scripts (Devanagari, Arabic, Thai...) need the system HarfBuzz library.
 
 ## New in 0.7 (quick reference)
 - Live charts: `fig.to_webgl_html(live: "stream")`, Rails `rbplot_live_chart(stream:)`, `Rbplot::Live.broadcast(stream, x:, y:)`.

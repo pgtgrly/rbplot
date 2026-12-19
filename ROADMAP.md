@@ -42,32 +42,61 @@ vision).
 | Agents | Questions answered from the data (`fig.ask`), specs embedded in images, chart-from-screenshot, app charts as MCP resources, `rbplot audit` as a GitHub Action |
 | Reach | `@rbplot/wasm` for Node and the browser, a 100-recipe cookbook, fuzzing of every parser, a CycloneDX SBOM, a new site, talk and listing drafts in `community/` |
 
+## Shipped in 1.0
+
+- Chartkick-compatible helpers drawn on the server; moving-from-Chartkick guide.
+- A million points in under a second in pure Ruby (density images, pixel envelopes);
+  LTTB keeps extremes; OpenSearch and DuckDB pushdown sources.
+- The linter (`Rbplot::Critic`, nine layers, works on Vega-Lite), the verification
+  manifest, receipts, redaction, chart history and `.rbplot` files, recommendations.
+- New chart forms: revisions, deltas, rank probabilities, evidence bars, driver bridges,
+  lens bars, agent traces, word-scale charts.
+- 24 design styles with effects in every backend; responsive charts.
+- Maps and admin adapters split into `rbplot-maps` and `rbplot-admin`.
+- 18 MCP tools; the Arena benchmark; a Python client; property and metamorphic tests.
+- Fixes from an outside review (MCP parse errors, deterministic PNG, transparent PNG, faster
+  polygon fills, plain wording) and from the property tests.
+- The 1.0 API freeze (STABILITY.md).
+
 ## Still open (needs the maintainer)
 
-- **Publish.** RubyGems: add the repository as a trusted publisher, then push `v0.7.0` (and
-  `native-v0.7.0` for the precompiled native gems). npm: create the `@rbplot` scope and the
-  `NPM_TOKEN` secret, then push `wasm-v0.7.0`.
-- **Public benchmark results** from `benchmarks/nl2chart` across models (needs API credits),
-  and a live run of the chart-from-screenshot path.
-- **District-level boundary packs.** India's districts need a source whose licence allows
-  redistribution inside the gem; choosing one is a legal call, not a technical one.
-- **Community.** Submit the drafts in `community/` (talk proposal, Avo, ActiveAdmin,
-  Administrate and Ruby Toolbox listings) and start the chart-of-the-week series.
-- **1.0 API freeze** once 0.7 has had real-world use (policy in STABILITY.md).
+- **Publish.** RubyGems: add trusted publishers for `rbplot`, `rbplot-maps`, `rbplot-admin`
+  and `rbplot-native` (the last three as pending publishers), then push `v1.0.0` and
+  `native-v1.0.0`. npm: create the `@rbplot` scope and the `NPM_TOKEN` secret, then push
+  `wasm-v1.0.0`. PyPI for the Python client when wanted.
+- **MCP registry.** The registry does not accept RubyGems packages yet; publish an OCI
+  image (for example on ghcr.io) labelled `io.modelcontextprotocol.server.name` and point
+  `server.json` at it, then run `mcp-publisher publish`.
+- **Launch.** The drafts in `community/launch-1.0.md`: Ruby Weekly, r/ruby, the Rails forum,
+  Show HN. Port two or three real Rails apps' charts and collect their bug reports.
+- **Evidence.** Run `benchmarks/arena/judge.rb` and the nl2chart benchmark with an API key
+  and publish the results; gather blind votes from the Arena page.
+- **District-level boundary packs** need a source whose licence allows redistribution.
+- **Real-cluster tests** for the OpenSearch source.
 
 ## Ideas, ranked
 
 Impact and effort are rough: S, M, L.
 
-1. **Native spreadsheet charts** (L, M). `fig.to_xlsx` writing real Excel chart objects, so
+1. **Studio** (L, L). A local, browser-based editor on the same engine (ruby.wasm): visual
+   edits produce Ruby and Chart Spec patches, with the linter running continuously.
+2. **Constraint-based layout** (L, L). A small Cassowary-style solver for annotations, legends
+   and multi-panel alignment instead of today's heuristics.
+3. **Machine-checked invariants** (M, L). Prove a few verification properties (monotone
+   scales, extrema-preserving downsampling, additive stacks) in Lean and link the proofs
+   from the manifest.
+4. **A protocol document for the spec** (M, S). Chart Spec v1 and the MCP tools written up as
+   a language-neutral protocol, so other languages can drive the engine.
+
+5. **Native spreadsheet charts** (L, M). `fig.to_xlsx` writing real Excel chart objects, so
    finance teams get editable charts in the files they already send.
-2. **Contiguous cartograms** (M, M). Gastner-Newman diffusion, so regions keep their
+6. **Contiguous cartograms** (M, M). Gastner-Newman diffusion, so regions keep their
    neighbours while their areas follow the data.
-3. **Tiles in static output** (M, S). An opt-in, cached tile fetcher so PNG and PDF maps can
+7. **Tiles in static output** (M, S). An opt-in, cached tile fetcher so PNG and PDF maps can
    carry the same basemap the widgets show, with attribution.
-4. **Bidirectional notebook widgets** (M, M). Brushing in IRuby sends the selected rows back
+8. **Bidirectional notebook widgets** (M, M). Brushing in IRuby sends the selected rows back
    to the kernel.
-5. **A data table beside every PDF chart** (M, S). Tagged PDFs that carry the chart's data as
+9. **A data table beside every PDF chart** (M, S). Tagged PDFs that carry the chart's data as
    a real table for screen readers, not only alt text.
-6. **Spec diffs in plain words** (S, S). `Rbplot.explain_patch(before, after)` for agents and
+10. **Spec diffs in plain words** (S, S). `Rbplot.explain_patch(before, after)` for agents and
    code review ("the y axis now starts at zero").

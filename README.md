@@ -5,9 +5,9 @@
 [![Ruby](https://img.shields.io/badge/ruby-%3E%3D%203.1-cc342d)](https://www.ruby-lang.org/)
 [![Runtime dependencies](https://img.shields.io/badge/runtime%20deps-0-15803d)](#install)
 
-**Charts in Ruby, drawn by Ruby.** One gem with no runtime dependencies renders
-publication-quality SVG, PNG, PDF (including PDF/A and accessible tagged PDF), interactive
-HTML, WebGL and terminal charts. It needs no Python, Node.js, headless browser or ImageMagick.
+**Charts in Ruby, drawn by Ruby.** One gem with no runtime dependencies renders SVG, PNG,
+PDF (including PDF/A and accessible tagged PDF), interactive HTML, WebGL and terminal charts.
+It needs no Python, Node.js, headless browser or ImageMagick.
 
 ```ruby
 require "rbplot"
@@ -18,30 +18,41 @@ ax.bar(%w[Mon Tue Wed Thu Fri], [120, 165, 218, 190, 284], show_values: true)
 fig.save("signups.svg")   # or .pdf / .png / .html / .txt
 ```
 
-Docs, a 100-recipe cookbook and a live playground: **https://pranavgarg.in/rbplot/**
+Docs, a 100-recipe cookbook you can edit in the browser, and a live playground:
+**https://pranavgarg.in/rbplot/**
 
-## Why rbplot
+## What it is for
 
-- **Works where Ruby runs.** Render charts in a Rails view, a background job, an
-  ActionMailer email, a PDF report, IRuby, or `rails console`. Output is deterministic,
-  so screenshots and snapshot tests stay stable.
-- **Good defaults.** Themes meet WCAG AA contrast. Ticks land on 1/2/2.5/5 steps and
-  date labels print only what changes ("Nov 18, 25, Dec 2"), in your time zone. Numbers
-  read like a person wrote them (`57,500`, `₹12,34,567`, `1.5 MiB`). Text is measured with
-  real font metrics, so labels never collide; `fig.polish!` applies editorial fixes.
-- **Handles real data.** Lines are downsampled (LTTB or min/max envelopes), dense
-  scatters are rasterized into one embedded image, and `ax.datashade` renders a million
-  points in about a second. `fig.to_webgl_html` pans and zooms through millions of points
-  on the GPU, and the optional `rbplot-native` gem makes the heavy paths 2-20x faster with
-  identical output. Grammar charts on ActiveRecord run their `GROUP BY` in the database.
-  NaN, empty and extreme inputs never crash a backend.
-- **Every script, every notation.** Hindi, Tamil, Bengali, Arabic and CJK labels are shaped
-  with HarfBuzz (through Fiddle, nothing to compile) and embedded as fonts in PDF. Lakh and
-  crore, fiscal years that start in April ("Q1 FY26") and Indian holidays are built in.
-- **One chart format for code and agents.** Every figure serializes to Chart Spec v1
-  JSON and rebuilds pixel-identically with `Rbplot.from_spec`. Agents can edit charts with
-  JSON Patch, write Vega-Lite instead, and get honesty checks from `fig.critique`. An MCP
-  server (`rbplot mcp`) and `ruby_llm` tools are built in.
+- **Server-side charts in Rails.** View helpers, emails with dark-mode images, PDF reports,
+  background jobs. Chartkick's helpers (`line_chart`, `column_chart`...) work as a drop-in,
+  drawn on the server with no JavaScript.
+- **Files that last.** PNG rendered in pure Ruby, so the same chart gives the same pixels
+  on every machine; PDF/A-2b and PDF/UA-1 checked with veraPDF.
+- **Charts you can trust.** `fig.lint` flags what misleads (cropped baselines, hidden missing
+  values, mixed units, personal data in labels, poor contrast) and works on Vega-Lite specs
+  from other tools too. `fig.verify` checks that every value was drawn and every bar is to
+  scale, and says which checks are exhaustive and which are judgement calls.
+- **One chart format for code and agents.** Every figure serializes to Chart Spec v1 JSON
+  and rebuilds exactly with `Rbplot.from_spec`. An MCP server (`rbplot mcp`) gives agents
+  18 tools: render, lint, verify, inspect the drawn geometry, patch, and undo.
+
+It also does a lot beyond that core, from maps to WebGL to two dozen design styles. Those
+parts are marked **experimental** in [STABILITY.md](STABILITY.md) where their API may still
+change.
+
+## Good to know
+
+- **Complex scripts need HarfBuzz.** Devanagari, Tamil, Bengali, Arabic, Thai and similar
+  scripts are shaped with the system HarfBuzz library (loaded through Fiddle, nothing to
+  compile; `apt install libharfbuzz0b`, `brew install harfbuzz`). Without it those labels are
+  drawn letter by letter and will look wrong; rbplot warns once. Latin, Greek, Cyrillic and
+  CJK text needs nothing extra. PNG and PDF use installed TrueType fonts for these scripts.
+- **PNG is pure Ruby by default.** `fig.to_png(native: true)` hands the work to
+  `rsvg-convert` if you have it; it is faster for very large images but may differ by a
+  pixel between machines. `fig.to_png(transparent: true)` leaves the background clear.
+- **Large data.** Scatters over 50,000 points are drawn as a density image, and lines over
+  100,000 points keep a min/max envelope at pixel resolution, so a million points render in
+  well under a second. The alt text says so. Opt out with `aggregate: false`.
 
 ## Install
 
@@ -190,10 +201,13 @@ RubyLLM.chat.with_tools(*Rbplot.ruby_llm_tools).ask("Plot monthly MRR and highli
 | **Plot types (40+)** | line, step, area, scatter, bar/barh, grouped and stacked bars, histogram, box, violin, KDE, ECDF, errorbar, candlestick, heatmap, contour, hexbin, quiver, streamplot, ridgeline, pie/donut, waterfall, funnel, Sankey, treemap, cohort retention, bullet, fan chart, ROC/PR, confusion matrix, calendar heatmap, polar, 3D surface/wireframe/scatter, facets, joint and pair plots, and model plots (coefficients, forest, Kaplan-Meier, Q-Q, Bland-Altman, Holt-Winters forecasts, anomalies) |
 | **Outputs** | SVG (with an adaptive light/dark mode and a streaming writer), PDF with PDF/A-2b, PDF/UA-1 and CMYK, PNG (2× Retina), interactive HTML (tooltips, zoom, keyboard navigation, data table view), WebGL HTML for millions of points with live appends and linked brushing, Braille terminal, scene-graph JSON, scrollytelling stories; `@rbplot/wasm` renders specs in Node and the browser |
 | **Data inputs** | Arrays, Hashes (`{ date => value }`), row Hashes, ActiveRecord relations and results (histograms, box plots and datashading run in SQL), DuckDB results, Polars and Rover DataFrames (`df.rbplot.line(...)`), Numo::NArray, ruby-units and Unitwise quantities |
-| **Themes** | `:impeccable` (default), `:rails`, `:adaptive`, `:dark`, `:publication`, `:minimal`, `:matplotlib`, or your own from design tokens, CSS variables or Tailwind (`Theme.from_tokens`); colour-vision simulation and a contrast report |
+| **Themes and styles** | `:impeccable` (default), `:rails`, `:adaptive` (follows the reader's light/dark setting), `:dark`, `:publication`, `:minimal`, `:matplotlib`; 24 design styles from `:brutalist`, `:punk` and `:boho` to `:swiss`, `:risograph` and `:wabi_sabi`, with outlines, shadows, hatching and textures; or your own from design tokens, CSS variables or Tailwind (`Theme.from_tokens`) |
+| **Checks** | `fig.lint` / `Rbplot::Critic` across nine layers, `fig.verify` manifest, `fig.receipt!` footer, `fig.redact!` for personal data, chart history (`commit`, `undo`, `.rbplot` files), `Rbplot.recommend` with reasons |
+| **New chart forms** | revision (vintage) charts, before/after deltas, rank probabilities, evidence bars, price-volume-mix driver bridges, lens bars, agent traces, word-scale charts inside sentences (`Rbplot.sentence`) |
 | **Agent tooling** | MCP server (with your app's named charts as resources), `ruby_llm` tools, OpenAI/Anthropic/Gemini tool schemas, JSON Patch edits, Vega-Lite in and out, `fig.ask` questions answered from the data, specs embedded in SVG and PNG, chart-from-screenshot with Claude, visual and honesty critique, `rbplot audit` GitHub Action, `rbplot from-python` |
 | **Rails** | View helpers with data-keyed caching, `rails g rbplot:install`, `rbplot:dashboard` and `rbplot:digest` generators, live charts over Turbo Streams, ViewComponent and Phlex components, dark-mode email images, PDF reports (in parallel), ActiveStorage attachments, Slack and Teams sharing, `rake rbplot:perf`, CSP nonces, ActiveAdmin / Avo / Administrate / Blazer adapters |
-| **Speed** | Optional `rbplot-native` C extension (precompiled for Linux, macOS and Windows): identical output, 2-20x faster heavy paths |
+| **Speed** | A million points in about 0.6 s in pure Ruby; the optional `rbplot-native` C extension (precompiled for Linux, macOS and Windows) is about five times faster with identical output. OpenSearch and DuckDB sources aggregate at pixel resolution in the database |
+| **Elsewhere** | `@rbplot/wasm` (Node and browsers), a Python client (`packages/python`), the Arena benchmark against matplotlib and Vega-Lite (`benchmarks/arena`) |
 
 ## Development
 
@@ -208,9 +222,10 @@ ruby script/build_map_packs.rb    # rebuild map data from Natural Earth
 ```
 
 Recipes: [the cookbook](https://pranavgarg.in/rbplot/cookbook/) (100 charts, each with Ruby and JSON).
-Guides: [dashboards](docs/guides/rails-dashboards.md), [emails](docs/guides/rails-emails.md),
-[PDF reports](docs/guides/pdf-reports.md), [maps and networks](docs/guides/maps-and-networks.md),
-[admin panels](docs/guides/admin-panels.md), [big data](docs/guides/big-data.md).
+Guides: [dashboards](docs/guides/rails-dashboards.md), [moving from Chartkick](docs/guides/from-chartkick.md),
+[emails](docs/guides/rails-emails.md), [PDF reports](docs/guides/pdf-reports.md),
+[maps and networks](docs/guides/maps-and-networks.md), [admin panels](docs/guides/admin-panels.md),
+[big data](docs/guides/big-data.md), [big data sources](docs/guides/big-data-sources.md).
 Policies: [STABILITY.md](STABILITY.md), [SECURITY.md](SECURITY.md). Typed signatures:
 [`sig/rbplot.rbs`](sig/rbplot.rbs).
 
