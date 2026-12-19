@@ -24,7 +24,7 @@ module Rbplot
         subtitle_lines = nil
         if @title && !@title.empty?
           tsize = inset? ? [t.title_size * 0.78, 11.0].max : t.title_size
-          title_lines = TextMetrics.wrap(@title, size: tsize, bold: true, max_width: text_w)
+          title_lines = TextMetrics.wrap(t.title_text(@title), size: tsize, bold: true, max_width: text_w)
           title_y = cursor_y + tsize * 0.85
           cursor_y += tsize * (1 + 1.18 * (title_lines.length - 1)) + ((@subtitle && !@subtitle.empty?) ? 6.0 : 8.0) + (title_lines.length > 1 ? 2.0 : 0.0)
         end

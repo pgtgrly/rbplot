@@ -28,7 +28,7 @@ module Rbplot
         plot3d scatter3d surface3d wireframe3d
       ].freeze
 
-      VALID_THEMES = %w[impeccable rails dark matplotlib publication minimal adaptive].freeze
+      VALID_THEMES = (%w[impeccable rails dark matplotlib publication minimal adaptive] + Theme::DESIGN_STYLES.keys.map(&:to_s)).freeze
       VALID_SCALES = %w[linear log symlog datetime].freeze
       VALID_FORMATTERS = NumberFormat::STYLES.map(&:to_s).freeze
       VALID_PROJECTIONS = %w[rectilinear polar 3d].freeze

@@ -515,6 +515,7 @@ module Rbplot
 
   class Theme
     def self.cvd_order: (untyped colors) -> untyped
+    def self.design_styles: () -> untyped
     def self.from_brand: (untyped color, ?dark: untyped, ?name: untyped) -> untyped
     def self.from_css: (untyped source, ?name: untyped, ?dark: untyped) -> untyped
     def self.from_tailwind: (untyped source, ?name: untyped, ?dark: untyped) -> untyped
@@ -522,6 +523,7 @@ module Rbplot
     def self.register: (untyped name, untyped theme) -> untyped
     def self.registered: () -> untyped
     def self.resolve: (untyped theme) -> untyped
+    def self.with_contrast: (untyped color, untyped bg, untyped min) -> untyped
     def adaptive?: () -> untyped
     def area_gradient: () -> untyped
     def axes_facecolor: () -> untyped
@@ -529,6 +531,8 @@ module Rbplot
     def caption_color: () -> untyped
     def caption_size: () -> untyped
     def color_at: (untyped index) -> untyped
+    def effects: () -> untyped
+    def effects?: () -> untyped
     def figure_facecolor: () -> untyped
     def font_family: () -> untyped
     def grid_alpha: () -> untyped
@@ -560,9 +564,13 @@ module Rbplot
     def tick_length: () -> untyped
     def tick_size: () -> untyped
     def title_align: () -> untyped
+    def title_case: () -> untyped
     def title_color: () -> untyped
+    def title_rotate: () -> untyped
     def title_size: () -> untyped
+    def title_text: (untyped str) -> untyped
     def title_tracking: () -> untyped
+    def title_weight: () -> untyped
     def with: (**untyped) -> untyped
     def zero_line_color: () -> untyped
     def zero_line_width: () -> untyped

@@ -592,6 +592,7 @@ module Rbplot
 
     # Executes the full backend-agnostic rendering pass onto any Backends::Base renderer.
     def render_to(renderer)
+      renderer = Backends::Effects.wrap(renderer, @theme)
       bg = @facecolor ? Color.resolve(@facecolor) : @theme.figure_facecolor
       desc = @accessible_desc || @subtitle || @axes.first&.subtitle
       if desc.nil? && defined?(Agent::Describe) && !renderer.is_a?(Backends::SceneGraphBackend) && !@axes.empty?
@@ -615,13 +616,13 @@ module Rbplot
 
       text_w = @width - 2 * (pad_x + 12.0)
       if @suptitle && !@suptitle.empty?
-        lines = TextMetrics.wrap(@suptitle, size: @theme.suptitle_size, bold: true, max_width: text_w)
+        lines = TextMetrics.wrap(@theme.title_text(@suptitle), size: @theme.suptitle_size, bold: true, max_width: text_w)
         lines.each_with_index do |line, i|
           renderer.draw_text(
             hx, top_offset + @theme.suptitle_size * (0.9 + 1.18 * i), line,
             color: @theme.title_color, size: @theme.suptitle_size,
-            weight: 700, anchor: anchor, family: @theme.font_family,
-            letter_spacing: @theme.title_tracking
+            weight: @theme.title_weight || 700, anchor: anchor, family: @theme.font_family,
+            letter_spacing: @theme.title_tracking, rotate: @theme.title_rotate.to_f
           )
         end
         top_offset += @theme.suptitle_size * (1 + 1.18 * (lines.length - 1)) + 10.0

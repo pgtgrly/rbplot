@@ -51,6 +51,10 @@ module Rbplot
       legend_edgecolor
       legend_alpha
       area_gradient
+      title_case
+      title_weight
+      title_rotate
+      effects
     ].freeze
 
     attr_reader(*ATTRS)
@@ -95,7 +99,11 @@ module Rbplot
       legend_facecolor: "#faf9f6",
       legend_edgecolor: "#d4d4d8",
       legend_alpha: 0.96,
-      area_gradient: true
+      area_gradient: true,
+      title_case: :none,
+      title_weight: 700,
+      title_rotate: 0.0,
+      effects: {}
     }.freeze
 
     BUILTINS = {
@@ -341,8 +349,8 @@ module Rbplot
       key = (theme || Style.current).to_sym
       return @registry[key] if @registry.key?(key)
 
-      config = BUILTINS[key]
-      raise InvalidStyleError, "Unknown theme #{theme.inspect}. Available: #{BUILTINS.keys.join(', ')}" unless config
+      config = BUILTINS[key] || DESIGN_STYLES[key]
+      raise InvalidStyleError, "Unknown theme #{theme.inspect}. Available: #{(BUILTINS.keys + DESIGN_STYLES.keys).join(', ')}" unless config
 
       new(name: key, **config)
     end
@@ -359,6 +367,21 @@ module Rbplot
 
     def adaptive?
       @name == :adaptive
+    end
+
+    # A title as this theme sets it (upper or lower case for styles that shout or whisper).
+    def title_text(str)
+      return str if str.nil?
+
+      case @title_case
+      when :upper then str.to_s.upcase
+      when :lower then str.to_s.downcase
+      else str.to_s
+      end
+    end
+
+    def effects?
+      @effects.is_a?(Hash) && !@effects.empty?
     end
 
     def with(**overrides)
@@ -381,7 +404,7 @@ module Rbplot
       end
 
       def available
-        Theme::BUILTINS.keys
+        Theme::BUILTINS.keys + Theme::DESIGN_STYLES.keys
       end
 
       def use(theme_name)
@@ -399,3 +422,5 @@ module Rbplot
     end
   end
 end
+
+require_relative "theme_styles"

@@ -298,11 +298,12 @@ module Rbplot
 
         if layout[:title_y]
           tsize = inset? ? [t.title_size * 0.78, 11.0].max : t.title_size
-          (layout[:title_lines] || [@title]).each_with_index do |line, i|
+          (layout[:title_lines] || [t.title_text(@title)]).each_with_index do |line, i|
             renderer.draw_text(
               hx, layout[:title_y] + i * tsize * 1.18, line,
-              color: t.title_color, size: tsize, weight: 700,
-              anchor: anchor, family: active_font_family, letter_spacing: t.title_tracking
+              color: t.title_color, size: tsize, weight: t.title_weight || 700,
+              anchor: anchor, family: active_font_family, letter_spacing: t.title_tracking,
+              rotate: inset? ? 0.0 : t.title_rotate.to_f
             )
           end
         end
