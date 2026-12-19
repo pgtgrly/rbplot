@@ -12,7 +12,7 @@ module Rbplot
 
       def compute_layout(cell_box, pie_mode:, has_colorbar:, has_twin_y:, has_twin_x:,
                          legend_outside:, inline_legend_rows:, direct_label_texts:,
-                         preview_ylim: nil)
+                         preview_ylim: nil, bottom_legend_rows: 0)
         t = theme
         cursor_y = cell_box[:y] + (inset? ? 6.0 : 10.0)
         title_y = nil
@@ -44,6 +44,10 @@ module Rbplot
 
         top_pad = [cursor_y - cell_box[:y], inset? ? 12.0 : 18.0].max
         caption_extra = (@caption && !@caption.empty?) ? 18.0 : 0.0
+        bottom_legend_extra = bottom_legend_rows.positive? ? bottom_legend_rows * 17.0 + 10.0 : 0.0
+        bottom_legend_y = if bottom_legend_rows.positive?
+                            cell_box[:y] + cell_box[:height] - caption_extra - bottom_legend_extra + 12.5
+                          end
 
         if pie_mode || polar? || three_d?
           side = inset? ? 8.0 : 14.0
@@ -53,13 +57,14 @@ module Rbplot
             title_y: title_y,
             subtitle_y: subtitle_y,
             inline_legend_y: inline_legend_y,
+            bottom_legend_y: bottom_legend_y,
             title_lines: title_lines,
             subtitle_lines: subtitle_lines,
             plot_box: {
               x: cell_box[:x] + side,
               y: cell_box[:y] + top_pad,
               width: [cell_box[:width] - side - right_pad, 40.0].max,
-              height: [cell_box[:height] - top_pad - side - caption_extra, 40.0].max
+              height: [cell_box[:height] - top_pad - side - caption_extra - bottom_legend_extra, 40.0].max
             }
           }
         end
@@ -77,7 +82,7 @@ module Rbplot
           widest = rotated_labels.empty? ? 40.0 : TextMetrics.max_width(rotated_labels, size: t.tick_size)
           bottom_pad += [widest * Math.sin(angle) + t.tick_size * Math.cos(angle) - 12.0, 16.0].max
         end
-        bottom_pad += caption_extra
+        bottom_pad += caption_extra + bottom_legend_extra
 
         # Dynamic tight-layout left margin based on actual formatted y-tick label widths
         left_pad = compute_dynamic_left_pad(preview_ylim, cell_box[:width])
@@ -101,6 +106,7 @@ module Rbplot
           title_y: title_y,
           subtitle_y: subtitle_y,
           inline_legend_y: inline_legend_y,
+          bottom_legend_y: bottom_legend_y,
           title_lines: title_lines,
           subtitle_lines: subtitle_lines,
           left_pad: left_pad,

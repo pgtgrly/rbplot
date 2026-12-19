@@ -115,6 +115,8 @@ jobs:
           bundle exec ruby -Ilib test/integration/avo_app.rb
           bundle exec ruby -Ilib -Itest test/test_rails_product.rb
           bundle exec ruby -Ilib test/integration/dashboard_app.rb
+          bundle exec ruby -Ilib -Itest test/test_chartkick.rb
+          bundle exec ruby -Ilib test/integration/chartkick_app.rb
 
   fuzz:
     name: Fuzz the parsers (spec, Vega-Lite, GeoJSON, shapefile, dBASE, TrueType)
