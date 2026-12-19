@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rbplot"
+version = "0.7.0"
+description = "Python client for rbplot: render Chart Spec v1 charts, lint Vega-Lite and get chart recommendations through the rbplot CLI and MCP server"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Pranav Garg" }]
+requires-python = ">=3.9"
+dependencies = []
+keywords = ["charts", "plotting", "visualization", "svg", "vega-lite", "mcp"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: Visualization",
+]
+
+[project.optional-dependencies]
+pandas = ["pandas>=1.5"]
+test = ["pytest>=7"]
+
+[project.urls]
+Homepage = "https://github.com/pgtgrly/rbplot"
+Source = "https://github.com/pgtgrly/rbplot/tree/main/packages/python"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+rbplot = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
