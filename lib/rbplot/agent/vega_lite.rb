@@ -79,6 +79,8 @@ module Rbplot
         rows = parse_temporal(rows, [x, y])
         ax.xlabel = x["title"] || x["field"] if x["field"] || x["title"]
         ax.ylabel = y["title"] || y["field"] if y["field"] || y["title"]
+        apply_domain(ax, x, :xlim)
+        apply_domain(ax, y, :ylim)
 
         if mark == :bar && (x["bin"] || y["bin"])
           field = x["bin"] ? x["field"] : y["field"]
@@ -306,9 +308,29 @@ module Rbplot
         enc = { "x" => { "field" => "x", "type" => x_type, "title" => ax.xlabel }.compact,
                 "y" => { "field" => "y", "type" => "quantitative", "title" => ax.ylabel }.compact }
         enc["x"]["sort"] = nil if x_type == "nominal"
+        ylim = ax.ylim
+        enc["y"]["scale"] = { "domain" => ylim.map(&:to_f) } if ylim.is_a?(Array) && ylim.length == 2 && ylim.all? { |v| v.is_a?(Numeric) }
+        xlim = ax.xlim
+        if x_type == "quantitative" && xlim.is_a?(Array) && xlim.length == 2 && xlim.all? { |v| v.is_a?(Numeric) }
+          enc["x"]["scale"] = { "domain" => xlim.map(&:to_f) }
+        end
         enc["color"] = { "field" => "series", "type" => "nominal" } if label
         enc["x"], enc["y"] = enc["y"], enc["x"] if type == "barh"
         { "data" => { "values" => rows }, "mark" => mark, "encoding" => enc }
+      end
+    end
+  end
+
+  module Agent
+    module VegaLite
+      module_function
+
+      # Numeric `scale.domain` becomes explicit axis limits, so a truncated domain survives import.
+      def apply_domain(ax, channel, attr)
+        dom = channel.is_a?(Hash) && channel["scale"].is_a?(Hash) ? channel["scale"]["domain"] : nil
+        return unless dom.is_a?(Array) && dom.length == 2 && dom.all? { |v| v.is_a?(Numeric) && v.to_f.finite? }
+
+        ax.public_send(:"#{attr}=", dom.map(&:to_f))
       end
     end
   end

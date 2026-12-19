@@ -47,7 +47,7 @@ module Rbplot
 
       size = figsize || [[ncols * 3.4 + 0.8, 12.0].min, [nrows * 2.9 + 1.0, 10.0].min]
       fig = Figure.new(figsize: size, theme: theme, title: title, subtitle: subtitle, caption: caption)
-      gs = fig.add_gridspec(nrows, ncols, wspace: 0.14, hspace: 0.24)
+      gs = fig.add_gridspec(nrows, ncols, wspace: 0.035, hspace: 0.07)
       grid = Array.new(nrows) { Array.new(ncols) }
 
       cells.each do |cell|
@@ -64,8 +64,12 @@ module Rbplot
       # Share axes cleanly across populated panels
       populated = grid.map { |r| r.compact }.reject(&:empty?)
       if sharex
+        # Hide a row's x tick labels only when every panel in it has a panel below, so all
+        # panels in a row keep the same plot height and stay aligned.
         (0...(nrows - 1)).each do |r|
-          ncols.times { |c| grid[r][c].hide_xticklabels = true if grid[r][c] && grid[r + 1][c] }
+          next unless ncols.times.all? { |c| grid[r][c].nil? || grid[r + 1][c] }
+
+          ncols.times { |c| grid[r][c].hide_xticklabels = true if grid[r][c] }
         end
         fig.instance_variable_get(:@sharex_groups) << populated.flatten
       end
@@ -86,6 +90,11 @@ module Rbplot
       case kind
       when :line
         ax.plot(subset, x: x, y: y, hue: hue, **opts)
+        # One series per panel: the panel title names it, so no direct label is needed.
+        if hue.nil? && !opts.key?(:label)
+          ax.series.last.label = nil if ax.series.last.respond_to?(:label=)
+          ax.direct_labels = false if ax.respond_to?(:direct_labels=)
+        end
       when :area
         if hue
           distinct_values(subset, hue).each do |hv|

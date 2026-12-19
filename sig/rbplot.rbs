@@ -8,10 +8,12 @@ module Rbplot
   def self.auto: (untyped data, **untyped) -> untyped
   def self.config: () -> untyped
   def self.configure: () -> untyped
+  def self.critic: () -> untyped
   def self.dashboard: (untyped data, **untyped) ?{ (*untyped) -> untyped } -> untyped
   def self.deprecate: (untyped what, ?use: untyped, ?removal: untyped) -> untyped
   def self.diff: (untyped fig_a, untyped fig_b, **untyped) -> untyped
   def self.execute_tool: (untyped name, ?untyped arguments) -> untyped
+  def self.explore: (untyped data, **untyped) -> untyped
   def self.facet: (untyped data, **untyped) ?{ (*untyped) -> untyped } -> untyped
   def self.figure: (**untyped) ?{ (*untyped) -> untyped } -> untyped
   def self.from_image: (untyped source, ?vision: untyped, **untyped) -> untyped
@@ -19,10 +21,12 @@ module Rbplot
   def self.from_vega_lite: (untyped spec) -> untyped
   def self.grammar: (untyped data, **untyped) -> untyped
   def self.jointplot: (untyped x_or_data, ?untyped y, **untyped) -> untyped
+  def self.load_chart: (untyped path_or_json) -> untyped
   def self.mcp_server: (**untyped) -> untyped
   def self.native?: () -> untyped
   def self.pairplot: (untyped data, **untyped) -> untyped
   def self.patch: (untyped target, untyped ops) -> untyped
+  def self.recommend: (untyped data, **untyped) -> untyped
   def self.register_chart: (untyped name, **untyped) ?{ (*untyped) -> untyped } -> untyped
   def self.register_font: (untyped name, untyped path, ?bold: untyped) -> untyped
   def self.report: (**untyped) -> untyped
@@ -137,6 +141,7 @@ module Rbplot
     def legend: (*untyped, **untyped) ?{ (*untyped) -> untyped } -> untyped
     def line: (*untyped, **untyped) ?{ (*untyped) -> untyped } -> untyped
     def line!: (*untyped, **untyped) ?{ (*untyped) -> untyped } -> untyped
+    def lint: (?fix: untyped) -> untyped
     def minorticks_off: (*untyped, **untyped) ?{ (*untyped) -> untyped } -> untyped
     def minorticks_on: (*untyped, **untyped) ?{ (*untyped) -> untyped } -> untyped
     def patch: (untyped ops) -> untyped
@@ -148,6 +153,7 @@ module Rbplot
     def polish!: () -> untyped
     def pr_curve: (*untyped, **untyped) ?{ (*untyped) -> untyped } -> untyped
     def quiver: (*untyped, **untyped) ?{ (*untyped) -> untyped } -> untyped
+    def redact!: () -> untyped
     def regplot: (*untyped, **untyped) ?{ (*untyped) -> untyped } -> untyped
     def render_to: (untyped renderer) -> untyped
     def resize!: (?width: untyped, ?height: untyped) -> untyped
@@ -214,13 +220,14 @@ module Rbplot
     def to_scene_json: (?pretty: untyped) -> untyped
     def to_spec: () -> untyped
     def to_spec_json: (?pretty: untyped) -> untyped
-    def to_svg: (?embed_spec: untyped) -> untyped
+    def to_svg: (?embed_spec: untyped, ?manifest: untyped) -> untyped
     def to_terminal: (?cols: untyped, ?rows: untyped, ?color: untyped) -> untyped
     def to_vega_lite: () -> untyped
     def to_webgl_html: (?nonce: untyped, ?live: untyped, ?window: untyped, ?max_points: untyped, ?link: untyped) -> untyped
     def treemap: (*untyped, **untyped) ?{ (*untyped) -> untyped } -> untyped
     def twinx: (*untyped, **untyped) ?{ (*untyped) -> untyped } -> untyped
     def twiny: (*untyped, **untyped) ?{ (*untyped) -> untyped } -> untyped
+    def verify: () -> untyped
     def view: () -> untyped
     def view_init: (*untyped, **untyped) ?{ (*untyped) -> untyped } -> untyped
     def violin: (*untyped, **untyped) ?{ (*untyped) -> untyped } -> untyped

@@ -9,6 +9,9 @@ require_relative "critique"
 require_relative "describe"
 require_relative "patch"
 require_relative "snapshot"
+require_relative "critic"
+require_relative "verify"
+require_relative "recommend"
 
 module Rbplot
   module Agent
@@ -147,6 +150,91 @@ module Rbplot
           }
         },
         {
+          name: "rbplot_profile_data",
+          description: "Profile a dataset before charting: each column's type (quantitative, temporal, nominal), cardinality, missing values and range, which columns look like the measure, dimension and time, and the intent they suggest.",
+          input_schema: {
+            "type" => "object",
+            "required" => ["data"],
+            "properties" => {
+              "data" => { "description" => "Rows (array of objects), columns (object of arrays), a key => value object, or an array of numbers." }
+            }
+          }
+        },
+        {
+          name: "rbplot_recommend_chart",
+          description: "Rank chart types for the data and an analytical intent, with the reasons for each and why the others were rejected. Deterministic (no model call). Renders the best candidate and returns its figure_id.",
+          input_schema: {
+            "type" => "object",
+            "required" => ["data"],
+            "properties" => {
+              "data" => { "description" => "Rows, columns, key => value object, or numbers." },
+              "intent" => { "type" => "string", "enum" => Recommend::INTENTS.map(&:to_s), "default" => "auto" },
+              "measure" => { "type" => "string" }, "dimension" => { "type" => "string" },
+              "time" => { "type" => "string" }, "x" => { "type" => "string" },
+              "format" => { "type" => "string", "enum" => %w[svg png none], "default" => "svg" }
+            }
+          }
+        },
+        {
+          name: "rbplot_inspect_scene",
+          description: "Read the exact geometry of a rendered chart instead of looking at a screenshot: plot areas with their data limits, and every drawn element and text with its bounding box in pixels, its series and whether it is clipped. Filter by kind, series_id, text substring or a pixel region.",
+          input_schema: {
+            "type" => "object",
+            "properties" => {
+              "figure_id" => { "type" => "string" }, "spec" => { "type" => "object" },
+              "kind" => { "type" => "string", "description" => "Element kind, e.g. rect, polyline, marker, text." },
+              "series_id" => { "type" => "string" }, "text" => { "type" => "string" },
+              "region" => { "type" => "object", "description" => "{x, y, width, height} in pixels; returns what intersects it." },
+              "limit" => { "type" => "integer", "default" => 200, "maximum" => 2000 }
+            }
+          }
+        },
+        {
+          name: "rbplot_verify",
+          description: "Verification manifest for a chart: data accounting (every value drawn, missing or outside the limits), scale monotonicity, bar lengths proportional to values from zero, stack totals, downsampling keeps extrema, geometry inside the canvas. Each property says whether it was checked exhaustively or is a heuristic.",
+          input_schema: {
+            "type" => "object",
+            "properties" => { "figure_id" => { "type" => "string" }, "spec" => { "type" => "object" } }
+          }
+        },
+        {
+          name: "rbplot_lint",
+          description: "Lint any chart, including Vega-Lite specs from other tools: perceptual, accessibility, layout, data-integrity, temporal, statistical, semantic (mixed units) and privacy (personal data in labels) checks, with suggested fixes and a corrected spec (stored as a new figure_id).",
+          input_schema: {
+            "type" => "object",
+            "properties" => {
+              "figure_id" => { "type" => "string" }, "spec" => { "type" => "object" },
+              "vega_lite" => { "type" => "object" },
+              "fix" => { "type" => "boolean", "default" => true }
+            }
+          }
+        },
+        {
+          name: "rbplot_compare",
+          description: "Compare alternative charts of the same data: lint score, verification result and data accounting for each, plus the JSON Patch from the first to each other one. Use it to choose between candidates.",
+          input_schema: {
+            "type" => "object",
+            "properties" => {
+              "figure_ids" => { "type" => "array", "items" => { "type" => "string" } },
+              "specs" => { "type" => "array", "items" => { "type" => "object" } }
+            }
+          }
+        },
+        {
+          name: "rbplot_history",
+          description: "Version a session chart: commit (with message), log, undo, redo, checkout a revision, or diff against one (JSON Patch). Lets an agent roll back an edit instead of regenerating the chart.",
+          input_schema: {
+            "type" => "object",
+            "required" => %w[figure_id action],
+            "properties" => {
+              "figure_id" => { "type" => "string" },
+              "action" => { "type" => "string", "enum" => %w[commit log undo redo checkout diff] },
+              "message" => { "type" => "string" },
+              "ref" => { "type" => "string", "description" => "Revision id, index or HEAD~n (checkout, diff)." }
+            }
+          }
+        },
+        {
           name: "rbplot_spec_schema",
           description: "Return the full JSON Schema (Draft 2020-12) for Rbplot Chart Spec v1, plus supported plot types, themes, and colormaps.",
           input_schema: {
@@ -254,6 +342,14 @@ module Rbplot
           fig = Catalog.render(args["name"].to_s, args["params"] || {})
           id = store.respond_to?(:store) ? store.store(fig) : nil
           { ok: true, data: { figure_id: id, svg: fig.to_svg, spec: fig.to_spec, description: Describe.summarize(fig).alt_text }.compact }
+        when "rbplot_profile_data" then run_profile(args)
+        when "rbplot_recommend_chart" then run_recommend(args, store)
+        when "rbplot_inspect_scene" then run_inspect(args, store)
+        when "rbplot_verify"
+          { ok: true, data: Verify.check(resolve_target_figure(args, store)).to_h }
+        when "rbplot_lint" then run_lint(args, store)
+        when "rbplot_compare" then run_compare(args, store)
+        when "rbplot_history" then run_history(args, store)
         when "rbplot_spec_schema"
           {
             ok: true,
@@ -410,6 +506,96 @@ module Rbplot
 
         res = Snapshot.diff(fig_a, fig_b, pixel: !!args["pixel"])
         { ok: true, data: res.to_h }
+      end
+
+      def run_profile(args)
+        rows = Recommend.normalize_rows(args["data"])
+        fields = Recommend.profile(rows)
+        roles = Recommend.assign_roles(fields, measure: nil, dimension: nil, time: nil, x: nil)
+        { ok: true, data: { rows: rows.length, fields: fields.map(&:to_h), roles: roles,
+                            suggested_intent: Recommend.infer_intent(roles, fields) } }
+      end
+
+      def run_recommend(args, store)
+        opts = { intent: args["intent"] || :auto }
+        %w[measure dimension time x].each { |k| opts[k.to_sym] = args[k] if args[k] }
+        rec = Recommend.recommend(args["data"], **opts)
+        data = rec.to_h
+        fig = rec.figure
+        data[:figure_id] = store.store(fig) if store.respond_to?(:store)
+        data[:spec] = fig.to_spec
+        data[:svg] = fig.to_svg if (args["format"] || "svg") == "svg"
+        result = { ok: true, data: data }
+        result[:image_base64] = [fig.to_png].pack("m0") if args["format"] == "png"
+        result
+      end
+
+      def run_inspect(args, store)
+        fig = resolve_target_figure(args, store)
+        sg = Backends::SceneGraphBackend.new(fig)
+        fig.render_to(sg)
+        items = sg.elements.map { |e| e.merge(kind: e[:kind].to_s) } +
+                sg.texts.map { |t| t.merge(kind: "text") }
+        items.select! { |e| e[:kind] == args["kind"] } if args["kind"]
+        items.select! { |e| e[:series_id] == args["series_id"] } if args["series_id"]
+        items.select! { |e| e[:text].to_s.include?(args["text"]) } if args["text"]
+        if (r = args["region"])
+          rx, ry, rw, rh = %w[x y width height].map { |k| r[k].to_f }
+          items.select! do |e|
+            b = e[:bbox]
+            b && b[:x] < rx + rw && b[:x] + b[:width] > rx && b[:y] < ry + rh && b[:y] + b[:height] > ry
+          end
+        end
+        limit = (args["limit"] || 200).to_i.clamp(1, 2000)
+        { ok: true, data: { canvas: sg.canvas, plot_areas: sg.plot_areas, total: items.length,
+                            truncated: items.length > limit, elements: items.first(limit) } }
+      end
+
+      def run_lint(args, store)
+        input = if args["vega_lite"] then args["vega_lite"]
+                elsif args["figure_id"] then resolve_target_figure(args, store)
+                else args["spec"] || raise(InvalidDataError, "Provide figure_id, spec or vega_lite")
+                end
+        report = Critic.analyze(input, fix: args.fetch("fix", true))
+        data = report.to_h
+        if report.corrected_figure
+          data[:corrected_spec] = report.corrected_spec
+          data[:corrected_figure_id] = store.store(report.corrected_figure) if store.respond_to?(:store)
+          data[:corrected_vega_lite] = report.corrected_vega_lite if report.source_format == :vega_lite
+        end
+        { ok: true, data: data }
+      end
+
+      def run_compare(args, store)
+        figs = Array(args["figure_ids"]).map { |id| store.fetch(id) || raise(InvalidDataError, "Unknown figure_id #{id.inspect}") } +
+               Array(args["specs"]).map { |sp| Spec.from_spec(sp) }
+        raise InvalidDataError, "Provide at least two figure_ids or specs" if figs.length < 2
+
+        base = Spec.export(figs.first)
+        rows = figs.each_with_index.map do |fig, i|
+          lint = Critic.analyze(fig, fix: false)
+          manifest = Verify.check(fig)
+          { index: i, score: lint.score, passed: lint.passed?, issues: lint.diagnostics.map(&:code),
+            verification_passed: manifest.passed?, verification_failures: manifest.failures,
+            data_accounting: manifest[:data_accounting].to_h,
+            patch_from_first: i.zero? ? [] : History.diff_specs(base, Spec.export(fig)) }
+        end
+        best = rows.max_by { |r| [r[:verification_passed] ? 1 : 0, r[:score]] }
+        { ok: true, data: { charts: rows, best_index: best[:index] } }
+      end
+
+      def run_history(args, store)
+        fig = store.fetch(args["figure_id"]) || raise(InvalidDataError, "Unknown figure_id #{args["figure_id"].inspect}")
+        data = case args["action"]
+               when "commit" then { id: fig.commit(args["message"]) }
+               when "log" then { log: fig.log }
+               when "undo" then fig.undo && { spec: fig.to_spec, log: fig.log }
+               when "redo" then fig.redo && { spec: fig.to_spec, log: fig.log }
+               when "checkout" then fig.checkout(args["ref"]) && { spec: fig.to_spec, log: fig.log }
+               when "diff" then { patch: fig.spec_diff(args["ref"] || "HEAD") }
+               else raise InvalidDataError, "action must be commit, log, undo, redo, checkout or diff"
+               end
+        { ok: true, data: data }
       end
 
       def resolve_target_figure(args, store)

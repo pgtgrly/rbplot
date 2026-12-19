@@ -219,7 +219,7 @@ module Rbplot
           alpha: alpha.to_f,
           bbox: bbox,
           clipped: @clip_depth > 0,
-          in_legend: !@in_legend.nil?,
+          in_legend: @in_legend ? true : false,
           series_id: @current_series ? @current_series[:id] : nil
         }
         @texts << node
@@ -261,7 +261,7 @@ module Rbplot
       def record_element(attrs)
         @elements << attrs.merge(
           clipped: @clip_depth > 0,
-          in_legend: !@in_legend.nil?,
+          in_legend: @in_legend ? true : false,
           series_id: @current_series ? @current_series[:id] : nil
         )
       end

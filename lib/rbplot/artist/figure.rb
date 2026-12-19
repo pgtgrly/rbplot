@@ -12,6 +12,7 @@ module Rbplot
   # & captions, themes, shared-axis grids, and multi-backend rendering
   # (`to_svg`, `to_pdf`, `to_png`, `to_interactive_html`, `to_terminal`, `save`, `view`).
   class Figure
+    include History::FigureMethods
     attr_reader :width, :height, :dpi, :theme, :axes, :active_axes
     attr_accessor :backend, :facecolor, :responsive, :accessible_title, :accessible_desc, :auto_rationale
 
@@ -303,11 +304,13 @@ module Rbplot
 
     # Zero-dependency pure-Ruby SVG 1.1 string.
     # embed_spec: true stores the Chart Spec inside the SVG (see Rbplot.from_image).
-    def to_svg(embed_spec: Rbplot.config.embed_spec)
+    # manifest: true stores the verification manifest (see #verify) in the SVG <metadata>.
+    def to_svg(embed_spec: Rbplot.config.embed_spec, manifest: false)
       backend_instance = Backends.build(:svg, self)
       render_to(backend_instance)
       svg = backend_instance.to_svg
-      embed_spec ? ImageSpec.embed_svg(svg, to_spec) : svg
+      svg = ImageSpec.embed_svg(svg, to_spec) if embed_spec
+      manifest ? embed_manifest(svg) : svg
     end
 
     # Writes the SVG to an IO while drawing (constant memory for huge vector output).
@@ -525,9 +528,28 @@ module Rbplot
       Agent::Patch.annotate_insights!(self, **opts)
     end
 
-    # Deterministic structural (and optional pixel-level) visual diff against another Figure.
+    # Deterministic structural (and optional pixel-level) visual diff against another Figure,
+    # or against one of this figure's committed revisions (id, index, "HEAD~1"; see #commit).
     def diff(other, pixel: false, **opts)
+      other = Agent::Spec.from_spec(revision(other).spec, validate: false, allow_files: true) unless other.is_a?(Figure)
       Agent::Snapshot.diff(self, other, pixel: pixel, **opts)
+    end
+
+    # Verification manifest: which correctness properties hold for this chart, and how each was
+    # checked (`Rbplot::Verify::Manifest`).
+    def verify
+      Verify.check(self)
+    end
+
+    # Full lint across every layer (perceptual, accessibility, layout, data integrity, temporal,
+    # statistical, semantic, privacy) with a repaired copy (`Rbplot::Critic::Report`).
+    def lint(fix: true)
+      Critic.analyze(self, fix: fix)
+    end
+
+    # Masks emails, phone numbers, card numbers and ID numbers in the chart's text. Returns the count.
+    def redact!
+      Critic.redact!(self)
     end
 
     # Saves the figure to disk, routing automatically by file extension:
@@ -552,6 +574,8 @@ module Rbplot
         File.write(path, to_terminal(color: false))
       when :scene_graph
         File.write(path, to_scene_json(pretty: true))
+      when :rbplot
+        File.write(path, JSON.pretty_generate(to_rbplot(**pdf_opts.slice(:embed_data, :include_history))))
       else
         backend_instance = Backends.build(target, self)
         backend_instance.save(path) { render_to(backend_instance) }
@@ -731,6 +755,12 @@ module Rbplot
       end
     end
 
+    def embed_manifest(svg)
+      json = JSON.generate(verify.to_h).gsub("<", "\\u003c").gsub("]]>", "]]\\u003e")
+      block = %(<metadata id="rbplot-verification"><![CDATA[#{json}]]></metadata>)
+      svg.sub(/(<svg\b[^>]*>)/) { "#{$1}#{block}" }
+    end
+
     def infer_backend_for_path(path)
       case File.extname(path.to_s).downcase
       when ".svg" then :svg
@@ -739,6 +769,7 @@ module Rbplot
       when ".html", ".htm" then :html
       when ".txt", ".ans" then :terminal
       when ".json" then :scene_graph
+      when ".rbplot" then :rbplot
       else @backend
       end
     end

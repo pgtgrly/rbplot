@@ -283,7 +283,7 @@ class TestAgenticSota < Minitest::Test
     anthropic = Rbplot.tool_definitions(format: :anthropic)
     gemini = Rbplot.tool_definitions(format: :gemini)
 
-    assert_equal 11, mcp.length
+    assert_equal 18, mcp.length
     assert mcp.all? { |t| t.key?("inputSchema") }
     assert openai.all? { |t| t["type"] == "function" && t["function"].key?("parameters") }
     assert anthropic.all? { |t| t.key?("input_schema") }
@@ -336,7 +336,7 @@ class TestAgenticSota < Minitest::Test
     assert_equal 6, responses.length # notification yields no response
 
     assert_equal "rbplot", responses[0]["result"]["serverInfo"]["name"]
-    assert_equal 11, responses[1]["result"]["tools"].length
+    assert_equal 18, responses[1]["result"]["tools"].length
 
     # Tool 3 returned both an image/png block AND JSON text block with audit + description
     render_content = responses[2]["result"]["content"]
