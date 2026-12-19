@@ -35,6 +35,16 @@ if defined?(::Rails::Railtie)
             include Rbplot::Rails::ControllerHelpers
           end
         end
+
+        # Chartkick-compatible helpers (line_chart, pie_chart, ...), only when asked for:
+        # config.rbplot.chartkick = true, or require "rbplot/chartkick" in an initializer.
+        config.rbplot = ActiveSupport::OrderedOptions.new
+        initializer "rbplot.chartkick" do |app|
+          if app.config.rbplot.chartkick
+            require_relative "../chartkick"
+            Rbplot::Chartkick.install!
+          end
+        end
       end
     end
   end

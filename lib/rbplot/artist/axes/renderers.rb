@@ -22,7 +22,7 @@ module Rbplot
         leg_entries = direct_labeled_set.empty? ? all_entries : all_entries.reject { |e| direct_labeled_set.include?(e[:label]) }
         leg_visible = legend_visible?(leg_entries)
         leg_loc = resolved_legend_loc
-        inline_rows = (leg_visible && leg_loc == :top_inline) ? layout_inline_legend_rows(leg_entries, cell_box[:width] - 24.0) : []
+        inline_rows = (leg_visible && %i[top_inline bottom].include?(leg_loc)) ? layout_inline_legend_rows(leg_entries, cell_box[:width] - 24.0) : []
 
         preview_ylim = (!pie_mode && !polar? && !three_d?) ? (shared_ylim || compute_limits(:y)) : nil
         layout = compute_layout(
@@ -32,7 +32,8 @@ module Rbplot
           has_twin_y: !@twin_axes.nil?,
           has_twin_x: !@twin_x_axes.nil?,
           legend_outside: leg_visible && leg_loc == :outside_right,
-          inline_legend_rows: inline_rows.length,
+          inline_legend_rows: leg_loc == :top_inline ? inline_rows.length : 0,
+          bottom_legend_rows: leg_loc == :bottom ? inline_rows.length : 0,
           direct_label_texts: direct_labeled_set,
           preview_ylim: preview_ylim
         )
@@ -123,7 +124,8 @@ module Rbplot
         draw_inset_zoom_indicators(renderer, transform) unless @inset_zoom_indicators.empty?
         draw_annotations(renderer, transform, plot_box) unless @annotations.empty?
         draw_colorbar(renderer, plot_box, cb_spec) if cb_spec
-        draw_legend(renderer, plot_box, leg_entries, loc: leg_loc) if leg_visible && leg_loc != :top_inline
+        draw_legend(renderer, plot_box, leg_entries, loc: leg_loc) if leg_visible && !%i[top_inline bottom].include?(leg_loc)
+        draw_bottom_legend(renderer, plot_box, layout, inline_rows) if leg_visible && leg_loc == :bottom
         render_insets(renderer, plot_box)
         draw_caption(renderer, cell_box, plot_box)
       end
@@ -318,6 +320,13 @@ module Rbplot
         return unless inline_rows && !inline_rows.empty? && layout[:inline_legend_y]
 
         draw_top_inline_legend(renderer, hx, layout[:inline_legend_y], inline_rows, centered: !left_align)
+      end
+
+      # Legend centred in a row (or rows) under the plot: legend(loc: :bottom).
+      def draw_bottom_legend(renderer, plot_box, layout, rows)
+        return if rows.empty? || layout[:bottom_legend_y].nil?
+
+        draw_top_inline_legend(renderer, plot_box[:x] + plot_box[:width] / 2.0, layout[:bottom_legend_y], rows, centered: true)
       end
 
       def draw_caption(renderer, cell_box, plot_box)
