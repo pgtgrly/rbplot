@@ -414,8 +414,19 @@ module Rbplot
 
       def check_series_palette_and_cvd(axes_list, issues)
         axes_list.each_with_index do |ax, idx|
-          colored = ax.series.select { |s| s.respond_to?(:color) && s.color && Color.valid?(s.color) }
-          colors = colored.map { |s| Color.resolve(s.color) }.uniq
+          colored = ax.series.select { |s| s.respond_to?(:color) && s.color.is_a?(String) && Color.valid?(s.color) }
+          colors = colored.map { |s| Color.resolve(s.color) }
+          # Stacked, grouped and pie series carry one colour per part.
+          ax.series.each do |s|
+            next unless s.respond_to?(:colors) && s.colors.is_a?(Array)
+
+            parts = if s.respond_to?(:rows) && s.rows.is_a?(Array) then s.rows.length
+                    elsif s.respond_to?(:values) && s.values.is_a?(Array) then s.values.length
+                    else s.colors.length
+                    end
+            colors.concat(s.colors.first(parts).select { |c| c.is_a?(String) && Color.valid?(c) }.map { |c| Color.resolve(c) })
+          end
+          colors = colors.uniq
 
           if colors.length > 7
             issues << Issue.new(

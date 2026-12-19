@@ -47,7 +47,9 @@ module Rbplot
 
       def initialize(figure)
         super
-        @uid = "rp#{SecureRandom.hex(4)}"
+        # Derived from the chart, so the same chart renders to the same bytes (cacheable,
+        # diffable) while different charts on one page still get different ids.
+        @uid = "rp#{figure.respond_to?(:dom_seed) ? figure.dom_seed : SecureRandom.hex(4)}"
         @def_counter = 0
         @defs = []
         @elements = []

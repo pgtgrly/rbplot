@@ -755,6 +755,29 @@ module Rbplot
       end
     end
 
+    # Eight hex digits that identify this chart's content cheaply (size, titles, series kinds,
+    # labels, lengths and a sample of values), used for DOM ids.
+    def dom_seed
+      parts = [@width, @height, @suptitle, @subtitle, @caption, @theme&.name]
+      @axes.each do |ax|
+        parts << ax.title << ax.xlabel << ax.ylabel << ax.series.length
+        ax.series.each do |s|
+          parts << s.class.name << s.label
+          %i[x y values positions matrix].each do |a|
+            next unless s.respond_to?(a)
+
+            v = s.public_send(a)
+            next unless v.is_a?(Array)
+
+            step = [v.length / 16, 1].max
+            parts << v.length << (0...v.length).step(step).first(17).map { |i| v[i] }
+          end
+        end
+      end
+      Digest::SHA256.hexdigest(parts.inspect)[0, 8]
+    end
+    public :dom_seed
+
     def embed_manifest(svg)
       json = JSON.generate(verify.to_h).gsub("<", "\\u003c").gsub("]]>", "]]\\u003e")
       block = %(<metadata id="rbplot-verification"><![CDATA[#{json}]]></metadata>)

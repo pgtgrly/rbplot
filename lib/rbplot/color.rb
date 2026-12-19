@@ -16,15 +16,17 @@ module Rbplot
 
     # Impeccable editorial palette: high-contrast, colorblind-conscious, no AI-slop indigo defaults.
     # Every swatch passes >= 4.5:1 contrast on warm alabaster (#faf9f6) and white (#ffffff).
+    # Ordered so the first colours stay far apart (OKLab distance >= 0.105 for any four, and
+    # >= 0.068 under deuteranopia and protanopia); terracotta and ochre are never neighbours.
     IMPECCABLE_PALETTE = [
       "#0f766e", # deep teal (primary data ink)
       "#c2410c", # burnt terracotta vermilion
       "#1d4ed8", # crisp cobalt
-      "#b45309", # warm ochre amber
+      "#475569", # steel slate
       "#7e22ce", # editorial plum
-      "#15803d", # forest green
       "#be123c", # carmine crimson
-      "#475569"  # steel slate
+      "#b45309", # warm ochre amber
+      "#15803d"  # forest green
     ].freeze
 
     # Matplotlib classic Tab10 palette
@@ -47,11 +49,11 @@ module Rbplot
       "#2dd4bf", # luminous teal
       "#fb923c", # warm amber-terracotta
       "#60a5fa", # crisp sky blue
-      "#fbbf24", # gold ochre
+      "#94a3b8", # cool slate
       "#c084fc", # soft orchid
-      "#4ade80", # mint emerald
       "#fb7185", # coral rose
-      "#94a3b8"  # cool slate
+      "#fbbf24", # gold ochre
+      "#4ade80"  # mint emerald
     ].freeze
 
     # Matplotlib single-letter and cycle color shortcuts

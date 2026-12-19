@@ -119,6 +119,7 @@ module Rbplot
     def diff_chart: (?untyped ref, **untyped) -> untyped
     def direct_labels: (*untyped, **untyped) ?{ (*untyped) -> untyped } -> untyped
     def direct_labels=: (*untyped, **untyped) ?{ (*untyped) -> untyped } -> untyped
+    def dom_seed: () -> untyped
     def dpi: () -> untyped
     def ecdf: (*untyped, **untyped) ?{ (*untyped) -> untyped } -> untyped
     def errorbar: (*untyped, **untyped) ?{ (*untyped) -> untyped } -> untyped

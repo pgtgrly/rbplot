@@ -864,7 +864,7 @@ module Rbplot
     class BoxPlotSeries < Base
       attr_reader :stats, :positions, :color, :width
 
-      def initialize(datasets, positions: nil, color:, median_color: "#f59e0b",
+      def initialize(datasets, positions: nil, color:, median_color: nil,
                      edgecolor: "#1e293b", width: 0.45, whis: 1.5, alpha: 0.85,
                      showfliers: true, zorder: 3, stats: nil)
         super(zorder: zorder, alpha: alpha)
@@ -876,7 +876,8 @@ module Rbplot
                  end
         @positions = positions ? positions.map(&:to_f) : (1..@stats.length).map(&:to_f)
         @color = color.is_a?(Array) ? color.map { |c| Color.resolve(c) } : Color.resolve(color)
-        @median_color = Color.resolve(median_color)
+        # nil: the theme's ink colour, which reads on any box fill and flips in dark mode.
+        @median_color = median_color ? Color.resolve(median_color) : nil
         @edgecolor = Color.resolve(edgecolor)
         @width = width.to_f
         @showfliers = showfliers
@@ -929,7 +930,7 @@ module Rbplot
 
           # Median line
           _, my = transform.data_to_px(pos, st[:median])
-          renderer.draw_line(bx0, my, bx1, my, stroke: @median_color, stroke_width: 2.2)
+          renderer.draw_line(bx0, my, bx1, my, stroke: @median_color || transform.theme.title_color, stroke_width: 2.2)
 
           # Outliers
           if @showfliers

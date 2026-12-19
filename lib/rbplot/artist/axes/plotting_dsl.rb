@@ -225,6 +225,9 @@ module Rbplot
                show_values: false, value_fmt: nil, tooltip: nil, href: nil)
         norm = Data.normalize_categorical(y_or_values, values, x_col: y, y_col: x)
         if norm[:labels]
+          # Categories read top to bottom in the order given, like a table or a ranking.
+          last = norm[:positions].length - 1
+          norm[:positions] = norm[:positions].each_index.map { |i| (last - i).to_f }
           @custom_yticks = norm[:positions]
           @custom_yticklabels = norm[:labels]
         end
@@ -339,7 +342,7 @@ module Rbplot
       #   ax.boxplot({ "a" => [...], "b" => [...] })
       #   ax.boxplot(Order.all, column: :total, by: :plan)   # quantiles in the database
       def boxplot(datasets, labels: nil, positions: nil, color: :default,
-                  median_color: "#d97706", edgecolor: nil, width: 0.45,
+                  median_color: nil, edgecolor: nil, width: 0.45,
                   whis: 1.5, showfliers: true, alpha: 0.85, zorder: 3, column: nil, by: nil)
         stats = nil
         if column && SQL.relation?(datasets)
