@@ -101,7 +101,7 @@ module Cookbook
     b = [6, 7, 9, 10]
     ax.fill_between(q, [0] * a.length, a, label: "Subscriptions")
     ax.fill_between(q, a, a.zip(b).map(&:sum), label: "Services")
-    ax.title = "Revenue mix (₹ crore)"
+    ax.title = "Revenue mix (€ million)"
     ax.legend
     fig
   RUBY
@@ -241,7 +241,7 @@ module Cookbook
     rng = Random.new(1)
     x = Array.new(120) { rng.rand * 10 }
     ax.scatter(x, x.map { |v| 2 * v + rng.rand * 6 })
-    ax.xlabel = "Ad spend (₹ lakh)"
+    ax.xlabel = "Ad spend ($ thousand)"
     ax.ylabel = "Leads"
     fig
   RUBY
@@ -511,7 +511,7 @@ module Cookbook
     fig, ax = Rbplot.subplots(figsize: [6, 3.5])
     ax.waterfall({ "Opening" => 120, "New" => 45, "Expansion" => 18, "Churn" => -22, "Contraction" => -8 },
                  start_is_total: true, total_label: "Closing")
-    ax.title = "ARR bridge (₹ lakh)"
+    ax.title = "ARR bridge (£ thousand)"
     fig
   RUBY
 
@@ -542,12 +542,12 @@ module Cookbook
     fig
   RUBY
 
-  recipe "fiscal-quarters", "Fiscal quarters", "Time and dates", "April-March years with Q1 FY26 labels.", <<~RUBY
+  recipe "fiscal-quarters", "Fiscal quarters", "Time and dates", "April-March years (Japan, the UK, India) with Q1 FY26 labels.", <<~RUBY
     fig, ax = Rbplot.subplots(figsize: [6, 3.5])
     months = (0...24).map { |i| Date.new(2024, 4, 1) >> i }
     ax.plot(months, months.each_index.map { |i| 40 + i * 2 + (i % 3) * 4 })
     ax.fiscal_year_start = 4
-    ax.title = "Monthly revenue (₹ lakh)"
+    ax.title = "Monthly revenue (¥ million)"
     fig
   RUBY
 
@@ -826,10 +826,11 @@ module Cookbook
     fig
   RUBY
 
-  recipe "dot-density", "Dot density map", "Maps", "One dot per million people.", <<~RUBY
+  recipe "dot-density", "Dot density map", "Maps", "One dot per half a million people.", <<~RUBY
     fig, ax = Rbplot.subplots(figsize: [5, 5.5])
-    ax.dot_density({ "Uttar Pradesh" => 241e6, "Maharashtra" => 126e6, "Bihar" => 128e6, "West Bengal" => 100e6,
-                     "Tamil Nadu" => 77e6, "Karnataka" => 68e6, "Gujarat" => 71e6, "Kerala" => 36e6 }, map: :india, per: 1e6)
+    ax.dot_density({ "California" => 39e6, "Texas" => 30e6, "Florida" => 22e6, "New York" => 19.6e6,
+                     "Pennsylvania" => 13e6, "Illinois" => 12.5e6, "Ohio" => 11.8e6, "Georgia" => 11e6 }, map: :usa, per: 0.5e6)
+    ax.title = "One dot per 500,000 people"
     fig
   RUBY
 
@@ -844,9 +845,10 @@ module Cookbook
   recipe "geo-hexbin", "Hexbin map", "Maps", "Many locations binned on a map.", <<~RUBY
     fig, ax = Rbplot.subplots(figsize: [5, 5.5])
     rng = Random.new(25)
-    lons = Array.new(800) { 72 + rng.rand * 14 }
-    lats = Array.new(800) { 12 + rng.rand * 16 }
-    ax.geo_hexbin(lons, lats, map: :india, gridsize: 16)
+    cities = [[-74.0, 40.7], [-87.6, 41.9], [-118.2, 34.1], [-95.4, 29.8], [-122.4, 37.8], [-84.4, 33.7], [-104.9, 39.7]]
+    pts = Array.new(900) { c = cities[rng.rand(cities.length)]; [c[0] + (rng.rand - 0.5) * 7, c[1] + (rng.rand - 0.5) * 5] }
+    ax.geo_hexbin(pts.map(&:first), pts.map(&:last), map: :usa, gridsize: 18)
+    ax.title = "Store locations"
     fig
   RUBY
 
@@ -911,7 +913,7 @@ module Cookbook
   recipe "kpi-grid", "KPI dashboard", "Business", "Small charts arranged as a dashboard.", <<~RUBY
     fig, axes = Rbplot.subplots(2, 2, figsize: [8, 5])
     months = %w[Jul Aug Sep Oct Nov Dec]
-    axes[0][0].plot(months, [42, 45, 49, 52, 58, 61]); axes[0][0].title = "MRR (₹ lakh)"
+    axes[0][0].plot(months, [42, 45, 49, 52, 58, 61]); axes[0][0].title = "MRR ($ thousand)"
     axes[0][1].bar(months, [120, 132, 128, 140, 151, 160]); axes[0][1].title = "New customers"
     axes[1][0].plot(months, [2.1, 2.0, 1.8, 1.9, 1.6, 1.5]); axes[1][0].title = "Churn (%)"
     axes[1][1].funnel({ "Leads" => 900, "Demos" => 300, "Won" => 90 }); axes[1][1].title = "Pipeline"

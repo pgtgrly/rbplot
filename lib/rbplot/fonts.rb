@@ -31,12 +31,12 @@ module Rbplot
         NotoSansThai-Regular.ttf LiberationSans-Regular.ttf FreeSans.ttf DejaVuSans.ttf Arial.ttf arial.ttf
         Nirmala.ttf Mangal.ttf mangal.ttf Lohit-Devanagari.ttf
         DroidSansFallbackFull.ttf DroidSansFallback.ttf wqy-microhei.ttc wqy-zenhei.ttc msyh.ttc simsun.ttc
-        Arial\ Unicode.ttf
+        Arial\ Unicode.ttf FreeSerif.ttf Tahoma.ttf tahoma.ttf
       ],
       bold: %w[
         NotoSans-Bold.ttf NotoSansDevanagari-Bold.ttf NotoSansBengali-Bold.ttf NotoSansTamil-Bold.ttf
         NotoSansArabic-Bold.ttf NotoSansHebrew-Bold.ttf NotoSansThai-Bold.ttf LiberationSans-Bold.ttf
-        FreeSansBold.ttf DejaVuSans-Bold.ttf Arial\ Bold.ttf arialbd.ttf NirmalaB.ttf
+        FreeSansBold.ttf DejaVuSans-Bold.ttf Arial\ Bold.ttf arialbd.ttf NirmalaB.ttf FreeSerifBold.ttf tahomabd.ttf
       ]
     }.freeze
 
