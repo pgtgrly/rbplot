@@ -1,0 +1,73 @@
+name: Arena
+
+# Draws the Arena tasks with rbplot, matplotlib and Vega-Lite, scores them, and writes the
+# blind-voting data; judges them blind with Claude when the ANTHROPIC_API_KEY secret is set.
+# See benchmarks/arena/README.md.
+
+on:
+  workflow_dispatch:
+    inputs:
+      judge:
+        description: "Run the blind judge (needs the ANTHROPIC_API_KEY secret; costs API credits)"
+        type: boolean
+        default: true
+  schedule:
+    - cron: "17 4 3 * *" # 04:17 UTC on the 3rd of each month
+
+permissions:
+  contents: read
+
+jobs:
+  arena:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      HAS_ANTHROPIC_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install matplotlib and vl-convert
+        run: python -m pip install --upgrade matplotlib vl-convert-python
+
+      - name: Run the Arena
+        env:
+          ARENA_PYTHON: python
+        run: ruby benchmarks/arena/run.rb
+
+      - name: Blind judging by Claude
+        if: env.HAS_ANTHROPIC_KEY == 'true' && (github.event_name == 'schedule' || inputs.judge)
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          gem install anthropic --no-document
+          ruby benchmarks/arena/judge.rb --yes --max-tasks 18
+
+      - name: Summary
+        if: always()
+        run: |
+          for f in benchmarks/arena/results/objective.md benchmarks/arena/results/judge.md; do
+            [ -f "$f" ] && sed '/^## Per /,$d' "$f" >> "$GITHUB_STEP_SUMMARY"
+          done
+          true
+
+      - name: Upload charts and results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arena-${{ github.run_number }}
+          path: |
+            benchmarks/arena/out/
+            benchmarks/arena/results/
+          if-no-files-found: warn
+          retention-days: 90

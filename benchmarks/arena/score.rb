@@ -13,6 +13,8 @@ Dir[File.expand_path("../../gems/*/lib", __dir__)].each { |d| $LOAD_PATH.unshift
 require "rbplot"
 require "json"
 require "cgi"
+require "fileutils"
+require "time"
 
 module Arena
   CHECKS = %i[deterministic title_as_text accessible_name description dark_mode responsive].freeze
@@ -43,8 +45,8 @@ module Arena
     end
   end
 
-  def run(out, results)
-    tasks = JSON.parse(File.read(File.expand_path("tasks.json", __dir__)))["tasks"]
+  def run(out, results, tasks_path: File.expand_path("tasks.json", __dir__))
+    tasks = JSON.parse(File.read(tasks_path, encoding: "UTF-8"))["tasks"]
     libs = Dir.children(out).select { |d| File.exist?(File.join(out, d, "meta.json")) }.sort
     rows = []
     libs.each do |lib|
@@ -99,7 +101,6 @@ module Arena
 end
 
 if $PROGRAM_NAME == __FILE__
-  require "fileutils"
   summary = Arena.run(ARGV[0] || File.expand_path("out", __dir__), ARGV[1] || File.expand_path("results", __dir__))
   summary.each { |lib, s| puts "#{lib.ljust(12)} #{s.map { |k, v| "#{k}=#{v}" }.join("  ")}" }
 end

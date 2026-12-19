@@ -1,3 +1,4 @@
+# arena-requires: matplotlib numpy
 """Arena adapter for matplotlib: draws every task with default settings.
 
     python benchmarks/arena/adapters/matplotlib_adapter.py tasks.json out/matplotlib
@@ -84,7 +85,7 @@ def render(fig, fmt):
 
 def main(tasks_path, out):
     os.makedirs(out, exist_ok=True)
-    tasks = json.load(open(tasks_path))["tasks"]
+    tasks = json.load(open(tasks_path, encoding="utf-8"))["tasks"]
     meta = {}
     for t in tasks:
         runs = []

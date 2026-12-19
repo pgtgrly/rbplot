@@ -39,3 +39,4 @@ fuzz/work/
 fuzz/crashes/
 benchmarks/arena/tasks.json
 benchmarks/arena/out/
+benchmarks/arena/results/

@@ -84,6 +84,9 @@ module Rbplot
       indian = info[:indian] if indian.nil?
       sign = v.negative? ? "-" : ""
       av = v.abs
+      # Past a thousand trillion a suffix still leaves a long run of digits ("2000…000T").
+      return scientific(v) if av >= 1e15
+
       steps = if indian
                 [[1e7, "Cr"], [1e5, "L"], [1e3, "K"]]
               else
@@ -95,6 +98,12 @@ module Rbplot
       return format("%.1e", v) if av.positive? && av < 1e-3
 
       "#{sign}#{plain(av, max_decimals: decimals, locale: locale)}"
+    end
+
+    # 2e+99, 1.25e+15: the shortest mantissa (up to four digits) that keeps nice ticks apart.
+    def scientific(v)
+      mantissa, exp = Kernel.format("%.3e", v).split("e")
+      "#{mantissa.sub(/\.?0+\z/, '')}e#{exp}"
     end
 
     def si(v, locale: nil)
