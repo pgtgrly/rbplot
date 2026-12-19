@@ -19,7 +19,7 @@ class TestResponsive < Minitest::Test
 
   def test_narrow_layout_turns_category_bars_horizontal
     spec = Rbplot::Responsive.narrow_spec(bars.to_spec, width: 400)
-    ser = spec[:series].first
+    ser = (spec[:series] || spec[:axes].first[:series]).first
     assert_equal "barh", ser[:type]
     assert_equal %w[Norway Brazil Canada Germany Kenya], ser[:y]
     assert_equal 400, spec[:width]
