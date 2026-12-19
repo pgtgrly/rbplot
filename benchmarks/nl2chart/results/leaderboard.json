@@ -1,0 +1,49 @@
+{
+  "generated_at": "2026-12-19T06:57:28Z",
+  "tasks": 10,
+  "tasks_version": 1,
+  "checks": [
+    "valid",
+    "renders",
+    "type",
+    "data",
+    "clean"
+  ],
+  "baseline": [
+    {
+      "model": "reference answers",
+      "format": "rbplot",
+      "baseline": true,
+      "runs": 1,
+      "tasks": 10,
+      "answers": 10,
+      "pass_rate": {
+        "valid": 1.0,
+        "renders": 1.0,
+        "type": 1.0,
+        "data": 1.0,
+        "clean": 1.0
+      },
+      "overall": 1.0
+    },
+    {
+      "model": "reference answers",
+      "format": "vega_lite",
+      "baseline": true,
+      "runs": 1,
+      "tasks": 10,
+      "answers": 10,
+      "pass_rate": {
+        "valid": 1.0,
+        "renders": 1.0,
+        "type": 1.0,
+        "data": 1.0,
+        "clean": 1.0
+      },
+      "overall": 1.0
+    }
+  ],
+  "models": [
+
+  ]
+}

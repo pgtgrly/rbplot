@@ -43,12 +43,12 @@ tasks << { id: "heatmap", kind: "heatmap", title: "Orders by weekday and hour", 
 tasks << { id: "area", kind: "area", title: "Storage used", xlabel: "", ylabel: "TB",
            x: months, y: months.each_index.map { |i| (2.1 + i * 0.31 + rng.rand * 0.2).round(2) } }
 tasks << { id: "negative-bar", kind: "bar", title: "Profit by store", xlabel: "Store", ylabel: "Profit (USD)",
-           x: %w[Delhi Mumbai Pune Jaipur Kochi Indore], y: [42_000, 38_500, -12_400, 8_100, -3_900, 15_600] }
+           x: ["Lisbon", "Osaka", "Nairobi", "Toronto", "São Paulo", "Melbourne"], y: [42_000, 38_500, -12_400, 8_100, -3_900, 15_600] }
 tasks << { id: "log-scatter", kind: "scatter_log", title: "Company size and revenue", xlabel: "Employees", ylabel: "Revenue (USD)",
            x: (0...120).map { (10**(1 + rng.rand * 4)).round } }
 tasks.last[:y] = tasks.last[:x].map { |e| (e * 180_000 * (0.4 + rng.rand)).round }
 tasks << { id: "boxplot", kind: "boxplot", title: "Delivery time by courier", xlabel: "", ylabel: "Hours",
-           labels: %w[Swift Parcelo ShipIt Dakghar], groups: [[30, 3], [26, 6], [41, 4], [35, 9]].map { |m, s| (0...80).map { (m + s * Math.sqrt(-2 * Math.log(rng.rand)) * Math.cos(2 * Math::PI * rng.rand)).round(1) } } }
+           labels: %w[Swift Parcelo ShipIt Kurier], groups: [[30, 3], [26, 6], [41, 4], [35, 9]].map { |m, s| (0...80).map { (m + s * Math.sqrt(-2 * Math.log(rng.rand)) * Math.cos(2 * Math::PI * rng.rand)).round(1) } } }
 tasks << { id: "line-dense", kind: "line", title: "CPU load, one week at 10 s resolution", xlabel: "", ylabel: "Load (%)",
            x: (0...60_480).map { |i| i * 10 }, y: (0...60_480).map { |i| (35 + 20 * Math.sin(i / 8640.0 * 2 * Math::PI) + rng.rand * 8 + (rng.rand < 0.0004 ? 40 : 0)).round(1) },
            x_is_seconds: true }

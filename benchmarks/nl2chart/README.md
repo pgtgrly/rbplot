@@ -23,3 +23,22 @@ ruby benchmarks/nl2chart/run.rb --responses rbplot.jsonl
 
 No model results are published yet; running a model costs API credits. The
 reference answers show the scorer works and CI keeps them at 100%.
+
+## Leaderboard
+
+Scored runs are kept as JSON Lines under `results/`, one task per line:
+
+```json
+{"model": "MODEL", "format": "rbplot", "run": "2026-12-19T10:00:00Z", "tasks_version": 1,
+ "id": "weekday-orders", "valid": 1, "renders": 1, "type": 1, "data": 1, "clean": 1, "notes": []}
+```
+
+```bash
+ruby benchmarks/nl2chart/run.rb --responses answers.jsonl --model MODEL --save   # writes results/MODEL-FORMAT-TIME.jsonl
+ruby benchmarks/nl2chart/leaderboard.rb                                           # writes results/leaderboard.{json,md}
+```
+
+`leaderboard.rb` pools every file for the same model and format and reports the pass
+rate of each check and overall (the mean of the five). The reference answers are scored
+afresh each time and listed as the baseline. The published leaderboard has only the
+baseline rows until someone runs a model and commits its results file.

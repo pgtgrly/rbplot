@@ -1,3 +1,4 @@
+# arena-requires: vl_convert
 """Arena adapter for Vega-Lite (rendered offline with vl-convert): default settings.
 
     python benchmarks/arena/adapters/vega_lite_adapter.py tasks.json out/vega_lite
@@ -74,7 +75,7 @@ def spec(t):
 
 def main(tasks_path, out):
     os.makedirs(out, exist_ok=True)
-    tasks = json.load(open(tasks_path))["tasks"]
+    tasks = json.load(open(tasks_path, encoding="utf-8"))["tasks"]
     meta = {}
     for t in tasks:
         sp = spec(t)

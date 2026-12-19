@@ -12,6 +12,8 @@
 #   ruby benchmarks/nl2chart/run.rb --responses answers.jsonl # {"id": ..., "format": "rbplot"|"vega_lite", "spec": {...}}
 #   ruby benchmarks/nl2chart/run.rb --ruby-llm MODEL --format rbplot > answers.jsonl
 #       (asks MODEL through the ruby_llm gem; needs that gem and an API key)
+#   ruby benchmarks/nl2chart/run.rb --responses answers.jsonl --model MODEL --save
+#       (also writes the scores to results/MODEL-FORMAT-TIME.jsonl for leaderboard.rb)
 #
 # Scores per task: valid (spec accepted), renders, type (expected chart type), data
 # (labels / values / counts match), clean (no critique errors). Total = mean of all five.
@@ -23,7 +25,9 @@ require "optparse"
 require "rbplot"
 
 module NL2Chart
-  TASKS = JSON.parse(File.read(File.join(__dir__, "tasks.json"), encoding: "UTF-8"))["tasks"]
+  TASKS_DOC = JSON.parse(File.read(File.join(__dir__, "tasks.json"), encoding: "UTF-8"))
+  TASKS = TASKS_DOC["tasks"]
+  TASKS_VERSION = TASKS_DOC["version"]
   TYPE_OF = {
     "BarSeries" => ->(s) { s.orientation == :horizontal ? "barh" : "bar" }, "Line2D" => ->(_) { "line" },
     "ScatterSeries" => ->(_) { "scatter" }, "PieSeries" => ->(_) { "pie" }, "HistogramSeries" => ->(_) { "hist" },
@@ -92,6 +96,24 @@ module NL2Chart
     [total, lines.join("\n")]
   end
 
+  RESULTS_DIR = File.join(__dir__, "results")
+  CHECKS = %w[valid renders type data clean].freeze
+
+  # Writes one JSON line per task to results/<model>-<format>-<time>.jsonl; returns the path.
+  def record(results, model:, format:, dir: RESULTS_DIR, at: Time.now.utc)
+    require "fileutils"
+    require "time"
+    FileUtils.mkdir_p(dir)
+    slug = "#{model}-#{format}".downcase.gsub(/[^a-z0-9.]+/, "-")
+    path = File.join(dir, "#{slug}-#{at.strftime('%Y%m%dT%H%M%SZ')}.jsonl")
+    File.open(path, "w") do |f|
+      results.each do |r|
+        f.puts JSON.generate({ model: model, format: format, run: at.iso8601, tasks_version: TASKS_VERSION, **r })
+      end
+    end
+    path
+  end
+
   def prompt_for(task, format)
     target = format == "vega_lite" ? "a Vega-Lite v5 JSON spec with the data inlined in data.values" : "an rbplot Chart Spec v1 JSON object (schema: #{Rbplot::Agent::Spec::SPEC_VERSION})"
     "#{task['prompt']}\n\nData (JSON rows):\n#{JSON.generate(task['data'])}\n\nAnswer with only #{target}, no prose."
@@ -105,6 +127,8 @@ if $PROGRAM_NAME == __FILE__
     o.on("--responses FILE") { |v| opts[:responses] = v }
     o.on("--ruby-llm MODEL") { |v| opts[:model] = v }
     o.on("--format FORMAT") { |v| opts[:format] = v }
+    o.on("--model NAME", "Who answered (for --save)") { |v| opts[:label] = v }
+    o.on("--save", "Write the scores to results/ for leaderboard.rb") { opts[:save] = true }
   end.parse!
 
   if opts[:model]
@@ -134,5 +158,12 @@ if $PROGRAM_NAME == __FILE__
   end
   total, report = NL2Chart.summarize(results)
   puts report
+  if opts[:save]
+    abort("--save records model answers; leaderboard.rb scores the references itself") if opts[:reference]
+    abort("--save needs --model NAME") unless opts[:label]
+    fmt = answers.values.first&.fetch("format", nil) || opts[:format]
+    path = NL2Chart.record(results, model: opts[:label], format: fmt)
+    puts "Saved #{path}; run ruby benchmarks/nl2chart/leaderboard.rb"
+  end
   exit(total == 1.0 || !opts[:reference] ? 0 : 1)
 end
