@@ -278,7 +278,7 @@ module Rbplot
 
       # Above this many points, aggregate: :auto draws the series as a density image
       # (Rbplot::Density): one pass over the data instead of one mark per point. Chosen by
-      # measurement: stamping 50k anti-aliased markers takes ~0.45 s in pure Ruby, and
+      # measurement: stamping 50k anti-aliased markers takes ~0.55 s in pure Ruby, and
       # past this many points individual markers have stopped being readable anyway.
       AGGREGATE_THRESHOLD = 50_000
 
