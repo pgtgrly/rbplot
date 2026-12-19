@@ -70,7 +70,7 @@ jobs:
           gem build rbplot.gemspec
           (cd gems/rbplot-maps && gem build rbplot-maps.gemspec -o ../../rbplot-maps.gem)
           (cd gems/rbplot-admin && gem build rbplot-admin.gemspec -o ../../rbplot-admin.gem)
-          GEM_HOME=/tmp/rbplot_ci_gem gem install --local ./rbplot-0*.gem ./rbplot-maps.gem ./rbplot-admin.gem --no-document
+          GEM_HOME=/tmp/rbplot_ci_gem gem install --local ./rbplot-[0-9]*.gem ./rbplot-maps.gem ./rbplot-admin.gem --no-document
           GEM_HOME=/tmp/rbplot_ci_gem ruby -rrbplot -e 'fig = Rbplot.auto({ "A" => 10, "B" => 25, "C" => 18 }); abort("audit failed") unless fig.critique.passed?; puts "OK: #{fig.to_svg.bytesize} bytes"'
           GEM_HOME=/tmp/rbplot_ci_gem ruby -rrbplot -e 'fig, ax = Rbplot.subplots; ax.choropleth({ "India" => 1 }); Rbplot::Admin.table({ "a" => 1 }); puts "extensions load: #{fig.to_svg.bytesize} bytes"'
           GEM_HOME=/tmp/rbplot_ci_gem /tmp/rbplot_ci_gem/bin/rbplot version

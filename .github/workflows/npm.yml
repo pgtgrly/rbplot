@@ -1,6 +1,6 @@
 name: Publish @rbplot/wasm
 
-# Publishes the npm package on `wasm-v*` tags (wasm-v0.7.0 for rbplot 0.7.0).
+# Publishes the npm package on `wasm-v*` tags (wasm-v1.0.0 for rbplot 1.0.0).
 # One-time setup: create the @rbplot scope on npmjs.com and add an automation token as the
 # NPM_TOKEN repository secret (or configure npm trusted publishing for this workflow).
 
