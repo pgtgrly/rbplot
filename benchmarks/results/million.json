@@ -1,0 +1,433 @@
+{
+  "machine": {
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "cores": 4,
+    "os": "linux",
+    "ruby": "ruby 3.3.6 (2024-11-05 revision 75015d4c1f) [x86_64-linux]",
+    "python": "3.13.18",
+    "rbplot": "0.7.0",
+    "rbplot_native": true,
+    "matplotlib": "3.11.2",
+    "plotly": "7.2.0",
+    "numpy": "2.5.5",
+    "timestamp": "2026-12-19T06:47:43Z"
+  },
+  "results": [
+    {
+      "points": 1000000,
+      "chart": "scatter",
+      "format": "svg",
+      "mode": "ruby",
+      "seconds": 0.729,
+      "bytes": 40416,
+      "library": "rbplot"
+    },
+    {
+      "points": 1000000,
+      "chart": "scatter",
+      "format": "svg",
+      "mode": "native",
+      "seconds": 0.129,
+      "bytes": 40416,
+      "library": "rbplot"
+    },
+    {
+      "points": 1000000,
+      "chart": "scatter",
+      "format": "png",
+      "mode": "ruby",
+      "seconds": 0.824,
+      "bytes": 32894,
+      "library": "rbplot"
+    },
+    {
+      "points": 1000000,
+      "chart": "scatter",
+      "format": "png",
+      "mode": "native",
+      "seconds": 0.23,
+      "bytes": 32894,
+      "library": "rbplot"
+    },
+    {
+      "points": 1000000,
+      "chart": "scatter",
+      "format": "html",
+      "mode": "ruby",
+      "seconds": 0.642,
+      "bytes": 40448,
+      "library": "rbplot"
+    },
+    {
+      "points": 1000000,
+      "chart": "scatter",
+      "format": "html",
+      "mode": "native",
+      "seconds": 0.131,
+      "bytes": 40448,
+      "library": "rbplot"
+    },
+    {
+      "points": 1000000,
+      "chart": "scatter",
+      "format": "interactive",
+      "mode": "ruby",
+      "seconds": 0.738,
+      "bytes": 74061,
+      "library": "rbplot"
+    },
+    {
+      "points": 1000000,
+      "chart": "scatter",
+      "format": "interactive",
+      "mode": "native",
+      "seconds": 0.146,
+      "bytes": 74061,
+      "library": "rbplot"
+    },
+    {
+      "points": 1000000,
+      "chart": "line",
+      "format": "svg",
+      "mode": "ruby",
+      "seconds": 0.588,
+      "bytes": 41950,
+      "library": "rbplot"
+    },
+    {
+      "points": 1000000,
+      "chart": "line",
+      "format": "svg",
+      "mode": "native",
+      "seconds": 0.098,
+      "bytes": 41950,
+      "library": "rbplot"
+    },
+    {
+      "points": 1000000,
+      "chart": "line",
+      "format": "png",
+      "mode": "ruby",
+      "seconds": 0.783,
+      "bytes": 76714,
+      "library": "rbplot"
+    },
+    {
+      "points": 1000000,
+      "chart": "line",
+      "format": "png",
+      "mode": "native",
+      "seconds": 0.296,
+      "bytes": 76714,
+      "library": "rbplot"
+    },
+    {
+      "points": 1000000,
+      "chart": "line",
+      "format": "html",
+      "mode": "ruby",
+      "seconds": 0.796,
+      "bytes": 41982,
+      "library": "rbplot"
+    },
+    {
+      "points": 1000000,
+      "chart": "line",
+      "format": "html",
+      "mode": "native",
+      "seconds": 0.111,
+      "bytes": 41982,
+      "library": "rbplot"
+    },
+    {
+      "points": 1000000,
+      "chart": "line",
+      "format": "interactive",
+      "mode": "ruby",
+      "seconds": 0.574,
+      "bytes": 75595,
+      "library": "rbplot"
+    },
+    {
+      "points": 1000000,
+      "chart": "line",
+      "format": "interactive",
+      "mode": "native",
+      "seconds": 0.096,
+      "bytes": 75595,
+      "library": "rbplot"
+    },
+    {
+      "points": 10000000,
+      "chart": "scatter",
+      "format": "svg",
+      "mode": "ruby",
+      "seconds": 6.362,
+      "bytes": 42038,
+      "library": "rbplot"
+    },
+    {
+      "points": 10000000,
+      "chart": "scatter",
+      "format": "svg",
+      "mode": "native",
+      "seconds": 1.232,
+      "bytes": 42038,
+      "library": "rbplot"
+    },
+    {
+      "points": 10000000,
+      "chart": "scatter",
+      "format": "png",
+      "mode": "ruby",
+      "seconds": 5.999,
+      "bytes": 33281,
+      "library": "rbplot"
+    },
+    {
+      "points": 10000000,
+      "chart": "scatter",
+      "format": "png",
+      "mode": "native",
+      "seconds": 1.37,
+      "bytes": 33281,
+      "library": "rbplot"
+    },
+    {
+      "points": 10000000,
+      "chart": "scatter",
+      "format": "html",
+      "mode": "ruby",
+      "seconds": 6.164,
+      "bytes": 42070,
+      "library": "rbplot"
+    },
+    {
+      "points": 10000000,
+      "chart": "scatter",
+      "format": "html",
+      "mode": "native",
+      "seconds": 1.204,
+      "bytes": 42070,
+      "library": "rbplot"
+    },
+    {
+      "points": 10000000,
+      "chart": "scatter",
+      "format": "interactive",
+      "mode": "ruby",
+      "seconds": 5.712,
+      "bytes": 75385,
+      "library": "rbplot"
+    },
+    {
+      "points": 10000000,
+      "chart": "scatter",
+      "format": "interactive",
+      "mode": "native",
+      "seconds": 1.152,
+      "bytes": 75385,
+      "library": "rbplot"
+    },
+    {
+      "points": 10000000,
+      "chart": "line",
+      "format": "svg",
+      "mode": "ruby",
+      "seconds": 5.126,
+      "bytes": 46055,
+      "library": "rbplot"
+    },
+    {
+      "points": 10000000,
+      "chart": "line",
+      "format": "svg",
+      "mode": "native",
+      "seconds": 1.19,
+      "bytes": 46055,
+      "library": "rbplot"
+    },
+    {
+      "points": 10000000,
+      "chart": "line",
+      "format": "png",
+      "mode": "ruby",
+      "seconds": 6.333,
+      "bytes": 164551,
+      "library": "rbplot"
+    },
+    {
+      "points": 10000000,
+      "chart": "line",
+      "format": "png",
+      "mode": "native",
+      "seconds": 1.891,
+      "bytes": 164551,
+      "library": "rbplot"
+    },
+    {
+      "points": 10000000,
+      "chart": "line",
+      "format": "html",
+      "mode": "ruby",
+      "seconds": 6.484,
+      "bytes": 46087,
+      "library": "rbplot"
+    },
+    {
+      "points": 10000000,
+      "chart": "line",
+      "format": "html",
+      "mode": "native",
+      "seconds": 1.15,
+      "bytes": 46087,
+      "library": "rbplot"
+    },
+    {
+      "points": 10000000,
+      "chart": "line",
+      "format": "interactive",
+      "mode": "ruby",
+      "seconds": 6.108,
+      "bytes": 79402,
+      "library": "rbplot"
+    },
+    {
+      "points": 10000000,
+      "chart": "line",
+      "format": "interactive",
+      "mode": "native",
+      "seconds": 1.733,
+      "bytes": 79402,
+      "library": "rbplot"
+    },
+    {
+      "library": "matplotlib",
+      "points": 1000000,
+      "chart": "scatter",
+      "format": "svg",
+      "seconds": 13.695,
+      "bytes": 106434864
+    },
+    {
+      "library": "matplotlib",
+      "points": 1000000,
+      "chart": "scatter",
+      "format": "png",
+      "seconds": 1.494,
+      "bytes": 22999
+    },
+    {
+      "library": "matplotlib",
+      "points": 1000000,
+      "chart": "scatter rasterized",
+      "format": "svg",
+      "seconds": 1.466,
+      "bytes": 30257
+    },
+    {
+      "library": "matplotlib",
+      "points": 1000000,
+      "chart": "scatter rasterized",
+      "format": "png",
+      "seconds": 1.557,
+      "bytes": 22999
+    },
+    {
+      "library": "matplotlib",
+      "points": 1000000,
+      "chart": "hexbin",
+      "format": "svg",
+      "seconds": 0.724,
+      "bytes": 2402780
+    },
+    {
+      "library": "matplotlib",
+      "points": 1000000,
+      "chart": "hexbin",
+      "format": "png",
+      "seconds": 0.254,
+      "bytes": 232449
+    },
+    {
+      "library": "matplotlib",
+      "points": 1000000,
+      "chart": "line",
+      "format": "svg",
+      "seconds": 0.092,
+      "bytes": 28251
+    },
+    {
+      "library": "matplotlib",
+      "points": 1000000,
+      "chart": "line",
+      "format": "png",
+      "seconds": 0.136,
+      "bytes": 50085
+    },
+    {
+      "library": "plotly",
+      "points": 1000000,
+      "chart": "scatter",
+      "format": "html (cdn js)",
+      "seconds": 0.412,
+      "bytes": 24426278
+    },
+    {
+      "library": "plotly",
+      "points": 1000000,
+      "chart": "scatter",
+      "format": "html (inline js)",
+      "seconds": 0.339,
+      "bytes": 29241942
+    },
+    {
+      "library": "plotly",
+      "points": 1000000,
+      "chart": "scatter gl",
+      "format": "html (cdn js)",
+      "seconds": 0.257,
+      "bytes": 24426280
+    },
+    {
+      "library": "plotly",
+      "points": 1000000,
+      "chart": "scatter gl",
+      "format": "html (inline js)",
+      "seconds": 0.322,
+      "bytes": 29241944
+    },
+    {
+      "library": "plotly",
+      "points": 1000000,
+      "chart": "line",
+      "format": "html (cdn js)",
+      "seconds": 0.291,
+      "bytes": 24426276
+    },
+    {
+      "library": "plotly",
+      "points": 1000000,
+      "chart": "line",
+      "format": "html (inline js)",
+      "seconds": 0.352,
+      "bytes": 29241940
+    },
+    {
+      "library": "plotly",
+      "points": 1000000,
+      "chart": "line gl",
+      "format": "html (cdn js)",
+      "seconds": 0.319,
+      "bytes": 24426278
+    },
+    {
+      "library": "plotly",
+      "points": 1000000,
+      "chart": "line gl",
+      "format": "html (inline js)",
+      "seconds": 0.365,
+      "bytes": 29241942
+    }
+  ]
+}

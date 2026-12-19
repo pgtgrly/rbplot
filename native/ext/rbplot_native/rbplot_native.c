@@ -38,6 +38,21 @@ static double *doubles_of(VALUE ary, long n, int allow_nil_as_zero) {
 
 /* ------------------------------------------------------------------ LTTB */
 
+/* Mirrors Data.keep_extremum!: the extreme index e (in LTTB bucket b, -1 if none) replaces
+ * that bucket's pick unless the pick is the other extreme; then it is appended. */
+static long keep_extremum(long *chosen, long len, long e, long b, long other) {
+  if (e < 0 || b < 0) return len;
+  for (long k = 0; k < len; k++) if (chosen[k] == e) return len;
+  if (chosen[b + 1] == other) chosen[len++] = e;
+  else chosen[b + 1] = e;
+  return len;
+}
+
+static int cmp_long(const void *a, const void *b) {
+  long x = *(const long *)a, y = *(const long *)b;
+  return (x > y) - (x < y);
+}
+
 static VALUE native_lttb(VALUE self, VALUE xs, VALUE ys, VALUE vlimit) {
   Check_Type(xs, T_ARRAY);
   Check_Type(ys, T_ARRAY);
@@ -52,10 +67,17 @@ static VALUE native_lttb(VALUE self, VALUE xs, VALUE ys, VALUE vlimit) {
   double *y = doubles_of(ys, n, 0);
   if (!y) { xfree(x); return Qnil; }
 
-  VALUE ox = rb_ary_new_capa(limit);
-  VALUE oy = rb_ary_new_capa(limit);
-  rb_ary_store(ox, 0, rb_ary_entry(xs, 0));
-  rb_ary_store(oy, 0, rb_ary_entry(ys, 0));
+  /* First minimum and first maximum finite y (as Data.finite_extrema_indices). */
+  long gmin = -1, gmax = -1;
+  for (long i = 0; i < n; i++) {
+    if (!isfinite(y[i])) continue;
+    if (gmin < 0 || y[i] < y[gmin]) gmin = i;
+    if (gmax < 0 || y[i] > y[gmax]) gmax = i;
+  }
+  long bmin = -1, bmax = -1;
+  long *chosen = ALLOC_N(long, limit + 2);
+  chosen[0] = 0;
+  chosen[limit - 1] = n - 1;
 
   double bucket = (double)(n - 2) / (double)(limit - 2);
   long prev = 0;
@@ -79,6 +101,8 @@ static VALUE native_lttb(VALUE self, VALUE xs, VALUE ys, VALUE vlimit) {
     long cur_start = (long)floor((double)i * bucket) + 1;
     long cur_end = (long)floor((double)(i + 1) * bucket) + 1;
     if (cur_end > n - 1) cur_end = n - 1;
+    if (gmin >= cur_start && gmin < cur_end) bmin = i;
+    if (gmax >= cur_start && gmax < cur_end) bmax = i;
     double ax = x[prev], ay = y[prev];
     double max_area = -1.0;
     long best = cur_start;
@@ -89,12 +113,21 @@ static VALUE native_lttb(VALUE self, VALUE xs, VALUE ys, VALUE vlimit) {
         if (area > max_area) { max_area = area; best = j; }
       }
     }
-    rb_ary_store(ox, i + 1, rb_ary_entry(xs, best));
-    rb_ary_store(oy, i + 1, rb_ary_entry(ys, best));
+    chosen[i + 1] = best;
     prev = best;
   }
-  rb_ary_store(ox, limit - 1, rb_ary_entry(xs, n - 1));
-  rb_ary_store(oy, limit - 1, rb_ary_entry(ys, n - 1));
+  long len = limit;
+  len = keep_extremum(chosen, len, gmin, bmin, gmax);
+  len = keep_extremum(chosen, len, gmax, bmax, gmin);
+  if (len > limit) qsort(chosen, len, sizeof(long), cmp_long);
+
+  VALUE ox = rb_ary_new_capa(len);
+  VALUE oy = rb_ary_new_capa(len);
+  for (long k = 0; k < len; k++) {
+    rb_ary_push(ox, rb_ary_entry(xs, chosen[k]));
+    rb_ary_push(oy, rb_ary_entry(ys, chosen[k]));
+  }
+  xfree(chosen);
   xfree(x);
   xfree(y);
   return rb_ary_new_from_args(2, ox, oy);
@@ -684,11 +717,6 @@ static double column_sum(const double *v, long n, int ints) {
   return ksum_value(&k);
 }
 
-static int cmp_dbl(const void *a, const void *b) {
-  double x = *(const double *)a, y = *(const double *)b;
-  return (x > y) - (x < y);
-}
-
 #define EXACT_INT_LIMIT 9007199254740992.0 /* 2^53 */
 
 /* Column type: 1 = all Integers (fixnum, |v| < 2^53), 0 = all Floats; -1 = mixed/other.
@@ -707,6 +735,28 @@ static int column_kind(VALUE ary, long n) {
     if (kind == -2) kind = k; else if (kind != k) return -1;
   }
   return kind == -2 ? 0 : kind;
+}
+
+/* k-th smallest of v[0..n) (rearranges v so v[k] holds it, smaller values before and
+ * larger after): introselect-style quickselect with a three-way partition, so runs of
+ * equal values stay linear. */
+static double select_kth(double *v, long n, long k) {
+  long lo = 0, hi = n - 1;
+  while (hi > lo) {
+    long m = lo + (hi - lo) / 2;
+    double a = v[lo], b = v[m], c = v[hi];
+    double pivot = (a < b) ? ((b < c) ? b : (a < c ? c : a)) : ((a < c) ? a : (b < c ? c : b));
+    long lt = lo, gt = hi, i = lo;
+    while (i <= gt) {
+      if (v[i] < pivot) { double t = v[lt]; v[lt] = v[i]; v[i] = t; lt++; i++; }
+      else if (v[i] > pivot) { double t = v[gt]; v[gt] = v[i]; v[i] = t; gt--; }
+      else i++;
+    }
+    if (k < lt) hi = lt - 1;
+    else if (k > gt) lo = gt + 1;
+    else return v[k];
+  }
+  return v[k];
 }
 
 static VALUE num_obj(double v, int ints) { return ints ? LL2NUM((long long)v) : DBL2NUM(v); }
@@ -749,14 +799,21 @@ static VALUE native_xy_summary(VALUE self, VALUE xs, VALUE ys) {
   for (long i = 0; i < n; i++) ksum_add(&kv, pow(y[i] - mean, 2.0));
   double var = ksum_value(&kv) / dn;
 
+  /* Median by selection (O(n)) instead of a full sort: the same values sorted[mid - 1]
+   * and sorted[mid] would hold. min and max are y[trough] and y[peak]. */
   double *sorted = ALLOC_N(double, n);
   memcpy(sorted, y, n * sizeof(double));
-  qsort(sorted, n, sizeof(double), cmp_dbl);
   long mid = n / 2;
+  double hi_mid = select_kth(sorted, n, mid);
   VALUE median;
-  if (n % 2 == 1) median = num_obj(sorted[mid], yi);
-  else if (yi) median = DBL2NUM((double)((long long)sorted[mid - 1] + (long long)sorted[mid]) / 2.0);
-  else median = DBL2NUM((sorted[mid - 1] + sorted[mid]) / 2.0);
+  if (n % 2 == 1) median = num_obj(hi_mid, yi);
+  else {
+    /* sorted[mid - 1] is the largest value left of the selected position. */
+    double lo_mid = sorted[0];
+    for (long i = 1; i < mid; i++) if (sorted[i] > lo_mid) lo_mid = sorted[i];
+    if (yi) median = DBL2NUM((double)((long long)lo_mid + (long long)hi_mid) / 2.0);
+    else median = DBL2NUM((lo_mid + hi_mid) / 2.0);
+  }
 
   double mx = column_sum(x, n, xi) / dn, my = mean;
   ksum_t kxx = {0.0, 0.0}, kyy = {0.0, 0.0}, kxy = {0.0, 0.0};
@@ -778,8 +835,8 @@ static VALUE native_xy_summary(VALUE self, VALUE xs, VALUE ys) {
   SET("trough_index", LONG2NUM(idx[trough]));
   SET("x_min", num_obj(x[xmin], xi));
   SET("x_max", num_obj(x[xmax], xi));
-  SET("min", num_obj(sorted[0], yi));
-  SET("max", num_obj(sorted[n - 1], yi));
+  SET("min", num_obj(y[trough], yi));
+  SET("max", num_obj(y[peak], yi));
   SET("median", median);
   SET("mean", DBL2NUM(mean));
   SET("var", DBL2NUM(var));
@@ -817,6 +874,171 @@ static VALUE native_finite_minmax(VALUE self, VALUE ary) {
   return rb_ary_new_from_args(2, lo, hi);
 }
 
+/* ------------------------------------------------------------------ density (big scatter) */
+
+/*
+ * density_bin(xs, ys, cvals_or_nil, w, h, [x0, kx, y0, ky, xlog, ylog])
+ *   -> [counts (uint32 String), csum (double String) | nil, ccount (uint32 String) | nil], or nil
+ * Same arithmetic as Density.bin.
+ */
+static VALUE native_density_bin(VALUE self, VALUE xs, VALUE ys, VALUE cvals, VALUE vw, VALUE vh, VALUE vp) {
+  Check_Type(xs, T_ARRAY);
+  Check_Type(ys, T_ARRAY);
+  Check_Type(vp, T_ARRAY);
+  long n = RARRAY_LEN(xs) < RARRAY_LEN(ys) ? RARRAY_LEN(xs) : RARRAY_LEN(ys);
+  long w = NUM2LONG(vw), h = NUM2LONG(vh);
+  double x0 = NUM2DBL(rb_ary_entry(vp, 0)), kx = NUM2DBL(rb_ary_entry(vp, 1));
+  double y0 = NUM2DBL(rb_ary_entry(vp, 2)), ky = NUM2DBL(rb_ary_entry(vp, 3));
+  double xl = NUM2DBL(rb_ary_entry(vp, 4)), yl = NUM2DBL(rb_ary_entry(vp, 5));
+  int has_c = !NIL_P(cvals);
+  if (has_c) Check_Type(cvals, T_ARRAY);
+  /* Check every value first: Ruby gives up (and goes generic) on any non-number. */
+  for (long i = 0; i < n; i++) {
+    double d;
+    if (!num_value(RARRAY_AREF(xs, i), &d) || !num_value(RARRAY_AREF(ys, i), &d)) return Qnil;
+  }
+  VALUE vcounts = rb_str_new(NULL, w * h * (long)sizeof(uint32_t));
+  uint32_t *counts = (uint32_t *)RSTRING_PTR(vcounts);
+  memset(counts, 0, w * h * sizeof(uint32_t));
+  VALUE vcsum = Qnil, vccount = Qnil;
+  double *csum = NULL;
+  uint32_t *ccount = NULL;
+  if (has_c) {
+    vcsum = rb_str_new(NULL, w * h * (long)sizeof(double));
+    csum = (double *)RSTRING_PTR(vcsum);
+    for (long k = 0; k < w * h; k++) csum[k] = 0.0;
+    vccount = rb_str_new(NULL, w * h * (long)sizeof(uint32_t));
+    ccount = (uint32_t *)RSTRING_PTR(vccount);
+    memset(ccount, 0, w * h * sizeof(uint32_t));
+  }
+  double wf = (double)w, hf = (double)h;
+  long nc = has_c ? RARRAY_LEN(cvals) : 0;
+  for (long i = 0; i < n; i++) {
+    double x, y;
+    num_value(RARRAY_AREF(xs, i), &x);
+    num_value(RARRAY_AREF(ys, i), &y);
+    if (xl != 0.0) x = x > 0 ? log(x) / xl : NAN;
+    if (yl != 0.0) y = y > 0 ? log(y) / yl : NAN;
+    double px = (x - x0) * kx;
+    if (!(px >= 0.0 && px <= wf)) continue;
+    double py = (y0 - y) * ky;
+    if (!(py >= 0.0 && py <= hf)) continue;
+    long ix = (long)px, iy = (long)py;
+    if (ix > w - 1) ix = w - 1;
+    if (iy > h - 1) iy = h - 1;
+    long k = iy * w + ix;
+    counts[k]++;
+    if (has_c && i < nc) {
+      VALUE c = RARRAY_AREF(cvals, i);
+      if (RB_FLOAT_TYPE_P(c) && isfinite(RFLOAT_VALUE(c))) {
+        csum[k] += RFLOAT_VALUE(c);
+        ccount[k]++;
+      }
+    }
+  }
+  return rb_ary_new_from_args(3, vcounts, vcsum, vccount);
+}
+
+/* density_box(packed, w, h, r, is_float) -> packed: Density.box_sum on uint32 or double cells. */
+#define BOX_PASSES(T)                                                              \
+  do {                                                                             \
+    const T *g = (const T *)RSTRING_PTR(packed);                                   \
+    T *tmp = ALLOC_N(T, w * h > 0 ? w * h : 1);                                    \
+    T *out = (T *)RSTRING_PTR(vout);                                               \
+    for (long y = 0; y < h; y++) {                                                 \
+      long row = y * w;                                                            \
+      T sum = 0;                                                                   \
+      long lim = r < w - 1 ? r : w - 1;                                            \
+      for (long x = 0; x <= lim; x++) sum += g[row + x];                           \
+      for (long x = 0; x < w; x++) {                                               \
+        tmp[row + x] = sum;                                                        \
+        long add = x + r + 1, sub = x - r;                                         \
+        if (add < w) sum += g[row + add];                                          \
+        if (sub >= 0) sum -= g[row + sub];                                         \
+      }                                                                            \
+    }                                                                              \
+    for (long x = 0; x < w; x++) {                                                 \
+      T sum = 0;                                                                   \
+      long lim = r < h - 1 ? r : h - 1;                                            \
+      for (long y = 0; y <= lim; y++) sum += tmp[y * w + x];                       \
+      for (long y = 0; y < h; y++) {                                               \
+        out[y * w + x] = sum;                                                      \
+        long add = y + r + 1, sub = y - r;                                         \
+        if (add < h) sum += tmp[add * w + x];                                      \
+        if (sub >= 0) sum -= tmp[sub * w + x];                                     \
+      }                                                                            \
+    }                                                                              \
+    xfree(tmp);                                                                    \
+  } while (0)
+
+static VALUE native_density_box(VALUE self, VALUE packed, VALUE vw, VALUE vh, VALUE vr, VALUE is_float) {
+  long w = NUM2LONG(vw), h = NUM2LONG(vh), r = NUM2LONG(vr);
+  if (r <= 0) return packed;
+  long cell = RTEST(is_float) ? (long)sizeof(double) : (long)sizeof(uint32_t);
+  if (RSTRING_LEN(packed) < w * h * cell) rb_raise(rb_eArgError, "grid too small");
+  VALUE vout = rb_str_new(NULL, w * h * cell);
+  if (RTEST(is_float)) BOX_PASSES(double);
+  else BOX_PASSES(uint32_t);
+  return vout;
+}
+
+/*
+ * density_shade(counts, lut, how, stack_alpha, csum | nil, ccount | nil, clut | nil, vmin, span)
+ *   -> [rgba String, max count]. Same as Density.shade.
+ */
+static VALUE native_density_shade(VALUE self, VALUE packed, VALUE lut, VALUE vhow, VALUE vstack, VALUE vcsum,
+                                  VALUE vccount, VALUE clut, VALUE vvmin, VALUE vspan) {
+  long n = RSTRING_LEN(packed) / (long)sizeof(uint32_t);
+  const uint32_t *c = (const uint32_t *)RSTRING_PTR(packed);
+  if (RSTRING_LEN(lut) < 1024) rb_raise(rb_eArgError, "lut must be 256 RGBA entries");
+  const unsigned char *l = (const unsigned char *)RSTRING_PTR(lut);
+  int stack = strcmp(StringValueCStr(vhow), "stack") == 0;
+  double keep = 1.0 - NUM2DBL(vstack);
+  int has_c = !NIL_P(clut);
+  const double *csum = has_c ? (const double *)RSTRING_PTR(vcsum) : NULL;
+  const uint32_t *ccount = has_c ? (const uint32_t *)RSTRING_PTR(vccount) : NULL;
+  const unsigned char *cl = has_c ? (const unsigned char *)RSTRING_PTR(clut) : NULL;
+  if (has_c && RSTRING_LEN(clut) < 768) rb_raise(rb_eArgError, "clut must be 256 RGB entries");
+  double vmin = NUM2DBL(vvmin), span = NUM2DBL(vspan);
+  uint32_t mx = 0;
+  for (long i = 0; i < n; i++) if (c[i] > mx) mx = c[i];
+  VALUE str = rb_str_new(NULL, n * 4);
+  unsigned char *out = (unsigned char *)RSTRING_PTR(str);
+  memset(out, 0, n * 4);
+  if (mx == 0) return rb_ary_new_from_args(2, str, INT2FIX(0));
+  double logmax = log(1.0 + (double)mx);
+  for (long i = 0; i < n; i++) {
+    uint32_t v = c[i];
+    if (!v) continue;
+    double lv = stack ? 1.0 - pow(keep, (double)v) : log(1.0 + (double)v) / logmax;
+    unsigned char jd = clamp255(lv * 255);
+    if (has_c) {
+      unsigned char jc = 0;
+      if (ccount[i] > 0) {
+        double t = (csum[i] / (double)ccount[i] - vmin) / span;
+        if (t < 0.0) t = 0.0;
+        if (t > 1.0) t = 1.0;
+        jc = clamp255(t * 255);
+      }
+      memcpy(out + 4 * i, cl + 3 * jc, 3);
+      out[4 * i + 3] = l[4 * jd + 3];
+    } else {
+      memcpy(out + 4 * i, l + 4 * jd, 4);
+    }
+  }
+  return rb_ary_new_from_args(2, str, ULONG2NUM(mx));
+}
+
+/* all_float?(ary) -> true when every element is a Float (Array#all?(Float) without the
+ * per-element method dispatch). */
+static VALUE native_all_float(VALUE self, VALUE ary) {
+  if (!RB_TYPE_P(ary, T_ARRAY)) return Qfalse;
+  long n = RARRAY_LEN(ary);
+  const VALUE *p = RARRAY_CONST_PTR(ary);
+  for (long i = 0; i < n; i++) if (!RB_FLOAT_TYPE_P(p[i])) return Qfalse;
+  return Qtrue;
+}
+
 void Init_rbplot_native(void) {
   id_mono = rb_intern("mono");
   id_shape = rb_intern("shape");
@@ -833,6 +1055,10 @@ void Init_rbplot_native(void) {
   rb_define_module_function(mNative, "force_layout", native_force_layout, 4);
   rb_define_module_function(mNative, "xy_summary", native_xy_summary, 2);
   rb_define_module_function(mNative, "finite_minmax", native_finite_minmax, 1);
+  rb_define_module_function(mNative, "density_bin", native_density_bin, 6);
+  rb_define_module_function(mNative, "all_float?", native_all_float, 1);
+  rb_define_module_function(mNative, "density_box", native_density_box, 5);
+  rb_define_module_function(mNative, "density_shade", native_density_shade, 9);
 
   cCanvas = rb_define_class_under(mNative, "Canvas", rb_cObject);
   rb_define_alloc_func(cCanvas, canvas_alloc);

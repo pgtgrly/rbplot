@@ -68,13 +68,15 @@ module Rbplot
 
       module_function
 
-      def summarize(figure)
+      # median: false skips sorting each series for its median (Figure#render_to only
+      # needs the alt text, which never mentions it).
+      def summarize(figure, median: true)
         title = figure.suptitle || figure.axes.first&.title
         axes_summaries = []
         insights = []
 
         figure.axes.each_with_index do |ax, idx|
-          ax_info = summarize_axes(ax, idx, insights)
+          ax_info = summarize_axes(ax, idx, insights, median: median)
           axes_summaries << ax_info
         end
 
@@ -82,8 +84,8 @@ module Rbplot
         Summary.new(title: title, alt_text: alt, axes: axes_summaries, insights: insights.uniq)
       end
 
-      def summarize_axes(ax, idx, insights)
-        series_summaries = ax.series.map { |s| summarize_series(s, ax, insights) }.compact
+      def summarize_axes(ax, idx, insights, median: true)
+        series_summaries = ax.series.map { |s| summarize_series(s, ax, insights, median: median) }.compact
         {
           index: idx,
           title: ax.title,
@@ -95,15 +97,17 @@ module Rbplot
         }
       end
 
-      def summarize_series(s, ax, insights)
+      def summarize_series(s, ax, insights, median: true)
         name = s.label && !s.label.to_s.empty? ? s.label.to_s : nil
 
         case s
-        when Artist::Line2D, Artist::AreaSeries
-          ys = s.is_a?(Artist::AreaSeries) ? s.y1 : s.y
-          summarize_xy_series(s.is_a?(Artist::AreaSeries) ? "area" : "line", name, s.x, ys, ax, insights)
+        when Artist::Line2D
+          summarize_xy_series("line", name, s.x, s.y, ax, insights, median: median)
+        when Artist::AreaSeries
+          summarize_xy_series("area", name, s.x, s.y1, ax, insights, median: median)
         when Artist::ScatterSeries
-          summarize_scatter(name, s.x, s.y, insights)
+          summary = summarize_scatter(name, s.x, s.y, insights, median: median)
+          s.aggregated? ? summary.merge(rendering: "density image", aggregated_points: s.x.length) : summary
         when Artist::BarSeries
           summarize_bars(name, s.positions, s.values, ax, insights)
         when Artist::HistogramSeries
@@ -125,8 +129,8 @@ module Rbplot
         end
       end
 
-      def summarize_xy_series(type, name, xs, ys, ax, insights)
-        st = series_stats(xs, ys)
+      def summarize_xy_series(type, name, xs, ys, ax, insights, median: true)
+        st = series_stats(xs, ys, median: median)
         return { type: type, label: name, count: 0 } if st[:count].zero?
 
         stats = stats_hash(st)
@@ -164,8 +168,8 @@ module Rbplot
         )
       end
 
-      def summarize_scatter(name, xs, ys, insights)
-        st = series_stats(xs, ys)
+      def summarize_scatter(name, xs, ys, insights, median: true)
+        st = series_stats(xs, ys, median: median)
         return { type: "scatter", label: name, count: 0 } if st[:count].zero?
 
         r = pearson_from(st)
@@ -188,8 +192,13 @@ module Rbplot
 
       # Everything the series summaries need, in one place (rbplot-native computes the
       # same numbers in one pass). Pairs where both values are finite numbers count.
-      def series_stats(xs, ys)
+      #
+      # median: false skips the sort behind the median (render-time alt text never shows it).
+      def series_stats(xs, ys, median: true)
         if Native.enabled? && (fast = Native.xy_summary(xs, ys))
+          return fast
+        end
+        if (fast = Data.dense_xy_summary(xs, ys, median: median))
           return fast
         end
 
@@ -229,9 +238,9 @@ module Rbplot
           min: st[:min].round(4),
           max: st[:max].round(4),
           mean: st[:mean].round(4),
-          median: st[:median].round(4),
+          median: st[:median]&.round(4),
           std: Math.sqrt(st[:var]).round(4)
-        }
+        }.compact
       end
 
       def summarize_bars(name, positions, values, ax, insights)
@@ -404,12 +413,29 @@ module Rbplot
 
       def build_alt_text(title, axes_summaries, insights)
         prefix = title && !title.empty? ? "#{title}. " : "Data visualization. "
-        if insights.empty?
-          series_count = axes_summaries.sum { |a| a[:series_count] }
-          "#{prefix}Contains #{axes_summaries.length} panel(s) and #{series_count} plotted series."
-        else
-          "#{prefix}#{insights.first(2).join(' ')}"
+        text = if insights.empty?
+                 series_count = axes_summaries.sum { |a| a[:series_count] }
+                 "#{prefix}Contains #{axes_summaries.length} panel(s) and #{series_count} plotted series."
+               else
+                 "#{prefix}#{insights.first(2).join(' ')}"
+               end
+        notes = aggregation_notes(axes_summaries)
+        notes.empty? ? text : "#{text} #{notes.join(' ')}"
+      end
+
+      # Says so when points are not drawn one by one (honest alt text for big data).
+      def aggregation_notes(axes_summaries)
+        axes_summaries.flat_map { |a| a[:series] }.filter_map do |s|
+          next unless s[:aggregated_points]
+
+          who = s[:label] ? "#{s[:label]}: the " : "The "
+          "#{who}#{group_digits(s[:aggregated_points])} points are shown as a density image " \
+            "(colour shows how many points fall on each pixel), not as individual markers."
         end
+      end
+
+      def group_digits(n)
+        n.to_i.to_s.reverse.scan(/\d{1,3}/).join(",").reverse
       end
     end
   end

@@ -62,6 +62,9 @@ jobs:
         if: matrix.ruby-version != '3.1'
         run: ruby --yjit examples/benchmark_100k.rb
 
+      - name: A million points in under a second (1M scatter and line, SVG/PNG/HTML)
+        run: ruby benchmarks/million.rb --sizes 1000000 --check
+
       - name: Build gems & verify one-command local install + CLI
         run: |
           gem build rbplot.gemspec
@@ -121,6 +124,9 @@ jobs:
 
       - name: Speed-up report
         run: RUBYLIB=native/lib bundle exec ruby -Ilib benchmarks/native.rb
+
+      - name: Million-point benchmark with rbplot-native
+        run: RUBYLIB=native/lib bundle exec ruby -Ilib benchmarks/million.rb --sizes 1000000 --check
 
       - name: Gem builds
         run: cd native && gem build rbplot-native.gemspec

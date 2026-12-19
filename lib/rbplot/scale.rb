@@ -33,7 +33,7 @@ module Rbplot
     end
 
     class Log < Base
-      attr_reader :base
+      attr_reader :base, :log_base
 
       def initialize(base: 10.0)
         raise InvalidStyleError, "Log scale base must be > 1" if base.to_f <= 1.0

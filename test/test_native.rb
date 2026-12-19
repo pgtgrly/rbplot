@@ -161,4 +161,84 @@ class TestNative < Minitest::Test
     assert Rbplot.native?
     assert_equal Rbplot::Native::Canvas, Rbplot::Raster.canvas_class
   end
+
+  def test_lttb_keeps_extrema_like_ruby
+    40.times do |seed|
+      r = Random.new(seed)
+      n = 3_000 + r.rand(3_000)
+      xs = Array.new(n) { |i| i.to_f }
+      ys = Array.new(n) { |i| Math.sin(i / 150.0) + r.rand * 0.3 + (r.rand < 0.003 ? (r.rand - 0.5) * 30 : 0.0) }
+      ys[r.rand(n)] = Float::NAN if seed.odd?
+      [10, 200, 900].each do |t|
+        expected = ruby { Rbplot::Data.downsample_lttb(xs, ys, threshold: t) }
+        actual = Rbplot::Data.downsample_lttb(xs, ys, threshold: t)
+        assert_equal expected[0], actual[0], "seed #{seed} t #{t}"
+        assert_equal expected[1].map(&:to_s), actual[1].map(&:to_s)
+      end
+    end
+  end
+
+  def test_fast_minmax_matches_native
+    xs, ys = series(30_000, gaps: true)
+    expected = ruby { Rbplot::Data.downsample_minmax(xs, ys, buckets: 1_000) }
+    actual = Rbplot::Data.downsample_minmax(xs, ys, buckets: 1_000)
+    assert_equal expected[0], actual[0]
+    assert_equal expected[1].map(&:to_s), actual[1].map(&:to_s)
+  end
+
+  def test_all_float_matches_ruby
+    [[1.0, 2.0], [], [1.0, 2], [1.0, nil], [Float::NAN]].each do |vals|
+      assert_equal vals.all?(Float), Rbplot::Native.all_float?(vals), vals.inspect
+    end
+  end
+
+  def test_density_images_match_ruby
+    r = Random.new(9)
+    n = 70_000
+    xs = Array.new(n) { 0.01 + r.rand * 10 }
+    ys = xs.map { |x| x * x * (0.5 + r.rand) }
+    ys[3] = Float::NAN
+    xs[4] = Float::INFINITY
+    ints = xs.map { |x| x.finite? ? (x * 10).to_i : 0 }
+    cases = {
+      "series colour" => ->(ax) { ax.scatter(xs, ys) },
+      "density cmap" => ->(ax) { ax.scatter(xs, ys, cmap: :magma) },
+      "stacked alpha" => ->(ax) { ax.scatter(xs, ys, alpha: 0.15) },
+      "mean c" => ->(ax) { ax.scatter(xs, ys, c: xs.map { |v| v.finite? ? v * 3 : v }, s: 2) },
+      "log axes" => ->(ax) { ax.set_yscale(:log); ax.set_xscale(:log); ax.scatter(xs, ys) },
+      "integers" => ->(ax) { ax.scatter(ints, ys, s: 1) },
+      "big markers" => ->(ax) { ax.scatter(xs, ys, s: 30) }
+    }
+    cases.each do |name, draw|
+      build = lambda do |fmt|
+        fig, ax = Rbplot.subplots
+        draw.call(ax)
+        out = fig.public_send(fmt)
+        fmt == :to_svg ? out.gsub(/rp[0-9a-f]{8}/, "ID") : out
+      end
+      %i[to_png to_svg].each do |fmt|
+        assert_equal ruby { build.call(fmt) }, build.call(fmt), "#{name} #{fmt}"
+      end
+    end
+    png2 = -> { fig, ax = Rbplot.subplots; ax.scatter(xs, ys); fig.to_png(scale: 2) }
+    assert_equal ruby(&png2), png2.call
+  end
+
+  def test_density_kernels_match_ruby
+    r = Random.new(10)
+    xs = Array.new(5_000) { r.rand * 40 - 5 }
+    ys = Array.new(5_000) { r.rand * 30 - 5 }
+    cs = Array.new(5_000) { |i| (i % 13).zero? ? Float::NAN : r.rand }
+    params = [0.0, 1.5, 20.0, 1.5, 0.0, 0.0]
+    rb = ruby { Rbplot::Density.bin(xs, ys, params, 45, 30, cs) }
+    nat = Rbplot::Native.density_bin(xs, ys, cs, 45, 30, params)
+    assert_equal rb[0], nat[0].unpack("L*")
+    assert_equal rb[1].pack("d*"), nat[1]
+    assert_equal rb[2], nat[2].unpack("L*")
+    [1, 3, 50].each do |rad|
+      assert_equal Rbplot::Density.box_sum(rb[0], 45, 30, rad), Rbplot::Native.density_box(nat[0], 45, 30, rad, false).unpack("L*")
+      assert_equal Rbplot::Density.box_sum(rb[1], 45, 30, rad).pack("d*"), Rbplot::Native.density_box(nat[1], 45, 30, rad, true)
+    end
+    assert_nil Rbplot::Native.density_bin([1.0, nil], [1.0, 2.0], nil, 4, 4, params)
+  end
 end

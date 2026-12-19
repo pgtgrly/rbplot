@@ -25,13 +25,16 @@ module Rbplot
 
       # Structured critique report consumable by humans, CI pipelines, and AI agents.
       class Report
-        attr_reader :score, :grade, :issues, :metrics
+        # Notes: facts about how the chart is drawn that do not affect the score (e.g. a big
+        # scatter shown as a density image).
+        attr_reader :score, :grade, :issues, :metrics, :notes
 
-        def initialize(score:, issues:, metrics: {})
+        def initialize(score:, issues:, metrics: {}, notes: [])
           @score = score.clamp(0, 100)
           @grade = compute_grade(@score)
           @issues = issues
           @metrics = metrics
+          @notes = notes
         end
 
         def errors
@@ -80,7 +83,7 @@ module Rbplot
             },
             metrics: @metrics,
             issues: @issues.map(&:to_h)
-          }
+          }.merge(@notes.empty? ? {} : { notes: @notes })
         end
 
         def to_json(pretty: false)
@@ -99,6 +102,7 @@ module Rbplot
               lines << "- **[#{badge}]** `#{iss.code}`: #{iss.message} — #{iss.suggestion}#{fix}"
             end
           end
+          @notes.each { |note| lines << "- _Note:_ #{note}" }
           lines.join("\n")
         end
 
@@ -156,7 +160,17 @@ module Rbplot
           text_nodes: sg.texts.length,
           total_elements: sg.elements.length
         }
-        Report.new(score: score, issues: issues, metrics: metrics)
+        Report.new(score: score, issues: issues, metrics: metrics, notes: aggregation_notes(axes_list))
+      end
+
+      # Scatter series drawn as density images (not scored: the chart is honest about it).
+      def aggregation_notes(axes_list)
+        axes_list.each_with_index.flat_map do |ax, idx|
+          ax.series.select { |s| s.is_a?(Artist::ScatterSeries) && s.aggregated? }.map do |s|
+            "Axes ##{idx + 1} scatter#{s.label ? " \"#{s.label}\"" : ''} has #{s.x.length.to_s.reverse.scan(/\d{1,3}/).join(',').reverse} points, " \
+              "shown as a density image (colour = points per pixel) instead of individual markers."
+          end
+        end
       end
 
       # Applies deterministic visual/data-viz repairs for fixable issues, respecting the
@@ -389,7 +403,7 @@ module Rbplot
       def check_density_and_overplotting(axes_list, issues)
         axes_list.each_with_index do |ax, idx|
           ax.series.each_with_index do |s, sidx|
-            if s.is_a?(Artist::ScatterSeries) && s.x.length > 1500 && s.alpha > 0.55
+            if s.is_a?(Artist::ScatterSeries) && s.x.length > 1500 && s.alpha > 0.55 && !s.aggregated?
               issues << Issue.new(
                 code: :overplotting_scatter,
                 severity: :warning,

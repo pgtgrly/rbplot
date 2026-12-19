@@ -24,6 +24,13 @@ task :benchmark do
   ruby "examples/benchmark_100k.rb"
 end
 
+namespace :benchmark do
+  desc "Time 1M and 10M-point scatter and line charts to SVG, PNG and HTML (pure Ruby and native)"
+  task :million do
+    ruby "-Ilib", "benchmarks/million.rb"
+  end
+end
+
 task default: :test
 
 namespace :golden do
