@@ -2,10 +2,11 @@
 
 # Builds rbplot's map data from Natural Earth 10m (public domain):
 #
-#   lib/rbplot/geo/{world,india,usa}.json   bundled boundaries, low detail
-#   lib/rbplot/geo/worldviews.json          how each country's official view differs (low)
+# (GEO = gems/rbplot-maps/lib/rbplot/geo, in the rbplot-maps gem)
+#   GEO/{world,india,usa}.json              bundled boundaries, low detail
+#   GEO/worldviews.json                     how each country's official view differs (low)
 #   docs/maps/rbplot-maps-medium.json       optional download: everything at medium detail
-#   lib/rbplot/geo/packs.json               manifest (URL, size, SHA-256) for `rbplot maps install`
+#   GEO/packs.json                          manifest (URL, size, SHA-256) for `rbplot maps install`
 #
 #   ruby script/build_map_packs.rb [--cache DIR] [--only-worldviews IND,CHN]
 #
@@ -17,7 +18,7 @@ require "fileutils"
 require "net/http"
 require "set"
 require "optparse"
-$LOAD_PATH.unshift(File.expand_path("../lib", __dir__))
+$LOAD_PATH.unshift(File.expand_path("../lib", __dir__), File.expand_path("../gems/rbplot-maps/lib", __dir__))
 require "rbplot"
 require "rbplot/geo/shapefile"
 
@@ -296,7 +297,7 @@ DETAIL.each do |detail, tols|
   }
 end
 
-geo_dir = File.join(ROOT, "lib/rbplot/geo")
+geo_dir = File.join(ROOT, "gems/rbplot-maps/lib/rbplot/geo")
 bundle[:low].each do |name, data|
   path = File.join(geo_dir, "#{name}.json")
   File.write(path, JSON.generate(data))

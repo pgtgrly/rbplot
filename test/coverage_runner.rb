@@ -1,22 +1,25 @@
 # frozen_string_literal: true
 
-# Line coverage for lib/ using Ruby's built-in Coverage module (no gems needed).
+# Line coverage for lib/ and gems/*/lib using Ruby's built-in Coverage module (no gems needed).
 #   bundle exec rake coverage
 require "coverage"
 Coverage.start(lines: true)
 
-LIB_DIR = File.expand_path("../lib", __dir__)
-$LOAD_PATH.unshift(LIB_DIR, __dir__)
+ROOT_DIR = File.expand_path("..", __dir__)
+LIB_DIR = File.join(ROOT_DIR, "lib")
+# The extension gems (rbplot-maps, rbplot-admin) count too.
+LIB_DIRS = [LIB_DIR, *Dir[File.join(ROOT_DIR, "gems/*/lib")]].freeze
+$LOAD_PATH.unshift(*LIB_DIRS, __dir__)
 
 # Registered before minitest/autorun, so it runs after the tests finish.
 at_exit do
   rows = Coverage.result.filter_map do |path, data|
-    next unless path.start_with?(LIB_DIR)
+    next unless LIB_DIRS.any? { |dir| path.start_with?("#{dir}/") }
 
     lines = data[:lines].compact
     next if lines.empty?
 
-    [path.delete_prefix("#{LIB_DIR}/"), lines.count(&:positive?), lines.size]
+    [path.delete_prefix("#{ROOT_DIR}/").delete_prefix("lib/"), lines.count(&:positive?), lines.size]
   end
   covered = rows.sum { |r| r[1] }
   total = rows.sum { |r| r[2] }

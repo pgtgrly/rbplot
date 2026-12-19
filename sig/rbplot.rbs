@@ -57,6 +57,10 @@ module Rbplot
   end
   class LayoutError < Error
   end
+  class MissingExtensionError < Error
+    attr_reader feature: String
+    attr_reader gem_name: String
+  end
   class SpecError < Error
     attr_reader diagnostics: Array[Hash[Symbol, untyped]]
   end
@@ -293,7 +297,6 @@ module Rbplot
     def candlestick!: (untyped open_vals, untyped high_vals, untyped low_vals, untyped close_vals, ?x: untyped, ?width: untyped, ?bar_width: untyped, ?gap: untyped, ?bar_gap: untyped, ?up_color: untyped, ?down_color: untyped, ?up_line_color: untyped, ?down_line_color: untyped, ?alpha: untyped, ?label: untyped, ?zorder: untyped, ?tooltips: untyped) -> untyped
     def caption: () -> untyped
     def caption=: (untyped ) -> untyped
-    def choropleth: (untyped values, ?map: untyped, ?key: untyped, ?projection: untyped, ?cmap: untyped, ?vmin: untyped, ?vmax: untyped, ?missing_color: untyped, ?edgecolor: untyped, ?edgewidth: untyped, ?colorbar: untyped, ?colorbar_label: untyped, ?format: untyped, ?label: untyped, ?zorder: untyped, ?worldview: untyped, ?detail: untyped) -> untyped
     def clear: () -> untyped
     def clear!: () -> untyped
     def cohort_heatmap: (untyped cohorts, ?period_prefix: untyped, ?cmap: untyped, ?suffix: untyped, ?zorder: untyped) -> untyped
@@ -326,7 +329,6 @@ module Rbplot
     def font_family: () -> untyped
     def font_family=: (untyped ) -> untyped
     def funnel: (untyped data, ?labels: untyped, ?colors: untyped, ?show_conversion: untyped, ?alpha: untyped, ?zorder: untyped, ?tooltips: untyped) -> untyped
-    def geo_scatter: (untyped lons, untyped lats, ?projection: untyped, ?basemap: untyped, ?worldview: untyped, ?detail: untyped, **untyped) -> untyped
     def grid: (?untyped visible, ?which: untyped, ?axis: untyped, ?color: untyped, ?linestyle: untyped, ?alpha: untyped) -> untyped
     def grid=: (untyped visible) -> untyped
     def grid_enabled?: () -> untyped
@@ -605,50 +607,6 @@ module Rbplot
     def self.qq: (untyped values) -> untyped
     def self.quantile: (untyped sorted, untyped q) -> untyped
     def self.two_sided_p: (untyped t, untyped dof) -> untyped
-  end
-
-  module Geo
-    def self.apply_worldview: (untyped features, untyped change) -> untyped
-    def self.build_bundled: (untyped name, untyped view, untyped level) -> untyped
-    def self.bundled_name: (untyped map) -> untyped
-    def self.centroid: (untyped rings) -> untyped
-    def self.deep_stringify: (untyped obj) -> untyped
-    def self.default_projection: (untyped map) -> untyped
-    def self.equal_earth: (untyped lon, untyped lat) -> untyped
-    def self.features: (untyped map, ?key: untyped, ?worldview: untyped, ?detail: untyped) -> untyped
-    def self.inset_usa: (untyped code, untyped rings) -> untyped
-    def self.inside?: (untyped pt, untyped rings) -> untyped
-    def self.inside_ring?: (untyped pt, untyped ring) -> untyped
-    def self.install_pack: (?untyped level, ?url: untyped, ?io: untyped) -> untyped
-    def self.load_bundled: (untyped name) -> untyped
-    def self.load_bundled_json: (untyped name) -> untyped
-    def self.load_geojson: (untyped source, untyped key) -> untyped
-    def self.load_shapefile: (untyped path, untyped key) -> untyped
-    def self.load_source: (untyped source, untyped key) -> untyped
-    def self.map_table: (untyped name, untyped level) -> untyped
-    def self.normalize_detail: (untyped detail) -> untyped
-    def self.normalize_worldview: (untyped view) -> untyped
-    def self.pack_data: (untyped level) -> untyped
-    def self.pack_dir: () -> untyped
-    def self.pack_features: (untyped data, untyped key) -> untyped
-    def self.pack_installed?: (untyped level) -> untyped
-    def self.pack_manifest: () -> untyped
-    def self.pack_path: (untyped level) -> untyped
-    def self.project: (untyped lon, untyped lat, untyped projection) -> untyped
-    def self.random_points: (untyped rings, untyped count, untyped rng) -> untyped
-    def self.read_url: (untyped src, ?limit: untyped) -> untyped
-    def self.register: (untyped name, untyped source, ?key: untyped) -> untyped
-    def self.registered: () -> untyped
-    def self.restrict_sources: () -> untyped
-    def self.restricted_sources?: () -> untyped
-    def self.ring_area: (untyped ring) -> untyped
-    def self.rings_area: (untyped rings) -> untyped
-    def self.shapefile_to_geojson: (untyped path, ?key: untyped) -> untyped
-    def self.tile_url: (untyped template, untyped z, untyped x, untyped y, ?subdomains: untyped, ?retina: untyped) -> untyped
-    def self.tiles_for: (untyped view, untyped px_width, ?maxzoom: untyped, ?limit: untyped) -> untyped
-    def self.unrestricted: () -> untyped
-    def self.worldview_table: (untyped level) -> untyped
-    def self.worldviews: () -> untyped
   end
 
   module Ticker

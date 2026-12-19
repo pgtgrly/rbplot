@@ -30,6 +30,7 @@ Gem::Specification.new do |spec|
     "rubygems_mfa_required" => "true"
   }
 
+  # Maps and the admin-panel adapters ship separately as rbplot-maps and rbplot-admin (gems/).
   spec.files = Dir.glob(
     "{lib,exe}/**/*",
     File::FNM_DOTMATCH

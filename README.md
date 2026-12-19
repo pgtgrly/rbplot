@@ -50,6 +50,13 @@ bundle add rbplot --github pgtgrly/rbplot   # Bundler / Rails
 gem install rbplot                          # once published to RubyGems
 ```
 
+The `rbplot` gem is the core: every chart type except maps, all backends, Chart Spec,
+the MCP server and the Rails helpers, still with zero runtime dependencies. Three optional
+gems, released with the same version, add the rest; put them in the Gemfile and rbplot
+loads them on first use: `rbplot-maps` (choropleths, geo scatter and hexbin, dot density,
+cartograms, map tiles and `Rbplot::Geo`), `rbplot-admin` (ActiveAdmin, Avo, Administrate
+and Blazer adapters) and `rbplot-native` (a C accelerator; same pictures, faster).
+
 Rails apps can then run `rails generate rbplot:install` to add an initializer (default
 theme) and, with Stimulus, a controller that turns drag-to-zoom into Turbo navigation.
 

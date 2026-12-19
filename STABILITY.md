@@ -6,9 +6,10 @@ and removals go through a deprecation first.
 
 ## What counts as public API
 
-- Everything declared in [`sig/rbplot.rbs`](sig/rbplot.rbs). That file is generated
-  from the code (`ruby script/generate_rbs.rb`) and CI fails if it is stale, so the
-  documented surface and the real one cannot drift.
+- Everything declared in [`sig/rbplot.rbs`](sig/rbplot.rbs) and, for maps,
+  [`gems/rbplot-maps/sig/rbplot-maps.rbs`](gems/rbplot-maps/sig/rbplot-maps.rbs). Both are
+  generated from the code (`ruby script/generate_rbs.rb`) and CI fails if they are stale,
+  so the documented surface and the real one cannot drift.
 - Chart Spec v1 (`rbplot.spec.v1`): keys accepted by `Rbplot.validate_spec`, and the
   rule that a series is a plotting call whose keys are the Ruby method's parameter
   names. New optional keys may be added in minor releases; existing keys keep their
@@ -29,6 +30,15 @@ dashboard and digest templates. The PDF/A, PDF/UA and font options of `to_pdf` a
 Behaviour change in 0.7: `Rbplot.from_spec` no longer reads local files named as a
 choropleth `map:` (a security fix). Register such files with `Rbplot::Geo.register`, or
 pass `allow_files: true` for specs you wrote yourself.
+
+Packaging change after 0.7.0: maps (`Rbplot::Geo`, `choropleth`, `geo_scatter`,
+`geo_hexbin`, `dot_density`, `cartogram`, `tiles` and the bundled boundaries) moved to the
+`rbplot-maps` gem, and the admin-panel adapters (`Rbplot::Admin`) to `rbplot-admin`. Both
+are released in lockstep with `rbplot` (same version, exact dependency) and are loaded
+automatically when installed. This is not an API change: with the gem added, every method,
+option, Chart Spec type and CLI command works as before. Without it, those calls raise
+`Rbplot::MissingExtensionError` naming the gem to add, and `Rbplot.validate_spec` reports
+the same message for map series.
 
 Not public: anything under `Rbplot::Backends`, `Rbplot::Artist`, `Rbplot::Agent`
 internals not listed in the signatures, private methods, and the exact pixels of

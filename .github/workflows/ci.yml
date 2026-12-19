@@ -28,7 +28,7 @@ jobs:
 
       - name: Syntax check (ruby -wc)
         run: |
-          for f in $(find lib test examples -name '*.rb' | sort) exe/rbplot; do
+          for f in $(find lib test examples gems -name '*.rb' | sort) exe/rbplot; do
             ruby -wc "$f"
           done
 
@@ -37,6 +37,7 @@ jobs:
           ruby script/generate_rbs.rb --check
           gem install rbs --no-document --conservative
           rbs -I sig validate
+          rbs -I sig -I gems/rbplot-maps/sig validate
 
       - name: Run Minitest suite with line coverage (floor 85%)
         run: bundle exec rake coverage
@@ -61,13 +62,47 @@ jobs:
         if: matrix.ruby-version != '3.1'
         run: ruby --yjit examples/benchmark_100k.rb
 
-      - name: Build gem & verify one-command local install + CLI
+      - name: Build gems & verify one-command local install + CLI
         run: |
           gem build rbplot.gemspec
-          GEM_HOME=/tmp/rbplot_ci_gem gem install --local ./rbplot-*.gem --no-document
+          (cd gems/rbplot-maps && gem build rbplot-maps.gemspec -o ../../rbplot-maps.gem)
+          (cd gems/rbplot-admin && gem build rbplot-admin.gemspec -o ../../rbplot-admin.gem)
+          GEM_HOME=/tmp/rbplot_ci_gem gem install --local ./rbplot-0*.gem ./rbplot-maps.gem ./rbplot-admin.gem --no-document
           GEM_HOME=/tmp/rbplot_ci_gem ruby -rrbplot -e 'fig = Rbplot.auto({ "A" => 10, "B" => 25, "C" => 18 }); abort("audit failed") unless fig.critique.passed?; puts "OK: #{fig.to_svg.bytesize} bytes"'
+          GEM_HOME=/tmp/rbplot_ci_gem ruby -rrbplot -e 'fig, ax = Rbplot.subplots; ax.choropleth({ "India" => 1 }); Rbplot::Admin.table({ "a" => 1 }); puts "extensions load: #{fig.to_svg.bytesize} bytes"'
           GEM_HOME=/tmp/rbplot_ci_gem /tmp/rbplot_ci_gem/bin/rbplot version
           GEM_HOME=/tmp/rbplot_ci_gem /tmp/rbplot_ci_gem/bin/rbplot schema > /dev/null
+          GEM_HOME=/tmp/rbplot_ci_gem /tmp/rbplot_ci_gem/bin/rbplot maps list > /dev/null
+
+  core-only:
+    name: Core without extensions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+
+      - name: Core alone works; map and admin calls name the gem to add
+        run: bundle exec rake test:core
+
+      - name: The installed core gem on its own
+        run: |
+          gem build rbplot.gemspec -o core.gem
+          GEM_HOME=/tmp/rbplot_core gem install --local ./core.gem --no-document
+          GEM_HOME=/tmp/rbplot_core ruby -e '
+            require "rbplot"
+            fig, ax = Rbplot.subplots; ax.plot([1, 2, 3]); fig.to_svg; fig.to_png
+            begin
+              ax.choropleth({ "India" => 1 }); abort "choropleth worked without rbplot-maps"
+            rescue Rbplot::MissingExtensionError => e
+              abort "unexpected message: #{e.message}" unless e.message.include?(%(gem "rbplot-maps"))
+            end
+            abort "geo data shipped in core" if Dir[File.join(Gem.loaded_specs["rbplot"].full_gem_path, "lib/rbplot/geo*")].any?
+            puts "core only: OK"'
 
   native:
     name: rbplot-native (C) matches pure Ruby

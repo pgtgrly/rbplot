@@ -6,6 +6,7 @@
 # Every chart on the site is drawn by rbplot at build time from the code shown next to it,
 # so the code and the picture cannot drift apart. Design notes: examples/site/DESIGN.md.
 $LOAD_PATH.unshift(File.expand_path("../lib", __dir__))
+Dir[File.expand_path("../gems/*/lib", __dir__)].each { |dir| $LOAD_PATH.unshift(dir) } # rbplot-maps, rbplot-admin
 require "rbplot"
 require "date"
 require "json"
@@ -463,7 +464,8 @@ pages["index.html"] = page(
 # Reference (generated from the code)
 # ---------------------------------------------------------------------------
 
-dsl_files = %w[plotting_dsl model_plots map_plots].map { |f| File.read(File.join(ROOT, "lib/rbplot/artist/axes/#{f}.rb")) }.join("\n")
+dsl_files = %w[lib/rbplot/artist/axes/plotting_dsl.rb lib/rbplot/artist/axes/model_plots.rb
+               gems/rbplot-maps/lib/rbplot/artist/axes/map_plots.rb].map { |f| File.read(File.join(ROOT, f)) }.join("\n")
 doc_for = lambda do |name|
   lines = dsl_files.lines
   idx = lines.index { |l| l =~ /^\s*def #{Regexp.escape(name.to_s)}\(/ }
