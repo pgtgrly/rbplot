@@ -362,7 +362,8 @@ module Rbplot
       hi = explicit&.at(1) || data_max
       return [0.0, 1.0] if lo.nil? || hi.nil?
 
-      if (hi - lo).abs < 1e-12
+      # A flat series (relative to its size: 1e-27..3e-27 is not flat).
+      if (hi - lo).abs <= [lo.abs, hi.abs].max * 1e-12
         delta = lo.zero? ? 1.0 : lo.abs * 0.1
         return [lo - delta, hi + delta]
       end

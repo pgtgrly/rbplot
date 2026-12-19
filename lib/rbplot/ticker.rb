@@ -53,7 +53,10 @@ module Rbplot
       ticks = extended_ticks(dmin, dmax, m)
       ticks = heckbert_ticks(dmin, dmax, m) if ticks.nil? || ticks.size < 2
       ticks = [dmin, dmax] if ticks.empty?
-      ticks
+      # Float noise at zero (5.6e-17 for a 0.1 step) is snapped here, relative to the step,
+      # so format_number can print genuinely tiny values (1e-13) instead of "0".
+      step = ticks.length > 1 ? (ticks[1] - ticks[0]).abs : 0.0
+      step.positive? ? ticks.map { |t| t.abs < step * 1e-9 ? 0.0 : t } : ticks
     end
 
     # Extended Wilkinson search returning ticks strictly within [dmin, dmax], or nil.
@@ -131,7 +134,8 @@ module Rbplot
       Array.new(k) do |idx|
         v = lmin + idx * step
         # Snap float noise (0.30000000000000004 -> 0.3) to the step's precision.
-        decimals = [[-Math.log10(step).floor + 2, 0].max, 15].min
+        # (No cap at 15 places: steps of 1e-20 need 22.)
+        decimals = [[-Math.log10(step).floor + 2, 0].max, 330].min
         v = v.round(decimals)
         v.abs < step * 1e-9 ? 0.0 : v
       end
@@ -453,7 +457,7 @@ module Rbplot
       v = val.to_f
       return trim_float(v) unless v.finite?
 
-      v = 0.0 if v.abs < 1e-12
+      v = 0.0 if v.abs < 1e-300 # also turns -0.0 into 0
       style = style.to_sym if style.is_a?(String)
       "#{prefix}#{NumberFormat.apply(v, style, locale: locale)}#{suffix}"
     end

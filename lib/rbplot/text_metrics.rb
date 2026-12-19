@@ -53,7 +53,7 @@ module Rbplot
     # Width in pixels of `text` (math markup such as `x^2` or `\\alpha` is resolved first).
     def width(text, size:, bold: false)
       table = bold ? BOLD : REGULAR
-      str = MathText.to_unicode(text.to_s)
+      str = MathText.to_unicode(utf8(text.to_s))
       # Scripts the built-in fonts lack are measured as shaped by the TrueType font that
       # PNG and PDF output will draw them with (see Fonts).
       if Fonts.needed?(str) && Fonts.available? && Fonts.covers?(str, bold: bold)
@@ -92,6 +92,15 @@ module Rbplot
       last = last[0...-1] while last.length > 1 && width("#{last}…", size: size, bold: bold) > max_width
       kept[-1] = "#{last.rstrip}…"
       kept
+    end
+
+    # Text in another encoding (the PDF backend measures its Windows-1252 strings) as UTF-8,
+    # so the width table and the script checks can read it.
+    def utf8(str)
+      return str if str.encoding == Encoding::UTF_8 || str.ascii_only?
+      return str.dup.force_encoding(Encoding::UTF_8).scrub("?") if str.encoding == Encoding::BINARY
+
+      str.encode(Encoding::UTF_8, invalid: :replace, undef: :replace, replace: "?")
     end
 
     # Width of the widest string in `texts`.
