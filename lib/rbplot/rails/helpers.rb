@@ -34,10 +34,14 @@ module Rbplot
       # cache: true caches the rendered HTML under the figure's data (fig.cache_key), so a
       # chart is drawn once per distinct data set. cache: [deps] (e.g. relation.cache_key_with_version)
       # skips building the figure at all while the dependencies are unchanged.
+      # responsive: true renders a second, phone-sized layout and switches by container width.
       def rbplot_chart(width: 720, height: 400, theme: Rbplot::Rails.default_theme, css_class: "rbplot-chart",
-                         interactive: false, link: nil, cache: nil, **fig_opts, &block)
+                         interactive: false, link: nil, cache: nil, responsive: false, **fig_opts, &block)
         render = lambda do |fig|
-          html = interactive ? rbplot_widget(fig, interactive, link: link) : fig.to_html(css_class: css_class)
+          html = if interactive then rbplot_widget(fig, interactive, link: link)
+                 elsif responsive then fig.to_responsive_html
+                 else fig.to_html(css_class: css_class)
+                 end
           html.to_s
         end
         build = lambda do
@@ -50,11 +54,11 @@ module Rbplot
         store = defined?(::Rails) && ::Rails.respond_to?(:cache) ? ::Rails.cache : nil
         store = nil unless store.respond_to?(:fetch)
         html = if cache && store && !cache.equal?(true)
-                 key = ["rbplot", Rbplot::VERSION, cache, width, height, theme, interactive.to_s, link, css_class, fig_opts.to_a]
+                 key = ["rbplot", Rbplot::VERSION, cache, width, height, theme, interactive.to_s, responsive, link, css_class, fig_opts.to_a]
                  store.fetch(key) { render.call(build.call) }
                elsif cache && store
                  fig = build.call
-                 store.fetch(["rbplot", fig.cache_key, interactive.to_s, link, css_class]) { render.call(fig) }
+                 store.fetch(["rbplot", fig.cache_key, interactive.to_s, responsive, link, css_class]) { render.call(fig) }
                else
                  render.call(build.call)
                end

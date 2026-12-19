@@ -408,7 +408,8 @@ module Rbplot
         end
 
         y_lo, y_hi = transform.ylim.minmax
-        if transform.yscale.is_a?(Scale::Linear) && y_lo < 0.0 && y_hi > 0.0
+        # A category axis (horizontal bars, labelled positions) has no meaningful zero.
+        if transform.yscale.is_a?(Scale::Linear) && y_lo < 0.0 && y_hi > 0.0 && !@custom_yticklabels
           _, zy = transform.data_to_px(transform.xlim[0], 0.0)
           if zy > box[:y] + 2.0 && zy < box[:y] + box[:height] - 2.0
             renderer.draw_line(box[:x], zy, box[:x] + box[:width], zy,
@@ -417,7 +418,7 @@ module Rbplot
         end
 
         x_lo, x_hi = transform.xlim.minmax
-        if (axis == :both || axis == :x) && transform.xscale.is_a?(Scale::Linear) && x_lo < 0.0 && x_hi > 0.0
+        if (axis == :both || axis == :x) && transform.xscale.is_a?(Scale::Linear) && x_lo < 0.0 && x_hi > 0.0 && !@custom_xticklabels
           zx, _ = transform.data_to_px(0.0, transform.ylim[0])
           if zx > box[:x] + 2.0 && zx < box[:x] + box[:width] - 2.0
             renderer.draw_line(zx, box[:y], zx, box[:y] + box[:height],

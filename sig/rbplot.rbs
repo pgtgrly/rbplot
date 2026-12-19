@@ -226,6 +226,7 @@ module Rbplot
     def to_pdf: (?tagged: untyped, ?pdfa: untyped, ?pdfua: untyped, ?color: untyped, ?icc_profile: untyped, ?embed_fonts: untyped, ?lang: untyped, ?alt: untyped, ?title: untyped) -> untyped
     def to_png: (?native: untyped, ?scale: untyped, ?embed_spec: untyped, ?transparent: untyped) -> untyped
     def to_png_data_uri: (?native: untyped, ?scale: untyped) -> untyped
+    def to_responsive_html: (?breakpoint: untyped, ?narrow_width: untyped) -> untyped
     def to_scene_json: (?pretty: untyped) -> untyped
     def to_spec: () -> untyped
     def to_spec_json: (?pretty: untyped) -> untyped
