@@ -87,7 +87,7 @@ class TestAdmin < Minitest::Test
     field = field_class.new(:signups, data, :show, chart: :line, title: "Signups", interactive: false)
     assert_includes field.chart_html, "<svg"
 
-    views = File.expand_path("../lib/rbplot/rails/views", __dir__)
+    views = File.expand_path("../gems/rbplot-admin/lib/rbplot/admin/views", __dir__)
     lookup = ActionView::LookupContext.new([views])
     view = ActionView::Base.with_empty_template_cache.new(lookup, {}, nil)
     show = view.render(partial: "fields/rbplot_chart/show", locals: { field: field })

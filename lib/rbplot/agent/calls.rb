@@ -66,7 +66,10 @@ module Rbplot
 
       # The plotting method itself (not the recorder's *args wrapper).
       def dsl_method(name)
-        [Axes::PlottingDSL, Axes::ModelPlots, Axes::MapPlots].each do |mod|
+        mods = [Axes::PlottingDSL, Axes::ModelPlots]
+        # Map types are always known; their signatures come from rbplot-maps.
+        mods << Axes::MapPlots if Extensions.map_method?(name) && Extensions.require!(:maps, name)
+        mods.each do |mod|
           return mod.instance_method(name) if mod.method_defined?(name) || mod.private_method_defined?(name)
         end
         Axes.instance_method(name)

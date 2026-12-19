@@ -14,16 +14,15 @@ if defined?(::Rails::Railtie)
           end
         end
 
-        config.after_initialize do
-          Rbplot::Rails::Components.define!
-          Rbplot::Admin.define!
-          Rbplot::FrameAccessor.install!
+        # Admin-panel adapters live in the rbplot-admin gem: load it (when installed) before
+        # Rails collects railties, so its own Railtie runs.
+        config.before_configuration do
+          Rbplot::Extensions.available?(:admin)
         end
 
-        # Partials for the Administrate field (fields/rbplot_chart/_show, _index, _form).
-        initializer "rbplot.admin_views" do
-          views = File.expand_path("views", __dir__)
-          ActiveSupport.on_load(:action_controller) { append_view_path(views) }
+        config.after_initialize do
+          Rbplot::Rails::Components.define!
+          Rbplot::FrameAccessor.install!
         end
 
         rake_tasks do

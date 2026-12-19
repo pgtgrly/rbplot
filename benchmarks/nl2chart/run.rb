@@ -17,6 +17,7 @@
 # (labels / values / counts match), clean (no critique errors). Total = mean of all five.
 
 $LOAD_PATH.unshift(File.expand_path("../../lib", __dir__))
+Dir[File.expand_path("../../gems/*/lib", __dir__)].each { |dir| $LOAD_PATH.unshift(dir) } # rbplot-maps, rbplot-admin
 require "json"
 require "optparse"
 require "rbplot"

@@ -74,6 +74,9 @@ module Rbplot
       def from_spec(input, validate: true, allow_files: false)
         raw = parse_input(input)
         spec = deep_symbolize(raw)
+        if (map_type = Extensions.map_type_in(spec))
+          Extensions.require!(:maps, map_type)
+        end
         if validate
           diags = validate_spec(spec)
           unless diags.empty?
@@ -82,7 +85,7 @@ module Rbplot
           end
         end
 
-        allow_files ? build_figure(spec) : Geo.restrict_sources { build_figure(spec) }
+        allow_files ? build_figure(spec) : Extensions.restrict_map_sources { build_figure(spec) }
       rescue *MALFORMED => e
         raise SpecError.new("Invalid Rbplot spec: could not build the chart (#{e.class}: #{e.message.to_s[0, 160]})",
                             diagnostics: [{ path: "$", message: e.message.to_s[0, 160], suggestion: "Check value types against the schema" }])
@@ -483,6 +486,11 @@ module Rbplot
           end
 
           t = s[:type]&.to_s
+          if Extensions.map_method?(t) && !Extensions.available?(:maps)
+            diags << { path: "#{sp}.type", message: MissingExtensionError.new(t, Extensions::GEMS[:maps][:gem]).message,
+                       suggestion: "Install rbplot-maps, or choose a chart type that is not a map" }
+            next
+          end
           check_unknown_keys(s, (ALLOWED_SERIES_KEYS + Calls.allowed_keys(t) + [:fmt]).uniq, sp, diags)
 
           if t.nil? || t.empty?

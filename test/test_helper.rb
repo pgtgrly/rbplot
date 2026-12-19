@@ -3,6 +3,8 @@
 require "zlib"
 
 $LOAD_PATH.unshift File.expand_path("../lib", __dir__)
+# The extension gems (rbplot-maps, rbplot-admin) live in gems/*/lib.
+Dir[File.expand_path("../gems/*/lib", __dir__)].each { |dir| $LOAD_PATH.unshift(dir) }
 
 require "minitest/autorun"
 require "rexml/document"

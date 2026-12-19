@@ -1,9 +1,11 @@
 name: Release gem
 
-# Publishes to RubyGems when a version tag (v0.4.0, ...) is pushed.
-# One-time setup: add this repository as a trusted publisher on rubygems.org
+# Publishes rbplot, rbplot-maps and rbplot-admin (same version) to RubyGems when a version
+# tag (v0.4.0, ...) is pushed. rbplot-native has its own workflow (native-gems.yml).
+# One-time setup: add this repository as a trusted publisher on rubygems.org for each gem
 # (gem settings -> Trusted publishers -> GitHub Actions, workflow "release.yml",
-# environment "rubygems"). No API key is stored in GitHub.
+# environment "rubygems"; for a gem's first release, a pending trusted publisher under your
+# profile). No API key is stored in GitHub.
 
 on:
   push:
@@ -39,11 +41,31 @@ jobs:
       - name: Publish to RubyGems
         uses: rubygems/release-gem@v1
 
-      - name: GitHub release with the gem and its SBOM (CycloneDX)
+      - name: Build the extension gems
+        run: |
+          for g in rbplot-maps rbplot-admin; do
+            (cd "gems/$g" && gem build "$g.gemspec" -o "../../$g-${GITHUB_REF_NAME#v}.gem")
+          done
+
+      - name: Configure RubyGems trusted publishing
+        uses: rubygems/configure-rubygems-credentials@v1.0.0
+
+      - name: Publish rbplot-maps and rbplot-admin (they require this rbplot version)
+        run: |
+          for g in rbplot-maps rbplot-admin; do
+            gem push "$g-${GITHUB_REF_NAME#v}.gem"
+          done
+
+      - name: GitHub release with the gems and their SBOMs (CycloneDX)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gem build rbplot.gemspec -o "rbplot-${GITHUB_REF_NAME#v}.gem"
-          ruby script/sbom.rb "rbplot-${GITHUB_REF_NAME#v}.gem" > "rbplot-${GITHUB_REF_NAME#v}.cdx.json"
-          gh release create "$GITHUB_REF_NAME" "rbplot-${GITHUB_REF_NAME#v}.gem" "rbplot-${GITHUB_REF_NAME#v}.cdx.json" \
-            --title "rbplot ${GITHUB_REF_NAME#v}" --notes "See CHANGELOG.md. The .cdx.json file is the CycloneDX SBOM."
+          v="${GITHUB_REF_NAME#v}"
+          gem build rbplot.gemspec -o "rbplot-$v.gem"
+          files=()
+          for g in rbplot rbplot-maps rbplot-admin; do
+            ruby script/sbom.rb "$g-$v.gem" > "$g-$v.cdx.json"
+            files+=("$g-$v.gem" "$g-$v.cdx.json")
+          done
+          gh release create "$GITHUB_REF_NAME" "${files[@]}" \
+            --title "rbplot $v" --notes "See CHANGELOG.md. The .cdx.json files are the CycloneDX SBOMs."

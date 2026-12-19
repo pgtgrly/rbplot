@@ -2,6 +2,7 @@
 
 # Writes HTML fixtures for test/browser/interactive.test.js (run by the CI browser job).
 $LOAD_PATH.unshift(File.expand_path("../../lib", __dir__))
+Dir[File.expand_path("../../gems/*/lib", __dir__)].each { |dir| $LOAD_PATH.unshift(dir) } # rbplot-maps
 require "rbplot"
 require "json"
 

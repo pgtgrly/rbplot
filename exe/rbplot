@@ -9,6 +9,8 @@ require "optparse"
 $stdin.set_encoding(Encoding::UTF_8)
 
 $LOAD_PATH.unshift(File.expand_path("../lib", __dir__))
+# In the rbplot repository the extension gems (rbplot-maps, rbplot-admin) sit in gems/*/lib.
+Dir[File.expand_path("../gems/*/lib", __dir__)].each { |dir| $LOAD_PATH.unshift(dir) }
 require "rbplot"
 
 module Rbplot

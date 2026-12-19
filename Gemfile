@@ -4,6 +4,10 @@ source "https://rubygems.org"
 
 gemspec
 
+# The extension gems, from this repository (released in lockstep with rbplot).
+gem "rbplot-maps", path: "gems/rbplot-maps"
+gem "rbplot-admin", path: "gems/rbplot-admin"
+
 group :development, :test do
   gem "minitest", "~> 5.20"
   gem "rake", "~> 13.2"

@@ -1,5 +1,9 @@
 # frozen_string_literal: true
 
+# rbplot-admin: charts for admin panels and BI tools. With `gem "rbplot-admin"` in the
+# Gemfile, rbplot's Railtie loads it at boot (and Rbplot::Admin loads it on first use).
+require "rbplot" unless defined?(Rbplot::Extensions)
+
 module Rbplot
   # Charts for admin panels and BI tools.
   #
@@ -126,7 +130,16 @@ module Rbplot
         names = cols.map(&:downcase)
         lat = names.index { |n| LAT_NAMES.include?(n) }
         lon = names.index { |n| LON_NAMES.include?(n) }
-        ax.geo_scatter(col.call(lon).map(&:to_f), col.call(lat).map(&:to_f), basemap: true, size: 3.5, alpha: 0.8)
+        lons = col.call(lon).map(&:to_f)
+        lats = col.call(lat).map(&:to_f)
+        if Extensions.available?(:maps)
+          ax.geo_scatter(lons, lats, basemap: true, size: 3.5, alpha: 0.8)
+        else
+          # Without rbplot-maps: the points on plain longitude/latitude axes.
+          ax.scatter(lons, lats, s: 12, alpha: 0.8)
+          ax.set_xlabel(cols[lon])
+          ax.set_ylabel(cols[lat])
+        end
       else
         raise InvalidStyleError, "Unknown admin chart #{kind.inspect}: use line, bar, pie, scatter or map"
       end
@@ -210,7 +223,7 @@ module Rbplot
     #   ATTRIBUTE_TYPES = {
     #     revenue: Field::RbplotChart.with_options(chart: :line, getter: ->(field) { field.resource.revenue_by_day })
     #   }
-    # Show pages get the chart, index pages a sparkline (partials ship with rbplot).
+    # Show pages get the chart, index pages a sparkline (partials ship with rbplot-admin).
     def define_administrate!
       klass = Class.new(::Administrate::Field::Base) do
         def self.searchable?
@@ -305,3 +318,6 @@ module Rbplot
     end
   end
 end
+
+require_relative "admin/railtie" if defined?(::Rails::Railtie)
+Rbplot::Extensions.loaded!(:admin)

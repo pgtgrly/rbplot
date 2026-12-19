@@ -5,7 +5,9 @@
 #   ruby fuzz/run.rb spec 60                       # pure-Ruby mutation fuzzer, 60 seconds
 #   fuzz/ruzzy.sh spec -max_total_time=600         # coverage-guided, with ruzzy + libFuzzer
 $LOAD_PATH.unshift File.expand_path("../lib", __dir__)
+Dir[File.expand_path("../gems/*/lib", __dir__)].each { |dir| $LOAD_PATH.unshift(dir) } # rbplot-maps
 require "rbplot"
+require "rbplot/maps" # the GeoJSON, shapefile and dBASE parsers
 require "json"
 require "tmpdir"
 
