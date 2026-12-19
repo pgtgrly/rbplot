@@ -3,6 +3,7 @@
 require_relative "base"
 require_relative "../color"
 require_relative "../data"
+require_relative "../density"
 
 module Rbplot
   module Artist
@@ -32,11 +33,7 @@ module Rbplot
       end
 
       def data_bounds
-        xs = @x.select(&:finite?)
-        ys = @y.select(&:finite?)
-        return nil if xs.empty? || ys.empty?
-
-        { xmin: xs.min, xmax: xs.max, ymin: ys.min, ymax: ys.max }
+        cached_xy_bounds(@x, @y)
       end
 
       def legend_entries
@@ -72,8 +69,9 @@ module Rbplot
         return if @x.empty?
         return if renderer.capture_gpu(self, transform)
 
-        # Apply LTTB downsampling automatically for massive series (> 2,500 points) unless disabled
-        draw_x, draw_y = apply_downsampling(@x, @y)
+        # Long series are thinned before drawing (LTTB above 2,500 points, a min/max
+        # envelope at twice the plot width above ENVELOPE_THRESHOLD) unless disabled.
+        draw_x, draw_y = apply_downsampling(@x, @y, transform)
 
         # Split into contiguous finite segments (gaps on NaN / invalid log values)
         segments = []
@@ -123,21 +121,41 @@ module Rbplot
         end
       end
 
+      # Above this many points, downsample: :auto keeps an M4 min/max envelope with two
+      # buckets per pixel column instead of 1,500 LTTB points: every spike survives and the
+      # cost is one pass over the data.
+      ENVELOPE_THRESHOLD = 100_000
+
+      # How the series is thinned for drawing: nil (every point), :lttb or :minmax, with
+      # the number of points or buckets (plot_width in CSS pixels).
+      def downsampling_plan(plot_width = 640.0)
+        n = @x.length
+        case @downsample
+        when false, nil then nil
+        when :minmax
+          if n > 4000 then [:minmax, 1000]
+          elsif n > 2500 then [:lttb, 1500]
+          end
+        when Integer then n > @downsample ? [:lttb, @downsample] : nil
+        when :lttb then n > 1200 ? [:lttb, 1200] : nil
+        else
+          if n > ENVELOPE_THRESHOLD
+            [:minmax, [(plot_width.to_f * 2).round, 200].max]
+          elsif n > 2500
+            [:lttb, 1500]
+          end
+        end
+      end
+
       private
 
-      def apply_downsampling(xs, ys)
-        return [xs, ys] if @downsample == false || @downsample.nil?
+      def apply_downsampling(xs, ys, transform = nil)
+        width = transform.respond_to?(:plot_box) ? transform.plot_box[:width] : 640.0
+        kind, size = downsampling_plan(width)
+        return [xs, ys] unless kind
+        return Data.downsample_minmax(xs, ys, buckets: size) if kind == :minmax
 
-        return Data.downsample_minmax(xs, ys, buckets: 1000) if @downsample == :minmax && xs.length > 4000
-
-        limit = case @downsample
-                when Integer then @downsample
-                when :lttb then 1200
-                else xs.length > 2500 ? 1500 : nil
-                end
-        return [xs, ys] unless limit && xs.length > limit
-
-        Data.downsample_lttb(xs, ys, threshold: limit)
+        Data.downsample_lttb(xs, ys, threshold: size)
       end
 
       def expand_step(seg)
@@ -178,9 +196,13 @@ module Rbplot
       def initialize(x, y, color:, size: 5.0, marker: :solid_circle,
                      c: nil, cmap: :viridis, vmin: nil, vmax: nil,
                      edgecolor: nil, edgewidth: 0.7, alpha: 0.88, label: nil, zorder: 3, tooltips: true,
-                     point_labels: nil, repel: true, label_size: 9.5, rasterize: :auto)
+                     point_labels: nil, repel: true, label_size: 9.5, rasterize: :auto,
+                     aggregate: :auto, density_cmap: nil, alpha_auto: false)
         super(zorder: zorder, alpha: alpha, label: label)
         @rasterize = rasterize
+        @aggregate = aggregate
+        @density_cmap = density_cmap
+        @alpha_auto = alpha_auto
         @x = x
         @y = y
         @color = Color.resolve(color)
@@ -225,11 +247,7 @@ module Rbplot
       end
 
       def data_bounds
-        xs = @x.select(&:finite?)
-        ys = @y.select(&:finite?)
-        return nil if xs.empty? || ys.empty?
-
-        { xmin: xs.min, xmax: xs.max, ymin: ys.min, ymax: ys.max }
+        cached_xy_bounds(@x, @y)
       end
 
       def legend_entries
@@ -258,9 +276,32 @@ module Rbplot
         end
       end
 
+      # Above this many points, aggregate: :auto draws the series as a density image
+      # (Rbplot::Density): one pass over the data instead of one mark per point. Chosen by
+      # measurement: stamping 50k anti-aliased markers takes ~0.45 s in pure Ruby, and
+      # past this many points individual markers have stopped being readable anyway.
+      AGGREGATE_THRESHOLD = 50_000
+
+      attr_reader :aggregate, :density_cmap, :density_max
+
+      # True when the series is drawn as a density image instead of markers (aggregate:
+      # true, an Integer threshold, or :auto above AGGREGATE_THRESHOLD; rasterize: false,
+      # aggregate: false and per-point colour lists keep markers).
+      def aggregated?
+        return false if @point_colors || @aggregate == false || @aggregate.nil? || @rasterize == false
+
+        limit = case @aggregate
+                when true then 0
+                when Integer then @aggregate
+                else AGGREGATE_THRESHOLD
+                end
+        @x.length > limit
+      end
+
       def draw(renderer, transform)
         return unless @visible
         return if renderer.capture_gpu(self, transform)
+        return draw_aggregated(renderer, transform) if aggregated?
         return draw_rasterized(renderer, transform) if rasterize?(renderer)
 
         span = (@vmax - @vmin).abs < 1e-12 ? 1.0 : (@vmax - @vmin) if @cvalues
@@ -298,6 +339,60 @@ module Rbplot
       end
 
       private
+
+      def draw_aggregated(renderer, transform)
+        box = transform.plot_box
+        if renderer.supports_images?
+          s = renderer.respond_to?(:density_scale) ? renderer.density_scale : 1.0
+          image, @density_max, = Density.render(@x, @y, transform, box, s, density_options(s))
+          renderer.draw_image(box[:x], box[:y], image.width / s, image.height / s, image)
+        elsif renderer.respond_to?(:draw_density_summary)
+          renderer.draw_density_summary(box[:x], box[:y], box[:width], box[:height], points: @x.length, color: @color)
+        else
+          draw_density_cells(renderer, transform, box)
+        end
+      end
+
+      # Backends without images (terminal): coarse cells, about 60 across.
+      def draw_density_cells(renderer, transform, box)
+        s = 60.0 / [box[:width], box[:height], 1.0].max
+        image, @density_max, = Density.render(@x, @y, transform, box, s, density_options(s).merge(radius: 0))
+        rgba = image.to_rgba
+        cell = 1.0 / s
+        (0...image.height).each do |y|
+          (0...image.width).each do |x|
+            k = (y * image.width + x) * 4
+            a = rgba.getbyte(k + 3)
+            next if a.zero?
+
+            hex = Color.rgb_to_hex(rgba.getbyte(k), rgba.getbyte(k + 1), rgba.getbyte(k + 2))
+            renderer.draw_rect(box[:x] + x * cell, box[:y] + y * cell, cell, cell, fill: hex, alpha: a / 255.0)
+          end
+        end
+      end
+
+      # Shading for the density image (see Rbplot::Density): the series colour, light where
+      # few points fall and deep where many do; with an explicit alpha, what that many
+      # stacked markers of that opacity would show; density_cmap: colours by count.
+      def density_options(scale)
+        sizes = @sizes.empty? ? [5.0] : @sizes
+        radius = sizes.length > 64 ? sizes.first(64).sum / 64.0 : sizes.sum / sizes.length
+        radius = [radius * 0.45, 1.5].max if @marker == :dot
+        opts = { radius: (radius * scale * 0.5).round.clamp(0, 8) }
+        if @alpha_auto || @density_cmap
+          opts[:how] = :log
+          opts[:lut] = @density_cmap && !@cvalues ? Density.cmap_lut(@density_cmap) : Density.ramp_lut(@color)
+        else
+          opts[:how] = :stack
+          opts[:stack_alpha] = @alpha.clamp(0.001, 1.0)
+          opts[:lut] = Density.stack_lut(@color)
+        end
+        if @cvalues
+          span = (@vmax - @vmin).abs < 1e-12 ? 1.0 : (@vmax - @vmin)
+          opts.merge!(cvals: @cvalues, clut: Density.value_clut(@cmap), vmin: @vmin.to_f, span: span.to_f)
+        end
+        opts
+      end
 
       def draw_rasterized(renderer, transform)
         box = transform.plot_box

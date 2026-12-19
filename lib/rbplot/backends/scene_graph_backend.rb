@@ -155,6 +155,19 @@ module Rbplot
         )
       end
 
+      # A scatter drawn as a density image (Artist::ScatterSeries#aggregated?): one element
+      # for the whole layer instead of one marker per point.
+      def draw_density_summary(x, y, width, height, points:, color:)
+        record_element(
+          kind: :density_image,
+          bbox: { x: round2(x), y: round2(y), width: round2(width), height: round2(height) },
+          fill: color,
+          point_count: points,
+          # Mostly translucent: never treated as an opaque background behind text.
+          alpha: 0.3
+        )
+      end
+
       def draw_marker(x, y, shape:, size:, color:, edgecolor: nil, edgewidth: 0.7, alpha: 1.0, tooltip: nil)
         r = size.to_f / 2.0
         record_element(

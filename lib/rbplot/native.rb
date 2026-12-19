@@ -3,7 +3,8 @@
 module Rbplot
   # Hooks for the optional `rbplot-native` gem (C implementations of the hot loops:
   # LTTB and M4 downsampling, the scatter rasterizer, datashade binning and shading,
-  # KDE sums and the network force layout).
+  # density images of big scatters, series statistics, KDE sums and the network force
+  # layout).
   #
   # Install it next to rbplot and it is picked up automatically:
   #

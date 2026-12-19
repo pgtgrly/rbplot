@@ -42,6 +42,11 @@ module Rbplot
         [@tx_min.to_f, @tx_span.to_f, @ty_min.to_f, @ty_span.to_f]
       end
 
+      # [tx_min, tx_span, ty_min, ty_span] in transformed (scale) space, for any scales.
+      def axis_params
+        [@tx_min.to_f, @tx_span.to_f, @ty_min.to_f, @ty_span.to_f]
+      end
+
       def three_d?
         false
       end

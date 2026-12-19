@@ -181,6 +181,10 @@ module Rbplot
         @svg_delegate ? 2.0 : @scale
       end
 
+      def density_scale
+        @svg_delegate ? 1.0 : @scale
+      end
+
       # Composites a Raster::Canvas (straight RGBA) over the target box.
       def draw_image(x, y, width, height, canvas)
         return @svg_delegate.draw_image(x, y, width, height, canvas) if @svg_delegate
@@ -192,15 +196,42 @@ module Rbplot
         src = canvas.to_rgba
         sw = canvas.width
         sh = canvas.height
-        th.times do |ty|
-          sy = ty * sh / th
-          tw.times do |tx|
-            si = (sy * sw + tx * sw / tw) * 4
-            a = src.getbyte(si + 3)
-            next if a.zero?
-
-            blend_pixel(x0 + tx, y0 + ty, [src.getbyte(si), src.getbyte(si + 1), src.getbyte(si + 2)], a / 255.0)
+        # blend_pixel, inlined (same arithmetic, no per-pixel Array): images can be
+        # a whole plot area of pixels.
+        clip = @clip_stack.last
+        buf = @buf
+        width = @width
+        ty = 0
+        while ty < th
+          py = y0 + ty
+          if py >= clip[1] && py <= clip[3]
+            row = (ty * sh / th) * sw
+            tx = 0
+            while tx < tw
+              px = x0 + tx
+              si = (row + tx * sw / tw) * 4
+              ab = src.getbyte(si + 3)
+              if ab.positive? && px >= clip[0] && px <= clip[2]
+                a = ab / 255.0
+                if a > 0.004
+                  idx = (py * width + px) * 4
+                  if a >= 0.996
+                    buf.setbyte(idx, src.getbyte(si))
+                    buf.setbyte(idx + 1, src.getbyte(si + 1))
+                    buf.setbyte(idx + 2, src.getbyte(si + 2))
+                  else
+                    inv = 1.0 - a
+                    buf.setbyte(idx, (buf.getbyte(idx) * inv + src.getbyte(si) * a).round.clamp(0, 255))
+                    buf.setbyte(idx + 1, (buf.getbyte(idx + 1) * inv + src.getbyte(si + 1) * a).round.clamp(0, 255))
+                    buf.setbyte(idx + 2, (buf.getbyte(idx + 2) * inv + src.getbyte(si + 2) * a).round.clamp(0, 255))
+                  end
+                  buf.setbyte(idx + 3, 255)
+                end
+              end
+              tx += 1
+            end
           end
+          ty += 1
         end
       end
 

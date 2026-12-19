@@ -21,6 +21,12 @@ module Rbplot
         return fast
       end
 
+      # Fast path: a finite Float sum means every element is a finite number, so the
+      # C-level minmax gives the same answer as the loop below (first of equal values).
+      if values.is_a?(Array) && values.length > 32 && all_finite?(values)
+        return values.minmax
+      end
+
       lo = nil
       hi = nil
       values.each do |v|
@@ -30,6 +36,88 @@ module Rbplot
         hi = v if hi.nil? || v > hi
       end
       [lo, hi]
+    end
+
+    # { xmin:, xmax:, ymin:, ymax: } over the finite values of two columns, or nil.
+    def xy_bounds(xs, ys)
+      xmin, xmax = finite_minmax(xs)
+      return nil if xmin.nil?
+
+      ymin, ymax = finite_minmax(ys)
+      return nil if ymin.nil?
+
+      { xmin: xmin, xmax: xmax, ymin: ymin, ymax: ymax }
+    end
+
+    # Describe.series_stats for equal-length columns of finite numbers (the big-data case): the
+    # same numbers from the same expressions, without the index arrays and block calls
+    # of the general version. Returns nil for anything else.
+    def dense_xy_summary(xs, ys, median: true)
+      return nil unless xs.is_a?(Array) && ys.is_a?(Array) && xs.length == ys.length && xs.length >= 64
+
+      sum_x = finite_sum(xs) or return nil
+      sum_y = finite_sum(ys) or return nil
+      n = ys.length
+      mean = sum_y / n.to_f
+      dev2 = ys.sum { |v| (v - mean)**2 }
+      var = dev2 / n.to_f
+      std = Math.sqrt(var)
+      mx = sum_x / n.to_f
+      x_min, x_max = xs.minmax
+      if median
+        sorted = ys.sort
+        lo = sorted.first
+        hi = sorted.last
+        mid = n / 2
+        med = n.odd? ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2.0
+        outliers = n < 5 || std < 1e-9 ? 0 : sorted_outliers(sorted, mean, std)
+      else
+        lo, hi = ys.minmax
+        outliers = n < 5 || std < 1e-9 ? 0 : ys.count { |v| ((v - mean).abs / std) > 2.5 }
+      end
+      i = -1
+      {
+        count: n, first_index: 0, last_index: n - 1, peak_index: ys.index(hi), trough_index: ys.index(lo),
+        x_min: x_min, x_max: x_max, min: lo, max: hi, median: med,
+        mean: mean, var: var, mx: mx, my: mean,
+        sxx: xs.sum { |x| (x - mx)**2 }, syy: dev2,
+        sxy: xs.sum { |x| (x - mx) * (ys[i += 1] - mean) },
+        outliers: outliers
+      }
+    end
+
+    # Sum of a column when every value is a finite number, else nil.
+    def finite_sum(values)
+      sum = values.sum
+      sum.is_a?(Numeric) && !sum.is_a?(Complex) && sum.finite? ? sum : nil
+    rescue TypeError, NoMethodError, ArgumentError
+      nil
+    end
+
+    # Number of values with |v - mean| / std > 2.5 in a sorted column, by binary search
+    # on each side of the mean (the test is monotone there).
+    def sorted_outliers(sorted, mean, std)
+      far = ->(v) { ((v - mean).abs / std) > 2.5 }
+      low = sorted.bsearch_index { |v| !(v < mean && far.call(v)) } || sorted.length
+      high = sorted.bsearch_index { |v| v >= mean && far.call(v) } || sorted.length
+      low + (sorted.length - high)
+    end
+
+    # True when every element of the Array is a Float.
+    def float_column?(values)
+      return Native.all_float?(values) if Native.enabled? && Native.respond_to?(:all_float?)
+
+      values.all?(Float)
+    end
+
+    # True when every element is a finite Integer or Float, checked at C speed: the
+    # Float sum of the values is finite only if no element is NaN, Infinite or
+    # non-numeric (a non-numeric element raises, an overflow just takes the slow path).
+    def all_finite?(values)
+      sum = values.sum(0.0)
+      sum.is_a?(Float) && sum.finite?
+    rescue TypeError, NoMethodError, ArgumentError
+      false
     end
 
     # Converts a 2D input (nested Arrays, Numo::NArray, Matrix, DataFrame-like rows)
@@ -75,7 +163,8 @@ module Rbplot
       requested = cols.compact
       raise InvalidDataError, "At least one column name is required" if requested.empty?
 
-      if sql_result_like?(source)
+      # Polars frames also answer #rows: read their columns directly (no row Arrays).
+      if sql_result_like?(source) && !columnar_frame?(source)
         return extract_sql_result_columns(source, requested)
       end
 
@@ -170,9 +259,13 @@ module Rbplot
         units[:x_raw] = xs
         xs = convert_units(xs, u)
       end
-      numeric_y = ys.map { |v| v.nil? ? Float::NAN : v.to_f }
+      # All-Float columns (the usual case for big data, Numo and Polars included) are
+      # shared copy-on-write instead of being rebuilt element by element.
+      numeric_y = float_column?(ys) ? ys.dup : ys.map { |v| v.nil? ? Float::NAN : v.to_f }
 
-      if xs.all? { |v| Scale::DateTime.temporal?(v) }
+      if float_column?(xs)
+        { x: xs.dup, y: numeric_y, categories: nil, temporal: false }
+      elsif xs.all? { |v| Scale::DateTime.temporal?(v) }
         {
           x: xs.map { |v| Scale::DateTime.to_epoch(v) },
           y: numeric_y,
@@ -260,6 +353,9 @@ module Rbplot
         return fast
       end
 
+      fast = minmax_buckets_fast(xs, ys, n, buckets)
+      return fast if fast
+
       size = n.to_f / buckets
       out_x = []
       out_y = []
@@ -286,8 +382,71 @@ module Rbplot
       [out_x, out_y]
     end
 
+    # The M4 loop above for Float/Integer y without per-bucket Arrays: same buckets, same
+    # tie-breaking (first minimum / maximum wins, non-finite values skipped), same output.
+    # Returns nil when ys holds anything else, and the generic loop runs instead.
+    def minmax_buckets_fast(xs, ys, n, buckets)
+      return nil unless ys.is_a?(Array) && xs.is_a?(Array)
+
+      size = n.to_f / buckets
+      out_x = []
+      out_y = []
+      inf = Float::INFINITY
+      b = 0
+      while b < buckets
+        lo = (b * size).floor
+        hi = ((b + 1) * size).floor
+        hi = n if hi > n
+        hi -= 1
+        if hi >= lo
+          first = ys[lo]
+          finite = first > -inf && first < inf
+          min_i = max_i = lo
+          min_v = finite ? first : inf
+          max_v = finite ? first : -inf
+          found = finite
+          i = lo + 1
+          while i <= hi
+            y = ys[i]
+            if y > -inf && y < inf
+              if !found
+                min_i = max_i = i
+                min_v = max_v = y
+                found = true
+              elsif y < min_v
+                min_i = i
+                min_v = y
+              elsif y > max_v
+                max_i = i
+                max_v = y
+              end
+            end
+            i += 1
+          end
+          a = lo
+          c = min_i < max_i ? min_i : max_i
+          d = min_i < max_i ? max_i : min_i
+          [a, c, d, hi].each_with_index do |idx, k|
+            next if k.positive? && idx == [a, c, d, hi][k - 1]
+
+            out_x << xs[idx]
+            out_y << ys[idx]
+          end
+        end
+        b += 1
+      end
+      [out_x, out_y]
+    rescue NoMethodError, ArgumentError, TypeError
+      nil
+    end
+
     # Steinarsson's Largest-Triangle-Three-Buckets (LTTB) downsampling algorithm.
     # Preserves visual peaks, valleys, and endpoints while reducing 100k+ points to `threshold`.
+    #
+    # The global minimum and maximum (first of equal finite y values) are always kept: each
+    # replaces the point LTTB chose in its bucket, or is added in index order when that
+    # point is the other extreme, so the output has at most threshold + 1 points and a
+    # spike can never vanish from a downsampled line.
     def downsample_lttb(xs, ys, threshold: 1000)
       n = xs.length
       limit = [threshold.to_i, 3].max
@@ -296,12 +455,11 @@ module Rbplot
         return fast
       end
 
-      out_x = Array.new(limit)
-      out_y = Array.new(limit)
-      out_x[0] = xs[0]
-      out_y[0] = ys[0]
-      out_x[limit - 1] = xs[n - 1]
-      out_y[limit - 1] = ys[n - 1]
+      gmin, gmax = finite_extrema_indices(ys, n)
+      chosen = Array.new(limit)
+      chosen[0] = 0
+      chosen[limit - 1] = n - 1
+      bmin = bmax = nil
 
       bucket_size = (n - 2).to_f / (limit - 2)
       prev_idx = 0
@@ -335,6 +493,8 @@ module Rbplot
         # Current bucket range
         cur_start = (i * bucket_size).floor + 1
         cur_end = [((i + 1) * bucket_size).floor + 1, n - 1].min
+        bmin = i if gmin && gmin >= cur_start && gmin < cur_end
+        bmax = i if gmax && gmax >= cur_start && gmax < cur_end
         ax = xs[prev_idx]
         ay = ys[prev_idx]
 
@@ -354,12 +514,43 @@ module Rbplot
           j += 1
         end
 
-        out_x[i + 1] = xs[best_idx]
-        out_y[i + 1] = ys[best_idx]
+        chosen[i + 1] = best_idx
         prev_idx = best_idx
       end
 
-      [out_x, out_y]
+      keep_extremum!(chosen, gmin, bmin, gmax)
+      keep_extremum!(chosen, gmax, bmax, gmin)
+      chosen.sort! if chosen.length > limit
+      [chosen.map { |k| xs[k] }, chosen.map { |k| ys[k] }]
+    end
+
+    # Indices of the first minimum and first maximum finite y (nil, nil when none).
+    def finite_extrema_indices(ys, n)
+      lo = hi = nil
+      i = 0
+      while i < n
+        y = ys[i]
+        if y.is_a?(Numeric) && y.finite?
+          lo = i if lo.nil? || y < ys[lo]
+          hi = i if hi.nil? || y > ys[hi]
+        end
+        i += 1
+      end
+      [lo, hi]
+    end
+
+    # Puts extreme index `e` (found in LTTB bucket `bucket`) into `chosen`: it takes the
+    # place of the bucket's pick unless that pick is the other extreme, then it is appended.
+    def keep_extremum!(chosen, e, bucket, other)
+      return if e.nil? || chosen.include?(e)
+      return if bucket.nil? # index 0 or n - 1: always kept
+
+      slot = bucket + 1
+      if chosen[slot] == other
+        chosen << e
+      else
+        chosen[slot] = e
+      end
     end
 
     # Fritsch-Carlson monotone cubic Hermite spline interpolation.
@@ -596,6 +787,11 @@ module Rbplot
 
         out[col] = raw_rows.map { |r| r.is_a?(Hash) ? (r[col.to_s] || r[col.to_sym]) : r[idx] }
       end
+    end
+
+    # Frames that store columns (Polars::DataFrame): column access is cheap, rows are not.
+    def columnar_frame?(obj)
+      obj.respond_to?(:get_column) && obj.respond_to?(:columns)
     end
 
     def activerecord_relation_like?(obj)

@@ -94,12 +94,13 @@ module Rbplot
       def scatter(x_or_y, y_vals = nil,
                   x: nil, y: nil, hue: nil,
                   color: :default, marker_color: :default, c: nil,
-                  cmap: :viridis, vmin: nil, vmax: nil,
+                  cmap: nil, vmin: nil, vmax: nil,
                   s: :default, size: :default, marker_size: :default,
                   marker: :default, marker_type: :default,
                   edgecolor: nil, edgewidth: 0.7, alpha: :auto,
                   label: nil, zorder: 3, tooltips: true,
-                  point_labels: nil, repel: true, label_size: 9.5, rasterize: :auto, tooltip: nil, href: nil)
+                  point_labels: nil, repel: true, label_size: 9.5, rasterize: :auto, tooltip: nil, href: nil,
+                  aggregate: :auto)
         if x && y && hue
           size_col = (size.is_a?(Symbol) && size != :default) || size.is_a?(String) ? size : nil
           label_col = point_labels.is_a?(Symbol) || point_labels.is_a?(String) ? point_labels : nil
@@ -116,7 +117,7 @@ module Rbplot
                     edgecolor: edgecolor, edgewidth: edgewidth, alpha: alpha,
                     label: group_label, zorder: zorder, tooltips: tooltips,
                     point_labels: grp_labels, repel: repel, label_size: label_size,
-                    rasterize: rasterize)
+                    rasterize: rasterize, aggregate: aggregate)
           end
         end
 
@@ -148,11 +149,12 @@ module Rbplot
         artist = Artist::ScatterSeries.new(
           norm[:x], norm[:y],
           color: resolved_color, size: resolved_size, marker: resolved_marker,
-          c: c, cmap: cmap, vmin: vmin, vmax: vmax,
+          c: c, cmap: cmap || :viridis, vmin: vmin, vmax: vmax,
           edgecolor: edgecolor, edgewidth: edgewidth, alpha: auto_scatter_alpha(alpha, norm[:x].length),
           label: label, zorder: zorder, tooltips: tooltips,
           point_labels: resolved_point_labels, repel: repel, label_size: label_size,
-          rasterize: rasterize
+          rasterize: rasterize, aggregate: aggregate, density_cmap: c.nil? ? cmap : nil,
+          alpha_auto: alpha == :auto || alpha.nil?
         )
         @series << artist
         artist

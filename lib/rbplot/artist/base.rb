@@ -157,6 +157,40 @@ module Rbplot
         nil
       end
 
+      # Columns at least this long have their bounds cached between calls (each render
+      # asks several times, and every ask is a pass over the data).
+      BOUNDS_CACHE_MIN = 20_000
+
+      # Data.xy_bounds(xs, ys), cached for big columns. The cache is keyed on the arrays,
+      # their lengths and a sample of their values, so appending or editing points through
+      # the series' arrays still gets fresh bounds.
+      def cached_xy_bounds(xs, ys)
+        return Data.xy_bounds(xs, ys) if xs.length < BOUNDS_CACHE_MIN
+
+        key = bounds_cache_key(xs, ys)
+        if @bounds_cache && @bounds_cache[0].length == key.length &&
+           @bounds_cache[0].each_with_index.all? { |v, i| v.equal?(key[i]) || v == key[i] }
+          return @bounds_cache[1]
+        end
+
+        bounds = Data.xy_bounds(xs, ys)
+        @bounds_cache = [key, bounds]
+        bounds
+      end
+
+      private
+
+      def bounds_cache_key(xs, ys)
+        key = [xs.object_id, ys.object_id, xs.length, ys.length]
+        [xs, ys].each do |col|
+          last = col.length - 1
+          17.times { |k| key << col[last * k / 16] }
+        end
+        key
+      end
+
+      public
+
       def legend_entries
         []
       end

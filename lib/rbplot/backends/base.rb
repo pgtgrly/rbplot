@@ -146,6 +146,12 @@ module Rbplot
         2.0
       end
 
+      # Pixels per logical unit for density images of big scatters (Rbplot::Density).
+      # One cell per CSS pixel keeps a 1M-point SVG near 100 KB; PNG matches its own scale.
+      def density_scale
+        1.0
+      end
+
       # Draws a Raster::Canvas stretched over the logical box (x, y, width, height).
       def draw_image(_x, _y, _width, _height, _canvas)
         raise NotImplementedError
